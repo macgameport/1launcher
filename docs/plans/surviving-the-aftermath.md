@@ -1,0 +1,184 @@
+# Surviving the Aftermath, a game after the third: what it will need
+
+**Status: investigation, drafted 2026-11-29 on James's word ("we should add this too ... since i already own
+it"; then "investigate STA here"). Not checked, and not a plan to build from.** It gathers what is known and
+what must be measured first. **Nothing of the game was started, downloaded or installed for it:** every line
+below was read from Steam's store, from Steam's own cache on this Mac, from a public list of file names, from
+this repository, or from other people's reports, and says which. The plan to build comes after the probes in
+section 4, and it is checked before any code. Order (James, 2026-11-25 and 2026-11-29): Surviving Mars's
+Utopia update first, then Workers & Resources: Soviet Republic (`docs/plans/workers-and-resources.md`), then
+this game.
+
+## 1. What is known
+
+**From the store (official), read 2026-11-29 through the Steam store API
+(`https://store.steampowered.com/api/appdetails?appids=684450`):**
+- Steam app ID **684450**. Developer Iceflake Studios, publisher Paradox Interactive, the publisher of both
+  games already here. Released on Steam 2021-11-16.
+- Windows only: no macOS build, no Linux build.
+- 64-bit Windows 10. DirectX 11, minimum and recommended alike. Storage 4 GB. RAM 4 GB minimum, 8 GB
+  recommended.
+- Single-player, Steam Achievements, Steam Cloud, partial controller support. The record carries no notice of
+  third-party DRM and none of an outside account.
+- Five DLC on sale: Ultimate Colony (1766280), New Alliances (1803780), Forgotten Tracks (1803781), Rebirth
+  (1803782) and Shattered Hope (2146190).
+
+**From this Mac, read 2026-11-29 from Steam's own cache in the wrappers** (`appcache/appinfo.vdf` and
+`appcache/packageinfo.vdf` under each wrapper's Steam; nothing was started):
+- **The account owns it.** `launcher-window --owned 684450 <packageinfo.vdf>` answers `owned` for all three
+  wrappers in `~/Applications` and for both probe wrappers of Workers & Resources.
+- **It is installed nowhere:** no wrapper's `steamapps` holds a manifest of 684450.
+- **The install folder is `Surviving the Aftermath`.**
+- **Steam knows one way to start it, and it is the Paradox launcher.** The record's only launch entry is
+  `launcher/Paradox Launcher.exe`, described "with Launcher". Cities: Skylines II's record names `Cities2.exe`
+  ("No launcher") as well, and Surviving Mars's names `Mars.exe` alone.
+- **One depot of the game, 684451:** 3.56 GB on disk, 1.87 GB to download. Two more come from Steam's common
+  redistributables (app 228980, depots 228988 and 228990, which this cache does not name).
+- **The public build is 20299819, built 2025-10-08.**
+- **Steam Cloud keeps `*.save` files** from `Documents/Paradox Interactive/Surviving the Aftermath/SaveGames`,
+  up to 1,000 files and 100 MB.
+- **Valve's test for the Steam Deck (2022-05-25, build 7702590) says "playable", not "verified".** The two
+  marks against it are "launcher interaction issues" and a text field that does not bring up the keyboard. Its
+  marks for the controller, the legibility of the text and the frame rate are good.
+- The record marks a Steam Workshop for the app.
+
+**From the public list of file names of the GOG build** (GOG's depot manifest of build 59221489557525327,
+published 2025-12-05, version "1.25.0.2775 gog unity hotfix"; 338 files, 3.48 GB; read 2026-11-29 at
+`https://gog-cdn-fastly.gog.com/content-system/v2/meta/e0/bf/e0bf62613b9815e527abd25813017446`, names only, no
+file fetched). **It is the GOG build's list, not the Steam build's**, which was not read; the two are close in
+size and the list holds Steam's files too.
+- **The engine is Unity, with Mono.** `UnityPlayer.dll`, `MonoBleedingEdge/`, and
+  `Aftermath64_Data/Managed/` with `mscorlib.dll`; no `GameAssembly.dll`, so not IL2CPP. The Unity version is
+  not known.
+- **The game's own program is `Aftermath64.exe`**, in the root of the folder, beside `dowser.exe`,
+  `launcher-settings.json`, `launcher-assets/` and a `steam_appid.txt`.
+- **The launcher is Paradox's second launcher, the same kind Cities: Skylines II ships:**
+  `launcher/Paradox Launcher.exe` (Electron, 226 MB) with `cpatch.exe`.
+- **The game's code** is `GameMain.dll`, `GameShared.dll` and twenty-four `IceEngine.*.dll`. Beside them:
+  `Paradox.dll`, `Steamworks.NET.dll`, `Epic.dll`, `Jint.dll` (a JavaScript interpreter), `Newtonsoft.Json.dll`,
+  and fifteen `TwitchLib.*.dll`.
+- **None of the libraries Cities: Skylines II is patched in is there:** no `PDX.SDK.dll`, no `Colossal.*.dll`,
+  no cohtml. The interface is Unity's own (`UnityEngine.UI.dll`).
+- **Native libraries:** `steam_api64.dll`, `EOSSDK-Win64-Shipping.dll` (Epic Online Services), `Galaxy64.dll`,
+  `fmodstudio.dll` (sound is FMOD Studio, with `.bank` files), `resonanceaudio.dll`, `gvraudio.dll` and
+  `Rewired_DirectInput.dll` (input is Rewired).
+- **Three videos play at the menu:** `StreamingAssets/Videos/Menu_Intro.mp4`, `Menu_Entry.mp4` and
+  `Menu_Background.mp4`, with `UnityEngine.VideoModule.dll` in the build. Their codec is not known.
+
+**Steam's news for the app** (`https://api.steampowered.com/ISteamNews/GetNewsForApp/v2/?appid=684450`, read
+2026-11-29): the last update is "Unity engine update!" of 2025-10-13, a hotfix for a security fault in Unity.
+The last content before it is the Rebirth DLC, 2023-03-16. **So the game has had no content update since
+March 2023**, and no end of development was announced where this was read.
+
+**Community, unverified.** Gathered 2026-11-29 by a research agent of this session, which read each page
+named; only the ProtonDB summary was read a second time here.
+- **ProtonDB rates it gold** (63 reports, best report platinum;
+  `https://www.protondb.com/api/v1/reports/summaries/684450.json`). Under Proton:
+  - **The launcher is the fault most reports name.** Many of four to six years ago say the game installs and
+    does not open, and one says "The problem is Paradox's launcher".
+  - **The fix named is to start `Aftermath64.exe` in the launcher's place**, by a launch option or a batch
+    file (ProtonDB; gamepretty.com, 2021-02-02, which adds that Steam's overlay then does not work). Others
+    named: an empty `paradoxplaza.txt` in the game folder, and `dotnet40`.
+  - **The menu's video:** "color bars instead of expected background" and a missing codec, about five years
+    ago.
+  - One report of crackling sound (Proton 9.0-4). Several complaints of slowness, laid at the game.
+  - Reports on Proton 8 to 10 mostly say it works as installed.
+- **PCGamingWiki** (wikitext through the wiki's API; the page itself refused automated reading): Unity; FMOD;
+  the game "can be launched directly from the Aftermath64.exe" (said of the Epic copy, 2023-11-16); Steam, GOG
+  and Epic copies all listed as DRM-free. Its table of Direct3D versions is empty.
+- **Mods:** a Steam Workshop exists for the game. An older route (Steam guide, 2020-10-24) puts `.mod` files
+  from Paradox Mods into `Documents\Paradox Interactive\Surviving the Aftermath\Mods`, switched on in the game.
+  An argument `-noWorkshop` is named in the 2021 guide.
+- **Mac reports: one.** Whisky on an M1 MacBook Air, 2024-01-05: "Seems to work fine on macOS via Whisky"
+  (Steam forum). CodeWeavers has a page for the game, which refused automated reading. AppleGamingWiki has no
+  page. Nothing is reported for DXMT, for D3DMetal 3.0 or for plain Wine.
+- **No native macOS or Linux build** is known, on any store, at any time.
+- **Not found:** whether a Paradox account is needed to play; whether the Steam build is wrapped with Steam's
+  DRM; whether the build holds a D3D12 or Vulkan path beside D3D11; the Unity version.
+- SteamDB, CodeWeavers, Nexus and PCGamingWiki's page refused automated reading. CodeWeavers' page is worth
+  opening in a browser before the probes.
+
+## 2. What the repo asks of a new game
+
+The same as of Workers & Resources: section 2 of `docs/plans/workers-and-resources.md` holds for this game
+word for word, and the shared code it was measured against has not changed since (no commit in `common/` or
+in either game's `scripts/` after `d2bbf84`). With this game's values:
+
+- **The folder:** a plain name, for example `surviving-the-aftermath/`.
+- **The installer's settings:** `GAME_APPID=684450`; `GAME_DIR="Surviving the Aftermath"` (from Steam's
+  cache); `GAME_EXE="Aftermath64.exe"` (from the GOG list: to be confirmed on the Steam build). `NEED_GB` is
+  small: the game is 3.6 GB.
+- **`common/games.tsv`**, **`common/wrappers.sh`** (`l1w_row`, `l1w_games`) and **`common/paths.sh`**: one
+  entry each, and the row goes on `main` only when the installer works.
+- **The window needs nothing new.** By its rule for a game that is not set up (`initials` in
+  `common/launcher-window.swift`, read, not run) the grey tile would say "ST". Surviving Mars's says "SM".
+
+## 3. The shape most likely, to be confirmed by the probes
+
+**It sits between the two games already here.**
+- **Like Cities: Skylines II in how it starts.** Steam's own entry is the Paradox launcher, and on this
+  project's engines that launcher starts and then cannot start a game (`cities-skylines-2/GOTCHAS.md`, "Steam
+  Play button / Paradox Launcher", 2026-08-24). Cities: Skylines II's launcher goes round it: Steam up and
+  signed in, then the game's own program started directly, with `steam_appid.txt` and `SteamAppId` set. Every
+  outside report of this game points the same way.
+- **Like Surviving Mars in weight, if no patch is needed.** Cities: Skylines II carries ten patch scripts,
+  and every one is for a library this game does not have, or for `mscorlib.dll` on a path those libraries
+  take. This game has its own file code (`IceEngine.Storage.*.dll`) on the same Mono. Whether Wine's faults
+  that those patches answer show here is not known, and only a start will say.
+
+**The engine is open.** The game asks for DirectX 11, so both of the project's engines are candidates: Wine 11
+with DXMT (Cities: Skylines II's) and Wine 10 with D3DMetal 3.0 (Surviving Mars's). The first probe starts
+it on both, as Workers & Resources's did.
+
+**An old, finished game is a good third or fourth.** One depot, 3.6 GB, and no content update since 2023:
+what is measured once is likely to stay true.
+
+## 4. Probes before a plan (each on James's word, on the Studio)
+
+Each runs in a scratch wrapper in the game's workspace, with nothing of the three real wrappers touched, as
+Workers & Resources's did. One Steam on the account at a time. The two probe wrappers of Workers & Resources
+could serve: by that document both hold one engine each and the same signed-in Steam. A workspace folder for this game needs James's
+say-so and a line in `CLAUDE.md` first.
+
+- **AP1. Start on each engine, past the launcher.** Install the game in the scratch wrapper's Steam (1.9 GB),
+  then start `Aftermath64.exe` directly on Wine 11 + DXMT and on Wine 10 + D3DMetal 3.0, with that wrapper's
+  Steam running and `SteamAppId=684450`. Pass: the main menu is reached and a new colony starts. Record:
+  - the files in the game folder, against the GOG list of section 1;
+  - the Unity version (the head of `Player.log`);
+  - which Direct3D the game's log names;
+  - the Wine and engine log lines on a failure;
+  - the seconds to the menu.
+- **AP2. The menu's videos.** Do the intro and the menu's background play, show colour bars, or stop the
+  start? If they fail, try the game with the videos moved aside, and record what Wine's log says of the codec.
+- **AP3. The launcher itself, once.** Start `launcher/Paradox Launcher.exe` on each engine and press Play.
+  This says whether the guide can offer Steam's own Play button at all. Expected from Cities: Skylines II: no.
+- **AP4. Steam and accounts.** Does the game start with Steam not running? Does it ask for a Paradox account,
+  and does it play without one? Does a save reach Steam Cloud on exit? This says which waits the launcher needs
+  (Cities: Skylines II and Surviving Mars both wait 15 s after a fresh sign-in).
+- **AP5. Saving and settings.** Save, quit, start, load; change a setting and see that it is kept. This is
+  where Cities: Skylines II's faults showed (an error box at each start, settings back at their defaults).
+- **AP6. Sound.** Music and effects at the menu and in a colony, heard at the Studio itself: Screen Sharing
+  carries no sound.
+- **AP7. A first number.** The frame rate in a grown colony at the Studio's resolution, as a reference only.
+
+## 5. Open risks, most serious first
+
+1. **Saving, loading and settings under Wine.** Mono's file code met real faults in Cities: Skylines II. If
+   they show here, the answer is a patch to the game's files, which is this project's heaviest kind of work.
+2. **The menu's videos.** Three MP4 files at the first screen, and old reports of colour bars under Proton.
+   Wine 10 in a Workers & Resources probe could not decode WMA; what it does with these is not known.
+3. **The launcher cannot be used.** Not serious if the direct start works, which every report says. It does
+   mean Steam's own Play button would not start the game, and the guide must say so.
+4. **A Paradox account.** If the game insists on a sign-in, that goes through code that has not been seen
+   under Wine here (`Paradox.dll`).
+5. **Rosetta.** The game is a 64-bit Intel program, as both games here are.
+6. **Updates are not a risk:** one hotfix since March 2023.
+
+## 6. Questions for James
+
+- **When.** The order puts this after Workers & Resources. AP1 is small (1.9 GB, two starts) and could run in
+  that game's probe wrappers on the same evening as its next probe, if you want an early answer.
+- **The folder's name.** `surviving-the-aftermath` is suggested. The name is a label: the published address is
+  the Steam ID.
+- **The DLC.** Which of the five the account owns, and whether the first install takes them.
+- **CodeWeavers' page** for the game, opened in a browser: what it says of CrossOver on a Mac.

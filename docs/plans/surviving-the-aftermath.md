@@ -1,9 +1,10 @@
 # Surviving the Aftermath, a game after the third: what it will need
 
 **Status: investigation, drafted 2026-11-29 on James's word ("we should add this too ... since i already own
-it"; then "investigate STA here"). Not checked, and not a plan to build from.** It gathers what is known and
-what must be measured first. **Nothing of the game was started, downloaded or installed for it:** every line
-below was read from Steam's store, from Steam's own cache on this Mac, from a public list of file names, from
+it"; then "investigate STA here"). Not checked, and not a plan to build from. The first probes ran the same evening, on James's
+"Go ahead", unattended and with the Studio's screen locked (section 4a).** It gathers what is known and
+what must be measured first. **Sections 1 to 4 were written before anything of the game was started, downloaded or installed:** every line
+in them was read from Steam's store, from Steam's own cache on this Mac, from a public list of file names, from
 this repository, or from other people's reports, and says which. The plan to build comes after the probes in
 section 4, and it is checked before any code. Order (James, 2026-11-25 and 2026-11-29): Surviving Mars's
 Utopia update first, then Workers & Resources: Soviet Republic (`docs/plans/workers-and-resources.md`), then
@@ -161,12 +162,69 @@ say-so and a line in `CLAUDE.md` first.
   carries no sound.
 - **AP7. A first number.** The frame rate in a grown colony at the Studio's resolution, as a reference only.
 
+## 4a. What the first probes found (2026-11-29, the Studio, on James's "Go ahead"; outputs in `sta-ap/` of Workers & Resources's workspace)
+
+**Run unattended.** The Studio's screen was locked, so no window could be captured or clicked: everything
+below is read from logs, processes and Windows window lists (`win-resize-driver.exe list`), and nothing was
+seen. **So AP1 has not passed:** that needs a person to see the menu and start a colony.
+
+**Where.** The two probe wrappers of Workers & Resources (section 4): the game was installed in
+`probe-wr-d3dm30.app` and given to `probe-wr-dxmt.app` as an APFS clone. Nothing of the three real wrappers
+was touched. One Steam at a time; each was stopped with `steam.exe -shutdown`, which this time worked in both.
+
+**The install (AP1).** Queued by writing an `appmanifest_684450.acf` with `StateFlags` 1026, which the
+probe's Steam took up at its start with no click: 1.87 GB in about 80 s, build **20299819**, version
+**1.25.0.2775** (`version.txt`, the same as the GOG list), 340 files, 3.3 GB on disk. Depots 684451 and
+1436890; a folder `DLC/dlc01_founders_pack`. `GAME_DIR` "Surviving the Aftermath" and `GAME_EXE`
+`Aftermath64.exe` are confirmed on the Steam build. **Unity 2020.3.14f1** (`Player.log`, and the strings of
+`UnityPlayer.dll`), with Mono.
+
+**Both probe Steams showed "Sign in to Steam".** WP1's saved sign-in is no longer taken in either. Steam
+still gave the game what it needed to say "Starting the game on platform Steam". Signing in again is James's
+step, and AP4's cloud check needs it.
+
+**The starts.** `Aftermath64.exe` directly, that wrapper's Steam running, `SteamAppId=684450`
+(`bin/sta-boot.sh`). Each was ended by a `WM_CLOSE` to its window, and each exited within 2 s.
+
+| Engine | The game's log | The menu's videos | Load at the menu |
+|---|---|---|---|
+| Wine 10 + D3DMetal 3.0 | Direct3D 11.0 [level 11.1], renderer "AMD Compatibility Mode"; Steam, FMOD, Rewired and telemetry come up; an `ArgumentNullException` in `IceEngine.ScreenManager.ProcessShowPopup` (a popup that could not be shown), each with "Uploading Crash Report" | **fail.** `WindowsVideoMedia error 0x80004002` / `0xc00d36bb` for all three, and Unity tries again without end: **64,414 error lines and 17.6 MB of `Player.log` in about 2.5 minutes** | 185 % CPU, 3.3 GB |
+| Wine 11 + DXMT v0.80 | Direct3D 11.0 [level 11.1], renderer "Apple M5 Max"; the same systems come up; **no exception, no crash report** | **no error from Unity**; Wine's GStreamer decodes (two `gst_video_info_from_caps` assertions in Wine's log). Whether the picture plays was not seen | 162 % CPU, 1.8 GB; `Player.log` 76 KB after a minute |
+
+**AP2, the videos moved aside (D3DMetal).** No cure: Unity then retries the missing `Menu_Background.mp4`
+about 12,700 times a minute ("received empty file") and the log grows 5.7 MB a minute. **On D3DMetal the menu
+fills the disk with log**, at 5 to 7 MB a minute, for as long as it is open. Wine 10 there has no GStreamer
+(WP1 saw the same as "GStreamer doesn't support WMA decoding"). A fix on that engine would mean videos Wine
+can decode, or none Unity looks for; neither was tried.
+
+**AP4 in part: no Steam running (DXMT).** The game starts, and does not start Steam: `SteamAPI_Init() failed.
+Not running in Steam.`, then "Starting the game on platform None", and **"Unhandled platform None!" from its
+`ExternalContentManager`, which finds no DLC**. So the launcher must start Steam first and wait, as both games'
+launchers here do. Whether a Paradox account is asked for, and whether a save reaches Steam Cloud, is not
+answered.
+
+**AP3 in part: the Paradox launcher (DXMT, no Steam).** It starts (four processes) and opens a window,
+"Surviving the Aftermath", 1280×670. Its log says DLC verification failed ("SteamDlcAdapter: Cannot load
+Dlc"), which is expected with no Steam. Play was not pressed. It closed on `WM_CLOSE`.
+
+**So far the engine leans to DXMT,** on the video loop alone. It is a log reading, not a judgement of the
+picture.
+
+**Still to do, with a person at the Studio:**
+- sign in to Steam in the probe wrapper to be used;
+- AP1's pass: the menu seen on each engine, and a new colony started;
+- AP2: whether the videos play on DXMT;
+- AP3: Play pressed in the launcher, with Steam signed in;
+- AP4: a Paradox account, and a save in Steam Cloud;
+- AP5, AP6 (sound, heard in the room), AP7.
+
 ## 5. Open risks, most serious first
 
 1. **Saving, loading and settings under Wine.** Mono's file code met real faults in Cities: Skylines II. If
    they show here, the answer is a patch to the game's files, which is this project's heaviest kind of work.
 2. **The menu's videos.** Three MP4 files at the first screen, and old reports of colour bars under Proton.
-   Wine 10 in a Workers & Resources probe could not decode WMA; what it does with these is not known.
+   Measured 2026-11-29 (4a): on Wine 10 + D3DMetal they fail and Unity retries them without end, writing 5 to 7 MB
+   of log a minute; on Wine 11 + DXMT, Unity reports no error.
 3. **The launcher cannot be used.** Not serious if the direct start works, which every report says. It does
    mean Steam's own Play button would not start the game, and the guide must say so.
 4. **A Paradox account.** If the game insists on a sign-in, that goes through code that has not been seen

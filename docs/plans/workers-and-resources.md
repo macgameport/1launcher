@@ -173,6 +173,14 @@ WP4's to answer, with Steam signed in.
 
 ## 6. Questions for James
 
+- **One wrapper per engine, not per game** (James, 2026-11-30: fold it into this game's plan). A game on the
+  same Wine and engine as a game already here might live in that game's wrapper and use its Steam, so the
+  Mac runs fewer Steams. The plan weighs it and says yes or no. Against it, already on record: a Steam left
+  running for one game updated Cities: Skylines II in the same prefix and overwrote its patched files
+  (`cities-skylines-2/GOTCHAS.md`, 2026-11-02), and a prefix's settings are shared by every game in it. Games
+  on different engines cannot share one (`cities-skylines-2/EXPERIMENTS.md` C83, and
+  `surviving-mars-relaunched/docs/plans/one-wrapper-per-game.md`). Nothing about it is measured.
+
 - **Which Mac runs WP1.** The Studio, with nothing else running.
 - **The folder's name.** `workers-and-resources` is suggested. The name is a label: the published address is
   the Steam ID, so a rename later is only a change to its row.

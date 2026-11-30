@@ -1,6 +1,6 @@
 # Workers & Resources: Soviet Republic, the third game: what it will need
 
-**Status: investigation, drafted 2026-11-27 on James's question; WP1 run the same night (section 4a) ("should we investigate what we think will be
+**Status: investigation, drafted 2026-11-27 on James's question; WP1 run the same night, and WP4 in part on 2026-11-30 (section 4a) ("should we investigate what we think will be
 needed for w&r?"). Not checked, and not a plan to build from.** It gathers what is known and what must be
 measured first. The plan to build comes after the probes in section 4, and it is checked before any code.
 Order (James, 2026-11-25): Surviving Mars's Utopia update is tested first, then this game.
@@ -140,7 +140,17 @@ in part), with Surviving Mars's environment and `SteamAppId=784150`.
 **Not answered yet:**
 - **Sound.** James heard none, over Screen Sharing, which does not settle it.
 - **Whether a save loads**, and how either engine runs past the menu.
-- **WP4:** whether the game starts with Steam not running.
+
+**WP4, in part (2026-11-30, the Studio, unattended, with its screen locked; outputs in the workspace, `wp4/`).**
+`SOVIET64.exe` was started on Wine 11 + DXMT (`bin/boot.sh`, `SteamAppId=784150`) with no Steam running in
+any wrapper. **It does not start Steam and it does not start the game.** For three minutes it drew no game
+window, used no CPU and held 74 MB, and one small Wine window stood open, 118×87, titled "STEAM ERROR". Its
+text was not read: nothing could be captured. Its log, `log.html`, held only its header. The prefix was ended
+with `wineserver -k`, with the wrapper's library path set (without it, `wineserver` cannot load
+`libinotify.0.dylib` and ends nothing); no Steam was in it, and no crash marker was left. **So the launcher
+must have Steam up before it starts the game**, as Surviving Mars's does. Whether it also needs Surviving
+Mars's wait after a fresh sign-in, and whether Steam Cloud and the Workshop work in the wrapper, is still
+WP4's to answer, with Steam signed in.
 
 **Seen besides:**
 - On closing, the game saves its last session into `media_soviet/saved_last/`, which a fresh install does not

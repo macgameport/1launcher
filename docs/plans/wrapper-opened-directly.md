@@ -460,6 +460,8 @@ The file runs as the player when the player opens the wrapper.
 | OD10 | A wrapper under an old name whose rename was declined or skipped is unmarked, so it is not redirected. Should setup mark it without renaming it, so that it can be? | No. A decline of the rename is a wish to have the wrapper left alone, and a skip is redirected by the next run. Setup says in one line that it is not redirected and why |
 | OD11 | `L1_KEEP_WRAPPER_OPEN=1` at a setup run writes the keep key, so the decline lasts through later updates (5.2), where `L1_KEEP_WRAPPER_NAMES=1` is for one run | Yes: an update from 14unch3r cannot carry a variable, so a decline for one run would be undone the next day |
 
+**Answered 2026-11-30 (James: "Accept the others"): OD2 to OD11 as recommended. OD1 is open: he asked for it to be explained first.**
+
 ## 7. Build steps (candidate A; after the re-check and OD1 to OD11)
 
 - **O0.** The root `CLAUDE.md` line of OD8. Then the probes of section 3, their results folded into sections

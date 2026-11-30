@@ -1,20 +1,23 @@
 # A wrapper opened directly — make the double-click harmless
 
-**Status: drafted 2026-11-30. Not yet checked: run `check it` before any build.** No probe has run and no
-code is written. Tracking: #27 (refs #27). Commits go to `main` (CLAUDE.md, "Branches: only when required").
+**Status: Triple-checked 2026-11-30 — needs-rework (pass 1), folded; a fitted re-check is next.** Drafted
+2026-11-30. No probe has run and no code is written; nothing is built until the re-check gives a verdict that
+allows it. Tracking: #27 (refs #27). Commits go to `main` (CLAUDE.md, "Branches: only when required").
 Written by an agent from the issue, the code and this Mac's wrappers, read only: nothing was opened, and no
-Wine, Steam or game was started for it.
+Wine, Steam or game was started for it. What pass 1 found and where each finding went is at the foot
+("Review corrections").
 
 The fault (#27, split out of decision WD6 of `docs/plans/wrapper-names.md`): a Wine wrapper is an app, so it
 can be double-clicked. Opened that way it runs Wineskin's own program, outside the game's launcher and its
 lock. On one kind of wrapper that starts Steam; on the other it shows Wineskin's settings window.
 
 Words used below. **A direct open** is a wrapper opened as an app: a double-click in Finder, `open`, a pick in
-Spotlight. **Wineskin's program** is `Contents/MacOS/wineskinlauncher`, the file a wrapper's
-`CFBundleExecutable` names. **A Porting Kit wrapper** was made by the Porting Kit app, or cloned from one.
-**An installer-made wrapper** was made by `common/make-wrapper.sh`. **The game's app** is the small app a
-player is meant to click (`Cities Skylines II.app`, `Surviving Mars Relaunched.app`); **the Steam app** is
-`S734M.app`. `<workspace>` is Cities: Skylines II's workspace (`bash common/paths.sh` prints it as `CS2_WORK`).
+Spotlight, "Open With" on a file. **Wineskin's program** is `Contents/MacOS/wineskinlauncher`, the file a
+wrapper's `CFBundleExecutable` names. **A Porting Kit wrapper** was made by the Porting Kit app, or cloned
+from one. **An installer-made wrapper** was made by `common/make-wrapper.sh`. **The game's app** is the small
+app a player is meant to click (`Cities Skylines II.app`, `Surviving Mars Relaunched.app`); **the Steam app**
+is `S734M.app`. **The redirect** is candidate A of section 4. `<workspace>` is Cities: Skylines II's
+workspace (`bash common/paths.sh` prints it as `CS2_WORK`).
 
 ## 0. Decided already
 
@@ -39,12 +42,21 @@ Everything else is open, and section 6 puts it to James.
 | `Contents`, the prefix | `drwxr-xr-x` (the Studio's, read today; the MacBook's, W3 step 0) | `drwxrwxrwx` (P3; #29) |
 
 Common to both, read today on the Studio's three and in P3's record: `CFBundleExecutable` is
-`wineskinlauncher`, a Mach-O x86_64 file of 199,536 bytes; `NSBGOnly` is "1"; `Info.plist` is mode 666; the
-signature is ad hoc with `Info.plist=not bound` and `Sealed Resources=none` (`codesign -dv` on the game's
-wrapper today; P3 for an installer-made one, where `codesign --verify` already fails). So `Info.plist` can be
-changed without breaking a seal, as the marker's write already does (`common/wrappers.sh:189-212`). Each
-wrapper also holds `Contents/Wineskin.app`, Wineskin's configuration app, reachable only through Show Package
+`wineskinlauncher`, a Mach-O x86_64 file of 199,536 bytes; `Contents/MacOS` on the Studio's three also holds
+`._wineskinlauncher`, 187 bytes, so a listing of that folder has two names before any change; `NSBGOnly` is
+"1"; `Info.plist` is mode 666 in every wrapper, Porting Kit's too; the signature is ad hoc with
+`Info.plist=not bound` and `Sealed Resources=none` (`codesign -dv` on the game's wrapper today; P3 for an
+installer-made one, where `codesign --verify` already fails). So `Info.plist` can be changed without breaking
+a seal, as the marker's write already does (`common/wrappers.sh:189-212`). Each wrapper declares
+`CFBundleDocumentTypes` with the extension `*` (read today), so Finder offers it under "Open With" for any
+file. Each also holds `Contents/Wineskin.app`, Wineskin's configuration app, reachable through Show Package
 Contents.
+
+**What else a direct open may do, from the review's reading of Wineskin's older source, not measured on
+3.0.6_2:** Wineskin's program stays alive for as long as any `wineserver` runs on the Mac (it asks by name);
+when the wineserver it watches ends, it sets `Info.plist` to mode 666 (and, in the older source, `drive_c` to
+777 with everything in it), runs `wineserver -k` for the prefix, and writes `Info.plist` whole from what it
+read at its start. Q1 reads each of these.
 
 ### 1.2 What our code does with a wrapper's own program
 
@@ -63,24 +75,47 @@ Contents.
 - **What a launcher does when it finds a Steam it did not start:** it uses it. Cities: Skylines II says
   "Steam is already running…" and goes on if the log shows a logon (`:333-336`); Surviving Mars the same,
   and it skips its licence wait (`:398-399`). So a Steam left by a direct open is taken over without a word.
-- **Three messages and three lines of a guide send the player to the wrapper.** "Open Steam inside the
-  wrapper" is the launchers' advice when the sign-in fails (`launch-cs2-dxmt11.sh:341`, `:402`;
-  `launch-relaunched.sh:405`, which names the wrapper's file name), and
-  `cities-skylines-2/INSTALL.md:168`, `:406` and `:560` say the same. On a Porting Kit wrapper a direct open
-  is how that is done. **On an installer-made wrapper the advice cannot be followed today:** a direct open
-  shows Wineskin's window and no Steam (1.1). That is a fault of the words, found while reading for this
-  plan, and it stands whatever this plan does.
+- **Four launcher messages and three lines of a guide send the player to the Steam inside the wrapper.**
+  The launchers: `launch-cs2-dxmt11.sh:341` (the sign-in failed: "open Steam inside the wrapper") and `:402`
+  (Steam left during an update: "Open Steam inside the wrapper"); `launch-relaunched.sh:405` ("open Steam in
+  the <wrapper's name> wrapper") and `:474` (the same words as `:402`). The guide:
+  `cities-skylines-2/INSTALL.md:406`, `:436` ("In the Steam inside the wrapper, right-click the game…") and
+  `:560`. On a Porting Kit wrapper a direct open is how that is done by hand. **On an installer-made wrapper
+  the advice cannot be followed today:** a direct open shows Wineskin's window and no Steam (1.1). That is a
+  fault of the words, found while reading for this plan, and it stands whatever this plan does.
+- **Four other places name the wrapper's Steam and stay as they are:** `INSTALL.md:168` (step 2 of the hand
+  route), `launch-cs2-dxmt11.sh:220` and `cities-skylines-2/scripts/setup.sh:297`, `:299`. Each names a step
+  of the guide for a wrapper before its first setup. Such a wrapper carries no marker, and the redirect is
+  written only into a marked wrapper (5.2), so on it a direct open is still Wineskin's.
+- **`common/test-launcher-parity.sh` pins the sentence of `launch-relaunched.sh:405`:** its rule 10 (header
+  `:21-24`) asks for a `die` that names the question from macOS, and its MUTANT=20 (`:133`) is a `sed` on
+  the words "Otherwise open Steam".
 - **A wrapper is cloned whole in two places**, and a clone carries everything in `Contents`:
   `make-steam-shortcut.sh:126` (`cp -Rc`, then marked `steam` at `:128`) and
   `surviving-mars-relaunched/tools/split-wrapper.sh:128` (marked at `:132`).
 - **Where each setup already acts on a wrapper:** the rename, through `wmover`
   (`cities-skylines-2/scripts/setup.sh:169-173`, for the game's wrapper and the Windows Steam's;
-  `surviving-mars-relaunched/scripts/setup.sh:119-123`, for the game's). A new wrapper is marked at
-  `make-wrapper.sh:236-239`, before it is moved into place.
+  `surviving-mars-relaunched/scripts/setup.sh:119-123`, for the game's only). A new wrapper is marked at
+  `make-wrapper.sh:236-239`, in its build folder (`:104-106`), before it is moved into place (`:241`).
+- **A wrapper is marked only when it is made or renamed.** One under an old name is unmarked
+  (`common/move-wrappers.sh:13-14`); the rename is declined by `L1_KEEP_WRAPPER_NAMES=1` (`:97-98`) and
+  skipped while Steam or the wrapper's Wine runs (`:159-161`). And a wrapper the player names in
+  `CS2_WRAPPER` or `SM_WRAPPER` is taken as it is, wherever it lies and marked or not
+  (`common/wrappers.sh:104-109`), while `l1w_fails` passes over anything that is not a direct child of
+  `~/Applications` (`:69`).
+- **Each setup deploys `common/wrappers.sh` beside its launcher** (`cities-skylines-2/scripts/setup.sh:441`;
+  `surviving-mars-relaunched/scripts/setup.sh:235`), and `common/check-deploy.sh:21` compares the copy. That
+  copy is the only `wrappers.sh` a player without a checkout has.
 - **The apps a direct open could be sent to carry a marker of their own:** `L1Role` `game` with
   `L1SteamAppID` (`cities-skylines-2/scripts/make-shortcut.sh:247-248`,
   `surviving-mars-relaunched/make-app.sh:171-172`) and `L1Role` `steam` (`make-steam-shortcut.sh:262`).
-  14unch3r finds them the same way (`common/launcher-window.swift:138-148`).
+  14unch3r finds them the same way, and counts an app only when it is a folder and not a symlink with a plain
+  `Info.plist` of at most 1 MiB that parses (`common/launcher-window.swift:141-148`).
+- **No test fixture of a wrapper has a `CFBundleExecutable` or a program in `Contents/MacOS`** (`grep`: 0 in
+  both `test-setup.sh` files and `common/test-wrappers.sh`). The fixtures are at
+  `cities-skylines-2/scripts/test-setup.sh:236`, `:667`, `:762`;
+  `surviving-mars-relaunched/scripts/test-setup.sh:168`, `:282`, `:328`, `:337`; `mkw` in
+  `common/test-wrappers.sh:81-98`; `mk_template` in `common/test-make-wrapper.sh:129`.
 
 ### 1.3 The wrappers that exist
 
@@ -107,83 +142,113 @@ neither the rename nor a `.noindex` folder clears it". The records:
 - WD6's other condition, a wrapper shown where apps are browsed: not met (P2: none of the scratch apps in the
   Apps view).
 
-So the routes left to a direct open are Finder, in `~/Applications`, where the three sit beside the apps under
-names that say what they are not; `open` typed by hand; Porting Kit's library, if it lists them; and, on a
-Porting Kit wrapper, a player doing what the launcher's message tells them to (1.2).
+The routes left to a direct open:
+
+| Route | Closed by the redirect (A)? | By Wineskin's own value (B)? |
+|---|---|---|
+| A double-click in Finder, in `~/Applications`, where the three sit beside the apps | yes | the Steam start only |
+| `open <wrapper>` typed by hand | yes | the Steam start only |
+| "Open With" on any file: every wrapper declares itself for the extension `*` (1.1) | yes; `l1-open` ignores the document | no: Wineskin's program is still what runs |
+| A player doing what a launcher's message tells them to on a Porting Kit wrapper (1.2) | yes, so the words change (5.4) | yes for Steam, so the words change too |
+| Porting Kit's Play, if its library lists the wrapper. The review read Porting Kit 7.0.2's code: it names `<wrapper>/Contents/MacOS/wineskinlauncher` by its path. Not re-read here | **most likely no**: a call by path does not pass through `CFBundleExecutable` | yes for Steam |
+| Holding Option or Fn at a double-click, which in Wineskin's older source brings `Wineskin.app` (not checked in 3.0.6_2) | yes: the door closes, and 5.4 says where Wineskin's window still is | no |
 
 ### 1.5 Not known
 
-- What Wineskin's program does at a direct open, step by step. Its source was not read; 1.1 is two
-  observations.
-- Whether it reads `CFBundleExecutable`, and whether Wineskin's rewrite of `Info.plist` puts that key back.
-  P3 saw one rewrite keep every key; it did not change this one first.
-- What `Contents/Wineskin.app` and Porting Kit call in a wrapper, and by what: the file's path or the key.
-  That Wineskin's program takes commands of the form `WSS-…` is known only from `make-wrapper.sh:188`.
-- Whether Wineskin or Porting Kit can update a wrapper in place, and what that replaces.
+- What Wineskin's program does at a direct open, step by step, on 3.0.6_2. Its source was not read; 1.1 is
+  two observations and a reading of older source.
+- Whether it reads `CFBundleExecutable`, and whether its rewrite of `Info.plist` puts that key back. P3 saw
+  one rewrite keep every key; it did not change this one first.
+- **Whether a `wineskinlauncher` started by its path still works when it is no longer the bundle's named
+  program.** CoreFoundation may then take the program's info dictionary from the binary and not from the
+  bundle, and the program may not load its app delegate (the review's reading of the open `CFBundle_Main.c`;
+  not verified on Apple's build). That would break the `WSS-…` commands `Contents/Wineskin.app` and Porting
+  Kit send it. That it takes such commands at all is known here only from `make-wrapper.sh:188`.
+- **Which program a double-click runs after the key is changed.** LaunchServices keeps a record of each
+  app's program, and keys it on the modification time of the `.app` folder itself. A rename over
+  `Contents/Info.plist` does not change that time: `wrapper-0.app`'s folder is dated 2026-08-22 and its
+  `Info.plist` 2026-11-23 (read 2026-11-30). If the record wins, the redirect is written and a double-click
+  still starts Steam. Q2 measures it.
+- Whether Wineskin or Porting Kit can update a wrapper in place, and what that replaces. Without Wineskin
+  Winery there is most likely no master wrapper to update from.
 - Whether macOS asks anything new at the next start through `wine64` once the bundle's program is another
-  file. After a rename it asked about the microphone again and Steam waited (`wrapper-names.md`, "W2 fold").
-- Whether a Steam started with `-silent` whose saved sign-in has expired shows a sign-in window. If it does,
-  the launcher's own start is a way to sign in again; if not, there is none on an installer-made wrapper.
+  file. After a rename it asked about the microphone again and Steam waited (`wrapper-names.md`, "W2 fold";
+  its finding at `:1450-1454` is that the question's subject is `wine64`'s path).
+- **Whether a Steam started with `-silent` whose saved sign-in has expired shows a sign-in window.** If it
+  does, the launcher's own start is the way to sign in again. If it does not, a direct open is today the only
+  hand way on a Porting Kit wrapper, and there is none on an installer-made one. Q6 measures it.
+- Whether `plutil -replace` on `Info.plist` in place keeps mode 666 (the hand undo of section 11 uses it).
 - How many players have installed, and of which kind.
 
 ## 2. Target
 
-1. A direct open of a marked wrapper starts no Wine and no Steam, shows nothing of Wineskin's, and changes no
-   file in the wrapper.
+1. A direct open of a redirected wrapper starts no Wine and no Steam, shows nothing of Wineskin's, and
+   changes no file in the wrapper.
 2. It does the thing the player most likely meant (section 6, OD3).
-3. A game started by its app, by 14unch3r or by `boot-verify.sh` starts as before: same time to the window
-   within the spread P4 measured, and no new question from macOS.
-4. Wineskin's own tools still work on a wrapper for someone who goes looking for them, or the plan says
-   plainly which do not.
-5. One command puts a wrapper back exactly as it was.
+3. A game started by its app, by 14unch3r or by `boot-verify.sh` starts as before: no new question from
+   macOS, and the same time to the game's window within the spread P4 measured (26 to 28 s on the Studio for
+   Surviving Mars, launcher start to its step 5 plus `frame-fix`'s first sighting; for Cities: Skylines II,
+   `boot-verify.sh`'s "game up at" figure).
+4. Wineskin's own tools still work on a wrapper for someone who goes looking for them, or the guides say
+   plainly which do not and that `unredirect` is the step before using them.
+5. One command puts a wrapper back as it was, **and it stays back**: no later setup or update redirects it
+   again until the player asks.
 6. No message and no guide of ours tells a player to do something that no longer works.
+7. Setup and `--check` say of every wrapper they handle whether a double-click is redirected, and why not.
 
 Not a target: Spotlight (#28), the modes inside an installer-made wrapper (#29), a guard against two Steams
-on one account, a wrapper that is not marked.
+on one account, a wrapper that is not marked, Porting Kit's Play (1.4).
 
 ## 3. Probes, before any code
 
 Each runs only on James's word, on the Studio. **None touches the three real wrappers.** The scratch wrappers
-live in `<workspace>/wrapper-opened-directly/`, which is not `~/Applications`, so no script of ours finds one
-(`common/wrappers.sh:69`, `:84`), and each is marked with the app ID 999999, which no game has, as P3 did.
-Outputs go to the same folder. Afterwards the scratch wrappers go to the Trash.
+live in `<workspace>/wrapper-opened-directly/`, which is not `~/Applications`, so no resolver of ours finds
+one (`common/wrappers.sh:69`, `:84`), and each is marked with the app ID 999999, which no game has, as P3
+did. Outputs go to the same folder. Afterwards the scratch wrappers go to the Trash.
 
 **Scratch A, installer-made, no Steam in it:** made by `common/make-wrapper.sh --wrapper
-<workspace>/wrapper-opened-directly/l1-q-a.app` with Cities: Skylines II's engine pin
-(`cities-skylines-2/scripts/install.sh:36-38`) and `L1_DOWNLOADS` naming the two files already on this Mac
-(Surviving Mars's workspace, `probe-ml2/downloads`: sizes match the pins; the script checks the sha256).
-Nothing is downloaded. **Scratch B, for Q5 only:** an APFS clone (`cp -Rc`) of the Windows Steam's wrapper,
+<workspace>/wrapper-opened-directly/l1-q-a.app` with Surviving Mars's engine pin
+(`surviving-mars-relaunched/scripts/install.sh:40-42`) and `L1_DOWNLOADS` naming Surviving Mars's workspace,
+`probe-ml2/downloads`, which holds that pin's file and the template (sizes match the pins, read 2026-11-30;
+the script checks the sha256). So nothing is downloaded. (Cities: Skylines II's pin is on this Mac too, in
+`probe-f8/downloads`.) Beside A, a scratch app `l1-q-game.app` marked `game` 999999 whose program writes a
+line to a file. **Scratch B, for Q5 and Q6 only:** an APFS clone (`cp -Rc`) of the Windows Steam's wrapper,
 made with no Steam of it running, re-marked 999999 at once.
+
+Preconditions of every probe: no Wine runs in any wrapper on the Mac (no `wineserver` of this user), since
+Wineskin's program waits on any; and the listing of `Contents/MacOS` and a copy of `Info.plist` are taken
+first.
 
 | # | What is done | Read | Pass | What each outcome decides |
 |---|---|---|---|---|
-| Q1 | The "before". In A, `Program Name and Path` is set to `/windows/notepad.exe`. James double-clicks A, closes Notepad if it came | the processes holding A's prefix (`lsof`, never the command line); `Info.plist` before and after, key by key | A reading, not a test | Notepad came: a direct open runs the named program, which is the Porting Kit case without Steam, and Q2's "after" has something to be compared with. Wineskin's window came instead: the named program is not what decides it, and 1.1's left column needs Q5's clone to be explained before the design is trusted |
-| Q2 | The redirect. A file `Contents/MacOS/l1-open` is added to A (for the probe: a script that appends a line to a file in the scratch folder and exits), and `CFBundleExecutable` is set to `l1-open` by a write of the form of `l1w_mark` (`wrappers.sh:195-206`). James double-clicks A | the line; the processes holding A's prefix; any window or dialog (James says); `log show` for `syspolicy` in that minute; `Info.plist` afterwards | The line is written; no process holds the prefix; no dialog; `Info.plist` byte-identical | Pass: candidate A of section 4 is possible. macOS refuses the app or shows a dialog: A is out, and B (section 4) is the candidate. The plist changed: the redirect is not stable by itself, and Q3 says how far |
-| Q3 | Wineskin against the redirect. With A as Q2 left it: (a) `Contents/MacOS/wineskinlauncher` is run from Terminal with no argument; (b) James opens `Contents/Wineskin.app` through Show Package Contents, looks at Advanced and its Tools for an update of the wrapper, and quits; (c) if an update is offered there, he runs it | for each: what came up; `CFBundleExecutable` and `l1-open` afterwards; every other key that changed | (a) behaves as Q1 did. (b) and (c): the key and the file are still there | (a) differs from Q1: Wineskin's program reads the key, and a redirect by the key breaks its tools; then only B is left. (b) or (c) puts the key back: the redirect is kept by setup writing it again at every run (5.3), and the plan says so in the guides; James decides whether that is good enough (OD4). An update replaces `Contents/MacOS` whole: the same, and 5.3's test of "is the file there" is what catches it |
-| Q4 | Porting Kit, looked at and nothing pressed: James opens Porting Kit and reads its library | whether any of the three real wrappers is listed, and under what name | A reading | None listed: Porting Kit is no route to a direct open on these Macs, and section 5 owes it nothing. Listed: its Play button is a direct open by another door; after the build it would open the game's app, which is the target; the live step OL1 presses it once then, not before |
-| Q5 | A start through `wine64` with the bundle's program replaced, where a Steam can sign in. James confirms Steam is closed everywhere else on the account. In B, Steam is started by the two lines the Steam app uses (`make-steam-shortcut.sh:180-184`, `:214`), once before the redirect and, after a clean `-shutdown`, once after it | seconds to "logon OK" in the prefix's `connection_log.txt`, both times; whether macOS put a question, and which; whether Steam's window drew | The second start signs in, within 10 s of the first, with no question the first did not have | Pass: target 3 can be met, and the first live step may run on a real wrapper. A new question at the second start: the redirect costs every install one more question from macOS, as the rename did; James decides whether the gain is worth it (OD1), and if it is, the release's notes say so before anyone meets it. The first start is on a new path and may itself be asked about the microphone: that is the rename's known cost, answered once, and not this probe's finding |
+| Q1 | The "before". `drive_c/windows/notepad.exe` is checked to exist in A (else another program that does is named). `Program Name and Path` is set to it, `use start.exe` recorded. James double-clicks A and closes Notepad if it came. **Q1b:** the value is set back to `/nothing.exe` and A is opened once more. **Q1c**, the control for Q3: from Terminal, `wineskinlauncher` with no argument, then with `WSS-wineserverkill` | the processes holding A's prefix (`lsof`, never the command line); how long `wineskinlauncher` lives after Notepad closes; `Info.plist` before and after, compared whole (`plutil -convert xml1 -o -`); the modes of `Info.plist` and `drive_c` before and after; Wineskin's lock folder in `/tmp`; whether a `wineserver -k` ran | A reading, not a test | Notepad came: a direct open runs the named program, which is the Porting Kit case without Steam. Q1b shows Wineskin's window: candidate B's premise holds. **Neither Notepad nor the window came: stop, and the plan is redrawn** before any other probe. The modes changed or a `wineserver -k` ran: the harm of a direct open in 1.1 is measured, and it goes into OD1's weighing |
+| Q2 | The redirect. `Contents/MacOS/l1-open` is added to A. For the probe it does what the real file will: it finds the one app beside it marked `game` 999999 and runs `open` on it; in a second round, with that app moved away, it shows the alert with `osascript`. `CFBundleExecutable` is set to `l1-open` by a write of the form of `l1w_mark`. **(a) the write alone:** James double-clicks A, then `open <A>` from Terminal, each twice in a row. **(b) after `touch <A>`**, and after `lsregister -f <A>` if (b) still runs the old program: the same four opens | each time: which program ran (`ps`, a native process, by its path); the scratch app's line; LaunchServices's record of A's program (`lsregister -dump`, A's entry only); the processes holding A's prefix; whether the alert comes to the front; any dialog of macOS's, App Management's "modify apps" among them (James says); `log show` for that minute, searched for `deny`, `reject` and `quarantine`; `file l1-open` and the Mac's architecture; `Info.plist` afterwards, and its mode after a `plutil -replace` in place on a copy | In (a) or (b): `l1-open` ran every time, the scratch app's line is written, no process holds the prefix, no dialog, `Info.plist` identical | (a) passes: the write alone is enough; the touch stays in 5.2 as a belt. Only (b) passes: 5.2's touch is what makes the redirect real, and `lsregister -f` joins it if that was needed. Neither: A is out, and B is the candidate. macOS shows a dialog or refuses: A is out. The mode did not survive `plutil -replace`: section 11's hand line gains a `chmod 666` |
+| Q3 | Wineskin against the redirect, with A as Q2 left it. **(a)** the two Terminal runs of Q1c again. **(b)** James opens `Contents/Wineskin.app` through Show Package Contents and presses one button that calls the launcher, Kill Wineskin Processes; then looks in Advanced and its Tools for an update of the wrapper; then quits. **(c)** if an update is offered and can run, he runs it; if it asks for a master wrapper that is not there, that is recorded and (c) is not run. **(d)** A is unredirected, opened directly so that Wineskin's window is up, the redirect is written while it is up, and then Quit is pressed | for each: what came up and what was printed, against Q1c; `CFBundleExecutable`, `L1WrapperExecutable` and `l1-open` afterwards; every other key that changed | (a) behaves as Q1c did. (b), (c): the key and the file are still there. (d): both keys and the file after Quit | (a) or (b) differs from the control: Wineskin's tools do not work on a redirected wrapper. **That leads to OD4**, not straight to B: accept it, say so in the guides, and name `unredirect` as the step before using Wineskin's tools; or take B. (b) or (c) puts the key back: setup writes it again at its next run (5.2, row 3). An update replaces `Contents/MacOS` whole: a double-click then meets a macOS error until the next setup or the hand line (section 11); OD4 weighs that too. (d) undoes the redirect: 5.2's refusal while a `wineskinlauncher` of the wrapper runs is what prevents it, and stays; (d) keeps it: the refusal stays as a guard, and the re-check may strike it |
+| Q4 | Porting Kit, looked at and nothing pressed: James opens Porting Kit and reads its library | whether any of the three real wrappers is listed, and under what name | A reading | None listed: Porting Kit is no route on these Macs. Listed: its Play is a direct open by a door the redirect most likely does not cover (1.4). The guides say so; no live step presses Play on a real wrapper |
+| Q5 | A start through `wine64` with the bundle's program replaced, where a Steam can sign in. James confirms Steam is closed everywhere else on the account. Steam is started in B through a scratch copy of the Steam app's `launch` file whose `WRAPPER` names B (so the start has the form of `make-steam-shortcut.sh:180-184`, `:214`). One start is made and discarded: B is at a new path, and that start may be asked about the microphone. Then one start before the redirect and three after it, each ended by a clean `-shutdown` | seconds to "logon OK" in the prefix's `connection_log.txt`, each time; `log show` for `tccd` lines with `AUTHREQ_PROMPTING`; whether Steam's window drew; `codesign -dv` of B before and after | Each of the three signs in within 10 s of the one before the redirect, with no `AUTHREQ_PROMPTING` line the one before did not have | Pass: target 3 can be met, and the first live step may run on a real wrapper. A new question after the redirect: it costs every install one more question from macOS, as the rename did; James decides whether the gain is worth it (OD1), and if it is, the release's notes say so first |
+| Q6 | The sign-in door. In B, the files that hold the saved sign-in are found by reading first and named in the record, then moved aside; Steam is started as a launcher starts it, `-silent -no-cef-sandbox`; nothing is typed into any window; Steam is shut down and the files are put back | whether a sign-in window came, and after how long; that a start with the files back signs in by itself again | A reading | A window came: the launcher's own start is the way to sign in again, the new words of 5.4 can say "start the game and sign in when Steam asks", and candidate A strands nobody. No window: under A or B a player with an expired sign-in on a Porting Kit wrapper has no hand way left but the Terminal line, so OD5's answer must ship in the same release, and OD1 is weighed with that |
 
-Q5 uses the Windows Steam's wrapper because it holds no game and no saves: nothing of a game's Steam Cloud
-can be touched. It does carry the saved sign-in, so the clone goes to the Trash the same day.
+Q5 and Q6 use the Windows Steam's wrapper because it holds no game and no saves: nothing of a game's Steam
+Cloud can be touched. It does carry the saved sign-in, so the clone goes to the Trash the same day.
 
-The probes do not test the fault itself on a Porting Kit wrapper with Steam (a direct open of scratch B before
-the redirect). It would start a second way into the account for no new knowledge: #26 saw it, and Q1 measures
-the mechanism without Steam. If Q1 does not show the named program starting, this is added as Q1b on James's
-word.
+The probes do not test the fault itself on a Porting Kit wrapper with Steam (a direct open of B before the
+redirect). It would start a second way into the account for no new knowledge: #26 saw it, and Q1 measures
+the mechanism without Steam.
 
 ## 4. Candidates
 
 | | What | For | Against |
 |---|---|---|---|
-| N | Nothing. The words of 1.2 are corrected and nothing else changes | No change to Porting Kit's bundle. 1.4: the route that made #26 urgent is closed on both Macs. An installer-made wrapper, the kind new players get, already starts no Steam | A Porting Kit wrapper still starts Steam outside the lock at a double-click, and the launcher then takes that Steam over silently (1.2). An installer-made one still offers Winetricks and Advanced on a double-click, and is changed by Quit |
-| A | **The issue's idea, by the key.** A small file `Contents/MacOS/l1-open` is added and `CFBundleExecutable` names it. Wineskin's program stays where it is, untouched | One mechanism for both kinds and both roles. Meets targets 1 and 2. Wineskin's file is still at its path for anything that calls it by path. Undone by one value | Changes a key Wineskin owns: Q2, Q3 and Q5 must pass. Takes away the one way a Porting Kit wrapper's Steam is opened by hand (1.2), so the words must change in the same release (OD5) |
-| A′ | The issue's idea, by the file: Wineskin's program is renamed and our file takes its name | Works even if something resets the key | `make-wrapper.sh:242` and anything of Wineskin's that calls the file by path would run our file. Harder to undo. Considered only if Q3 (a) says the key is read and A is otherwise wanted |
-| B | **Wineskin's own setting.** On a Porting Kit wrapper, `Program Name and Path` is set to `/nothing.exe`, the value an installer-made wrapper has | No file added and no key of the bundle's identity changed: a value Wineskin itself offers in Advanced. Removes the Steam start, which is the harm #27 names | Does not meet target 1: Wineskin's window still comes, and Quit still changes the file. Rests on P3's one observation that this value brings the window; Q1 can confirm it on scratch A by setting the value back |
+| N | Nothing. The words of 1.2 are corrected and nothing else changes | No change to Porting Kit's bundle. 1.4: the route that made #26 urgent is closed on both Macs. An installer-made wrapper, the kind new players get, already starts no Steam. **Keeps the only hand way to sign in again on a Porting Kit wrapper** | A Porting Kit wrapper still starts Steam outside the lock at a double-click, and the launcher then takes that Steam over silently (1.2). An installer-made one still offers Winetricks and Advanced on a double-click, and is changed by Quit |
+| A | **The issue's idea, by the key.** A small file `Contents/MacOS/l1-open` is added and `CFBundleExecutable` names it. Wineskin's program stays where it is, untouched | One mechanism for both kinds and both roles. Meets targets 1 and 2. Closes "Open With" too. Wineskin's file is still at its path. Undone by one command | Changes a key Wineskin owns: Q2, Q3 and Q5 must pass. **Removes the only hand way to sign in again on a Porting Kit wrapper, which the launchers' own messages point to:** whether that strands a player is Q6, and OD5 must be answered with it. Does not cover Porting Kit's Play. May stop Wineskin's own tools until `unredirect` (Q3, OD4) |
+| A′ | The issue's idea, by the file: Wineskin's program is renamed and our file takes its name | Works even if something resets the key or LaunchServices keeps its record; covers a call by path | `make-wrapper.sh:242` and everything of Wineskin's and Porting Kit's that calls the file by path would run our file. Harder to undo. Considered only if Q2 fails in both halves and A is otherwise wanted |
+| B | **Wineskin's own setting.** On a Porting Kit wrapper, `Program Name and Path` is set to `/nothing.exe`, the value an installer-made wrapper has | No file added and no key of the bundle's identity changed: a value Wineskin itself offers in Advanced. Removes the Steam start, by Porting Kit's Play too. A middle course if A's cost is too high | Does not meet target 1: Wineskin's window still comes, and Quit still changes the file. Does not close "Open With". Removes the hand way to sign in as A does, unless the player sets the value back in Advanced. Rests on P3's one observation; Q1b confirms it |
 | C | Not an app: the wrapper loses `.app`, or leaves `~/Applications` | Nothing to double-click | A second rename of every wrapper a week after the first, with the microphone question again ("W2 fold"); the resolver's tests (`wrappers.sh:68-69`) and 14unch3r's search for the wrapper beside the app (`launcher-window.swift:258-271`) change; WD3 was decided. Rejected |
 | E | `wineskinlauncher` made not executable | One `chmod` | A direct open then shows a macOS error, which reads as a broken install; `make-wrapper.sh:242` fails. Rejected |
 
-**Recommended, if Q2, Q3 (a) and Q5 pass: A.** If Q2 or Q3 (a) fails: B for Porting Kit wrappers, and N's
-words. If James weighs 1.4 and prefers it: N. That choice is OD1.
+**Recommended, if Q2, Q3 and Q5 pass and Q6 or OD5 leaves a way to sign in: A.** If Q2 fails: B for Porting
+Kit wrappers, and N's words. If James weighs 1.4 and prefers it: N, or B as the middle course. That choice is
+OD1.
 
 ## 5. Design of candidate A (holds only after section 3)
 
@@ -192,186 +257,394 @@ words. If James weighs 1.4 and prefers it: N. That choice is OD1.
 One file, `common/wrapper-open.sh` in the repo, copied into a wrapper as `Contents/MacOS/l1-open`, mode 755,
 the same bytes in every wrapper. It bakes in nothing: at each run it reads `L1Role` and `L1SteamAppID` from
 the `Info.plist` of the bundle it is in, so a clone needs nothing done to it, and a clone marked for another
-role (`make-steam-shortcut.sh:128`) redirects by its new role. It uses `/usr/bin/plutil`, `/usr/bin/open` and
-`/usr/bin/osascript` by full path, and never Wine.
+role (`make-steam-shortcut.sh:128`) redirects by its new role.
+
+- **It calls `plutil`, `open` and `osascript` by their bare names**, as the Steam app's program does
+  (`make-steam-shortcut.sh:177`), so that the tests can put recording stubs first in `PATH`
+  (`test-make-steam-shortcut.sh:60-64`). Started by Finder it gets the system's own `PATH`.
+- **It finds its bundle from its own path** (`$0`, made absolute), never from the working folder: Finder
+  starts it at `/`.
+- **It ignores every argument.** A document handed over by "Open With" is not read, opened or passed on.
+- It never runs Wine, Wineskin's program or Steam.
 
 What it does:
 
 1. Role `game-wrapper` with an app ID: among the `*.app` in the folder the wrapper is in, the ones whose
    `Info.plist` says `L1Role` `game` with that `L1SteamAppID`. Role `steam-wrapper`: the ones that say
-   `L1Role` `steam`.
+   `L1Role` `steam`. **An app counts only if** it is a folder and not a symlink, owned by the player, and its
+   `Contents/Info.plist` is a plain file that parses: the tests `launcher-window.swift:141-146` makes, and
+   the owner besides. Names with spaces are handled as one argument throughout.
 2. Exactly one: `open` it, and exit 0. It starts as if the player had clicked it, so the launcher's lock and
-   every check apply.
+   every check apply. With the game already running, that is the launcher's own "already running" path.
 3. None, two, or no marker: one alert, in plain words, and exit 0: "This is the folder Wine and the game live
    in. Start the game from 14unch3r, or run the installer again." The alert takes its text as an argument,
    never as AppleScript source, as the Steam app's does (`make-steam-shortcut.sh:177`).
 
-It can never loop: no game's app and no launcher opens a wrapper as an app (1.2).
+It can never loop: no game's app and no launcher opens a wrapper as an app (1.2, OT16).
 
 ### 5.2 The write
 
-A function `l1w_redirect <app> <the file>` in `common/wrappers.sh`, and `l1w_unredirect <app>`:
+Two functions in `common/wrappers.sh`, `l1w_redirect <app> <the file> [asked]` and `l1w_unredirect <app>`.
 
-- `l1w_redirect` passes over an app that carries no wrapper's marker or fails `l1w_fails`; copies the file to
-  a temporary name in `Contents/MacOS` and renames it to `l1-open`; then, in one write of the form of
-  `l1w_mark` (a copy of `Info.plist` beside it, the original's mode kept, linted, renamed over), sets
-  `CFBundleExecutable` to `l1-open` and records the old value in a new key, `L1WrapperExecutable`. It refuses
-  when the old value's file is not in `Contents/MacOS`.
-- Run again it changes nothing when the key already says `l1-open` and the file's bytes are the repo's; it
-  replaces the file when the bytes differ (an update of ours); it writes the key again when something put it
-  back and `L1WrapperExecutable` is there.
-- `l1w_unredirect` sets `CFBundleExecutable` to the recorded value, removes `L1WrapperExecutable` and removes
-  `l1-open`. After it, `Info.plist` holds the same keys and values as before the redirect.
-- No test for a running game or Steam: nothing running reads this key (1.2), and both writes are renames.
-  The check is asked to challenge this.
-- `bash common/wrappers.sh redirect|unredirect game <app ID> | steam` are the commands by hand.
-  `L1_KEEP_WRAPPER_OPEN=1` declines for a run, as `L1_KEEP_WRAPPER_NAMES=1` does for the rename.
+**What `l1w_redirect` judges, and what it does not.** It judges the bundle: it carries a wrapper's marker
+(`L1Role` `game-wrapper` with an app ID, or `steam-wrapper`); it is a folder and not a symlink; it is the
+caller's own; and the program its `CFBundleExecutable` names is a plain executable file, not a symlink,
+directly in `Contents/MacOS`. **It never judges where the bundle is, and does not call `l1w_fails`:** that
+test wants a direct child of `~/Applications` (`wrappers.sh:69`), and `make-wrapper.sh` redirects a bundle
+still in its build folder. Where a wrapper may be is each caller's business (5.3).
 
-### 5.3 Who calls it
+**A value is "valid as a program"** when it is not empty, holds no `/`, is not `l1-open`, and names a plain
+executable file, not a symlink, in `Contents/MacOS`. A recorded value that is not valid is never written back
+into `CFBundleExecutable`.
 
-- `common/make-wrapper.sh`, in its step 9, after the marker (`:238`) and before the move into place (`:241`),
-  only when `--mark` was given. Its test at `:242` stays true: Wineskin's program is still there.
-- Each `scripts/setup.sh`, after its rename step, for the wrappers it already handles (1.2): so every
-  installed Mac gets it at the next update, and gets it again if Wineskin put the key back. `--check` says
-  `wrapper: a double-click would be sent to the game's app: <path>` and writes nothing.
-- The two clone makers call nothing: the clone carries the file and the key.
+**It refuses, with one line and no change,** when:
+
+- the wrapper carries `L1WrapperOpen` `keep` and the call was not `asked` (below);
+- a `wineskinlauncher` whose path is inside that wrapper is running (`ps`, by the program's path: it is a
+  native process, not a Wine one). Left by an earlier direct open, it lives while any `wineserver` runs and
+  writes `Info.plist` whole from memory at its end (1.1), which would undo a redirect written meanwhile. The
+  line says to quit Wineskin's window or the Windows programs still open, and that the next setup does it.
+
+Otherwise, by the state it finds. E is `CFBundleExecutable`, R is `L1WrapperExecutable`, "the file" is
+`Contents/MacOS/l1-open`:
+
+| # | E | R | The file | `l1w_redirect` does | `--check` says |
+|---|---|---|---|---|---|
+| 1 | absent | any | any | nothing; one line: the wrapper names no program | `wrapper: left as it is, it names no program: <path>` |
+| 2 | another name, valid | absent | absent | the first redirect: places the file, then writes E `l1-open` and R the old E | `wrapper: a double-click would be sent to the game's app: <path>` (for the Windows Steam's: "to the Steam app") |
+| 3 | another name, valid | any | ours or stale | the key was put back (by Wineskin, or by hand without the keep key): replaces a stale file, then writes E `l1-open` and R the present E, whatever R said | the same line as row 2 |
+| 4 | another name, not valid | any | any | nothing; one line: the program it names is not in the wrapper | `wrapper: left as it is, its program is missing: <path>` |
+| 5 | `l1-open` | valid | ours | nothing: no byte and no modification time changes | `wrapper: a double-click is sent to the game's app: <path>` |
+| 6 | `l1-open` | valid | stale | replaces the file; the plist is not written | the same line as row 5 |
+| 7 | `l1-open` | valid | absent | puts the file back; the plist is not written | `wrapper: would put back the file a double-click runs: <path>` |
+| 8 | `l1-open` | absent or not valid | any | if `wineskinlauncher` is valid as a program: writes R `wineskinlauncher`, and places or replaces the file as rows 6 and 7. If not: nothing, one line | the line of row 5 or 7, or `wrapper: left as it is, its program is missing: <path>` |
+
+Row 3 never records `l1-open` as the old value, since E is another name there; row 8 is the only one that
+writes R without E having held it.
+
+**The order, and what a failure leaves.** `l1w_redirect` writes the file first and the plist second: the
+file is copied to a name made by `mktemp` in `Contents/MacOS`, made 755, and renamed to `l1-open`; then the
+plist is written in the form of `l1w_mark` (a copy made by `mktemp` in `Contents`, the original's mode kept,
+linted, renamed over). If the plist write fails after the file was newly placed, the file is removed again.
+No temporary file is left on any path. `l1w_unredirect` does the reverse: the plist first, then the file is
+removed. So at no moment does E name a file that is not there.
+
+**Both end with `touch <wrapper>`** (the `.app` folder itself), so that LaunchServices reads the bundle
+again (1.5); and with `lsregister -f <wrapper>` as well if Q2 (b) needed it.
+
+**`l1w_unredirect`:**
+
+| E | R | Does |
+|---|---|---|
+| `l1-open` | valid | E becomes R; R is removed; `L1WrapperOpen` `keep` is written; then the file is removed |
+| `l1-open` | absent or not valid | E becomes `wineskinlauncher` if that is valid as a program, with the rest as above; if not, nothing and one line |
+| another name | any | `L1WrapperOpen` `keep` is written; R and the file are removed if there |
+
+After it `Info.plist` differs from the copy taken before the first redirect in one thing only: it holds
+`L1WrapperOpen` `keep`.
+
+**The decline that lasts.** `L1WrapperOpen` `keep` in a wrapper's `Info.plist` means: this wrapper's
+double-click is the player's business. Every setup honours it and says so; an update started from 14unch3r
+honours it too, because it is in the wrapper and not in a variable (the update's path has no place for a
+variable: `common/updates.sh`, `common/update-games.sh` and `common/launcher-window.swift` read none of the
+`KEEP` variables). It is written by `l1w_unredirect`, by the hand undo of section 11, and by a setup run
+with `L1_KEEP_WRAPPER_OPEN=1` into each marked wrapper that run handles and that is not redirected. It is
+removed only by a redirect that was `asked`: the hand command below.
+
+**The commands by hand:** `bash wrappers.sh redirect|unredirect game <app ID> | steam`, added to the
+dispatch at `wrappers.sh:213-222`. `redirect` calls `l1w_redirect` with `asked` and takes the file from
+beside `wrappers.sh` itself. Exit 0 done or nothing to do, 1 refused or failed with one line, 2 a wrong
+word; a resolver's exit 2 (two wrappers marked alike) is passed on. A player without a checkout runs the
+copy beside the launcher (5.3).
+
+### 5.3 Who calls it, and what is not redirected
+
+- **`common/make-wrapper.sh`**, in its step 9, after the marker (`:238`) and before the move into place
+  (`:241`), only when `--mark` was given, on the bundle in the build folder. `--mark` refuses at the start
+  when `wrapper-open.sh` is not beside the script, as `:61` does for `wrappers.sh`. Its test at `:242`
+  stays true: Wineskin's program is still there.
+- **Each `scripts/setup.sh`**, after its rename step, for the wrappers the resolver finds **by their marker
+  in `~/Applications`**: the game's wrapper in both setups, and the Windows Steam's in Cities: Skylines II's
+  only, which is the only setup that handles it (`setup.sh:169-173`). A refusal or a failed write is a line
+  in setup's summary and never a failure of setup: its exit code is what it would have been.
+- **Not redirected, and setup and `--check` each say so in one line:**
+  - a wrapper under an old name that was not renamed in this run (declined, or skipped while its Wine runs:
+    1.2). It is unmarked. The next run that renames it redirects it. OD10 asks whether setup should mark
+    such a wrapper without renaming it; the recommendation is no;
+  - a wrapper named in `CS2_WRAPPER` or `SM_WRAPPER` (OD9; the recommendation is to pass it over);
+  - a wrapper that carries `L1WrapperOpen` `keep`;
+  - a wrapper `l1w_redirect` refuses (5.2).
+- **The two clone makers call nothing:** the clone carries the file, both keys and, if it is there, the keep
+  key.
+- **Deployed:** each setup copies `common/wrapper-open.sh` beside its launcher, next to the deployed
+  `wrappers.sh` (`cities-skylines-2/scripts/setup.sh:441`, `surviving-mars-relaunched/scripts/setup.sh:235`),
+  and `common/check-deploy.sh` gains its line beside `:21`. Both setups name it among their own files, so a
+  checkout without it stops in the own-files words before anything is changed.
+- **The rename keeps all of it:** `l1w_mark` rewrites only its own keys (`wrappers.sh:197-203`), and
+  `move-wrappers.sh` renames the folder; OT20 holds that.
 
 ### 5.4 The words
 
-In the same commits: the three messages and three guide lines of 1.2 no longer say "open Steam inside the
-wrapper"; they say what OD5 decides. Both `INSTALL.md` files gain a short section beside "The wrapper's name":
-what a double-click on the wrapper now does, how to decline, how to undo, and that Wineskin's own window is
-still at `Contents/Wineskin.app` for anyone who wants it. `cities-skylines-2/INSTALL.md` steps 2 and 3 are
-followed before setup has ever run, on a wrapper not yet marked, so they are untouched by the redirect; the
-section says so. The changelog's entry opens with the sentence a player needs: a double-click on a wrapper
-now opens the game.
+In the same commits:
+
+- **The four launcher messages** (`launch-cs2-dxmt11.sh:341`, `:402`; `launch-relaunched.sh:405`, `:474`)
+  and **the three guide lines** (`cities-skylines-2/INSTALL.md:406`, `:436`, `:560`) no longer send the
+  player to "the Steam inside the wrapper" as something to open; they say what OD5 and Q6 decide. The new
+  words must be true whether or not the wrapper is redirected, since some are not (5.3).
+- **`common/test-launcher-parity.sh`** is rewritten in the same commit where it pins the old sentence: its
+  MUTANT=20 (`:133`) is re-aimed at the new words, rule 10's requirement that the `die` names the question
+  from macOS stays, and MUTANT=20 and 22 are seen red again.
+- **The four places that stay** (1.2) stay, and `INSTALL.md` step 3 gains one sentence: on a wrapper that
+  setup has already handled, use the line of the new section.
+- **A new section in each guide:** in `surviving-mars-relaunched/INSTALL.md` after "The wrapper's name"
+  (`:158`), in `cities-skylines-2/INSTALL.md` after "The Wine wrappers' names" (`:505`). It says what a
+  double-click on the wrapper now does; which wrappers are not redirected; the command that undoes it and
+  that the undo lasts; the command that asks for it again; that `unredirect` comes before using Wineskin's
+  own tools, whose window is at `Contents/Wineskin.app` (holding Option at a double-click no longer brings
+  it); that Porting Kit's Play, where Porting Kit lists the wrapper, still runs Wineskin's program; and the
+  way to open the wrapper's own Steam by hand (OD5).
+- **The changelog's entry** opens with the sentence a player needs: a double-click on a wrapper now opens
+  the game.
+- **The root `CLAUDE.md`:** the layout table's `common/` row names `wrapper-open.sh` and its test.
 
 ### 5.5 Security
 
-The file runs as the player when the player double-clicks the wrapper. Inside an installer-made wrapper
-`Contents` is writable by every account on the Mac (#29), so another account could replace it; the same is
-true today of `wineskinlauncher` and of `wine64` itself. The redirect adds no new kind of exposure and fixes
-none; #29 stays its own issue. The file takes no input but its own bundle's `Info.plist`, read by `plutil`,
-and passes a path to `open` as one argument.
+The file runs as the player when the player opens the wrapper.
+
+- **What another account on the Mac can change.** `Info.plist` is mode 666 in every wrapper, Porting Kit's
+  too (1.1): so in any wrapper another account can change the marker, `L1WrapperExecutable` and
+  `CFBundleExecutable` itself. `Contents/MacOS` is writable by others only in an installer-made wrapper
+  (#29). The same is true today of what Wineskin's program and `wine64` read and are.
+- **Hence the checks on what is read.** A recorded value is used only when valid as a program (5.2): no
+  path, no symlink, nothing outside `Contents/MacOS`. The app ID is used only as a number. The sibling app
+  counts only as 5.1 says, and only its path reaches `open`, as one argument. The alert's words are
+  constants.
+- **What stays open:** in an installer-made wrapper another account can replace `l1-open` itself, as it can
+  replace `wineskinlauncher` today. The redirect adds no new kind of exposure and fixes none. #29 stays its
+  own issue.
 
 ## 6. Decisions for James
 
 | # | Question | Recommendation |
 |---|---|---|
-| OD1 | Build it at all, given 1.4? | Yes, candidate A, after the probes, with no hurry: the harm is real on every Porting Kit wrapper, which is both of his Macs and every hand install, and the change is one small file and one value. N is a fair answer too, and costs only the words |
-| OD2 | The probes of section 3, each on his word: Q1 to Q3 on scratch A (made from files already on the Mac), Q4 a look at Porting Kit, Q5 a clone of the Windows Steam's wrapper and two starts of Steam in it with Steam closed elsewhere | Yes to all five, in that order. Q5 last, and only if Q2 and Q3 (a) passed |
+| OD1 | Build it at all, given 1.4? And which: A, B as a middle course, or N? | A, after the probes, with no hurry, **and only if Q6 or OD5 leaves a player a way to sign in again**: the harm is real on every Porting Kit wrapper, which is both of his Macs and every hand install. B if Q2 fails, or if he wants the Steam start gone with one value and nothing added. N is a fair answer too, and costs only the words |
+| OD2 | The probes of section 3, each on his word: Q1 to Q3 on scratch A (made from files already on the Mac), Q4 a look at Porting Kit, Q5 and Q6 in a clone of the Windows Steam's wrapper with Steam closed elsewhere | Yes to all six, in that order. Q5 and Q6 last, and only if Q2 passed in one of its halves |
 | OD3 | What a double-click on a game's wrapper does: (a) opens the game's app at once; (b) an alert that says what the wrapper is, with "Start the game" and "Cancel" | (a). It is what #27 proposes and what the person most likely meant. (b) is safer against a surprise start and one more window |
-| OD4 | If Q3 shows Wineskin's own tools put the key back: accept that setup writes it again at the next run, or go to A′ or B | Accept. Someone who opens Wineskin's tools inside a wrapper has left the path this plan guards |
-| OD5 | The way to sign in again inside a game's wrapper, once a double-click no longer opens its Steam. (a) Words only: the messages point to a section of the guide with one Terminal line that starts that wrapper's Steam. (b) A second door built here: `l1-open` given a word (`open <wrapper> --args steam`) that starts the wrapper's Steam as the Steam app does. (c) An issue of its own for a proper door, in the launcher or 14unch3r | (a) now and (c) opened on his word. The advice is already wrong on installer-made wrappers (1.2), so the door is owed whatever happens here, and it deserves its own plan |
+| OD4 | If Q3 shows that Wineskin's own tools do not work on a redirected wrapper, or that they or an update put the key back or replace `Contents/MacOS`: accept it, or take B | Accept, with the guides naming `unredirect` as the step before Wineskin's tools. Known cost: after something replaces `Contents/MacOS`, a double-click shows a macOS error until the next setup or the hand line, which is the fault candidate E was rejected for, here only after a deliberate act inside the wrapper |
+| OD5 | The way to sign in again inside a game's wrapper, once a double-click no longer opens its Steam. (a) Words only: the messages point to the guide's section, which gives one Terminal line that starts that wrapper's Steam. (b) A second door built here: `l1-open` given a word that starts the wrapper's Steam as the Steam app does. (c) An issue of its own for a proper door, in the launcher or 14unch3r | Depends on Q6. A window came: the words say "start the game and sign in when Steam asks", with (a)'s line as the fallback. No window: (a) in this release at the least, and (c) opened on his word. The advice is already wrong on installer-made wrappers (1.2), so the door is owed whatever happens here |
 | OD6 | The Windows Steam's wrapper: redirect it to `S734M.app` as well? | Yes. It is the wrapper whose direct open does almost what the Steam app does, without its checks |
 | OD7 | The release: the second number rises, since someone with an install will notice | Yes, or it rides in the next release whose second number rises anyway |
 | OD8 | The scratch folder `<workspace>/wrapper-opened-directly/` holds wrappers for the probes. The workspace is a recorded place; a scratch wrapper in it is new for this game | Yes, and a line in the root `CLAUDE.md` before the first is made, as the third game's probe wrappers have |
+| OD9 | A wrapper the player names in `CS2_WRAPPER` or `SM_WRAPPER`, which may lie anywhere: does setup redirect it, or pass it over with a line? | Pass it over. The variable is the player saying this wrapper is theirs to manage, and probes use it for scratch wrappers. `redirect` by hand is there for one who wants it |
+| OD10 | A wrapper under an old name whose rename was declined or skipped is unmarked, so it is not redirected. Should setup mark it without renaming it, so that it can be? | No. A decline of the rename is a wish to have the wrapper left alone, and a skip is redirected by the next run. Setup says in one line that it is not redirected and why |
+| OD11 | `L1_KEEP_WRAPPER_OPEN=1` at a setup run writes the keep key, so the decline lasts through later updates (5.2), where `L1_KEEP_WRAPPER_NAMES=1` is for one run | Yes: an update from 14unch3r cannot carry a variable, so a decline for one run would be undone the next day |
 
-## 7. Build steps (candidate A; after the check and OD1 to OD8)
+## 7. Build steps (candidate A; after the re-check and OD1 to OD11)
 
-- **O0.** The probes of section 3, their results folded into sections 1 and 4, and a fitted re-check of the
-  fold. The root `CLAUDE.md` line of OD8 comes first.
-- **O1.** `common/wrapper-open.sh` and its tests (OT1 to OT4).
-- **O2.** `l1w_redirect`, `l1w_unredirect` and the two commands in `common/wrappers.sh`; tests OT5 to OT9.
-- **O3.** `common/make-wrapper.sh` step 9; test OT10.
-- **O4.** Both `scripts/setup.sh`, with `--check`'s line and the decline; tests OT11 to OT13. The clones: OT14.
-- **O5.** The words (5.4): the three messages, the guides, the changelog under "Unreleased"; tests OT15, OT16.
-  `common/test-launcher-parity.sh` is run: the messages are outside the shared blocks, and the test says so
-  if that is wrong.
-- **O6.** Every test file run; every mutant of section 8 applied to a copy of the real source, seen red, and
-  put back. The as-built header written into this file in the same commit.
+- **O0.** The root `CLAUDE.md` line of OD8. Then the probes of section 3, their results folded into sections
+  1, 4 and 5, and a fitted re-check of the fold.
+- **O1.** The fixture helper `mkrw` (section 8) and, in the same commit, the key and the stub program in
+  every existing wrapper fixture named in 1.2, one kept without. Every test file still passes.
+- **O2.** `common/wrapper-open.sh` and its tests (OT1 to OT4).
+- **O3.** `l1w_redirect`, `l1w_unredirect` and the two commands in `common/wrappers.sh`; OT5 to OT9, OT17 to
+  OT23.
+- **O4.** `common/make-wrapper.sh` step 9 and its refusal without the file; `common/test-make-wrapper.sh:57`
+  copies the file; OT10.
+- **O5.** Both `scripts/setup.sh`: the call, the lines of `--check`, the summary, the deploy, the own-files
+  check; `common/check-deploy.sh`; OT11 to OT14, OT24, OT25. One line in `common/test-game-contract.sh`'s
+  header: a new game's setup calls the redirect for its wrapper, and the third game is written with it.
+- **O6.** The words (5.4): the four messages, the guides, the parity test's MUTANT=20, the changelog under
+  "Unreleased", the root `CLAUDE.md` row; OT15, OT16.
+- **O7.** Every test file run; every mutant of section 8 applied to a copy of the real source, seen red, and
+  put back. The as-built header written into this file in the same commit, **listing every expected output
+  of an existing test that moved** (setup's summary, `--check`'s lines, the deployed lists).
 
 ## 8. Test plan
 
-Scratch homes and stub programs only: a stub `open` and a stub `osascript` that record their arguments; no
-Wine, no Steam, no real wrapper. A new file `common/test-wrapper-open.sh` holds OT1 to OT9 and OT14; the
-others go into the files named.
+Scratch homes and stub programs only; no Wine, no Steam, no real wrapper. A new file
+`common/test-wrapper-open.sh` holds OT1 to OT9, OT14 and OT17 to OT23; the others go into the files named.
+
+**The stubs.** `open` and `osascript` are recording stubs first in `PATH`, one line per call with every
+argument; `plutil` is the real one unless a row says otherwise. Because `l1-open` calls bare names (5.1),
+the stubs are what it reaches, and no real app can be opened by a test.
+
+**The fixture, `mkrw <app> <kind> <role> [<app ID>]`:** what `mkw` makes (`common/test-wrappers.sh:81-98`),
+in a scratch `$H/Applications`, plus `CFBundleExecutable` `wineskinlauncher`, a `Contents/MacOS/wineskinlauncher`
+that is a recording stub (it appends a line to a file, so a test can assert it was never run), `Info.plist`
+at mode 666, and the two keys with a space in their names (`use start.exe`, `Program Name and Path`). The
+fixtures of 1.2 gain the key and the stub in O1; one in each file is kept without, and its expected line is
+row 1's.
+
+**Comparing plists.** Whole, by `plutil -convert xml1 -o -` on both, never `-extract` key by key: `-extract`
+cannot read a key with a dot in it, such as `use start.exe`.
 
 | # | Subject | Case and what must be seen | Mutant that turns it red |
 |---|---|---|---|
-| OT1 | the file, a game's wrapper | A fixture wrapper marked `game-wrapper` 999999 beside an app marked `game` 999999 and an app marked `game` 888888: `open` is called once, with the first app's path as one argument; exit 0; `osascript` not called | the app ID comparison removed: two candidates, the alert comes instead |
+| OT1 | the file, a game's wrapper | A wrapper marked `game-wrapper` 999999 in a folder whose name holds a space, beside "Fixture Game.app" marked `game` 999999 and an app marked `game` 888888; run from another working folder with a document's path as an argument: `open` is called once, its only argument the first app's path; exit 0; `osascript` not called; the document is in no stub's line | (a) the app ID comparison removed: the alert comes instead (b) the bundle found from the working folder: nothing is found |
 | OT2 | the file, the Windows Steam's | Marked `steam-wrapper`, beside an app marked `steam`: `open` called once with it | the `steam` branch made to look for `game` |
-| OT3 | the file, nothing to open | No matching app; two matching apps; no marker; an `Info.plist` that does not parse: each time `open` is not called, `osascript` is called once, exit 0, and the alert's text arrives as an argument (a fixture path holding `"` and `&` runs nothing) | "exactly one" replaced by "take the first": the two-app case opens one |
-| OT4 | the file never runs Wine | The file's text names no `wine`, no `wineskinlauncher` and no `steam.exe`; with a `PATH` of stubs that fail on any other program, OT1 still passes | a `wine64` line added to a copy |
-| OT5 | the write | After `l1w_redirect`: `CFBundleExecutable` is `l1-open`, `L1WrapperExecutable` is `wineskinlauncher`, `Info.plist` lints and has its old mode (666 in the fixture), every other key is unchanged (a key-by-key compare), `l1-open` is byte-identical to the repo's file and mode 755, and `wineskinlauncher` is byte-identical to what it was | (a) the mode not kept (b) the old value not recorded |
-| OT6 | the write, again | A second run changes no byte and no modification time; with a stale `l1-open` the file is replaced and the plist is not; with the key put back to `wineskinlauncher` and `L1WrapperExecutable` still there, the key is written again | the "bytes differ" test removed: the stale file stays |
-| OT7 | what is passed over | An unmarked wrapper; an app marked `game`; a symlink; a wrapper whose `CFBundleExecutable` names a file that is not there: each is left byte for byte, with one line saying why | the marker test removed: the app marked `game` is changed |
-| OT8 | undo | `l1w_redirect` then `l1w_unredirect`: `Info.plist` is equal key by key to the copy taken first, and `l1-open` is gone. `l1w_unredirect` on a wrapper never redirected changes nothing | `L1WrapperExecutable` left behind |
-| OT9 | a failed write | `Contents` made read-only: exit 1, one line on standard error, `Info.plist` and `Contents/MacOS` unchanged, no temporary file left | the cleanup of the temporary file removed |
-| OT10 | a new wrapper (`common/test-make-wrapper.sh`) | Made with `--mark game 999999`: redirected as OT5 before it appears under its name. Made without `--mark`: not redirected | the call moved after the move into place: a watcher sees the wrapper under its name with the old key |
-| OT11 | setup (`cities-skylines-2/scripts/test-setup.sh`, `surviving-mars-relaunched/scripts/test-setup.sh`) | A run redirects the game's wrapper, and Cities: Skylines II's also the Windows Steam's; the summary names each; a second run says nothing was to do | the call removed from one setup |
-| OT12 | setup `--check` | Prints the `wrapper:` line of 5.3 and changes no byte under the scratch home | `--check` calling the write |
-| OT13 | the decline | With `L1_KEEP_WRAPPER_OPEN=1` no wrapper is changed and setup says how it was declined; exit as without it | the variable not read |
+| OT3 | the file, nothing to open | No matching app; two matching apps; no marker; an `Info.plist` that does not parse; the one matching app a symlink; its `Info.plist` a symlink: each time `open` is not called, `osascript` is called once, exit 0, and the alert's text arrives as an argument (a fixture path holding `"` and `&` runs nothing) | (a) "exactly one" replaced by "take the first" (b) the symlink test on the app removed |
+| OT4 | the file never runs Wine | With recording stubs of `wine64`, `wineserver` and the fixture's `wineskinlauncher` reachable, OT1 to OT3 record no call of any. And the file's text, comments stripped, matches none of `wine64\|wineserver\|wineskinlauncher\|steam\.exe`, case-sensitive | a `wine64` line added to a copy |
+| OT5 | the first redirect (row 2) | After `l1w_redirect`: E is `l1-open`, R is `wineskinlauncher`, the plist lints, has mode 666 and differs from the copy taken before in those two keys only; `l1-open` is byte-identical to the repo's file and mode 755; `wineskinlauncher` is byte-identical to what it was and its recording file is empty; **the wrapper folder's modification time is newer than before** | (a) the mode not kept (b) R not recorded (c) the touch removed (d) the order swapped: a watcher, a stub `mv` that reads E when it renames the file into place, sees `l1-open` named before it exists |
+| OT6 | redirect again (rows 5, 6, 7) | A second run changes no byte and no modification time inside the wrapper; with a stale `l1-open` the file is replaced and the plist is not written; with `l1-open` removed while E names it, the file is put back and the plist is not written | (a) the "bytes differ" test removed (b) row 7's case treated as nothing to do |
+| OT7 | what `l1w_redirect` passes over | Each victim is a full `mkrw` wrapper that differs from a redirectable one in one thing: (a) no marker; (b) `L1Role` `game`; (c) the bundle a symlink to a full wrapper; (d) E names a file that is not there (row 4); (e) E names a symlink; (f) E holds a `/`; (g) no E at all (row 1). Each is left byte for byte, with the one line of its row | one per case: that case's test removed, and its victim is changed |
+| OT7b | where the bundle is does not matter to the function | A full marked wrapper in a scratch folder that is not `$H/Applications`, and one in a hidden build folder as `make-wrapper.sh:104-106` makes: `l1w_redirect` redirects both. And under setup, a marked wrapper outside `~/Applications` named in the game's variable is passed over with its line (OD9) | (a) `l1w_fails` called from `l1w_redirect`: both are passed over (b) setup's variable test removed: it is redirected |
+| OT8 | undo, and it lasts | `l1w_redirect` then `l1w_unredirect`: the plist equals the first copy but for `L1WrapperOpen` `keep`; `l1-open` is gone; the folder's modification time is newer. Then `l1w_redirect` without `asked`: refused with one line, no byte changed. Then with `asked`: redirected, the keep key gone | (a) R left behind (b) the keep key not written (c) `asked` not needed |
+| OT9a | a failed write, the file | `Contents/MacOS` read-only: exit 1, one line, the plist and `Contents/MacOS` unchanged | the file's failure ignored: the plist names a file that is not there |
+| OT9b | a failed write, the plist | `Contents` read-only with `Contents/MacOS` writable: exit 1, one line, the plist unchanged, **and `l1-open` removed again** | the removal after a failed plist write taken out |
+| OT9c | a failed lint | A stub `plutil` that fails `-lint` on the copy only: exit 1, the plist unchanged, no temporary file left in `Contents` or `Contents/MacOS` | the cleanup of the temporary file removed |
+| OT10 | a new wrapper (`common/test-make-wrapper.sh`) | Made with `--mark game 999999`: the wrapper under its name is redirected as OT5. A stub `mv` records E of its source at the move into place: it reads `l1-open`. Without `--mark`: not redirected. With `--mark` and no `wrapper-open.sh` beside the script: exit 2 before anything is fetched | (a) the call removed (b) the call placed after the move: the stub `mv` records `wineskinlauncher` (c) the refusal removed |
+| OT11 | setup redirects | `cities-skylines-2/scripts/test-setup.sh`: a run redirects the game's wrapper and the Windows Steam's, and the summary names each. `surviving-mars-relaunched/scripts/test-setup.sh`: the game's. A second run says nothing was to do. A wrapper the function refuses is a line in the summary and setup's exit code is unchanged | one per setup: the call removed; one more in Cities: Skylines II's: the `steam` call removed; and one: a refusal made to fail setup |
+| OT12 | setup `--check` | For a wrapper to redirect, one already redirected, one that carries the keep key, one under an old name, and the Windows Steam's: the line of 5.2's table or 5.3 for each, in the Windows Steam's own wording, and no byte changed under the scratch home | (a) `--check` calling the write (b) the Windows Steam's line using the game's words |
+| OT13 | the decline | With `L1_KEEP_WRAPPER_OPEN=1`: no wrapper is redirected, each marked one gains the keep key, setup says how it was declined and how to ask for it again, exit as without it. A later run without the variable: still not redirected | (a) the variable not read (b) the key not written: the later run redirects |
 | OT14 | a clone | A redirected game fixture is copied whole and marked `steam`, as `make-steam-shortcut.sh:126-128` does: with no further step its `l1-open` opens the app marked `steam`, not the game's. The same for a clone marked for another app ID | the role baked into the file at copy time |
-| OT15 | the words | No launcher and no `INSTALL.md` holds "inside the wrapper" in a sentence that tells the player to open Steam; the three messages name what OD5 decided | one old sentence put back into a copy of a launcher |
-| OT16 | nothing of ours opens a wrapper as an app | A census, as WT12 is: in code files, `wineskinlauncher` appears only in `common/make-wrapper.sh` and the two fixtures of 1.2, and no line passes a resolved wrapper's path to `open` | an `open "$APP"` line added to a copy of a launcher |
+| OT15 | the words, a census | Over a scratch copy of the tree, as WT12 does: the patterns `[Oo]pen Steam inside the wrapper`, `[Oo]pen Steam in the .* wrapper` and `In the Steam inside the wrapper` are found in no launcher and no `INSTALL.md` outside an allow-list kept in the test, one line per entry with its reason (`INSTALL.md:168`'s step, `launch-cs2-dxmt11.sh:220`, `setup.sh:297`, `:299`). And the positive half: each of the four messages holds the new words | one per launcher: an old sentence put back; one in a guide; one: a new sentence removed |
+| OT16 | nothing of ours opens a wrapper as an app | A census with a regular expression and an allow-list kept in the test: `wineskinlauncher` appears in code files only in `common/make-wrapper.sh`, `common/wrappers.sh`, `common/wrapper-open.sh`'s tests and the fixtures; and no line passes a resolved wrapper's path to `open` | an `open "$APP"` line added to a copy of a launcher |
+| OT17 | the key put back (row 3) | A redirected wrapper whose E is set back to `wineskinlauncher`: with R still there, with R removed, and with R and E both as before the redirect but `l1-open` present: each time the next `l1w_redirect` writes E `l1-open` and R `wineskinlauncher` | row 3 narrowed to "R is there" |
+| OT18 | never self-recorded | After two, and after three, runs of `l1w_redirect`, R is `wineskinlauncher`. A wrapper whose R was set to `l1-open` by hand: row 8 repairs it, and `l1w_unredirect` never writes `l1-open` or a value with a `/` into E | the "valid as a program" test removed from the undo |
+| OT19 | the record missing (row 8, and the undo) | E `l1-open`, R absent: redirect writes R `wineskinlauncher`; unredirect restores `wineskinlauncher`. The same with `wineskinlauncher` gone: both refuse with one line and change nothing | the fallback removed |
+| OT20 | a rename after the redirect | A redirected fixture under an old name is renamed by `common/move-wrappers.sh`, and marked again by `l1w_mark`: E, R, the file and a keep key, where there was one, are unchanged | `l1w_mark` made to rewrite the plist from a template |
+| OT21 | the hand commands | `bash wrappers.sh redirect game 999999`, `unredirect game 999999`, and both for `steam`: the effect of OT5 and OT8, exit 0; a refusal exits 1 with one line; a wrong word exits 2; two wrappers marked alike exit 2 and change neither; with no `wrapper-open.sh` beside it, `redirect` exits 1 and says so | (a) the dispatch entry removed (b) exit 2 turned into "take the first" |
+| OT22 | an older version meets a redirected wrapper | `git show v0.3.1:common/wrappers.sh` run on a redirected fixture: `find` and `list` answer as on the same fixture before the redirect | none: this row holds old code against new data, and fails only if the redirect changes something the old resolver reads. Its control is the same run on a fixture whose marker is removed, which must differ |
+| OT23 | a `wineskinlauncher` of the wrapper is running | With a stub `ps` that shows a process whose program is the fixture's `Contents/MacOS/wineskinlauncher`: `l1w_redirect` refuses with its line, no byte changed. A process of another wrapper's `wineskinlauncher`: not refused | (a) the test removed (b) the test matching any `wineskinlauncher` |
+| OT24 | not redirected, and said | Under setup: a wrapper under an old name with `L1_KEEP_WRAPPER_NAMES=1`; one whose rename was skipped: neither is redirected or marked, and setup and `--check` each print the one line of 5.3 | setup marking an old-named wrapper before the call |
+| OT25 | deployed | After each setup the copy of `wrapper-open.sh` beside the launcher is byte-identical to the repo's, `common/check-deploy.sh` names it, and `bash <deployed>/wrappers.sh unredirect …` then a setup run leaves the wrapper unredirected. Setup run from a tree without the file stops in the own-files words before any change | (a) the deploy line removed from one setup (b) setup ignoring the keep key |
 
-Not testable without a Mac's screen, and so live steps: that macOS runs `l1-open` at a double-click and asks
+Not testable without a Mac's screen, and so live steps: that macOS runs `l1-open` at a direct open and asks
 nothing; that the game still starts.
 
 ## 9. Live steps (each on James's word)
 
-Recorded before each: every wrapper's `Info.plist`, the listing of its `Contents/MacOS`, and
-`setup.sh --check`'s output, in `<workspace>/wrapper-opened-directly/`.
+Recorded before each, in `<workspace>/wrapper-opened-directly/`: every wrapper's `Info.plist` and its mode,
+the listing of its `Contents/MacOS` (two names before the change, 1.1), `setup.sh --check`'s output, and
+what Spotlight's index returns for the three wrappers.
 
-- **OL1, the Studio.** With the games and every Steam closed: `--check` for each game names three redirects
-  and nothing else; both setups run from `main`. Then, in this order: `boot-verify.sh`, detached, `VERDICT:
-  PASS`; Surviving Mars started from 14unch3r, to its menu, and quit; the Steam app opened and Steam's window
-  seen. Pass so far: each start within the spread of the last three before the change, and no question from
-  macOS that the starts before did not have. Then James double-clicks each of the three wrappers in Finder:
-  the two games' apps and the Steam app open, nothing of Wineskin's shows, and each `Info.plist` is
-  byte-identical afterwards. If Q4 found the wrappers in Porting Kit's library, its Play is pressed once on
-  one of them and the same is read.
-- **OL2, the MacBook.** The same, after an update from `main`.
-- **OL3, an installer-made wrapper.** The installer's own wrapper stage is run against a scratch path
-  (`SM_WRAPPER` naming a wrapper in the scratch folder, as P5 did); it is redirected as made; James
-  double-clicks it: the alert of 5.1 comes (no app carries its marker beside it) and no Wineskin window.
-- **OL4, the undo.** On the Studio's Windows Steam's wrapper: `bash common/wrappers.sh unredirect steam`, the
-  plist compared with OL1's "before", then setup again.
+- **OL1, the Studio.**
+  1. With the games and every Steam closed: `--check` names two redirects for Cities: Skylines II (the
+     game's wrapper and the Windows Steam's) and one for Surviving Mars, and nothing else. Both setups run
+     from `main`. Read: each write's line in the summary, setup's exit code, and any notice from macOS
+     about an app being modified.
+  2. The starts, each quit before the next: `boot-verify.sh`, detached, `VERDICT: PASS` and its "game up
+     at" figure; Surviving Mars from 14unch3r to its menu, launcher start to its step 5; the Steam app, to
+     Steam's window. Pass: each within the spread of target 3, taken on that day before step 1 if the
+     figures on record are older than a week; and no question from macOS.
+  3. The double-clicks, with nothing of Wine running, one wrapper at a time, each start quit before the
+     next: the two games' apps and the Steam app open. Read each time: no `wineskinlauncher` process; a
+     launcher run stamped after the click; the launcher's lock taken by that run; nothing of Wineskin's on
+     screen; afterwards `Info.plist` and the listing of `Contents/MacOS` identical to step 1's result.
+  4. `open <wrapper>` from Terminal for one wrapper: as step 3.
+  5. With Surviving Mars running: a double-click on its wrapper. Pass: the launcher's "already running"
+     words, no second Steam, the game undisturbed.
+  6. With only the Windows Steam's wrapper's Steam running (opened by the Steam app): a double-click on that
+     wrapper. Pass: what the Steam app does when Steam is up, and no second Steam.
+  7. Spotlight's index read again for the three wrappers: as before step 1.
+  Porting Kit's Play is not pressed on a real wrapper (Q4).
+- **OL1b, the write with Steam up.** With the Steam app's Steam signed in: `unredirect steam`, then
+  `redirect steam`. Pass: both exit 0 and Steam stays signed in.
+- **OL2, the MacBook.** OL1's steps 1 to 4, after an update from `main`.
+- **OL3, an installer-made wrapper.** `common/make-wrapper.sh --mark game 999999` against a scratch path in
+  the scratch folder: it is redirected as made. With a scratch app marked `game` 999999 beside it, James
+  double-clicks the wrapper: that app opens. With the app moved away: the alert of 5.1, and no Wineskin
+  window. Then `Contents/Wineskin.app` is opened once and quit, and both keys are read.
+- **OL4, the undo.** On the Studio's Windows Steam's wrapper, with nothing of it running: the hand command
+  `unredirect steam`; the plist compared whole and by mode with OL1's "before" (it differs in the keep key
+  only), the listing of `Contents/MacOS` equal to the "before"; one double-click, with Steam closed
+  elsewhere: Steam's own start, as before this plan; Steam shut down. Then setup again: the wrapper is still
+  not redirected, and setup says so. Then `redirect steam`: it is redirected again.
 
 ## 10. Exit criteria
 
 1. Section 3's probes are recorded in section 1, each with what it decided, and a re-check passed after them.
-2. OD1 to OD8 are answered and written here.
+2. OD1 to OD11 are answered and written here.
 3. Every test file passes on the commit, and every mutant of section 8 was applied to real source and seen
-   red, then restored.
-4. OL1 to OL4 passed and are recorded at the foot.
-5. No message or guide tells a player to open a wrapper (OT15), and OD5's answer is in the guides; if it was
-   (c), its issue is open and named here.
-6. The changelog's entry is under the release that carries it, and #27 has a comment with the result, posted
+   red, then restored; `common/test-launcher-parity.sh` MUTANT=20 and 22 among them.
+4. OL1, OL1b, OL2, OL3 and OL4 passed and are recorded at the foot.
+5. No message or guide tells a player to open the Steam inside a wrapper outside OT15's allow-list, and
+   OD5's answer is in the guides; if it was (c), its issue is open and named here.
+6. Setup and `--check` say, for every wrapper they handle, whether it is redirected and why not (target 7;
+   OT12, OT24).
+7. An undo lasts through a setup run and through an update started from 14unch3r (OT25; OL4).
+8. The changelog's entry is under the release that carries it, and #27 has a comment with the result, posted
    on James's word. #27 is closed by him, not by a commit keyword.
-7. The as-built header is in this file.
+9. The as-built header is in this file, with the list of expected outputs that moved.
 
 ## 11. Rollback
 
 - **Before OL1:** the commits are reverted. No Mac has changed but for the scratch wrappers, which are in the
   Trash.
-- **One wrapper, by hand:** `bash common/wrappers.sh unredirect game <app ID>` (or `steam`), with nothing
-  else to stop first. Without our scripts: `plutil -replace CFBundleExecutable -string wineskinlauncher
-  <wrapper>/Contents/Info.plist`; the extra file and key are harmless if left.
-- **To keep a Mac as it is through an update:** `L1_KEEP_WRAPPER_OPEN=1` in front of the line.
-- **An older version of ours on a redirected Mac:** nothing to do. No version runs the bundle's program
-  after the wrapper is made (1.2), and none reads the new key.
+- **One wrapper, by the command:** `bash wrappers.sh unredirect game <app ID>` (or `steam`), from a checkout
+  or from the copy beside the launcher. It writes the keep key, so no later setup or update redirects the
+  wrapper again. `redirect` asks for it again.
+- **One wrapper, without our scripts**, with Wineskin's window and that wrapper's Wine closed:
+  `plutil -replace CFBundleExecutable -string wineskinlauncher <wrapper>/Contents/Info.plist`, then
+  `plutil -replace L1WrapperOpen -string keep` on the same file, then `touch <wrapper>`; and `chmod 666` on
+  the file if Q2 found that `plutil` does not keep the mode. Without the second line the next setup redirects
+  it again (5.2, row 3). The extra file and `L1WrapperExecutable` are harmless if left.
+- **To keep a Mac as it is before it ever updates:** `L1_KEEP_WRAPPER_OPEN=1` in front of the pasted line; it
+  writes the keep key (OD11).
+- **An older version of ours on a redirected Mac:** nothing breaks. No version runs the bundle's program
+  after the wrapper is made (1.2), and none reads the new keys (OT22). But an older version's messages still
+  send the player to the wrapper, and a double-click there now opens the game's app: the way out is the hand
+  line above.
+- **If Wineskin or Porting Kit replaces `Contents/MacOS`** while E names `l1-open`: a double-click shows a
+  macOS error until the next setup (5.2, row 7) or the hand line. The games start as before, since no
+  launcher uses that folder.
 - **After `release` has moved:** `release` only moves forward. A fault gets a successor version whose setup
-  runs `l1w_unredirect`; until then the hand command above.
+  runs `l1w_unredirect` for every wrapper without a keep key; until then the commands above.
 
 ## 12. Not in this plan
 
 - A proper way to sign in again inside a game's wrapper (OD5 (c)).
+- Porting Kit's Play (1.4): a call of Wineskin's program by its path is not redirected.
 - A lock between the Windows Steam and a game's Steam on one account (`wrapper-names.md`, section 10).
-- Spotlight's ranking of the game's app (#28). Modes inside an installer-made wrapper (#29).
+- Spotlight's ranking of the game's app (#28). Modes inside an installer-made wrapper (#29), and with them
+  `l1w_mark`'s predictable temporary name, `.Info.plist.l1w.$$` (`wrappers.sh:195`), in a folder others may
+  write: the new writes of 5.2 use `mktemp`, and the old one is #29's.
 - The wrappers' shared bundle identifier, and Wineskin's `Info.plist` keys other than the one named.
-- Unmarked wrappers, and wrappers outside `~/Applications`.
+- Unmarked wrappers.
 - Anything inside `Contents/Wineskin.app`.
+
+## Review corrections (triple-check 2026-11-30)
+
+Pass 1: four lenses (correctness with a builder's reading, architecture with rollout and security, platform
+facts, the test plan). Two said needs-rework and two build-ready-with-fixes; the coordinator checked every
+blocker against the code. All are folded; one correction was taken in part (S9).
+
+| # | Finding | Where it went |
+|---|---|---|
+| B1 | `l1w_redirect` leaned on `l1w_fails`, which rejects anything outside `~/Applications`, while `make-wrapper.sh` calls it on a bundle in its build folder and a wrapper named by variable may lie anywhere | 1.2 (a wrapper is marked only when made or renamed); 5.2 ("What `l1w_redirect` judges"); 5.3; OT7, OT7b; OD9 |
+| B2 | The file called its tools by full path, which a stub in `PATH` never reaches: OT1 would have opened a real app | 5.1 (bare names, the precedent cited); section 8 ("The stubs"); OT1 to OT4 |
+| B3 | No wrapper fixture has `CFBundleExecutable` or a program | 1.2 (the census); section 8 (`mkrw`); 5.2 row 1; 5.3 (a refusal is a line, never a failure); O1, O7; OT7 (g), OT11 |
+| B4 | "Every installed Mac gets it" was false: an old-named wrapper is unmarked | 1.2; target 7; 5.3 ("Not redirected"); 5.4 (the words true either way); OD10; OT24; exit criterion 6 |
+| B5 | LaunchServices keeps the program under the `.app` folder's modification time, which the plist write does not change | 1.5; Q2 (a) and (b); 5.2 ("Both end with `touch`"); OT5, OT8; section 11's hand line |
+| S1 | The decline was for one run, the update has no place for a variable, and the hand undo was reversed by the next setup | target 5; 5.2 ("The decline that lasts", the commands); 5.3 (deployed); OD11; OT8, OT13, OT21, OT25; OL4; exit criterion 7; section 11 |
+| S2 | No full table of states; a bad recorded value could be written back | 5.2 (the table, "valid as a program", `l1w_unredirect`'s table); OT17, OT18, OT19 |
+| S3 | The order of the two writes and what a failure leaves | 5.2 ("The order"); OT5 (d), OT9a to OT9c; section 12 (`l1w_mark`'s temporary name) |
+| S4 | Security: `Info.plist` is 666 everywhere; the sibling app and the bundle's own path | 1.1; 5.1; 5.5; OT1 (b), OT3 |
+| S5 | The redirect removes the only hand way to sign in on a Porting Kit wrapper | 1.5; Q6; section 4 rows N, A, B; OD1, OD5; 5.4 |
+| S6 | A `wineskinlauncher` left running rewrites `Info.plist` at its end | 1.1; 5.2 (the refusal); Q3 (d); OT23. The sentence that no test for running programs was needed is struck |
+| S7 | A `wineskinlauncher` run by path may not work once it is not the bundle's program | 1.5; Q1c, Q3 (a), (b), (c); OD4; target 4; 5.4 |
+| S8 | Porting Kit's Play names Wineskin's program by path | 1.4 (the routes); Q4; 5.4; OL1; section 12 |
+| S9 | Scratch A "nothing downloaded" | Taken in part. Section 3 now uses Surviving Mars's pin with `probe-ml2/downloads`. But the first draft's claim was true of the file and wrong only of the folder: Cities: Skylines II's pin is on this Mac, in `probe-f8/downloads` (read 2026-11-30), and section 3 says so |
+| S10 | Other routes: "Open With", Option or Fn | 1.1; 1.4; section 4; 5.1; 5.4 |
+| S11 | Other harm of a direct open; `._wineskinlauncher` | 1.1; Q1; section 9's "Recorded before each" |
+| S12 | Q1, Q2 and Q5 too thin | section 3: the preconditions, Q1 with Q1b and Q1c, Q2's real behaviour and both halves, Q5's discarded start and three after |
+| S13 | Four launcher messages, not three; the parity test pins one | 1.2; 5.4; O6; OT15; exit criterion 3 |
+| S14 | Tests: victims that differ in one thing, split failures, observable mutants, new rows, whole-plist compare | section 8 throughout |
+| S15 | Live steps too thin | section 9: OL1's seven steps, OL1b, OL3, OL4 |
+| S16 | Rollback: an older version's messages; `Contents/MacOS` replaced | section 11; OD4 |
+| S17 | Small: the `CLAUDE.md` row, the game contract, the Review log's commit, the hand line's mode | 5.4, O5, the Review log, Q2 and section 11 |
 
 ## Review log
 
 Key paths: `common/wrappers.sh`, `common/make-wrapper.sh`, `common/move-wrappers.sh`, `common/install-core.sh`,
+`common/check-deploy.sh`, `common/updates.sh`, `common/test-launcher-parity.sh`,
 `cities-skylines-2/scripts/setup.sh`, `cities-skylines-2/scripts/make-steam-shortcut.sh`,
 `cities-skylines-2/scripts/make-shortcut.sh`, `cities-skylines-2/launchers/launch-cs2-dxmt11.sh`,
 `surviving-mars-relaunched/scripts/setup.sh`, `surviving-mars-relaunched/make-app.sh`,
 `surviving-mars-relaunched/launch-relaunched.sh`, `surviving-mars-relaunched/tools/split-wrapper.sh`,
-`common/launcher-window.swift`, both `INSTALL.md`. Line numbers were read at `a4d557e`.
+`common/launcher-window.swift`, both `INSTALL.md`. Line numbers were read at `a4d557e` and are unchanged at
+`fdb42b5` (the correctness lens's `git diff`).
 
 | Date | Pass | Lenses | Method | Model | Verified against | Verdict |
 |---|---|---|---|---|---|---|
+| 2026-11-30 | 1 | correctness with builder, architecture with rollout and security, platform facts, test plan | four agents; the coordinator spot-checked every blocker | Fable | `fdb42b5` | needs-rework; folded the same day, a fitted re-check is next |

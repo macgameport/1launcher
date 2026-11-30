@@ -94,7 +94,9 @@ says so.
 - **A shorter wait for Apple's Command Line Tools** during an install: asked for at the start, so that the wait
   can overlap the downloads.
 - **Workers & Resources: Soviet Republic**, as the third game.
-- **Surviving the Aftermath**, as a game after it. Nothing of it has been tried on a Mac yet.
+- **Surviving the Aftermath**, as a game after it. Its first probes have run: it starts on both of this project's
+  engines, by its logs, and nobody has seen its menu yet
+  ([what was found](docs/plans/surviving-the-aftermath.md)).
 - **An install that runs inside the 14unch3r window** in place of a Terminal window, after the launcher-first
   install has run on players' Macs.
 - **A ready-built, signed 14unch3r**, once the project is a member of the Apple Developer Program. Until then the app is

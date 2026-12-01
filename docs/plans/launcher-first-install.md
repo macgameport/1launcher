@@ -26,7 +26,7 @@
 >   in the Studio's own account, which is back on `release`. **Left: LFL7 (the iMac), the tag, LFL2c.**
 > - **LFL7 ran on 2026-12-01 and could not measure what it is for:** the family iMac has Apple's tools. The
 >   launcher built and opened there from `main`; the paste warning and the tools stage stay unmeasured, and
->   exit criterion 3 waits for James's word. One finding: a click before the window knows the state gets the
+>   James said on 2026-12-01 that the release goes without LFL7 (exit criterion 3's "or"). One finding: a click before the window knows the state gets the
 >   install question instead of the sheet for `manual` (section 7, LFL7), fixed the same day (MUTANT=114).
 > - **The live steps since the merge (2026-11-26).** They run from `main`; the branch is deleted, with its
 >   worktree. On James's word (LFD15) no new macOS account is made on the Studio: LFL1, LFL2a, LFL8, LFL3 and
@@ -1967,8 +1967,9 @@ is LFL7's to read, on two accounts that have never held the project.
       the Studio's compiler. `_update/launcher`: the line `main`, `v0.3.1`, `a2180be…`. `bash
       _update/updates.sh`: `manual v0.3.1 - main`. The `--list` check was not run.
     - **Still unmeasured:** the paste warning, the installer's ask for the tools (LFD14), Apple's box, the
-      shared wait and the seconds of the compile with no module cache. Exit criterion 3's "or" needs James's
-      word in this file before the tag. The owner's account cannot show the paste warning now either.
+      shared wait and the seconds of the compile with no module cache. **James's word for exit criterion 3's
+      "or" (2026-12-01, "Release without it"): the iMac had the tools after all, and the release goes without
+      LFL7.** The owner's account cannot show the paste warning now either.
     - **Finding, not fixed: the first click can come before the window knows the state.** A click on Cities:
       Skylines II soon after the window opened gave the install question ("Install Cities: Skylines II
       now?", three buttons). Pressed Not Now; a later click gave the sheet for `manual`, word for word. Read

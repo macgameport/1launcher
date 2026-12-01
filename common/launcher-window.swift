@@ -818,19 +818,21 @@ func sheetAnswer(_ button: NSApplication.ModalResponse) -> String {
     button == .alertSecondButtonReturn ? "open" : "nothing"
 }
 
-// What a click on a tile does (docs/plans/launcher-first-install.md, 3.7): one pure function, as sheetAnswer is
-// for the update. --act prints its name, and the window does what it says. For a game that is not set up, the
-// first line that applies, in this order and no other: no tool, the guide, as an offer always did; the state
-// manual; the state ready; an install running; a game in use; else the question. For a row that has an app:
-// today's question when a game is in use, then the question about a running install, whose Steam a start
-// would take offline; else the start. `busy` is the title of the game in use, if any: for an offer any game in
-// use, for an app the one blocker() names.
+// What a click on a tile does (docs/plans/launcher-first-install.md, 3.7): one pure function, as sheetAnswer is for
+// the update. --act prints its name, and the window does what it says. For a game that is not set up, the first
+// line that applies, in this order and no other: no tool, the guide, as an offer always did; no answer from the
+// tool yet, a wait for its first (`answered`: a click that came before it was asked the question on the family
+// iMac, LFL7); the state manual; the state ready; an install running; a game in use; else the question. For a row
+// that has an app: today's question when a game is in use, then the question about a running install, whose Steam a
+// start would take offline; else the start. `busy` is the title of the game in use, if any: for an offer any game
+// in use, for an app the one blocker() names.
 enum Click: Equatable {
-    case start, guide, tellManual, tellUpdateFirst, tellInstalling, tellQuitFirst(String), askInstall, askBusy(String), askInstallRunning
+    case start, guide, waitForState, tellManual, tellUpdateFirst, tellInstalling, tellQuitFirst(String), askInstall, askBusy(String), askInstallRunning
     var name: String {
         switch self {
         case .start: return "start"
         case .guide: return "guide"
+        case .waitForState: return "wait-state"
         case .tellManual: return "tell-manual"
         case .tellUpdateFirst: return "tell-update-first"
         case .tellInstalling: return "tell-installing"
@@ -841,9 +843,10 @@ enum Click: Equatable {
         }
     }
 }
-func clickAnswer(_ r: Row, state: UpdateState?, tool: Bool, busy: String?, installing: Bool) -> Click {
+func clickAnswer(_ r: Row, state: UpdateState?, answered: Bool, tool: Bool, busy: String?, installing: Bool) -> Click {
     if r.role == .offer {
         guard tool else { return .guide }
+        guard answered else { return .waitForState }
         if state?.word == "manual" { return .tellManual }
         if state?.word == "ready" { return .tellUpdateFirst }
         if installing { return .tellInstalling }
@@ -1756,7 +1759,7 @@ func white(_ alpha: CGFloat, over b: (CGFloat, CGFloat, CGFloat)) -> (CGFloat, C
         paintLines(grid).forEach { print($0) }
         return
     }
-    var started: Row? = nil, quit = false, blocked = false, footed = false
+    var started: Row? = nil, quit = false, blocked = false, footed = false, answered = true
     grid.onStart = { started = $0 }
     grid.onQuit = { quit = true }
     grid.onFoot = { footed = true }
@@ -1805,13 +1808,16 @@ func white(_ alpha: CGFloat, over b: (CGFloat, CGFloat, CGFloat)) -> (CGFloat, C
         } else if s == "block" || s == "unblock" {
             blocked = s == "block"
             word = selected()
+        } else if s == "unanswered" {   // as the window is before the tool's first answer has come
+            answered = false
+            word = selected()
         } else if s == "reload" {
             grid.show(rows: found, offers: offers, last: last)
             word = selected()
         } else { usage() }
         if let r = started {   // the name clickAnswer gives, as the window would act on it; a path, an address or a title after it
             let busy = r.role == .offer ? found.first(where: { $0.role == .game && $0.state == .busy }) : blocker(r, found)
-            let click = clickAnswer(r, state: grid.footState, tool: hasTool, busy: busy?.title, installing: lock.live)
+            let click = clickAnswer(r, state: grid.footState, answered: answered, tool: hasTool, busy: busy?.title, installing: lock.live)
             switch click {
             case .start, .guide: word = [click.name, r.path]
             case .tellQuitFirst(let title), .askBusy(let title): word = [click.name, title]
@@ -1985,6 +1991,8 @@ final class Launcher: NSObject, NSApplicationDelegate, NSWindowDelegate, NSMenuI
     var held: UpdateState? = nil   // the tool's last usable answer: reload() draws the foot line from it and asks nothing
     var notes: String? = nil       // kept with a state of ready, so that no child runs between a click and the sheet
     var checking = false           // the menu item's question is out: the item is disabled until its answer
+    var answered = false           // the tool has answered once, usable or not: before that an offer's click waits
+    var waiting = false            // a click is waiting for that answer: nothing else starts meanwhile
     let window = LauncherWindow(contentRect: NSRect(x: 0, y: 0, width: Look.least, height: 204),
                                 styleMask: [.titled, .closable, .fullSizeContentView], backing: .buffered, defer: false)
     let back = BackgroundView()
@@ -2021,7 +2029,7 @@ final class Launcher: NSObject, NSApplicationDelegate, NSWindowDelegate, NSMenuI
         grid.onStart = { [unowned self] _ in self.startChosen(nil) }
         grid.onQuit = { NSApp.terminate(nil) }
         grid.onFoot = { [unowned self] in self.showUpdate() }
-        grid.blocked = { [unowned self] in self.starting || self.sheetUp }
+        grid.blocked = { [unowned self] in self.starting || self.waiting || self.sheetUp }
         scroll.documentView = grid
         scroll.drawsBackground = false
         scroll.hasVerticalScroller = true
@@ -2125,15 +2133,29 @@ final class Launcher: NSObject, NSApplicationDelegate, NSWindowDelegate, NSMenuI
     }
 
     @objc func startChosen(_ sender: Any?) {
-        guard !starting, case .none = sheet else { return }
         guard let picked = chosen else { return }
+        clicked(picked.key)
+    }
+
+    // A click on the row with this key. Before the tool's first answer an offer's click asks for the state, off
+    // the main thread as at open, and comes back here with it; the answer marks the tool answered, usable or
+    // not, so it comes back once.
+    func clicked(_ key: String) {
+        guard !starting, !waiting, case .none = sheet else { return }
         reload()   // the states and the install's lock, read again at the click
-        guard let r = grid.tiles.first(where: { $0.row.key == picked.key })?.row else { NSSound.beep(); return }
+        guard let r = grid.tiles.first(where: { $0.row.key == key })?.row else { NSSound.beep(); return }
         let busy = r.role == .offer ? appRows.first(where: { $0.role == .game && $0.state == .busy }) : blocker(r, appRows)
-        let click = clickAnswer(r, state: held, tool: tool != nil, busy: busy?.title, installing: installing.live)
+        let click = clickAnswer(r, state: held, answered: answered, tool: tool != nil, busy: busy?.title, installing: installing.live)
         switch click {
         case .start: launch(r, new: r.state == .busy)
         case .guide: launch(r, new: false)
+        case .waitForState:
+            waiting = true
+            ask(Call.state) { state, notes in
+                self.waiting = false
+                self.take(state, notes)
+                self.clicked(key)
+            }
         case .askBusy: if let b = busy { ask(about: b, starting: r) }
         case .askInstallRunning: askRunning(r)
         case .askInstall: askInstall(r)
@@ -2287,9 +2309,11 @@ final class Launcher: NSObject, NSApplicationDelegate, NSWindowDelegate, NSMenuI
         }
     }
 
-    // An answer replaces what is held; no answer, or one that is not usable, is dropped. The list is shown again
-    // only when the word or the offered version differs, and not under a sheet or a start: reload() asks nothing.
+    // Any answer, or none, marks the tool answered. An answer replaces what is held; no answer, or one that is not
+    // usable, is dropped. The list is shown again only when the word or the offered version differs, and not under
+    // a sheet or a start: reload() asks nothing.
     func take(_ state: UpdateState?, _ notes: String?) {
+        answered = true
         guard let s = state else { return }
         let differs = s.word != held?.word || s.offered != held?.offered
         held = s

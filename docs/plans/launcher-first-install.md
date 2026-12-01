@@ -27,7 +27,7 @@
 > - **LFL7 ran on 2026-12-01 and could not measure what it is for:** the family iMac has Apple's tools. The
 >   launcher built and opened there from `main`; the paste warning and the tools stage stay unmeasured, and
 >   exit criterion 3 waits for James's word. One finding: a click before the window knows the state gets the
->   install question instead of the sheet for `manual` (section 7, LFL7).
+>   install question instead of the sheet for `manual` (section 7, LFL7), fixed the same day (MUTANT=114).
 > - **The live steps since the merge (2026-11-26).** They run from `main`; the branch is deleted, with its
 >   worktree. On James's word (LFD15) no new macOS account is made on the Studio: LFL1, LFL2a, LFL8, LFL3 and
 >   LFL9 run in a scratch home in his own account, typed by the session; LFL2b is struck and its measurements
@@ -1978,7 +1978,13 @@ is LFL7's to read, on two accounts that have never held the project.
       installed: `updates.sh --install` refuses in `manual` (`common/updates.sh:477`), and the window then
       says the install did not open, with the sentence for `manual`. LFL2a did not meet it: its click came
       later. On a Mac in the state `current` the question is the right first answer anyway, so only
-      `manual` and `ready` are touched. Whether to fix it is James's to decide.
+      `manual` and `ready` are touched. **Fixed the same day, on James's word ("Yes, fix it"):** before the
+      tool's first answer, usable or not, an offer's click asks for the state off the main thread and comes
+      back with it (`clickAnswer`'s new second line, `.waitForState`, after "no tool"; the window's `clicked`,
+      with nothing else starting meanwhile). `--act` gains the step `unanswered`; LFT6 checks the four cases
+      in `common/test-launcher-window.sh`, and MUTANT=114, the wait dropped, was applied and seen red with
+      the iMac's answer (`ask-install` in `current`). The window's own wiring of the wait is read, not run by
+      a test: a click right after the window opens, on a Mac in `manual`, is its live check.
     - Left in that account: `~/Applications/14unch3r.app`, `~/Library/Application Support/1launcher/_update`
       and the window's preferences file, which LFL2c needs in the Trash first. Apple's tools were there
       before this step.

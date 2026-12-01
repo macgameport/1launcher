@@ -138,6 +138,8 @@
 # The install's lock as the window reads it (the same plan, 3.8; LFT13, the window's cases):
 #   MUTANT=112 ...  the start's rule dropped (a link older than the Mac's last start read as live); must exit 1
 #   MUTANT=113 ...  a wrapper's lock read as installing; must exit 1
+# A click before the tool's first answer (LFL7's finding, 2026-12-01):
+#   MUTANT=114 ...  the wait for the first answer dropped; must exit 1
 set -u
 HERE="$(cd "$(dirname "$0")" && pwd)"
 SRC="$HERE/launcher-window.swift"
@@ -291,6 +293,7 @@ case "${MUTANT:-0}" in
   110) swap 'case ("tell-manual", "second"), ("tell-update-first", "second"), ("tell-installing", "second"), ("tell-quit-first", "second"): return "guide"' 'case ("tell-manual", "second"), ("tell-update-first", "second"), ("tell-installing", "second"), ("tell-quit-first", "second"): return "open"' ;;
   111) drop 'if installing { return .askInstallRunning }' ;;
   112) drop 'if let start = lastStart(), st.st_mtimespec.tv_sec < start { return (false, nil) }' ;;
+  114) drop 'guard answered else { return .waitForState }' ;;
   113) swap 'prefix: nil, state: g.id == installing ? .installing : wrappers.count == 1 ? .begun : .notSetUp))' 'prefix: nil, state: (g.id == installing || wrappers.contains { lockHeldByLiveProcess($0 + "/Contents/SharedSupport/prefix") }) ? .installing : wrappers.count == 1 ? .begun : .notSetUp))' ;;
   *) echo "REFUSED: no mutant ${MUTANT}"; exit 2 ;;
 esac
@@ -1166,6 +1169,9 @@ check "LFT6 --list with --update-dir and a live installing whose game file names
 # the click: one case per line of 3.7's list, in its order
 check "LFT6 the click, no tool: guide and the address, as an offer always did" "$(click start --games "$L/three.tsv" - "$L/none")" "guide https://github.com/example/cs2"
 check "LFT6 the click, the state manual: tell-manual" "$(click start --games "$L/three.tsv" --update-dir "$IMAN" - "$L/none")" "tell-manual"
+check "LFT6 the click before the tool's first answer: wait-state, in the state manual and in current; with no tool still the guide; a set-up game still starts" \
+  "$(click unanswered,start --games "$L/three.tsv" --update-dir "$IMAN" - "$L/none")|$(click unanswered,start --games "$L/three.tsv" --update-dir "$ICUR" - "$L/none")|$(click unanswered,start --games "$L/three.tsv" - "$L/none")|$(click unanswered,start --games "$L/three.tsv" --update-dir "$IMAN" - "$L/mixed")" \
+  "wait-state|wait-state|guide https://github.com/example/cs2|start $L/mixed/cs2.app"
 check "LFT6 the click, the state ready: tell-update-first" "$(click start --games "$L/three.tsv" --update-dir "$IRDY" - "$L/none")" "tell-update-first"
 check "LFT6 the click, an install running: tell-installing, on the game being installed and on another" \
   "$(click start --games "$L/three.tsv" --update-dir "$IRUN" - "$L/none")|$(click right,start --games "$L/three.tsv" --update-dir "$IRUN" - "$L/none")" "tell-installing|tell-installing"

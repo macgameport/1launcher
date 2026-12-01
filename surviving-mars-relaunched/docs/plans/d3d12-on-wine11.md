@@ -1,6 +1,7 @@
 # Surviving Mars on Wine 11: two routes for DirectX 12, and the probes that choose
 
-**Status: Triple-checked 2026-11-30 — build-ready-with-fixes (pass 1), folded; a fitted re-check is next.**
+**Status: Triple-checked 2026-11-30 — build-ready-with-fixes (pass 1b), folded.** Pass 1 was folded the
+same day, and the fitted re-check of that fold (pass 1b) found no blocker; its fixes are folded too.
 Here "build" means running the probes of section 4: this is an investigation, not a plan to build code from.
 Drafted 2026-11-30 by an agent on James's question of that day, from the repo, the two workspaces and the
 three wrappers of the Studio, read only: nothing was opened, no Wine, Steam or game was started, nothing was
@@ -18,7 +19,7 @@ wrapper, kept in the Surviving Mars workspace and never in `~/Applications`; the
 clone** (`scratch-w11.app`) and **the Wine 10 clone** (`scratch-w10.app`). **A probe engine** is an APFS clone
 of an engine folder, kept beside them. `<cs2-workspace>` and `<sm-workspace>` are the two workspaces
 (`bash common/paths.sh` prints them as `CS2_WORK` and `SM_WORK`); `<sm-state>` is the game's state folder
-(`SM_STATE`). Line numbers in the repo were read at `00b289d` and again at `71fb210`.
+(`SM_STATE`). Line numbers in the repo were read at `00b289d` and hold at `9124ad1`.
 
 ## 0. Decided already
 
@@ -119,10 +120,13 @@ So, as read:
   (`KeUserDispatchCallback`, `d3dmetal.c:210-308`), so they need their counterparts in winemac's Windows half.
 - Steam's crash of step 4 may be the same fault, since D3DMetal in Steam's processes goes through the same
   table. Not measured.
-- **Where D3DMetal reads the table.** The engine's `lib/external/libd3dshared.dylib` (95,952 bytes) is the
-  only Mach-O file of D3DMetal that holds the string `macdrv_functions`; it fetches the symbol with `dlsym`
-  in a function `GetMacDRVFunctions()`, which has one caller (the check's reading, 2026-11-30). Its
-  disassembly would show which table offsets the installed D3DMetal itself calls. Probe M0a reads it.
+- **Where D3DMetal reads the table.** Five of D3DMetal's files hold the string `macdrv_functions`, once
+  each (`grep -a -c`, 2026-11-30): the engine's `lib/external/libd3dshared.dylib` (95,952 bytes) and the four
+  unix halves in `lib/wine/x86_64-unix/`, `atidxx64.so`, `d3d11.so`, `d3d12.so` and `dxgi.so`. The
+  framework's own binary does not. In `libd3dshared.dylib` the symbol is fetched with `dlsym` in a function
+  `GetMacDRVFunctions()`, which has one call site there (the check's reading, measured again in pass 1b).
+  The disassembly of the five would show which table offsets the installed D3DMetal itself calls. Probe M0a
+  reads them.
 - The Wine 10 engine's `winemac.so` exports `_macdrv_functions`; its size there was not measured.
 
 ### 1.4 What the engines on this Mac carry (read 2026-11-30)
@@ -134,7 +138,7 @@ So, as read:
 | `winevulkan.so`, `winevulkan.dll`, `vulkan-1.dll` | yes | yes | yes |
 | `d3d12.dll` | D3DMetal's (114,688 bytes) | Wine's own, 742,528 bytes, the size of the build tree's; it holds vkd3d strings | 90,112 bytes; what it is was not established |
 | `dxgi.dll` | D3DMetal's | DXMT's | DXMT's |
-| `d3d11.dll` | D3DMetal's | DXMT's, 5,304,320 bytes; it needs DXMT's own adapter interface (`IMTLDXGIAdapter`, 25 hits in `strings`), which Wine's `dxgi.dll` does not have | DXMT's |
+| `d3d11.dll` | D3DMetal's | DXMT's, 5,304,320 bytes; it needs DXMT's own adapter interface (`IMTLDXGIAdapter`: 4 hits in `strings`, and 0 in the stock `dxgi.dll`), which Wine's `dxgi.dll` does not have | DXMT's |
 | `wined3d.dll` | yes, 2,846,720 bytes | yes, with vkd3d-shader in it | yes |
 | `share/wine/mono` | yes | yes | not checked |
 | vkd3d | none seen | 2.0, bundled (`<cs2-workspace>/build-1116-unify/wine-11.16/libs/vkd3d/config.h:3`) | not established |
@@ -171,6 +175,10 @@ Paths are under `<cs2-workspace>/build-1116-unify/wine-11.16/`.
 - **And with Wine's `dxgi.dll` in place, that engine's `d3d11.dll` no longer works:** it is DXMT's and needs
   DXMT's `dxgi.dll` (1.4). Steam's web helper uses D3D11. **So an engine changed for route 2 runs the game
   only, and Steam runs on an unchanged copy**, as C83 (3) ran Steam and the game on two engines of one build.
+  And since the game's own DLLs may load `d3d11` (V1), the changed engine gets Wine's own `d3d11.dll` and
+  `d3d10.dll` too, both built and unused in the same build tree. The engine's `d3d10core.dll` and
+  `d3d10_1.dll` have the stock ones' sizes (201,394 and 238,397 bytes). Whether the engine's `d3d10.dll` is
+  DXMT's or only another build of Wine's was not established.
 - Wine's `dxgi.dll` makes its factory through wined3d (`wined3d_create(0)`, `dlls/dxgi/factory.c:593`), and
   the swapchain goes through winevulkan and this winemac's Vulkan surface, which nothing on this Mac has
   exercised with the project's winemac patches.
@@ -197,9 +205,12 @@ Paths are under `<cs2-workspace>/build-1116-unify/wine-11.16/`.
   and `VKD3D_DISABLE_EXTENSIONS` (`device.c:581`, `:281`).
 - vkd3d treats transform feedback and depth clip enable as optional and warns (`device.c:1446-1449`).
 - **The Agility SDK.** Wine's `d3d12.dll` never loads the game's own `D3D12Core.dll`: `D3D12SDKVersion` is
-  read only by Microsoft's loader. `Mars.exe` imports `D3D12CreateDevice`, `D3D12GetDebugInterface` and the
-  two root-signature serialisers from `d3d12.dll`, and `CreateDXGIFactory1` from `dxgi.dll`; Wine 11.16 has
-  all five (the check's reading of the import table, 2026-11-30).
+  read only by Microsoft's loader. `Mars.exe` names `dxgi.dll` in its ordinary import table, for
+  `CreateDXGIFactory1`. `d3d12.dll` is not in that table: the program has a delay-import directory, and it
+  uses `D3D12CreateDevice`, `D3D12GetDebugInterface` and the two root-signature serialisers. That it
+  delay-loads `d3d12.dll` is inferred; the delay table was not parsed. `D3D12GetInterface` and
+  `D3D12EnableExperimentalFeatures` do not occur in it. Wine 11.16 has all five functions it uses (the
+  check's reading, measured again in pass 1b).
 - Not known: whether the game uses more than `ID3D12Device9`, a shader model above 6.0, or a feature vkd3d
   lacks; and whether its shaders (DXIL) compile and draw correctly through vkd3d-shader and MoltenVK.
 
@@ -217,10 +228,12 @@ Paths are under `<cs2-workspace>/build-1116-unify/wine-11.16/`.
   - take three arguments: the wrapper, the game's engine, Steam's engine;
   - build `DYLD_FALLBACK_LIBRARY_PATH` from the clone's `Contents/Frameworks`, then the chosen engine's `lib`,
     then `/usr/lib:/usr/local/lib` (`launch-relaunched.sh:91`);
-  - set `WINEESYNC=1 WINEMSYNC=1` and `D3DMETAL=1 D3DMETAL_FORCE=1` only for a Wine 10 engine, or for an
-    engine that holds D3DMetal (M1). Cities: Skylines II's launcher dropped the sync variables for the stock
-    11.16 build on 2026-08-23, and every Wine process on one prefix must agree with its wineserver
-    (`launch-relaunched.sh:92-93`);
+  - set `D3DMETAL=1 D3DMETAL_FORCE=1` for any engine that holds D3DMetal (the Wine 10 engine, and M1's), and
+    `WINEESYNC=1 WINEMSYNC=1` for a Wine 10 engine only. Cities: Skylines II's launcher dropped the sync
+    variables for the stock 11.16 build on 2026-08-23, and every Wine process on one prefix must agree with
+    its wineserver (`launch-relaunched.sh:92-93`);
+  - start Wine directly, never through `nohup`, `env` or `setsid`: macOS strips the `DYLD_*` variables on
+    the way (`launch-relaunched.sh:394`);
   - start Steam with `-silent -no-cef-sandbox`, as the launcher does (`:395`);
   - set `SteamAppId`, `SteamGameId` and `SteamOverlayGameId` to 3215050 and the launcher's DLL overrides
     (`:95-96`), write `steam_appid.txt`, and start `Mars.exe` by its path (`:520-526`);
@@ -338,8 +351,8 @@ pass says nothing about arm64. Before a player has this game after Rosetta, all 
 - an arm64 MoltenVK;
 - the kernel's cross-architecture features still being there in macOS 28 (row W8).
 
-**So a pass changes nothing for players before the arm64 plan's phase P1.** It is an input to that plan's
-decision D5 (due 2027-05-01): it says the game has a route worth carrying into P1, where today it has none.
+**So a pass changes nothing for players before the arm64 plan's phase P1.** It is an input to the arm64
+plan's D5 (due 2027-05-01): it says the game has a route worth carrying into P1, where today it has none.
 
 **What is against it.** MoltenVK offers vkd3d feature level 11_0 only, and vkd3d 2.0 stops at shader model
 6.0 (1.5). Nobody is known to have run this game this way. Speed is unknown; D3DMetal is Apple's own
@@ -349,9 +362,9 @@ translation and may be much faster.
 
 The game stays as it is: Wine 10 from Sikarugir, D3DMetal 3.0, its own wrapper and its own Steam. That costs
 nothing now and works. What it costs later:
-- **The game stops with Rosetta.** For this game "neither" is D5's option (c), an indefinite hold on
-  macOS 27 (`arm64-migration.md:253-255`), unless an arm64 D3DMetal comes. The betas of macOS 28 are expected
-  about June 2027 (`arm64-migration.md:32`).
+- **The game stops with Rosetta.** For this game "neither" is option (c) of the arm64 plan's D5, an
+  indefinite hold on macOS 27 (`arm64-migration.md:253-255`), unless an arm64 D3DMetal comes. The betas
+  of macOS 28 are expected about June 2027 (`arm64-migration.md:32`).
 - Two engines stay pinned in two installers, from two makers, and the Wine 10 one is not built here, so a
   fix to Wine's own code reaches it only as a changed file put into the wrapper.
 - The engine question for the next games stays as open as it is today.
@@ -388,7 +401,8 @@ because C83's wording and #21's public text rest on them whatever route 2 says.
    and the outputs. CLAUDE.md gets its line for that folder before it is made (D2). **The clones are never
    opened as apps** (no double-click, no `open`): they keep the real wrapper's bundle identifier (1.9).
    Everything in them is started by the probe's scripts.
-4. **The saves, before the first clone.** `split-wrapper.sh`'s gate, by hand:
+4. **The saves, before the first clone and again at the start of every probe day** (James plays between
+   probe days, so each day's gate and backup are new). `split-wrapper.sh`'s gate, by hand:
    - the game's last exit upload was `ok` and the last sign-in `current` (the launcher's two verdicts over
      `cloud_log.txt`);
    - every file under the saves folder matches its entry in `remotecache.vdf`, as `split-wrapper.sh:104-112`
@@ -403,37 +417,45 @@ because C83's wording and #21's public text rest on them whatever route 2 says.
    - Before the first load of a day James reads the game's autosave option aloud, and it is written down.
    - A save is loaded to look at it, sessions are kept short, and the game is quit from its menu.
    - Before and after every run the clone's saves folder is listed (name, size, SHA-256). **A new or changed
-     save is a finding and stops the series.** `account.dat` may change; that is noted.
+     save is a finding and stops the series.** `account.dat` and `account.dat.bak` may change (the real
+     wrapper's run of 2026-11-27 rewrote both, and its `cloud_log.txt` shows both uploaded); that is noted.
+     `steam_autocloud.vdf` in that folder is Steam's own file, not the game's: its time is noted and a change
+     to it is not a finding.
 7. **After each run** the scratch Steam's `logs/cloud_log.txt` is read from the line count taken before the
    run: any line with `[AppID 3215050]` is a finding and stops the series. **After the last probe of a day,
    the real wrapper's next start, which is James's, must sign in with no login asked and report `current`.**
-   If it does anything else: stop, do not play, and clear it by the launcher's header (`:47-54`) from rule
-   4's backup.
-8. **Steam is stopped with `steam.exe -shutdown`, then `wineserver -k` for that prefix** with the wrapper's
-   library path set. Never `kill -9` (`agent-brief.md:38-39`).
+   If it does anything else: stop, do not play, and clear it by the launcher's header (`:47-54`) from that
+   day's backup of rule 4.
+8. **Steam is stopped with `steam.exe -shutdown`, then `wineserver -k` for that prefix**, run from the
+   engine that prefix's Steam ran on (`engine-1116-dxmt` for the Wine 11 clone, its own engine for the Wine
+   10 clone), with the wrapper's library path set. Never `kill -9` (`agent-brief.md:38-39`).
 9. **A run is judged only by logs written after its start** (the time is written down first).
-10. **Nothing with an account identifier is copied into the repository.** Outputs stay in the probe folder.
-    A capture is of the game's window only, and none is committed.
+10. **Nothing with an account identifier is copied into the repository.** Outputs stay in the probe folder;
+    `load-probe.sh` writes its own to `<sm-state>/runs/`, which is outside the repository too. A capture is
+    of the game's window only, and none is committed.
 11. **A locked screen prevents captures**, and the microphone question from macOS can hold an unattended
     Steam start (1.9). So **each clone's first Steam start is made with James at the Studio**, and so is the
-    first Steam start on each new probe engine.
+    first Steam start on `engine-1116-dxmt`, the only probe engine Steam runs on.
 12. **No engine older than the one that last updated a prefix is ever started on that prefix** (1.7). The
     Wine 10 clone is started on its own Wine 10 engine only. The Wine 11 clone, once updated, is never
-    started on Wine 10 again.
+    started on Wine 10 again. **To make that hold against a script's default, the Wine 11 clone's own
+    `Contents/SharedSupport/wine` is renamed `wine.w10-unused` at the end of S0:** `load-probe.sh:44` and the
+    launcher's `:88` both fall back to `$SS/wine`, and with the folder renamed they find no engine there.
+    So every start on the Wine 11 clone names its engine (`SM_ENGINE` for `load-probe.sh`).
 
 ## 4. Probes
 
-Order: M0a and M0 (reading), S0, then route 2 (V1 to V4), then route 1's crash probes (M1, M2) only as
+Order: M0a and M0 (reading, before S0, in either order), S0, then route 2 (V1 to V4), then route 1's crash probes (M1, M2) only as
 section 2 says. Each "decides" is what the outcome is used for.
 
 **The pieces S0 and V1 make, used by every later probe:**
 
 | Name in `probe-d3d12/` | What it is | Used for |
 |---|---|---|
-| `scratch-w11.app` | a clone of the game's wrapper, manifest moved out | S0, V1, V2, V3's vkd3d leg, V4, M1, M2 |
-| `scratch-w10.app` | a second clone of the game's wrapper, manifest moved out; only its own Wine 10 engine ever starts on it | S0's second half, V3's D3DMetal leg |
+| `scratch-w11.app` | a clone of the game's wrapper, manifest moved out, its own engine folder renamed after S0 | made in S0; first started in V1; V2, V3's vkd3d leg, V4, M1, M2 |
+| `scratch-w10.app` | a second clone of the game's wrapper, manifest moved out; only its own Wine 10 engine ever starts on it | S0, V3's D3DMetal leg |
 | `engine-1116-dxmt` | a `cp -Rc` clone of the 11.16 engine, unchanged | Steam, on the Wine 11 clone |
-| `engine-1116-vkd3d` | a `cp -Rc` clone of the 11.16 engine with Wine's own `dxgi.dll` in place of DXMT's | `Mars.exe` only, in V1 to V3 |
+| `engine-1116-vkd3d` | a `cp -Rc` clone of the 11.16 engine with Wine's own `dxgi.dll`, `d3d11.dll` and `d3d10.dll` in place of the engine's | `Mars.exe` only, in V1 to V3 |
 | `engine-1116-vkd3d-mvk142` | a clone of the last, for V4 | `Mars.exe` only, in V4 |
 | `engine-1116-d3dm30` | a clone of the 11.16 engine with D3DMetal 3.0 and the side DLL | `Mars.exe` only, in M1 and M2 |
 
@@ -443,14 +465,18 @@ between them runs no second prefix update (1.7). Each engine clone is checked fo
 ### M0a. Route 1: which table entries the installed D3DMetal calls (reading; no download, no start)
 
 - **Needs:** nothing. Unattended.
-- **Steps:** `otool -tV` on the game wrapper's `wine/lib/external/libd3dshared.dylib`, read in place. Find
-  `GetMacDRVFunctions()` and its one caller; list every offset from the table's pointer that is loaded or
-  called, and every field offset of the record that is read after `get_win_data` returns.
-- **Pass:** not a gate. A list of table offsets and record offsets, each with its address in the file.
+- **Steps:** `otool -tV` on all five files of the game wrapper's engine that hold `macdrv_functions` (1.3):
+  `lib/external/libd3dshared.dylib` and `lib/wine/x86_64-unix/atidxx64.so`, `d3d11.so`, `d3d12.so`,
+  `dxgi.so`, each read in place. In each: find every load of the symbol (in `libd3dshared.dylib`,
+  `GetMacDRVFunctions()` and its one call site), and list every offset from the table's pointer that is
+  loaded or called, and every field offset of the record that is read after `get_win_data` returns.
+- **Pass:** not a gate. For each of the five files, a list of table offsets and record offsets, each with
+  its address in the file.
 - **Decides:**
-  - An offset of 0x50 or more is called: the installed D3DMetal itself reads past our table. The table
-    question of 1.3 is answered without CodeWeavers' file.
-  - Only offsets below 0x50: the table's length is not the cause; the record and the tenth entry remain.
+  - An offset of 0x50 or more is called in any of the five: the installed D3DMetal itself reads past our
+    table. The table question of 1.3 is answered without CodeWeavers' file.
+  - Only offsets below 0x50, **in all five files**: the table's length is not the cause; the record and the
+    tenth entry remain. If one file could not be read to the end, this branch does not hold.
   - Record offsets 0x00 (`hwnd`) or 0x08 (`cocoa_window`) are read: the empty record is confirmed as a
     difference D3DMetal meets.
   - The calls go through another library, so that the list cannot be made: said so, and M0 and M2 carry it.
@@ -461,7 +487,7 @@ between them runs no second prefix update (1.7). Each engine clone is checked fo
   `https://media.codeweavers.com/pub/crossover/source/` (linked from
   `https://www.codeweavers.com/crossover/source`). Unpacked in its own empty folder under `probe-d3d12/`;
   nothing in it is run. Unattended.
-- **Runs first, whatever route 2 says.** It starts nothing, and C83's correction and #21's public wording
+- **M0a and M0 run before S0, in either order, whatever route 2 says.** M0 starts nothing, and C83's correction and #21's public wording
   ("likely a winemac per-window layout mismatch") must rest on CodeWeavers' own file, not on a mirror (D6,
   D9, D12).
 - **Steps:** compare `sources/wine/dlls/winemac.drv/d3dmetal.c`, `d3dmetal_objc.m`, `macdrv.h` and the
@@ -477,53 +503,65 @@ between them runs no second prefix update (1.7). Each engine clone is checked fo
 case is that a changed `account.dat` or an autosave reaches the cloud, as a session on a second Mac would
 send it: no conflict, and rule 4's backup holds what was there before.
 
-- **Needs:** no download. James at the Studio for each clone's first Steam start and for the loads. About
-  16 GB nominal for each clone, near nothing on disk at first.
+- **Needs:** no download. James at the Studio for the Wine 10 clone's first Steam start and for the load.
+  About 16 GB nominal for each clone, near nothing on disk at first.
 - **Steps:**
-  1. Rule 1's check. Rule 4's gate and backup.
+  1. Rule 1's check. Rule 4's gate and that day's backup.
   2. `cp -Rc` the game's wrapper to `probe-d3d12/scratch-w11.app` and again to `probe-d3d12/scratch-w10.app`;
      the same-volume check for each; in each, remove the copied `.launcher.lock` and Steam's `.crash`, remove
      the marker keys `L1Role` and `L1SteamAppID` from `Info.plist`, and move `appmanifest_3215050.acf` into
      the probe folder under a name that says which clone it came from (rule 5).
   3. Compare each clone's saves folder with rule 4's listing: every name, size and SHA-256 equal.
-  4. **First half, on `scratch-w10.app`** (the Wine 11 clone is not started in S0, so that V1's prefix update
-     is its first start). Note the line counts of its `cloud_log.txt` and `connection_log.txt`. Start its
+  4. **On `scratch-w10.app`** (the Wine 11 clone is not started in S0, so that V1's prefix update is its
+     first start). Note the line counts of its `cloud_log.txt` and `connection_log.txt`. Start its
      Steam on its own Wine 10 engine with the probe's script. James answers the microphone question if it
      comes. Wait for a fresh sign-in line. Wait 60 s and read `cloud_log.txt`.
   5. James reads the autosave option aloud (rule 6). Start `Mars.exe` with the probe's script (Wine 10, the
      D3DMetal variables). At the menu James loads a save, looks, and quits from the menu.
   6. **The positive control.** At the game's exit, list the saves folder again. At least one file must
-     differ from its `remotecache.vdf` entry (`account.dat` is the expected one). **If none differs, S0 has
-     shown nothing:** it is repeated once with James changing one option in the game and changing it back,
-     which is the one exception to rule 6 and needs his word.
+     differ from its `remotecache.vdf` entry: `account.dat` and `account.dat.bak` are expected to, after an
+     ordinary start. **If none differs, S0 has shown nothing, and that is put to James.** No option is
+     changed to force a difference: the options `load-probe.sh` knows are kept in `LocalStorage.lua`, outside
+     the cloud folder, so changing one may show nothing either.
   7. Wait for Steam's answer as the launcher does: up to 30 s for an upload line, up to 5 min if one starts
      (`launch-relaunched.sh:545-550`). Read `cloud_log.txt` from the noted line. Stop Steam (rule 8).
   8. **Second reading.** Start the same clone's Steam once more, wait for the sign-in, wait 60 s, read
      `cloud_log.txt` again, stop Steam.
-  9. Compare the clone's saves with rule 4's listing: only `account.dat` may differ.
+  9. Compare the clone's saves with rule 4's listing: only `account.dat` and `account.dat.bak` may differ,
+     and `steam_autocloud.vdf`'s time is noted (rule 6).
+  10. Rename the Wine 11 clone's own engine folder, `scratch-w11.app/Contents/SharedSupport/wine`, to
+      `wine.w10-unused` (rule 12).
 - **Read:** `cloud_log.txt`, `connection_log.txt`, the game's log, the saves listings, the process list by
-  prefix.
+  prefix; whether the scratch Steam rewrote `steam_autocloud.vdf` at sign-in; and whether it fetched anything
+  for the redistributables (the clones keep `appmanifest_228980.acf`, so a scratch Steam may fetch a small
+  update for them; that is noted, not a finding).
 - **Pass:** the game reaches the menu and loads the save; the positive control held; and no line with
   `[AppID 3215050]` appears after the noted line in either reading.
 - **Decides:**
   - Pass: both scratch wrappers are taken as safe for the later probes (they are clones of one state, made
     the same way). The Wine 11 clone's own `cloud_log.txt` is still read after every run (rule 7).
   - A line for the game in either reading: stop; D4.
-  - A save other than `account.dat` changed: stop; the autosave option and rule 6 are looked at with James.
+  - A file other than `account.dat`, `account.dat.bak` and Steam's `steam_autocloud.vdf` changed: stop; the
+    autosave option and rule 6 are looked at with James.
+  - The positive control did not hold: S0 has shown nothing; put to James, and nothing later runs.
   - The game does not start without the manifest: stop; D4.
 - **Also answers:** 1.10 item 5.
 
 ### V1. Route 2: does a device exist, and does a frame appear (11.16, vkd3d 2.0, MoltenVK 1.2.10)
 
 - **Needs:** S0 passed. No download and no compile. James at the Studio: the first start of Wine 11 on the
-  clone asks the Wine Mono question, Steam's first start on a new engine may ask about the microphone, and
+  clone asks the Wine Mono question, Steam's first start on `engine-1116-dxmt` may ask about the microphone, and
   what appears is judged by looking.
 - **Steps:**
   1. Make `engine-1116-dxmt`: `cp -Rc` of the 11.16 engine from the wrapper of Cities: Skylines II, unchanged.
-  2. Make `engine-1116-vkd3d`: a second `cp -Rc` of the same engine. In it, replace
-     `lib/wine/x86_64-windows/dxgi.dll` with the stock one of 1.4, keeping DXMT's beside it under another
-     name. Check that its `d3d12.dll` is the 742,528-byte one and that both clones' `wine.inf` times are
-     equal.
+  2. Make `engine-1116-vkd3d`: a second `cp -Rc` of the same engine. In its `lib/wine/x86_64-windows/`,
+     replace three files with the stock ones of the same build tree
+     (`<cs2-workspace>/build-1116-unify/wine-1116-build/dlls/<name>/x86_64-windows/`), keeping each replaced
+     file beside it under another name: `dxgi.dll` (1.4), `d3d11.dll` (stock: 4,593,078 bytes) and
+     `d3d10.dll` (stock: 1,721,594 bytes; the engine's is 1,729,786). `Mars.exe` reaches `libxess.dll`,
+     `nvngx.dll`, `PDXSDK.dll` and `steam_api64.dll` by name, and any of them, or a child process, may load
+     `d3d11`; DXMT's would then meet Wine's `dxgi.dll` (1.5). Check that the copy's `d3d12.dll` is the
+     742,528-byte one and that both clones' `wine.inf` times are equal.
   3. One controlled `wineboot -u` of `scratch-w11.app`'s prefix on `engine-1116-dxmt`, with James answering
      Wine Mono's question as he chooses. Write down what it asked and how long it took.
   4. Start the clone's Steam **on `engine-1116-dxmt`**. Wait for a fresh sign-in.
@@ -531,7 +569,8 @@ send it: no conflict, and rule 4's backup holds what was there before.
      `WINEDEBUG=+d3d12,+dxgi,+vkd3d,+loaddll,err+d3d,err+all`, and with `VKD3D_DEBUG` not set (1.5).
   6. Three minutes, or until the menu. James says what he sees. Quit from the menu, or close the window.
 - **Read:**
-  - `+loaddll`: that `dxgi.dll`, `d3d12.dll` and `wined3d.dll` are the engine's builtin ones;
+  - `+loaddll`: that `dxgi.dll`, `d3d12.dll` and `wined3d.dll` are the engine's builtin ones, and whether
+    `d3d11.dll`, `d3d10.dll` or `winemetal.dll` is loaded by any of the game's processes;
   - `D3D12CreateDevice`'s `minimum_feature_level` (`d3d12_main.c:316-317`);
   - vkd3d's lines for the feature level, the shader model and the resource binding tier, its
     `Feature level ... is not supported` and its `is not supported` warnings (`device.c:1408`, `:1910`);
@@ -543,6 +582,9 @@ send it: no conflict, and rule 4's backup holds what was there before.
   - **Steam on `engine-1116-dxmt` does not sign in:** the prefix update is the suspect, since this engine
     runs Steam daily on its own prefix. Not a verdict on route 2. Make the scratch wrapper the other way
     (D3, with its own conditions) and repeat.
+  - **`+loaddll` shows DXMT's `d3d11.dll`, or `winemetal.dll`, loaded in one of the game's processes:**
+    written down with the process and the module that asked for it. Not a verdict on route 2: the probe
+    engine still held a DXMT piece on the game's path.
   - **The game fails before any `D3D12CreateDevice` line:** the prefix update, or Wine's `dxgi` or `wined3d`,
     is suspected. `+loaddll` and the `err` lines say which module. Not a verdict on route 2.
   - **No device and no vkd3d line, because Wine's dxgi factory (`wined3d_create(0)`), wined3d's adapter, or
@@ -575,7 +617,8 @@ send it: no conflict, and rule 4's backup holds what was there before.
 - **Steps:**
   1. **The vkd3d leg, on `scratch-w11.app`:** Steam on `engine-1116-dxmt`, the game on `engine-1116-vkd3d`,
      started with `MTL_HUD_ENABLED=1`. James loads the late colony of V2 and sets a view; camera still, five
-     minutes. `SM_WRAPPER=<probe-d3d12>/scratch-w11.app bash tools/load-probe.sh --attach vkd3d`. Quit from
+     minutes. `SM_WRAPPER=<probe-d3d12>/scratch-w11.app SM_ENGINE=<probe-d3d12>/engine-1116-vkd3d bash
+     tools/load-probe.sh --attach vkd3d`. Quit from
      the menu; stop Steam.
   2. **The D3DMetal leg, on `scratch-w10.app`:** its Steam and the game on its own Wine 10 engine (rule 12),
      the game started with `MTL_HUD_ENABLED=1`. The same save, the same view, five minutes.
@@ -605,7 +648,8 @@ send it: no conflict, and rule 4's backup holds what was there before.
      replaced by 1.4.2's.
   2. **Replace the clone's other copy too:** `scratch-w11.app/Contents/Frameworks/libMoltenVK.dylib`, kept
      beside itself under another name. That copy is the one the library path finds first (1.4).
-  3. Repeat V1's steps 4 to 6 with the game on the new engine and, if it passes, V2.
+  3. Repeat V1's steps 4 to 6 with the game on the new engine and, if it passes, V2. When V4 was reached
+     for speed, run V3's vkd3d leg again on the new engine, in one session with a fresh D3DMetal leg.
   4. Put the clone's `Contents/Frameworks` copy back afterwards, so that later probes run on 1.2.10 unless
      V4 chose otherwise.
 - **Pass:** as V1 and V2, **and it counts only if the log reads `MoltenVK version 1.4.2`.**
@@ -617,7 +661,8 @@ send it: no conflict, and rule 4's backup holds what was there before.
 - **Needs:** route 2 judged, per section 2. One compile, the only one in these probes: the archived side
   DLL (`d3dmu.c`, 41 lines, and a 4-line `.def`; Homebrew's `mingw-w64` is on the Studio). It is a small
   build and needs James's word as such (D5). No download: the D3DMetal pieces are the Wine 10 clone's own.
-  James for Steam's first start on the new engine only.
+  No Steam starts on `engine-1116-d3dm30`. James for the `wineboot -u` of step 3; the run itself in hours
+  named under D11, ended by the script after a fixed time if nothing faults.
 - **Steps:**
   1. Build the side DLL with the line of `tools/archive/wine11/d3dmu.c:13-14`, the sources read from
      `tools/archive/wine11/`, the output written into `probe-d3d12/` and **never into the repository**. Then
@@ -632,7 +677,8 @@ send it: no conflict, and rule 4's backup holds what was there before.
   4. In that prefix, set `AeDebug`'s `Debugger` value to `winedbg --auto %ld %ld` (it is `false`, per C83's
      log), so that the fault prints registers, a backtrace and the module map, with no permission asked of
      macOS.
-  5. Steam on `engine-1116-dxmt`; the game on `engine-1116-d3dm30` with `D3DMETAL=1 D3DMETAL_FORCE=1` and
+  5. Steam on `engine-1116-dxmt`; the game on `engine-1116-d3dm30` with `D3DMETAL=1 D3DMETAL_FORCE=1`, no
+     sync variables (it is an 11.16 engine), and
      `WINEDEBUG=+macdrv,+seh,+module,err+all`. The table's wrappers each print a line when called
      (the built `macdrv_main.c`, `:690`, `:726`, `:737` to `:767`).
 - **Read:** the last `get_win_data`, `macdrv_get_cocoa_window`, `macdrv_view_create_metal_view` and
@@ -666,21 +712,21 @@ send it: no conflict, and rule 4's backup holds what was there before.
 
 | Probe | James at the Studio | Why |
 |---|---|---|
-| M0a | no | reading a file |
+| M0a | no | reading five files |
 | M0 | no; his word for the download | reading |
-| S0 | yes | each clone's first Steam start (the microphone question); the autosave option; a save is looked at |
-| V1 | yes | Wine Mono's question; Steam's first start on a new engine; the picture |
+| S0 | yes | the Wine 10 clone's first Steam start (the microphone question); the autosave option; a save is looked at |
+| V1 | yes | Wine Mono's question; Steam's first start on `engine-1116-dxmt`; the picture |
 | V2 | yes | judged by looking |
 | V3 | yes, for each first start and each load | he loads the colony and sets the view for both legs; the five minutes between need nobody |
 | V4 | yes | as V1 and V2 |
-| M1 | for Steam's first start on the new engine; the rest in hours named under D11 | logs |
+| M1 | for the `wineboot -u` of step 3; the run itself in hours named under D11 | Wine may ask a question at the update; the rest is logs, and the script ends the run after a fixed time if nothing faults |
 | M2 | yes | an administrator's password at the screen, and a crash to watch |
 
 ## 5. Decisions for James
 
 | # | Question | Recommendation |
 |---|---|---|
-| D1 | Which route is probed first | Route 2, after the two reading probes M0a and M0: it needs no compile, and its answer decides whether route 1's crash probes are worth running |
+| D1 | Which route is probed first | Route 2, after the two reading probes M0a and M0 and after S0: it needs no compile, and its answer decides whether route 1's crash probes are worth running |
 | D2 | A probe folder with two scratch wrappers in the Surviving Mars workspace, `<sm-workspace>/probe-d3d12/`, and its line in CLAUDE.md | Yes. The workspace already holds `probe-*` folders; a wrapper there is new for this game, as Workers & Resources' is for its own |
 | D3 | The Wine 11 clone: a clone of the game's wrapper with its prefix updated to Wine 11, or, as the fallback V1 names, a clone of the wrapper of Cities: Skylines II with the game's folder cloned in (C83's way) | The game's wrapper first. **The fallback needs James's word of its own and its own conditions:** rule 4's gate and backup for 949230 as well, `appmanifest_949230.acf` moved out as well as 3215050's (otherwise that Steam pulls that game's cloud and may start an update of about 100 GB), both apps read in `cloud_log.txt`, and its own S0 before anything else runs in it |
 | D4 | How the scratch wrappers are kept away from Steam Cloud | Rule 5 (the manifest moved out), proven by S0. If S0 shows an upload, the next thing to measure is the scratch Steam in offline mode. Switching Steam Cloud off for the game in the scratch Steam is **not used** until it is shown where Steam keeps that switch and that it does not roam with the account (1.8) |
@@ -692,7 +738,7 @@ send it: no conflict, and rule 4's backup holds what was there before.
 | D10 | Is a shared wrapper for both games a goal of its own | Not decided here. Section 2 needs the answer only if route 2 is too slow |
 | D11 | The hours in which an unattended probe may run | James names hours in which he will not play on either Mac. Outside them nothing runs unattended |
 | D12 | #21's public text says "likely a winemac per-window layout mismatch" | Correct it after M0, with a comment that says what was read and from which file. Asked of James before it is posted |
-| D13 | If route 2 passes: build it now, or park it until the arm64 plan's P1 | Parked. A pass changes nothing for players before P1 (section 2), today's stack works, and the result is written into #16 as an input to D5. Build it now only if leaving Wine 10 is wanted for itself |
+| D13 | If route 2 passes: build it now, or park it until the arm64 plan's P1 | Parked. A pass changes nothing for players before P1 (section 2), today's stack works, and the result is written into #16 as an input to the arm64 plan's D5. Build it now only if leaving Wine 10 is wanted for itself |
 
 ## 6. What a build would then be (outline only; its plan comes after the probes and is checked)
 
@@ -750,7 +796,10 @@ the real wrapper is touched.
    control. S0 itself carries the exposure it measures, and says so.
 2. **A second Steam by mistake.** Two Steams on the account swap one session, and the replaced one skips its
    upload. Held by rule 1: every prefix checked, James's word for the MacBook, named hours and a watching
-   script for unattended runs.
+   script for unattended runs. Three copies of one saved Steam sign-in on one Mac (the real wrapper and the
+   two clones) are nothing new: the Studio's wrappers already share one. Whether Steam ever answers copies
+   by asking for a new login is not known, and rule 7's "no login asked" is the only thing that would show
+   it.
 3. **A scratch wrapper taken for the real one, or opened as an app.** Held by its place outside
    `~/Applications`, the marker keys removed in S0, and rule 3.
 4. **A prefix taken back to an older Wine.** Held by rule 12 and the second clone.
@@ -763,7 +812,8 @@ the real wrapper is touched.
    verdict on 2.0, and only a Wine 11.23 build could differ.
 8. **A speed number that misleads.** Vsync, a window in front, a Screen Sharing viewer (C89), or a counter
    that does not draw over MoltenVK. V3 names them.
-9. **1.3 rests on a mirror, and on 26.3.0,** until M0. M0 runs first for that reason.
+9. **1.3 rests on a mirror, and on 26.3.0,** until M0. M0a and M0 run before S0, in either order, for that
+   reason.
 10. **A pass read as more than it is.** Route 2 passing under Rosetta is not an arm64 route yet (section 2).
 11. **Disk.** Two clones and four engine clones cost little until they diverge; a prefix update and two
     shader caches do diverge. 199 GB were free on 2026-11-30.
@@ -791,7 +841,7 @@ source: `wined3d_main.c:36` and `:490-504`, `factory.c:593`, `win32u/vulkan.c:30
 | 6 | S0: the launcher's waits and a second sign-in; a positive control; the saves compared with the backup; S0 is itself the exposure; rule 4's `remotecache.vdf` comparison | S0 (its opening paragraph, steps 3 and 6 to 9, "Pass", "Decides"); rule 4; 1.8; exit criterion 2; risk 1 |
 | 7 | Autosave | Rule 6; S0 step 5 and "Decides"; V1, V2 and M1 "Read" |
 | 8 | D3's fallback needs its own S0, gate, manifests and word | D3; V1 "Decides" |
-| 9 | A pass is x86_64 under Rosetta and settles nothing for arm64; "neither" is D5's option (c); a comment on #16; build now or park | Section 2 (route 2, "Neither"); D13; exit criteria 4, 6 and 7; section 6's heading; risk 10 |
+| 9 | A pass is x86_64 under Rosetta and settles nothing for arm64; "neither" is option (c) of the arm64 plan's D5; a comment on #16; build now or park | Section 2 (route 2, "Neither"); D13; exit criteria 4, 6 and 7; section 6's heading; risk 10 |
 | 10 | Route 1's assumption that no arm64 D3DMetal comes | Section 2 (route 1, and "What route 1 buys"); 1.10 item 8 |
 | 11 | Rule 1: every prefix under the two roots, James's word for the MacBook, named hours, a watching script | Rule 1; 1.6 (the scripts); D11; "Who must be there" (M1); risk 2 |
 | 12 | V3 is not unattended; `MTL_HUD_ENABLED`; `SM_WRAPPER` for `load-probe.sh` | V3 (heading, steps, "Why", "Read"); "Who must be there"; 1.10 item 6; risk 8 |
@@ -804,6 +854,30 @@ source: `wined3d_main.c:36` and `:490-504`, `factory.c:593`, `win32u/vulkan.c:30
 | 19 | The clones keep the bundle identifier | 1.9; rule 3; risk 3 |
 | 20 | Why Wine's vkd3d and not vkd3d-proton | 1.5, first bullet |
 | 21 | Minors: the launcher logs run to 17:00; six of the eleven patches; the Wine 10 engine's `wined3d.dll` and both engines' Mono; MoltenVK 1.2.10's two missing extensions; V3 in "Who must be there"; the `-privateapi` archive | 1.2; section 2 (route 1); 1.4; "Who must be there" |
+
+### Second-pass re-check (2026-11-30)
+
+Pass 1b: one agent, a fitted re-check of pass 1's fold against `9124ad1`. No blocker: B1 and B2 are
+resolved in every probe, every cite it opened holds, and the claims marked "the check's reading" were
+measured and hold (`device.c:3692` at wine-11.23 is shader model 6.2; `GetMacDRVFunctions()` has one call
+site; developer mode is off and System Integrity Protection on; `cloudenabled` has 0 hits). Verdict
+build-ready-with-fixes. The coordinator verified item 1 (`grep -a -c macdrv_functions`: 1 in each of the
+five files). The fold measured the stock `d3d11.dll` and `d3d10.dll` sizes and read `load-probe.sh:44` and
+`launch-relaunched.sh:394`. Nothing was rejected; one thing was added to item 5 (below).
+
+| # | Finding | Where it landed |
+|---|---|---|
+| 1 | Five of D3DMetal's files hold `macdrv_functions`, not one | 1.3 ("Where D3DMetal reads the table"); M0a (steps, "Pass", both offset branches); "Who must be there" |
+| 2 | `account.dat.bak` changes too; `steam_autocloud.vdf` is Steam's | Rule 6; S0 step 9, "Read" and "Decides" |
+| 3 | The positive control expects both account files to differ; the change-an-option exception is dropped | S0 step 6 and a new "Decides" branch; rule 6 is again without exception |
+| 4 | The Wine 11 clone's own engine folder is renamed, so no default starts Wine 10 on it; `wineserver -k` from the engine Steam ran on | Rule 12; S0 step 10; the table of pieces; V3 leg 1 (`SM_ENGINE` named); rule 8 |
+| 5 | `engine-1116-vkd3d` also gets the stock `d3d11.dll` and `d3d10.dll`; a branch for a DXMT piece seen in the game's processes | V1 step 2, "Read" and "Decides"; the table of pieces; 1.5. Added by the fold: the engine's `d3d10.dll` differs in size from the stock one, its `d3d10core.dll` and `d3d10_1.dll` do not, and which of them is DXMT's was not established |
+| 6 | The gate and a new backup at the start of every probe day | Rule 4; rule 7; S0 step 1 |
+| 7 | The Wine 11 clone is made in S0 and first started in V1; S0's step 4 no longer speaks of halves; who is needed for S0 | The table of pieces; S0 step 4 and "Needs"; "Who must be there" |
+| 8 | No Steam starts on `engine-1116-d3dm30`; who is needed for M1; rule 11 names the one engine Steam runs on | M1 "Needs"; "Who must be there" (M1, V1); rule 11; V1 "Needs" |
+| 9 | `IMTLDXGIAdapter` is 4 hits; `Mars.exe` delay-loads `d3d12.dll` (inferred); which variables for which engine | 1.4; 1.5 ("The Agility SDK"); 1.6; M1 step 5 |
+| 10 | "D5" was ambiguous | Section 2 ("Neither", route 2); D13 |
+| 11 | V4 for speed repeats V3's leg; M0a and M0 before S0; `load-probe.sh`'s output folder; Wine started directly; the redistributables' manifest; three copies of one sign-in | V4 step 3; section 4's order, M0, D1, risk 9; rule 10; 1.6; S0 "Read"; risk 2 |
 
 ## Review log
 
@@ -818,8 +892,9 @@ Key paths: `surviving-mars-relaunched/launch-relaunched.sh`, `surviving-mars-rel
 `docs/plans/wrapper-opened-directly.md`. Outside the repo: `<cs2-workspace>/build-1116/wine-11.16-dxmt/`
 (the source the installed engine was built from), `<cs2-workspace>/build-1116-unify/` (the stock Wine 11.16
 source, its build tree and `probe-logs/`), `<cs2-workspace>/dxmt-v080/`, `<sm-state>/runs/`, and the three
-wrappers' engines. Repo line numbers were read at `00b289d` and hold at `71fb210`.
+wrappers' engines. Repo line numbers were read at `00b289d` and hold at `9124ad1`.
 
 | Date | Pass | Lenses | Method | Model | Verified against | Verdict |
 |---|---|---|---|---|---|---|
 | 2026-11-30 | 1 | platform facts; correctness with probe-builder; safety, architecture and decisions | three agents; the coordinator verified both blockers and the disputed points | Fable | `71fb210` | build-ready-with-fixes; folded the same day |
+| 2026-11-30 | 1b, a fitted re-check of the fold | the fold's edits against the code and this Mac | one agent; the coordinator verified item 1 | Fable | `9124ad1` | build-ready-with-fixes; folded the same day |

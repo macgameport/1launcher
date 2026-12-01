@@ -534,8 +534,8 @@ DLLs"): CrossOver answers C83's first layer inside ntdll. Eight winemac files me
 on this path is `get_win_data` returning NULL (the read would be at 0x18, not 0), a NULL `client_cocoa_view`
 (handed on to entry 0x30), what the six entries do on 11.16 (for one, entry 0x00 rebuilds the display list), or
 a fault outside this library: M1's trace and M2 carry it. For M1, CrossOver's ntdll export is a candidate in
-place of the side DLL, which D5 may revisit. C83's likely cause is withdrawn in the register (C92), and #21's
-public wording waits for James's word (D12).
+place of the side DLL, which D5 may revisit. C83's likely cause is withdrawn in the register (C92), and the
+correction was posted on #21 on James's word on 2026-12-01 (D12; https://github.com/macgameport/1launcher/issues/21#issuecomment-7299559361).
 
 ### S0. The two scratch wrappers, and the proof that they leave the cloud alone
 

@@ -122,8 +122,9 @@ On a Mac whose D3DMetal came from CrossOver, after CrossOver updates it: `bash t
   SHA-1 of every file as Steam last synced it, and Steam stamps a downloaded file with its cloud time, so a
   save that differs from its entry, or has none, is one the cloud does not have.
 - **D3DMetal 3.0 does not run on Wine 11.** Its DLLs import `ntdll.__wine_unix_call`, which
-  Wine 11 dropped; supplying it another way gets the DLLs loaded, but the game then crashes on what
-  looks like a mismatch in winemac's per-window record. Details: [`EXPERIMENTS.md`](../cities-skylines-2/EXPERIMENTS.md) C83.
+  Wine 11 dropped; supplying it another way gets the DLLs loaded, but the game then crashes, for a
+  reason not yet found (the record mismatch once suspected was ruled out on 2026-11-30). Details:
+  [`EXPERIMENTS.md`](../cities-skylines-2/EXPERIMENTS.md) C83 and C92.
 - **One launcher per Wine prefix.** Relaunching while the previous launcher is still shutting Steam
   down reuses the dying Steam and the game crashes at start.
 - **The game does not need cs2's 45 s after sign-in.** Started 17 s or 32 s after sign-in (5 runs

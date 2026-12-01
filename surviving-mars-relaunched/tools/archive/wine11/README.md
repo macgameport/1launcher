@@ -8,8 +8,10 @@ D3DMetal 3.0, so both games could share one prefix. Stopped; full record in cs2 
   import from `ntdll.dll` to `d3dmu.dll` (4 bytes each) and stamps Wine's 32-byte builtin signature.
   That part worked: the DLLs loaded, once a controlled `wineboot -u` wrote the system32 placeholder.
 - With D3DMetal running inside Steam's processes, Steam crashed at start; with Steam on the DXMT engine
-  it signed in, but the game died on a NULL read in macOS code. Likely cause, not debugger-proven:
-  D3DMetal reads winemac's per-window record with CrossOver's layout.
+  it signed in, but the game died on a NULL read in macOS code. The cause once given here, D3DMetal
+  reading winemac's per-window record with CrossOver's layout, was ruled out on 2026-11-30 (cs2
+  `EXPERIMENTS.md` C92); the cause is not known. The retry is planned in
+  `docs/plans/d3d12-on-wine11.md`.
 
 `tools/make-engine.sh` refuses a Wine 11 source. To retry this route, put these files beside it and
 re-add the compat branch (`ENGINE_COMPAT=1`) to `make-engine.sh`: build the side DLL, run `pe_patch.py`

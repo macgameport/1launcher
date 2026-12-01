@@ -112,6 +112,10 @@ So, as read:
   shared libraries. A call through the null tenth entry, or through whatever lies past the table, would
   fault at the called address instead, not inside a system library reading 0. A null `cocoa_window` handed
   to macOS code fits what was logged. None of this is measured.
+- **Measured 2026-11-30 by M0a (C92): none of the three is met on D3DMetal's Wine-side path.** Its one library
+  (`libd3dshared.dylib`; the four `.so` halves are symlinks to it) calls table entries 0x00, 0x08, 0x10, 0x20,
+  0x30 and 0x38 only, and reads one field of the record, `client_cocoa_view` at 0x18, which ours fills. The
+  bullet above is kept as it was written; see section 4's results of M0a and M0.
 - CrossOver's comment says D3DMetal and DXMT use the same call order through the table (`d3dmetal.c:107-111`),
   and DXMT v0.80 reads only entries of the first ten and `client_cocoa_view`
   (`<cs2-workspace>/dxmt-v080/src/winemetal/unix/winemetal_unix.c:1563-1638`). So a table that is CrossOver's
@@ -496,6 +500,42 @@ between them runs no second prefix update (1.7). Each engine clone is checked fo
 - **Pass:** not a gate. 1.3 confirmed or corrected, line by line, with the archive's SHA-256 written down.
 - **Decides:** the wording of C83's successor row and of #21's correction; the size of route 1's build;
   whether the side DLL is still the right answer for the ntdll import.
+
+### Results of M0a and M0 (2026-11-30, unattended, nothing started; on James's word)
+
+**M0a** (`<sm-workspace>/probe-d3d12/m0a/RESULT.md`): branch (b) holds. `atidxx64.so`, `d3d11.so`, `d3d12.so`
+and `dxgi.so` are symlinks to `lib/external/libd3dshared.dylib` (95,952 bytes), read to the end of its text.
+It fetches the table once with `dlsym(RTLD_DEFAULT, "macdrv_functions")`; `GetMacDRVFunctions()` is exported
+and never called. Only `WineSwapchainCallbacks::InitializeForHWND` (0x53f0) uses the table:
+
+| Address | Table offset | Our entry |
+|---|---|---|
+| 0x5413 | 0x00 | `macdrv_init_display_devices`, called with 0 |
+| 0x541c | 0x08 | `get_win_data(hwnd)` |
+| 0x542f | 0x20 | `macdrv_create_metal_device` |
+| 0x543d | 0x30 | `macdrv_view_create_metal_view` |
+| 0x544b | 0x38 | `macdrv_view_get_metal_layer` |
+| 0x5592 | 0x10 | `release_win_data` |
+
+One record read: 0x18 (`client_cocoa_view`) at 0x5423, with no null check. The null entry at 0x48 is not
+called; no offset at or above 0x40 is used; record fields 0x00 and 0x08 are not read. Not determined: whether
+the D3DMetal framework itself reaches the table or the record (no `macdrv` string in it, no import of
+`GetMacDRVFunctions`, and the record is released before `InitializeForHWND` returns).
+
+**M0** (`<sm-workspace>/probe-d3d12/m0/RESULT.md`): CodeWeavers' `crossover-sources-26.3.0.tar.gz`, 149,054,023
+bytes, its SHA-256 written there. CrossOver 26.3.0 is **Wine 11.0**. Its `d3dmetal.c` is byte-identical to the
+mirror's, so 1.3's reading of the table and the record now rests on CodeWeavers' own file. Its ntdll exports
+`__wine_unix_call` itself (`ntdll.spec:1773`, `loader.c:4016-4023`, "CW HACK 22435: Needed by D3DMetal PE
+DLLs"): CrossOver answers C83's first layer inside ntdll. Eight winemac files mention D3DMetal:
+`macdrv_cocoa.h`, `d3dmetal_objc.m`, `d3dmetal_objc.h`, `macdrv.h`, `cocoa_window.m`, `d3dmetal.c`,
+`Makefile.in` and `window.c`.
+
+**What follows (inference):** the C83 fault is not explained by the table or the record's layout. What is left
+on this path is `get_win_data` returning NULL (the read would be at 0x18, not 0), a NULL `client_cocoa_view`
+(handed on to entry 0x30), what the six entries do on 11.16 (for one, entry 0x00 rebuilds the display list), or
+a fault outside this library: M1's trace and M2 carry it. For M1, CrossOver's ntdll export is a candidate in
+place of the side DLL, which D5 may revisit. C83's likely cause is withdrawn in the register (C92), and #21's
+public wording waits for James's word (D12).
 
 ### S0. The two scratch wrappers, and the proof that they leave the cloud alone
 

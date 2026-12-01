@@ -1984,7 +1984,10 @@ is LFL7's to read, on two accounts that have never held the project.
       with nothing else starting meanwhile). `--act` gains the step `unanswered`; LFT6 checks the four cases
       in `common/test-launcher-window.sh`, and MUTANT=114, the wait dropped, was applied and seen red with
       the iMac's answer (`ask-install` in `current`). The window's own wiring of the wait is read, not run by
-      a test: a click right after the window opens, on a Mac in `manual`, is its live check.
+      a test: a click right after the window opens, on a Mac in `manual`, is its live check. **Seen on the
+      family iMac the same evening:** the launcher's line again from `main` built `ec83952`; 14unch3r quit
+      and opened again, CS clicked at once: the sheet for `manual`, word for word, not the question. The
+      `--list` check skipped at the first run printed both offers `not-set-up` (949230 and 3215050).
     - Left in that account: `~/Applications/14unch3r.app`, `~/Library/Application Support/1launcher/_update`
       and the window's preferences file, which LFL2c needs in the Trash first. Apple's tools were there
       before this step.

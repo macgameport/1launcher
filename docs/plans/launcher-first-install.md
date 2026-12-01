@@ -33,8 +33,9 @@
 >   command. Every test file was run on a frozen copy of that commit first: 49 of 50 passed at once, and
 >   `common/test-launcher-window.sh` failed one case, "--start of an app still alive", with `open`'s error -600,
 >   the intermittent case `docs/plans/signin-restart.md` records; run alone three more times on the same copy it
->   passed every time. `release` has not moved. LFL7 was begun again the same evening on the iMac, with Apple's
->   tools removed (section 7).
+>   passed every time. `release` has not moved. **LFL7 passed the same evening**, after the tag, on the iMac
+>   with Apple's tools removed: no paste warning, Apple's box, the installer went on by itself and 14unch3r
+>   opened (section 7). James's earlier word to release without it stands recorded, but was not needed.
 > - **The live steps since the merge (2026-11-26).** They run from `main`; the branch is deleted, with its
 >   worktree. On James's word (LFD15) no new macOS account is made on the Studio: LFL1, LFL2a, LFL8, LFL3 and
 >   LFL9 run in a scratch home in his own account, typed by the session; LFL2b is struck and its measurements
@@ -1999,6 +2000,35 @@ is LFL7's to read, on two accounts that have never held the project.
     - Left in that account: `~/Applications/14unch3r.app`, `~/Library/Application Support/1launcher/_update`
       and the window's preferences file, which LFL2c needs in the Trash first. Apple's tools were there
       before this step.
+  - **Run again on 2026-12-01 evening, after the tools were taken away: LFL7 PASSED.** James moved
+    `/Library/Developer/CommandLineTools` to the Trash and ran `sudo xcode-select --reset`; `xcode-select -p`
+    then exited 2. He moved his own account's 14unch3r, `_update` folder to the Trash (the window had saved no
+    preferences). Then the owner's account, by the owner's leave, Terminal last opened there on 2026-10-26, the
+    line copied from this file's page on `main` (`0a61626`, the commit `v0.4.0` names). Read off the screen:
+    - **The paste warning: none.** macOS showed nothing at the paste and the line ran at once, in an account
+      whose Terminal had been unopened for 36 days, on a Mac with no developer tools. So the guides' words
+      for a paste warning have nothing to describe on macOS 27 as it stands.
+    - The installer: `1launcher at commit 0a61626…`, then at once "A box from Apple has opened; it may be
+      behind this window. Press Install, then Agree. The download comes from Apple and can take 10 minutes
+      or more. This window goes on by itself when it is done.": the words for a first request that was taken.
+      Apple's box: "The "xcode-select" command requires the command line developer tools. Would you like to
+      install the tools now?", Cancel and Install. No password was asked.
+    - `xcode-select --install; echo $?` in a second window with the box up: "xcode-select: note: install
+      requested for command line developer tools", exit **0**, not the error a repeated request was feared
+      to give (3.2). Whether it put up a second box was not recorded.
+    - Install pressed at 17:23; Apple's estimate was about 6 minutes; Apple said it was done at 17:28, and its
+      last screen has a Done button. The installer did not wait for Done: it went on by itself to "Building
+      14unch3r.", compiled, copied the table, drew the icon, printed its closing line, and 14unch3r opened with
+      both games under "Not set up on this Mac", grey tiles with CS and SM. The download's size and the
+      compile's seconds were not taken.
+    - **Pass, each measured** in that Terminal: `--list` printed both offers `not-set-up` (949230 and
+      3215050); the first field of `_update/launcher` is `main`; `updates.sh` printed `manual v0.4.0 - main`;
+      `xcrun swiftc --version`: Apple Swift 6.4.2 (swiftlang-6.4.2.1.9), `arm64-apple-macosx27.0.0`, newer
+      than the 6.4 the Mac had before. The path with the tools already there is the first run's, in James's
+      account (above): no box, straight to the build.
+    - Left on that Mac: Apple's tools (for the whole Mac, as before this step), and in the owner's account
+      14unch3r, its `_update` folder and, once a game is chosen, its preferences file. In James's account
+      these are in the Trash, so it is ready for LFL2c.
 - **LFL2c. The published line, right after `release` moves** (it replaces the published-line step of the
   draft). On a Mac account that holds nothing of the project, which is James's to name (LFD16): the
   recommended one is his own account on the family iMac, once LFL7 is done there and what LFL7 left in that

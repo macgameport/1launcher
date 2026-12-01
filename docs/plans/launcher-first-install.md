@@ -36,6 +36,9 @@
 >   passed every time. `release` has not moved. **LFL7 passed the same evening**, after the tag, on the iMac
 >   with Apple's tools removed: no paste warning, Apple's box, the installer went on by itself and 14unch3r
 >   opened (section 7). James's earlier word to release without it stands recorded, but was not needed.
+> - **`release` moved to `0a61626` (`v0.4.0`) on 2026-12-01**, on James's word ("Move now"), after
+>   `common/check-release-move.sh` answered ok to all five questions. Left: LFL2c (the published line, in James's
+>   iMac account, now emptied), then LF7's change to the guides.
 > - **The live steps since the merge (2026-11-26).** They run from `main`; the branch is deleted, with its
 >   worktree. On James's word (LFD15) no new macOS account is made on the Studio: LFL1, LFL2a, LFL8, LFL3 and
 >   LFL9 run in a scratch home in his own account, typed by the session; LFL2b is struck and its measurements

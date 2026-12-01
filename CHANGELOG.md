@@ -7,6 +7,8 @@ the pasted line installs it.
 
 ## Unreleased
 
+## v0.4.0 (2026-12-01)
+
 **One pasted line installs 14unch3r by itself, and its window then installs the games**
 (docs/plans/launcher-first-install.md). The line ends in the word `launcher` where a game's line has the game's
 number. It asks Apple for its Command Line Tools if this Mac has none, builds 14unch3r and opens it. The lines

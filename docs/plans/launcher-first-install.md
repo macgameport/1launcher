@@ -24,6 +24,10 @@
 >   (read as text). LFL8's stop went wrong by the harness and started a Steam that was never signed in. The
 >   window sets its own dark appearance, so the two appearances are one picture. **LFL4 passed on 2026-11-27**
 >   in the Studio's own account, which is back on `release`. **Left: LFL7 (the iMac), the tag, LFL2c.**
+> - **LFL7 ran on 2026-12-01 and could not measure what it is for:** the family iMac has Apple's tools. The
+>   launcher built and opened there from `main`; the paste warning and the tools stage stay unmeasured, and
+>   exit criterion 3 waits for James's word. One finding: a click before the window knows the state gets the
+>   install question instead of the sheet for `manual` (section 7, LFL7).
 > - **The live steps since the merge (2026-11-26).** They run from `main`; the branch is deleted, with its
 >   worktree. On James's word (LFD15) no new macOS account is made on the Studio: LFL1, LFL2a, LFL8, LFL3 and
 >   LFL9 run in a scratch home in his own account, typed by the session; LFL2b is struck and its measurements
@@ -1950,6 +1954,34 @@ is LFL7's to read, on two accounts that have never held the project.
   - Without this step LFD14's ask, the shared wait and the stage it replaces stay unmeasured: that stage has
     never run for real on any Mac of the project **[record: pass 1]**. It does not answer LP1's open
     question: this Mac's compiler is as new as the Studio's.
+  - **Run on 2026-12-01: the step could not measure what it is for. The family iMac has Apple's tools.**
+    James was at the Mac, in his own account; the owner's account was not used. The Finder check found no
+    `/Applications/Xcode.app`. Its capture of `/Library` stopped at the C's, so `CommandLineTools` was read as
+    absent, wrongly: `xcode-select -p` later printed `/Library/Developer/CommandLineTools`. The line above
+    was pasted from `main`. Read off the screen:
+    - macOS showed nothing at the paste, and no box and no password followed. The installer printed
+      `1launcher at commit a2180be…`, then "Building 14unch3r." at once, then program compiled, table
+      copied in, icon drawn, and its closing line. 14unch3r opened, with both games under "Not set up on
+      this Mac" as grey tiles with the letters CS and SM.
+    - `xcrun swiftc --version`: Apple Swift 6.4 (swiftlang-6.4.0.34.1), target `arm64-apple-macosx27.0.0`,
+      the Studio's compiler. `_update/launcher`: the line `main`, `v0.3.1`, `a2180be…`. `bash
+      _update/updates.sh`: `manual v0.3.1 - main`. The `--list` check was not run.
+    - **Still unmeasured:** the paste warning, the installer's ask for the tools (LFD14), Apple's box, the
+      shared wait and the seconds of the compile with no module cache. Exit criterion 3's "or" needs James's
+      word in this file before the tag. The owner's account cannot show the paste warning now either.
+    - **Finding, not fixed: the first click can come before the window knows the state.** A click on Cities:
+      Skylines II soon after the window opened gave the install question ("Install Cities: Skylines II
+      now?", three buttons). Pressed Not Now; a later click gave the sheet for `manual`, word for word. Read
+      in the code: the window asks the tool for the state off the main thread after it opens
+      (`common/launcher-window.swift:2283-2288`), a click uses the answer held at that moment (`:2133`), and
+      with none held `clickAnswer` falls through to the question (`:844-851`). Install would not have
+      installed: `updates.sh --install` refuses in `manual` (`common/updates.sh:477`), and the window then
+      says the install did not open, with the sentence for `manual`. LFL2a did not meet it: its click came
+      later. On a Mac in the state `current` the question is the right first answer anyway, so only
+      `manual` and `ready` are touched. Whether to fix it is James's to decide.
+    - Left in that account: `~/Applications/14unch3r.app`, `~/Library/Application Support/1launcher/_update`
+      and the window's preferences file, which LFL2c needs in the Trash first. Apple's tools were there
+      before this step.
 - **LFL2c. The published line, right after `release` moves** (it replaces the published-line step of the
   draft). On a Mac account that holds nothing of the project, which is James's to name (LFD16): the
   recommended one is his own account on the family iMac, once LFL7 is done there and what LFL7 left in that

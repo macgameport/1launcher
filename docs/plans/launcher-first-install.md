@@ -28,6 +28,13 @@
 >   launcher built and opened there from `main`; the paste warning and the tools stage stay unmeasured, and
 >   James said on 2026-12-01 that the release goes without LFL7 (exit criterion 3's "or"). One finding: a click before the window knows the state gets the
 >   install question instead of the sheet for `manual` (section 7, LFL7), fixed the same day (MUTANT=114).
+> - **`v0.4.0` tagged and published on 2026-12-01, on James's word ("go"):** the tag names `0a61626`, the commit
+>   that gives `CHANGELOG.md` its `## v0.4.0 (2026-12-01)` heading, and its page is that section, copied by the
+>   command. Every test file was run on a frozen copy of that commit first: 49 of 50 passed at once, and
+>   `common/test-launcher-window.sh` failed one case, "--start of an app still alive", with `open`'s error -600,
+>   the intermittent case `docs/plans/signin-restart.md` records; run alone three more times on the same copy it
+>   passed every time. `release` has not moved. LFL7 was begun again the same evening on the iMac, with Apple's
+>   tools removed (section 7).
 > - **The live steps since the merge (2026-11-26).** They run from `main`; the branch is deleted, with its
 >   worktree. On James's word (LFD15) no new macOS account is made on the Studio: LFL1, LFL2a, LFL8, LFL3 and
 >   LFL9 run in a scratch home in his own account, typed by the session; LFL2b is struck and its measurements

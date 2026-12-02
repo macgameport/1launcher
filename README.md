@@ -90,7 +90,8 @@ says so.
   ([what was found](cities-skylines-2/docs/perf-pass-results.md)); the laptop's are next.
 - **The launcher first.** One pasted line installs 14unch3r, and its window installs each game. Games that are not
   set up yet are shown as grey tiles with their initials, and a click asks before it installs. The lines for single games keep working. Plan:
-  [`docs/plans/launcher-first-install.md`](docs/plans/launcher-first-install.md), checked, not built yet.
+  [`docs/plans/launcher-first-install.md`](docs/plans/launcher-first-install.md). Released in v0.4.0; the install
+  guides do not lead with it yet.
 - **A shorter wait for Apple's Command Line Tools** during an install: asked for at the start, so that the wait
   can overlap the downloads.
 - **Workers & Resources: Soviet Republic**, as the third game.
@@ -101,6 +102,9 @@ says so.
   install has run on players' Macs.
 - **A ready-built, signed 14unch3r**, once the project is a member of the Apple Developer Program. Until then the app is
   compiled on your Mac from the source in this repository.
+- **14unch3r for every account of a Mac**, installed once in `/Applications` as an option, after the ready-built,
+  signed 14unch3r. Games stay in each account. Plan:
+  [`docs/plans/launcher-all-accounts.md`](docs/plans/launcher-all-accounts.md), not checked, not built.
 
 ## Layout
 

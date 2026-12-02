@@ -25,7 +25,8 @@ release that carries this raises the third number).
 > from `5100244` on only as a tagged release (the gate's fifth question). The commits before it, `v0.2.0` and `v0.3.0`
 > among them, hold no such file and are asked nothing new.
 > **The Studio was set up from `release` the same day** by the pasted line of each game (below, "The pasted line on the Studio"): its state is `current`.
-> Still to come: UL4 at the next release, and the MacBook's two pasted lines. UL1 found
+> **UL4's first half was seen on the Studio on 2026-12-01** (below, "UL4 on the Studio"): after `release` moved to `v0.4.0`, a check asked for by hand put the state at `ready`, and 14unch3r's text modes show the offer. Its second half, the click on Update, waits for James at the Studio.
+> Still to come: the rest of UL4, and the MacBook's two pasted lines. UL1 found
 > one defect, fixed in `b24a4f7`: the update sheet's notes opened in the middle of their text.
 > Commits: `fb0213e` (U0), `f234c3e` and `797b97e` (U1), `146f711` (U2), `0a93b3b` (U3), `df5a5a6` (U4),
 > `b9b5bfd` (U5), in the order U0, U1, U2, U4, U5, U3: U3 and U4 were built side by side on separate files,
@@ -1388,6 +1389,25 @@ script fetched from `release`, compared byte for byte with `v0.3.1`'s, then `/bi
 
 Not seen, and not to be seen before the next release: an offer (UL4). Not done: the MacBook's two lines. Running
 beside it: one `ipcserver` of the Mac's own Steam app, whose client was not open; nothing of the project touches it.
+
+## UL4 on the Studio, first half (2026-12-01)
+
+`release` moved to `v0.4.0` (`0a61626`) on 2026-12-01. The Studio was set up from `release` by both pasted lines
+on 2026-11-25 and was in the state `current`, installed and offered `v0.3.1`. On James's word ("Go ahead") the
+check was made by hand at 19:50 that evening with `updates.sh --refresh --now` (what 14unch3r's menu item
+"Check for Updates…" runs), so nothing was installed and no game or Steam was started.
+
+| What | Measured |
+|---|---|
+| Before | `offer` and `tried` both from 2026-11-25 07:42: no check had been made since. Nothing had asked: the check is made when 14unch3r opens or Surviving Mars's launcher starts, and neither had run since. So "within a day" in UL4 counts from the first opening of either after the release, not from the release |
+| The check | one line, `ready v0.3.1 v0.4.0 - fetched`, exit 0; `offer`, `tried` and `notes.md` rewritten, `notes.md` now headed by `## v0.4.0 (2026-12-01)`; the state read again: `ready v0.3.1 v0.4.0 -` |
+| What the notes show | `updates.sh --notes` prints `v0.4.0`'s section only, the release's text as published |
+| The sheet (`--update-sheet`) | "1launcher v0.4.0 is out." / "This Mac has v0.3.1. Update opens Terminal and runs the installer again for each game set up here. It may ask you a question there." / buttons Not Now and Update, with 15 lines of notes |
+| The window (`--grid`) | three tiles as before, the window 444 by 196 where it was 172, and the foot line "1launcher v0.4.0 is out. Click to see what changed." |
+| The menu (`--update-menu … fetched`) | `sheet`: the menu item would open the same sheet |
+
+Still to come: the click on Update with James at the Studio, after which both stamps should read `v0.4.0`, the state
+`current`, and the foot line be gone.
 
 ## UD5's rulesets, set on 2026-11-25 (on James's word: "Yes, set them")
 

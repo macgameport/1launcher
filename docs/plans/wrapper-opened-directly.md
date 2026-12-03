@@ -2,8 +2,8 @@
 
 **Status: Triple-checked 2026-11-30 — build-ready-with-fixes (pass 1b), folded.** Drafted 2026-11-30; pass 1
 said needs-rework and was folded the same day; the fitted re-check of that fold (pass 1b) found no blocker,
-and its fixes are folded too. No probe has run and no code is written; the build begins at its step O0, on
-James's word. Tracking: #27 (refs #27). Commits go to `main` (CLAUDE.md, "Branches: only when required").
+and its fixes are folded too. Of the probes only Q6 has run (2026-12-03, section 3a: a sign-in window came),
+and no code is written; the build begins at its step O0, on James's word. Tracking: #27 (refs #27). Commits go to `main` (CLAUDE.md, "Branches: only when required").
 Written by an agent from the issue, the code and this Mac's wrappers, read only: nothing was opened, and no
 Wine, Steam or game was started for it. What each pass found and where each finding went is at the foot
 ("Review corrections").
@@ -181,7 +181,8 @@ The routes left to a direct open:
   its finding at `:1450-1454` is that the question's subject is `wine64`'s path).
 - **Whether a Steam started with `-silent` whose saved sign-in has expired shows a sign-in window.** If it
   does, the launcher's own start is the way to sign in again. If it does not, a direct open is today the only
-  hand way on a Porting Kit wrapper, and there is none on an installer-made one. Q6 measures it.
+  hand way on a Porting Kit wrapper, and there is none on an installer-made one. Q6 measures it. **Measured
+  2026-12-03 (3a): with the token gone, a window came within 10 s, in the Windows Steam's wrapper.**
 - Whether `plutil -replace` on `Info.plist` in place keeps mode 666 (the hand undo of section 11 uses it).
 - How many players have installed, and of which kind.
 
@@ -235,6 +236,44 @@ first.
 
 Q5 and Q6 use the Windows Steam's wrapper because it holds no game and no saves: nothing of a game's Steam
 Cloud can be touched. It does carry the saved sign-in, so the clone goes to the Trash the same day.
+
+### 3a. What the probes found
+
+**Q6, 2026-12-03, the Studio, on James's word ("#27 Q6"); a window came.** Outputs in
+`<workspace>/wrapper-opened-directly/` (`q6-*.log`, and the scripts in `bin/`).
+
+- **B:** an APFS clone of `wrapper-0.app` (Wine 11.0 from Porting Kit), made in 3 s with no Wine running on
+  the Mac, marked `game` 999999 by `l1w_mark`; `wrappers.sh list` did not list it. It went to the Trash the
+  same hour.
+- **The saved sign-in, found by reading key names only:** the token is `ConnectCache` in
+  `drive_c/users/Wineskin/AppData/Local/Steam/local.vdf`; the remembered account is in
+  `Steam/config/loginusers.vdf` (`RememberPassword`, `AutoLogin`); and `AutoLoginUser` is in the prefix's
+  `user.reg`, which was left alone.
+- **Each start** had the Steam app's environment (`make-steam-shortcut.sh:180-184`) and the Surviving Mars
+  launcher's arguments, `-silent -no-cef-sandbox`, backgrounded with `disown` (`launch-relaunched.sh:395`).
+  B's processes were found by open files against its prefix, and their windows were listed by owner process
+  (a small `CGWindowListCopyWindowInfo` program). Nothing was typed into any window.
+
+| Start | Sign-in files | Window | Signed in |
+|---|---|---|---|
+| before | both in place | none (`-silent`); asked to open its main window, it drew one, 1745×1167, so the listing does see Wine's windows | after 29 s |
+| token gone | `local.vdf` moved aside: the case of an expired sign-in, where the account is still remembered | **"Sign in to Steam", 700×440, by 10 s; it stayed for the whole 2 min** | no |
+| both gone | `loginusers.vdf` moved aside too | the same window, by 10 s, for the whole minute | no |
+| put back | both returned | none | after 10 s or less |
+
+- macOS asked nothing: no `AUTHREQ_PROMPTING` line from `tccd` from the first start to the last.
+- Every `steam.exe -shutdown` stopped B's Steam in 4 to 5 s. Each left a **0-byte `.crash`** in the Steam
+  folder, made at the start and not removed at that clean stop; `wrapper-0.app` itself has one from
+  2026-11-23. Every launcher removes it before a start, so it costs nothing, but a `.crash` there is not by
+  itself a sign of a `kill -9`.
+
+**What it decides (row Q6):** the launcher's own start is a way to sign in again, so candidate A strands
+nobody, and 5.4's words can say "start the game and sign in when Steam asks", with OD5 (a)'s Terminal line as
+the fallback. **What it does not show:** a token that the server refuses, as against one that is missing (Steam
+ships a second dialog, `RefreshLoginDialog.res`, which may be the one shown then; a window either way is the
+likely reading, not a measured one); whether the window came to the front; and the game wrappers' own engines: the
+"Store shortcut" row of `cities-skylines-2/CLAUDE.md` says the 11.16 engine black-screens Steam's UI, which is
+why the Windows Steam runs on 11.0, so in Cities: Skylines II's wrapper the window may come and not draw.
 
 The probes do not test the fault itself on a Porting Kit wrapper with Steam (a direct open of B before the
 redirect). It would start a second way into the account for no new knowledge: #26 saw it, and Q1 measures
@@ -460,7 +499,7 @@ The file runs as the player when the player opens the wrapper.
 | OD10 | A wrapper under an old name whose rename was declined or skipped is unmarked, so it is not redirected. Should setup mark it without renaming it, so that it can be? | No. A decline of the rename is a wish to have the wrapper left alone, and a skip is redirected by the next run. Setup says in one line that it is not redirected and why |
 | OD11 | `L1_KEEP_WRAPPER_OPEN=1` at a setup run writes the keep key, so the decline lasts through later updates (5.2), where `L1_KEEP_WRAPPER_NAMES=1` is for one run | Yes: an update from 14unch3r cannot carry a variable, so a decline for one run would be undone the next day |
 
-**Answered 2026-11-30 (James: "Accept the others"): OD2 to OD11 as recommended. OD1, after it was explained: "Now. We'll run the probe soon enough": N first, that is the corrected words, and A decided after the probes. The words wait for Q6: what they must say on an installer-made wrapper depends on whether a Steam started by the launcher shows its own sign-in window, and Q6 can be confounded by the question from macOS about the microphone, so it runs with James at the Studio.**
+**Answered 2026-11-30 (James: "Accept the others"): OD2 to OD11 as recommended. OD1, after it was explained: "Now. We'll run the probe soon enough": N first, that is the corrected words, and A decided after the probes. The words wait for Q6: what they must say on an installer-made wrapper depends on whether a Steam started by the launcher shows its own sign-in window, and Q6 can be confounded by the question from macOS about the microphone, so it runs with James at the Studio.** **Q6 ran on 2026-12-03 (3a): a window came, and macOS asked nothing, so the words of option N can now be written.**
 
 ## 7. Build steps (candidate A; after the re-check and OD1 to OD11)
 

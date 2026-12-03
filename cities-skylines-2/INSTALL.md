@@ -403,8 +403,9 @@ grep -E '"(StateFlags|buildid|TargetBuildID)"' "$(bash common/wrappers.sh find g
 ```
 
 `StateFlags` other than `4`, or two different build ids, means one is pending. Without the
-launcher: open Steam inside the wrapper and let it update (or ask it to verify the game's files,
-which updates first), quit Steam, then re-apply the fixes, because the update replaces the patched
+launcher: start the wrapper's Steam as [Steam in the game's wrapper](#steam-in-the-games-wrapper) says
+and let it update (or ask it to verify the game's files, which updates first), quit Steam, then re-apply
+the fixes, because the update replaces the patched
 DLLs:
 
 ```bash
@@ -433,8 +434,8 @@ an issue only if none is there for your build. When the fix is out, open the ins
 clone, `git pull` and run it again).
 
 If the game has not updated lately (the launcher's log says "Game updated to build ..." when it has), a
-file may be damaged. In the Steam inside the wrapper, right-click the game, Properties, Installed Files,
-Verify integrity of game files; then open the installer again. Verify puts every patched file back, and
+file may be damaged. Start the wrapper's Steam as [Steam in the game's wrapper](#steam-in-the-games-wrapper)
+says, right-click the game, Properties, Installed Files, Verify integrity of game files, and quit Steam; then open the installer again. Verify puts every patched file back, and
 can bring a game update with it. After an update, never copy a `.bak` file back by hand: it may be the
 previous build's.
 
@@ -553,11 +554,32 @@ Going back to v0.1.0 or v0.2.0 on a Mac that was renamed: the game still starts,
 renamed wrapper by the game inside it, but that version's setup finds no wrapper. To run it, rename the wrapper
 back first, as above.
 
+## Steam in the game's wrapper
+
+The game's app starts the Steam inside the game's wrapper for you, out of sight, and it signs in by itself.
+When it cannot, for one because its saved sign-in has expired, Steam opens its own sign-in window while the app
+waits (up to ten minutes): sign in there with "Remember me" ticked, and the start goes on.
+
+To open that Steam yourself, to verify the game's files or to update the game without the launcher: quit the
+game, quit Steam wherever else it is open on this Mac (only one Steam at a time can use a Steam account), and
+paste this line into Terminal. Steam's window takes about 20 seconds. When you are done, quit it from Steam's
+menu (Steam, Exit).
+
+```bash
+W="$(bash "$HOME/Library/Application Support/1launcher/cities-skylines-2/wrappers.sh" find game 949230)" && S="$W/Contents/SharedSupport" && rm -f "$S/prefix/drive_c/Program Files (x86)/Steam/.crash" && WINEPREFIX="$S/prefix" PATH="$S/wine/bin:$PATH" DYLD_FALLBACK_LIBRARY_PATH="$W/Contents/Frameworks:$S/wine/lib:/usr/lib:/usr/local/lib" WINEDEBUG=-all WINEDLLOVERRIDES="winemenubuilder.exe=d" "$S/wine/bin/wine64" "$S/prefix/drive_c/Program Files (x86)/Steam/steam.exe" -no-cef-sandbox >/dev/null 2>&1 & disown
+```
+
+Opening the wrapper itself from Finder does not do the same: a wrapper made by Porting Kit, or cloned from one, then
+starts Steam outside the game's app, and one made by the installer shows Wineskin's settings window instead
+([#27](https://github.com/macgameport/1launcher/issues/27)). With the wine 11.16 engine of step 6 in the
+wrapper, Steam's visible windows are black (step 6 says why): this section is written for the engine the installer
+puts in, and has not been tried on 11.16.
+
 ## Troubleshooting
 
 | Symptom | What's happening |
 |---|---|
-| "Steam did not auto-login" | Either macOS asked a question and it was not answered in time (after a wrapper is renamed it asks again whether wine64 may use the microphone; with the question left open, Steam itself gives up after about three minutes; the launcher starts it again, and stops after ten minutes): answer it and relaunch. Or the saved token expired: open Steam inside the wrapper, sign in until the library loads, then relaunch. |
+| "Steam did not auto-login" | Either macOS asked a question and it was not answered in time (after a wrapper is renamed it asks again whether wine64 may use the microphone; with the question left open, Steam itself gives up after about three minutes; the launcher starts it again, and stops after ten minutes): answer it and relaunch. Or the saved sign-in expired: relaunch, and sign in when Steam's own sign-in window opens, with "Remember me" ticked; if no window comes, [Steam in the game's wrapper](#steam-in-the-games-wrapper) starts it by hand. |
 | No main menu after a fresh start, and `platform service integration failed` in the game's `SceneFlow.log` | The game started before Steam had confirmed your licence. Start it once from Terminal with a longer wait, `CS2_LICENCE_WAIT=45 bash "$HOME/Library/Application Support/1launcher/cities-skylines-2"/launch-cs2-dxmt11.sh`, and please open an issue: the default of 15 seconds rests on two Macs. |
 | Game exits immediately, launch fails with code 1 | A stale `.crash` marker from a force-kill. The launcher clears it automatically now; if it persists, delete `.../Steam/.crash` inside the prefix. |
 | Black screen with a working cursor | The Coherent Gameface UI fix didn't apply. Re-run `bash scripts/setup.sh` and check its patch output, or see [When a fix is not out yet](#when-a-fix-is-not-out-yet). |

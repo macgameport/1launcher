@@ -130,7 +130,7 @@ case "${MUTANT:-0}" in
   18) awk '/^  signin_wait 2 signed_in steam_exe_up start_steam \|\| / { print "  ok=0"; print "  for i in $(seq 1 40); do"; print "    if fresh_login && webhelper_up; then ok=1; break; fi"; print "    sleep 3"; print "  done" } { print }' "$CS2" > "$CS2.new" && mv "$CS2.new" "$CS2"
       grep -q '^  for i in \$(seq 1 40); do$' "$CS2" || mutated ;;
   19) for f in "$CS2" "$SM"; do mutate "$f" "s/; step \"\\\$1\" \"Still signing in\\. [^\"]*\"; fi\$/; step \"\$1\" \"$X63\"; fi/" "; step \"\$1\" \"$X63\"; fi"; done ;;
-  20) mutate "$SM" 's/ If macOS asked a question (whether wine64 may use the microphone, for one), answer it and start the game again\. Otherwise open Steam / Open Steam /' 'by itself. Open Steam in the ' ;;
+  20) mutate "$SM" 's/ If macOS asked a question (whether wine64 may use the microphone, for one), answer it and start the game again\. Otherwise start / Start /' 'by itself. Start the game again and sign in' ;;
   21) sed -i '' '/^signed_in() { /d' "$CS2"; grep -q '^signed_in() ' "$CS2" && mutated ;;
   22) printf '%s\n' 'signin_wait 2 signed_in steam_exe_up start_steam || die "Steam did not auto-login. If macOS asked a question (whether wine64 may use the microphone, for one), answer it and relaunch."' >> "$CS2"; [ "$(grep -c '^ *signin_wait 2 signed_in steam_exe_up start_steam ' "$CS2")" = 2 ] || mutated ;;
   23) for f in "$CS2" "$SM"; do mutate "$f" 's/; step "\$1" "Still signing in\./; step 2 "Still signing in./' '; step 2 "Still signing in.'; done ;;

@@ -195,6 +195,24 @@ mv ~/Applications/wrapper-3215050.app ~/Applications/SurvivingMars.app
 Going back to v0.1.0 or v0.2.0 on a Mac that was renamed needs this too: the launcher of those versions knows
 only `SurvivingMars.app`.
 
+## Steam in the game's wrapper
+
+The game's app starts the Steam inside the game's wrapper for you, out of sight, and it signs in by itself.
+When it cannot, for one because its saved sign-in has expired, Steam opens its own sign-in window while the app
+waits (up to ten minutes): sign in there with "Remember me" ticked, and the start goes on. If the start ends with
+"Steam did not sign in by itself", start the game again and sign in when that window opens.
+
+If no sign-in window comes, you can open that Steam yourself: quit the game, quit Steam wherever else it is
+open on this Mac (only one Steam at a time can use a Steam account), and paste this line into Terminal. When you
+are done, quit it from Steam's menu (Steam, Exit) before you start the game.
+
+```bash
+W="$(bash "$HOME/Library/Application Support/1launcher/surviving-mars-relaunched/wrappers.sh" find game 3215050)" && S="$W/Contents/SharedSupport" && rm -f "$S/prefix/drive_c/Program Files (x86)/Steam/.crash" && WINEPREFIX="$S/prefix" PATH="$S/wine/bin:$PATH" DYLD_FALLBACK_LIBRARY_PATH="$W/Contents/Frameworks:$S/wine/lib:/usr/lib:/usr/local/lib" WINEESYNC=1 WINEMSYNC=1 D3DMETAL=1 D3DMETAL_FORCE=1 WINEDEBUG=fixme-all WINEDLLOVERRIDES="gameoverlayrenderer64=d;gameoverlayrenderer=d;winemenubuilder.exe=d" SteamAppId=3215050 SteamGameId=3215050 SteamOverlayGameId=3215050 "$S/wine/bin/wine64" "$S/prefix/drive_c/Program Files (x86)/Steam/steam.exe" -no-cef-sandbox >/dev/null 2>&1 & disown
+```
+
+Opening the wrapper itself from Finder does not do the same: a wrapper made by Porting Kit, or cloned from one,
+then starts Steam outside the game's app, and one made by the installer shows Wineskin's settings window instead ([#27](https://github.com/macgameport/1launcher/issues/27)).
+
 ## A Steam Cloud conflict
 
 The launcher starts the game itself, so Steam never shows its "keep local or cloud?" question, and a

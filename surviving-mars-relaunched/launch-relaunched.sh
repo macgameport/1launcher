@@ -402,7 +402,7 @@ else
   STARTED=1
   start_steam
   # A Steam left up after a failed sign-in would be "reused" by the next launch, skipping this check.
-  signin_wait 1 signed_in steam_exe_up start_steam || { stop_steam; die "Steam did not sign in by itself. If macOS asked a question (whether wine64 may use the microphone, for one), answer it and start the game again. Otherwise open Steam in the $(basename "$APP" .app) wrapper, sign in, then launch again."; }
+  signin_wait 1 signed_in steam_exe_up start_steam || { stop_steam; die "Steam did not sign in by itself. If macOS asked a question (whether wine64 may use the microphone, for one), answer it and start the game again. Otherwise start the game again and sign in when Steam's own sign-in window opens, with \"Remember me\" ticked."; }
   licence_wait 2 "${SM_LICENCE_WAIT:-}" 15
 fi
 
@@ -471,7 +471,7 @@ apply_game_update() {
     sleep "$UPDATE_POLL"; waited=$((waited + UPDATE_POLL))
     update_pending; rc=$?
     if [ "$rc" = 1 ]; then echo "Game updated to build $UPD_FROM."; step 4 "The game is updated…"; return 0; fi
-    steam_exe_up || die "Steam exited while updating the game. Open Steam inside the wrapper, let the update finish, then relaunch."
+    steam_exe_up || die "Steam exited while updating the game. Start the game again and choose Update first."
     if [ $((waited - last)) -ge "$UPDATE_TICK" ]; then
       last=$waited
       got=$(acf_field BytesDownloaded); total=$(acf_field BytesToDownload); size=$(update_size "$got" "$total")

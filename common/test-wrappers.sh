@@ -1,6 +1,7 @@
 #!/bin/bash
 # test-wrappers.sh -- common/wrappers.sh, the resolver of a game's Wine wrapper (docs/plans/wrapper-names.md,
-# section 6: WT1 to WT5c, and WT12, the census of old names). No game, no Wine; scratch homes only.
+# section 6: WT1 to WT5c, and WT12, the census of old names; and OT15 of docs/plans/wrapper-opened-directly.md, the
+# census of the words that sent a player to the Steam inside a wrapper). No game, no Wine; scratch homes only.
 #   bash common/test-wrappers.sh    exit 0 = every case passed
 #   MUTANT=1  step 2 (the marker) removed                          WT1
 #   MUTANT=2  step 1 (the player's wrapper) moved after step 2     WT2
@@ -26,6 +27,11 @@
 #   MUTANT=22 the CS2 launcher treats exit 2 as none                       WT4b
 #   MUTANT=23 the SM launcher treats exit 2 as none                        WT4b
 #   MUTANT=24 the badge patch treats exit 2 as none                        WT4b
+#   MUTANT=25 an old update message put back into the CS2 launcher        OT15 (a)
+#   MUTANT=26 the SM launcher's sign-in words put back to the old ones    OT15 (a), (c)
+#   MUTANT=27 an old sentence put back into a guide                       OT15 (a)
+#   MUTANT=28 a new sentence removed from the CS2 launcher                OT15 (c)
+#   MUTANT=29 the line of an allow-list entry gone from a guide           OT15 (b)
 # Each must exit 1.
 set -u
 REPO="$(CDPATH= cd -- "$(dirname -- "$0")/.." && pwd)"
@@ -67,6 +73,11 @@ case "${MUTANT:-0}" in
   22) mutate 's/  2\) die "Two wrappers carry/  9) die "Two wrappers carry/' '9) die "Two wrappers' "$RT/launch-cs2-dxmt11.sh" ;;
   23) mutate 's/  2\) die "Two wrappers carry/  9) die "Two wrappers carry/' '9) die "Two wrappers' "$SMST/launch-relaunched.sh" ;;
   24) mutate 's/    if r.returncode == 2:/    if r.returncode == 99:  # MUTANT-24/' 'MUTANT-24' "$RT/patch-modconflict-badge.py" ;;
+  25) printf '%s\n' '    steam_exe_up || die "Steam exited while updating the game. Open Steam inside the wrapper, let the update finish, then relaunch."' >> "$C/cities-skylines-2/launchers/launch-cs2-dxmt11.sh" ;;
+  26) mutate 's/Otherwise start the game again and sign in when Steam\x27s own sign-in window opens/Otherwise open Steam in the SM wrapper, sign in, then launch again. Was/' 'open Steam in the SM wrapper' "$C/surviving-mars-relaunched/launch-relaunched.sh" ;;
+  27) printf '%s\n' 'In the Steam inside the wrapper, right-click the game.' >> "$C/surviving-mars-relaunched/INSTALL.md" ;;
+  28) mutate 's/ Start the game again and choose Update first\./ Relaunch./' 'game. Relaunch.' "$C/cities-skylines-2/launchers/launch-cs2-dxmt11.sh" ;;
+  29) mutate 's/^3\. Launch Steam inside the wrapper[^\n]*\n/3. MUTANT-29\n/m' 'MUTANT-29' "$C/cities-skylines-2/INSTALL.md" ;;
 esac
 cp "$W" "$RT/wrappers.sh"; cp "$W" "$SMST/wrappers.sh"
 pass=0; fail=0
@@ -268,6 +279,40 @@ surviving-mars-relaunched/scripts/test-setup.sh
 surviving-mars-relaunched/tools/test-engine-source.sh"
 got="$(cd "$C" && grep -rlE 'CS2dxmt11|SurvivingMars(\.app|[^A-Za-z]|$)|CS2\.app' --exclude='*.md' . 2>/dev/null | sed 's#^\./##' | LC_ALL=C sort)"
 check "WT12 the code files that spell an old wrapper name are the census list" "$got" "$(printf '%s\n' "$ALLOWED" | LC_ALL=C sort)"
+
+# --- OT15 (docs/plans/wrapper-opened-directly.md, option N): no launcher, setup or install guide sends a player to
+# open the Steam inside a wrapper, outside the list kept here. A direct open of a wrapper made by the installer shows
+# Wineskin's window and no Steam, so such words cannot be followed there. Each entry is "<file>|<text in the line>",
+# and each names a step for a wrapper before its first setup, where the wrapper's own Steam is how Steam and the
+# game are installed. An entry that matches no line fails, so the list stays live.
+OPEN_RE='[Oo]pen Steam inside the wrapper|[Oo]pen Steam in the .* wrapper|In the Steam inside the wrapper|[Ll]aunch Steam inside the wrapper|via Steam (inside|in) the wrapper'
+OPEN_FILES="cities-skylines-2/launchers/launch-cs2-dxmt11.sh cities-skylines-2/scripts/setup.sh cities-skylines-2/INSTALL.md
+surviving-mars-relaunched/launch-relaunched.sh surviving-mars-relaunched/scripts/setup.sh surviving-mars-relaunched/INSTALL.md"
+OPEN_ALLOWED="cities-skylines-2/INSTALL.md|3. Launch Steam inside the wrapper and
+cities-skylines-2/launchers/launch-cs2-dxmt11.sh|Install it via Steam in the wrapper (INSTALL.md step 3)
+cities-skylines-2/scripts/setup.sh|install the game via Steam inside the wrapper"
+strays=""; dead=""
+for f in $OPEN_FILES; do
+  while IFS= read -r l; do
+    [ -n "$l" ] || continue
+    ok=0
+    while IFS='|' read -r af at; do [ "$af" = "$f" ] && case "$l" in *"$at"*) ok=1 ;; esac; done <<< "$OPEN_ALLOWED"
+    [ "$ok" = 1 ] || strays="$strays$f: ${l:0:90}
+"
+  done <<< "$(grep -E "$OPEN_RE" "$C/$f")"
+done
+while IFS='|' read -r af at; do
+  grep -E "$OPEN_RE" "$C/$af" | grep -qF -- "$at" || dead="$dead$af|$at
+"
+done <<< "$OPEN_ALLOWED"
+check "OT15 (a) no line sends a player to open the Steam inside a wrapper, outside the list" "$strays" ""
+check "OT15 (b) every entry of the list matches a line" "$dead" ""
+CS2L="$C/cities-skylines-2/launchers/launch-cs2-dxmt11.sh"; SML="$C/surviving-mars-relaunched/launch-relaunched.sh"
+check "OT15 (c) the CS2 launcher's sign-in words name Steam's own sign-in window" "$(grep -c 'die "Steam did not auto-login.*Steam.s own sign-in window' "$CS2L")" 1
+check "OT15 (c) the SM launcher's sign-in words name Steam's own sign-in window" "$(grep -c 'die "Steam did not sign in by itself.*Steam.s own sign-in window' "$SML")" 1
+for L in "$CS2L" "$SML"; do
+  check "OT15 (c) $(basename "$L"): an update Steam left asks for a new start and Update first" "$(grep -c 'die "Steam exited while updating the game\. Start the game again and choose Update first\."' "$L")" 1
+done
 
 echo "test-wrappers: $pass passed, $fail failed"
 [ "$fail" = 0 ]

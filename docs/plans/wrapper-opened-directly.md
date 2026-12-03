@@ -3,7 +3,34 @@
 **Status: Triple-checked 2026-11-30 — build-ready-with-fixes (pass 1b), folded.** Drafted 2026-11-30; pass 1
 said needs-rework and was folded the same day; the fitted re-check of that fold (pass 1b) found no blocker,
 and its fixes are folded too. Of the probes only Q6 has run (2026-12-03, section 3a: a sign-in window came),
-and no code is written; the build begins at its step O0, on James's word. Tracking: #27 (refs #27). Commits go to `main` (CLAUDE.md, "Branches: only when required").
+and of the build only option N's words are written (below); candidate A's build begins at its step O0, on James's word. Tracking: #27 (refs #27). Commits go to `main` (CLAUDE.md, "Branches: only when required").
+> **🔧 As-built (2026-12-03): option N built, candidate A not started.** On James's word ("Now"), after Q6
+> (3a). The words of 5.4 that N needs, on `main`, unreleased (under "Unreleased" in `CHANGELOG.md`):
+> - **The four messages.** Cities: Skylines II's sign-in die (`launch-cs2-dxmt11.sh:341`) now says to sign in in
+>   Steam's own sign-in window, ticking "Remember me", then relaunch, or to relaunch and sign in when it opens;
+>   Surviving Mars's (`launch-relaunched.sh:405`) to start the game again and sign in when that window opens. Both
+>   keep the sentence on the question from macOS (parity rule 10). The two update dies (`:402`, `:474`) now say
+>   "Start the game again and choose Update first.": a Steam that stopped mid-update leaves the manifest pending,
+>   so the next start asks again (`update_pending`).
+> - **The guides.** `cities-skylines-2/INSTALL.md`'s three lines (the update without the launcher, Verify, the
+>   troubleshooting row) point to a new section, "Steam in the game's wrapper", before Troubleshooting; the same
+>   section is in `surviving-mars-relaunched/INSTALL.md` after "The wrapper's name". Each gives OD5 (a)'s Terminal
+>   line, whose settings copy that game's installer (`scripts/install.sh`, where a visible Steam signs in at
+>   install), with the `.crash` cleared first and `& disown`. Tested in scratch homes under zsh and bash with a
+>   compiled stub for `wine64` (DYLD_FALLBACK_LIBRARY_PATH arrives), and the deployed resolvers find both real
+>   wrappers on the Studio; **the line has not started a real Steam.**
+> - **Tests.** OT15 is in `common/test-wrappers.sh` with mutants 25 to 29, each seen red; its allow-list is keyed
+>   by file and text, not line number. `common/test-launcher-parity.sh` MUTANT=20 re-aimed at the new words; 20
+>   and 22 seen red.
+>
+> Deviations: the Surviving Mars guide gets the Terminal line too, though none of its lines sent anyone to the
+> wrapper's Steam (OD5's fallback is owed to both games); the 45 s hint ("Still signing in. If macOS asks a
+> question, answer it…") is unchanged; the Cities: Skylines II section says that on the 11.16 engine of its step 6
+> Steam's visible windows are black, so the way is untried there. Not done, as they belong to A: 5.4's sentence in
+> step 2, the redirect sections, the root `CLAUDE.md` row, OT16. Verify against: the four lines above,
+> `cities-skylines-2/INSTALL.md` and `surviving-mars-relaunched/INSTALL.md` § "Steam in the game's wrapper",
+> `common/test-wrappers.sh` (OT15), `common/test-launcher-parity.sh:133`.
+
 Written by an agent from the issue, the code and this Mac's wrappers, read only: nothing was opened, and no
 Wine, Steam or game was started for it. What each pass found and where each finding went is at the foot
 ("Review corrections").

@@ -338,7 +338,7 @@ else
   step 2 "Starting Steam and signing in…"
   start_steam
   STARTED_STEAM=1
-  signin_wait 2 signed_in steam_exe_up start_steam || die "Steam did not auto-login (token expired, or it crashed). If macOS asked a question (whether wine64 may use the microphone, for one), answer it and relaunch. Otherwise open Steam inside the wrapper, sign in until the library loads, then relaunch. If Steam won't start at all, reboot — a kill -9 can wedge it."
+  signin_wait 2 signed_in steam_exe_up start_steam || die "Steam did not auto-login (token expired, or it crashed). If macOS asked a question (whether wine64 may use the microphone, for one), answer it and relaunch. Otherwise sign in in Steam's own sign-in window, with \"Remember me\" ticked, then relaunch; if that window is not open, relaunch and sign in when it opens. If Steam won't start at all, reboot — a kill -9 can wedge it."
 fi
 
 # 2) Licence sync — ONLY needed when we just started Steam. Launching Cities2.exe too soon after a
@@ -399,7 +399,7 @@ apply_game_update() {
     sleep "$UPDATE_POLL"; waited=$((waited + UPDATE_POLL))
     update_pending; rc=$?
     if [ "$rc" = 1 ]; then echo "Game updated to build $UPD_FROM."; step 4 "The game is updated…"; return 0; fi
-    steam_exe_up || die "Steam exited while updating the game. Open Steam inside the wrapper, let the update finish, then relaunch."
+    steam_exe_up || die "Steam exited while updating the game. Start the game again and choose Update first."
     if [ $((waited - last)) -ge "$UPDATE_TICK" ]; then
       last=$waited
       got=$(acf_field BytesDownloaded); total=$(acf_field BytesToDownload); size=$(update_size "$got" "$total")

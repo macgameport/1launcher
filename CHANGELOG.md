@@ -7,6 +7,14 @@ the pasted line installs it.
 
 ## Unreleased
 
+**When Steam cannot sign in by itself, sign in in Steam's own window.** If its saved sign-in has expired, Steam
+opens its sign-in window while the game's app waits; sign in there with "Remember me" ticked. The app's messages
+no longer tell you to open Steam inside the game's wrapper, which on a wrapper made by the installer shows
+Wineskin's settings window instead. If Steam stops while it updates the game, start the game again and choose
+Update first. Each install guide has a section, "Steam in the game's wrapper", with a Terminal line that opens
+that Steam by hand (docs/plans/wrapper-opened-directly.md, option N;
+issue #27).
+
 ## v0.4.0 (2026-12-01)
 
 **One pasted line installs 14unch3r by itself, and its window then installs the games**

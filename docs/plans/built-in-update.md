@@ -25,8 +25,8 @@ release that carries this raises the third number).
 > from `5100244` on only as a tagged release (the gate's fifth question). The commits before it, `v0.2.0` and `v0.3.0`
 > among them, hold no such file and are asked nothing new.
 > **The Studio was set up from `release` the same day** by the pasted line of each game (below, "The pasted line on the Studio"): its state is `current`.
-> **UL4's first half was seen on the Studio on 2026-12-01** (below, "UL4 on the Studio"): after `release` moved to `v0.4.0`, a check asked for by hand put the state at `ready`, and 14unch3r's text modes show the offer. Its second half, the click on Update, waits for James at the Studio.
-> Still to come: the rest of UL4, and the MacBook's two pasted lines. UL1 found
+> **UL4 passed on the Studio** (below, "UL4 on the Studio"): on 2026-12-01, after `release` moved to `v0.4.0`, a check asked for by hand put the state at `ready` and 14unch3r's text modes showed the offer; on 2026-12-03 James clicked the foot line and Update, Terminal ran both games' installers, and afterwards both stamps and 14unch3r's own stamp read `v0.4.0`, the state `current`, and the foot line is gone.
+> Still to come: the MacBook's two pasted lines. UL1 found
 > one defect, fixed in `b24a4f7`: the update sheet's notes opened in the middle of their text.
 > Commits: `fb0213e` (U0), `f234c3e` and `797b97e` (U1), `146f711` (U2), `0a93b3b` (U3), `df5a5a6` (U4),
 > `b9b5bfd` (U5), in the order U0, U1, U2, U4, U5, U3: U3 and U4 were built side by side on separate files,
@@ -1406,8 +1406,26 @@ check was made by hand at 19:50 that evening with `updates.sh --refresh --now` (
 | The window (`--grid`) | three tiles as before, the window 444 by 196 where it was 172, and the foot line "1launcher v0.4.0 is out. Click to see what changed." |
 | The menu (`--update-menu … fetched`) | `sheet`: the menu item would open the same sheet |
 
-Still to come: the click on Update with James at the Studio, after which both stamps should read `v0.4.0`, the state
-`current`, and the foot line be gone.
+## UL4 on the Studio, second half (2026-12-03): passed
+
+James at the Studio, with no game, Steam or 14unch3r running (checked first; the state before is in the workspace,
+`ul4-studio/before.txt`, and after in `ul4-studio/after.txt`). He opened 14unch3r, clicked the foot line, and the
+sheet opened with the notes from their first line, "v0.4.0 (2026-12-01)" (UL1's defect stays fixed); Not Now is the
+default button and Update the other. He clicked Update.
+
+| What | Measured |
+|---|---|
+| Terminal | both installers ran to "=== setup complete ===", with no question asked, then: "Cities: Skylines II: updated." / "Surviving Mars: Relaunched: updated." / "Everything is up to date: 1launcher v0.4.0." / "Updated. You can close this window." |
+| How long | `tried` written at 13:42:06; the stamp of Cities: Skylines II at 13:42:59, of Surviving Mars at 13:43:06: about a minute in all |
+| The stamps | both `release`, `v0.4.0`, `0a61626`, where they were `v0.3.1` |
+| 14unch3r's own stamp | `_update/launcher` written for the first time, `release`, `v0.4.0`, `0a61626`: `v0.3.1` built the window before the stamp existed (LF1), so the update is what first wrote it |
+| The state | `current v0.4.0 v0.4.0 -` |
+| The window (`--grid`) | 444 by 172 again, and no foot line |
+| What was rebuilt | 14unch3r's program, its `Info.plist` and the deployed `updates.sh` all changed (fingerprints in the two files above); the game apps, `S734M.app` and 14unch3r carry the time of the run; the three wrappers were not touched; `L1UpdateDir` still names the same folder |
+
+This is UL4: the offer within a day of the first opening after the release (the first half), and Update brought the
+Mac to the new version, after which the line is gone. Not seen here: the daily check made by itself rather than by
+hand, which UL4's first half explains (the check runs only when 14unch3r opens or Surviving Mars's launcher starts).
 
 ## UD5's rulesets, set on 2026-11-25 (on James's word: "Yes, set them")
 

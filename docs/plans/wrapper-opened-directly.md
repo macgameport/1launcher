@@ -18,7 +18,8 @@ and of the build only option N's words are written (below); candidate A's build 
 >   line, whose settings copy that game's installer (`scripts/install.sh`, where a visible Steam signs in at
 >   install), with the `.crash` cleared first and `& disown`. Tested in scratch homes under zsh and bash with a
 >   compiled stub for `wine64` (DYLD_FALLBACK_LIBRARY_PATH arrives), and the deployed resolvers find both real
->   wrappers on the Studio; **the line has not started a real Steam.**
+>   wrappers on the Studio. **Run once for real on 2026-12-03 (3a, "NL1"):** in the Studio's Surviving Mars wrapper
+>   it drew Steam's window in about 11 s.
 > - **Tests.** OT15 is in `common/test-wrappers.sh` with mutants 25 to 29, each seen red; its allow-list is keyed
 >   by file and text, not line number. `common/test-launcher-parity.sh` MUTANT=20 re-aimed at the new words; 20
 >   and 22 seen red.
@@ -293,6 +294,20 @@ Cloud can be touched. It does carry the saved sign-in, so the clone goes to the 
   folder, made at the start and not removed at that clean stop; `wrapper-0.app` itself has one from
   2026-11-23. Every launcher removes it before a start, so it costs nothing, but a `.crash` there is not by
   itself a sign of a `kill -9`.
+
+**NL1, 2026-12-03, the Studio, on James's word ("Try it now"): the Surviving Mars guide's line, run once.**
+Outputs `<workspace>/wrapper-opened-directly/nl-run.log` and `bin/nl-*`. Nothing of Wine was running; the line
+was taken from the guide and run under zsh as printed. A Steam window, "Sign in to Steam", 700×440, was listed by
+11 s and stayed. **It did not sign in by itself:** 11 s after the start the server answered the saved sign-in
+with `Access Denied` and Steam cleared its token, which is the case Q6 could not reach (a token the server
+refuses, not one that is missing), here on a visible start, not `-silent`. The wrapper's token was the one of
+2026-07-04 that the Studio's wrappers share, and its last sign-in had been on 2026-11-27. At 18:34:28, about
+three minutes in, the sign-in files were rewritten with `RememberPassword` 1 and Steam signed in; nothing was
+typed by the session, so a person at the Studio signed in through that window. The main window, "Steam",
+1280×800, followed. `steam.exe -shutdown` stopped it in 2 s with **no** `.crash` (so the marker of 3a is that
+wrapper's, not every wrapper's); its wineserver left by itself 30 s later. macOS asked nothing. What it shows:
+the guide's line works in this wrapper, and a refused token brings the same sign-in window. Not shown: the
+`-silent` start with a refused token, the Cities: Skylines II wrapper, and its 11.16 engine.
 
 **What it decides (row Q6):** the launcher's own start is a way to sign in again, so candidate A strands
 nobody, and 5.4's words can say "start the game and sign in when Steam asks", with OD5 (a)'s Terminal line as

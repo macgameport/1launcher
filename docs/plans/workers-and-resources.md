@@ -152,6 +152,13 @@ must have Steam up before it starts the game**, as Surviving Mars's does. Whethe
 Mars's wait after a fresh sign-in, and whether Steam Cloud and the Workshop work in the wrapper, is still
 WP4's to answer, with Steam signed in.
 
+**Steam signed in again, in both probe wrappers (2026-12-03).** The DXMT wrapper's prefix began as a clone of
+the first's, but the two are separate copies, so James signed in once in each, with "Remember me". Each Steam
+was then stopped with `steam.exe -shutdown` and started again: each signed in by itself, with no prompt, and
+each stopped again in 2 to 3 s with no crash marker. **This time `-shutdown` stopped both,** where on
+2026-11-30 it stopped neither (below); what differed then is not known. WP4's other questions can now run with
+Steam signed in.
+
 **Seen besides:**
 - On closing, the game saves its last session into `media_soviet/saved_last/`, which a fresh install does not
   have, and every write failed. Whether it makes the folder later, or the game expects it, is for WP2's run.

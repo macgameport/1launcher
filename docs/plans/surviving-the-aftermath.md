@@ -210,8 +210,12 @@ Dlc"), which is expected with no Steam. Play was not pressed. It closed on `WM_C
 **So far the engine leans to DXMT,** on the video loop alone. It is a log reading, not a judgement of the
 picture.
 
+**Steam is signed in, in both probe wrappers (2026-12-03).** James signed in once in each, with "Remember
+me". Each Steam was then stopped with `steam.exe -shutdown` and started again: each signed in by itself, with
+no prompt (the D3DMetal one after about 10 s), and each stopped again in 2 to 3 s with no crash marker. So
+AP3 and AP4 can now run with Steam up, without a person to sign in.
+
 **Still to do, with a person at the Studio:**
-- sign in to Steam in the probe wrapper to be used;
 - AP1's pass: the menu seen on each engine, and a new colony started;
 - AP2: whether the videos play on DXMT;
 - AP3: Play pressed in the launcher, with Steam signed in;

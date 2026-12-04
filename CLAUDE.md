@@ -84,6 +84,15 @@ mirror on the maintainer's own git server. Where, and the push that keeps them l
 
 **Never search, or grant access, above a `1launcher` folder** in `~/Library`: `~/Library/Application Support` holds other apps' private data.
 
+**Clean up after every test** (James, 2026-12-03). A test, probe or live step that leaves something behind ends by clearing it, in the same session, once its result is recorded:
+- **Files it made outside the repo** (a copy or clone of a game, a scratch wrapper or engine, a download, a capture, a run folder, a git worktree in `/tmp`) go to the Trash with `/usr/bin/trash`, never `rm`. Kept are only what the record cites (logs and small outputs, the scripts that ran it) and what a later step needs; each kept thing is named in the record with its reason and how long it stays.
+- **A copy made as a way back** (the clone of a game build before an update) stays until what it guards has been used, then is offered for the Trash.
+- **Processes and markers:** no Steam, wineserver or game of the test left running, and no `.crash` marker its own run left.
+- **Only what that session made.** Anything made earlier, or by another session, goes to the Trash only on James's word; a session lists it with its size instead.
+- A capture that may show an account name goes to the Trash as soon as what was measured from it is written down.
+
+Earned: the night of 2026-11-26 found 19.5 GB of crash dumps from earlier runs and the scratch wrapper of an earlier test still on the Studio's disk, and on 2026-12-03 a 73 GB clone of the old game build waited for a question before it went.
+
 **Paths.** The sections below were written when Cities: Skylines II was the whole repo. A path in them,
 or in a game's own file, that does not start with a folder from the table is relative to `cities-skylines-2/`.
 

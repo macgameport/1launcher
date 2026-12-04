@@ -4,7 +4,7 @@ Written 2026-12-04 on `main` at `046599f`. Tracking issue: #17 (the launcher's c
 
 > **Status: check-it'd 2026-12-04 — build-ready-with-fixes (pass 1b). The fixes of pass 1 (seven lenses) and of
 > pass 1b (a reader and a builder, fitted to the fold) are folded. The decisions of section 11 are answered
-> (2026-12-04, all as recommended). Being built: step G1 done; G2 waits for probe G0.**
+> (2026-12-04, all as recommended). Being built: step G1 done; probe G0 run (8.1); G2 may be built.**
 >
 > **🔧 As-built (2026-12-04): partial, step G1 only.** `acf_field` returns a value only when it is a number of at
 > most 18 digits, in its three copies (the two launchers, `common/install-core.sh`), with 4.0's text. Both
@@ -604,6 +604,48 @@ against `BytesToStage`, any tick where the KB number fell, and whether a validat
 Nothing can bring a real update on demand, so GL1 waits for one. **Until GL0 or GL1 has passed, the change
 rests on fixtures made from section 2's numbers, and a release that carries it says so in its notes and in
 this plan's as-built note: not yet seen on a real update.**
+
+### 8.1 G0, as run (2026-12-04, the Studio, on James's word: "I am at the studio")
+
+**Config.** The Cities: Skylines II wrapper's Steam, started by the probe as the launcher starts it (`-silent
+-no-cef-sandbox`, the saved sign-in, signed in after 13 s); no other Steam and no game running. The game current at
+build 26983845 with the ten Mac fixes applied, so the validation would find those files changed. A read every 10 s
+from 10 s after the forwarded `steam://validate/949230`, for 20 minutes. The probe script and its raw output are in
+`<workspace>/long-game-updates-g0/` (`probe.sh`, `probe.log`, `g0.csv`). Its end test looked for "AppID 949230
+update changed" where Steam writes "AppID 949230 App update changed", so it never saw the end and read on to its
+20-minute cap; the phases below were read afterwards from `logs/content_log.txt`, times and state words only.
+
+**Measured.**
+
+| What | Value |
+|---|---|
+| Steam's phases, from its log | validate forwarded; "Reconfiguring" and then "Verifying Installed" from 15:51:42 to 15:54:22 (160 s); "Files Missing" and "Files Corrupt"; "Preallocating" 5 files, 23 MB; update started with a download of 2,150,736 bytes and a stage of 24,595,024; "Downloading, Staging" 2 s; "Verifying Staged"; "Committing"; "None" at 15:54:24, about 163 s after the validate |
+| The manifest before | `StateFlags` 4, `buildid` and `TargetBuildID` 26983845, `BytesDownloaded` = `BytesToDownload` 67,330,089,968 and `BytesStaged` = `BytesToStage` 77,067,439,482 (the update of 2026-12-03), `StagingSize` 0; no download folder |
+| The manifest during the verification (reads at 10 s to 155 s) | `StateFlags` 4 at every read; `BytesDownloaded`, `BytesStaged` and `BytesToStage` 0; the download folder there, 0 KB |
+| The manifest after (every read from 166 s on) | `StateFlags` 4; `BytesDownloaded` = `BytesToDownload` 2,150,736; `BytesStaged` = `BytesToStage` 24,595,024; `StagingSize` 0; the download folder gone |
+| The longest run of reads in which 4.3's mark did not change, while Steam worked | 15 reads, 10 s to 155 s (the whole of "Verifying Installed"). The mark changed between the read before the validate and the first read after it (the counts went to 0), and again at 166 s |
+| `StateFlags` during Steam's own "Update Required" and "Update Running" | still 4 in the manifest: not one of the 116 reads showed another value |
+| Windows of this prefix on screen, at least 400 by 300 points | 0 when the sign-in was seen; 1 at every read from the first after the validate to the end; still 1 at 10, 20 and 30 s after `steam://open/downloads` (no second window) |
+| After the probe | Steam stopped with `-shutdown` alone; `repatch.sh` 10 of 10; boot-verify PASS (`20261204-161315`: menu reached, graceful exit); nothing of the probe left running |
+
+**Inferred, not measured.**
+
+- A validation of a current game cannot be GL0's means: Steam re-fetched only the five files it found changed
+  (2.2 MB) and the manifest never read as waiting. Moving one large file of the game out of its folder before a
+  validation would make Steam fetch that file again ("Files Missing" is what started the download here); whether
+  that is GL0's way, and the download it costs, is James's call. Until then GL0 is not run, and GL1 waits for a
+  real update.
+- A verification of the whole game leaves the mark standing still for as long as it lasts: about 160 s on the
+  Studio for 98 GB, so it stays under the 300 s after which the line says "no progress", and far under the
+  standing-still limit. A slower disk lengthens it in proportion; it is not measured on the MacBook.
+- Steam showed one window of its own when the validation was forwarded, though it was started `-silent`, and
+  `steam://open/downloads` used that window rather than opening another. What the window showed was not
+  captured (a capture of Steam's window may show the account's name).
+
+**What it settles.** The G0 words stand as drafted: Steam has a window during a validation and the Downloads
+page is reached in it, so 4.4's "Look at the Downloads page in Steam's window" and the second message's last
+sentence are kept, and so is 4.6's text. Nothing in 4.1 to 4.3 changes: the folder is 0 KB while Steam
+verifies and gone after a commit, as 4.1 says, and `StateFlags` stays 4 throughout, as 2.4 inferred.
 
 ## 9. Exit criteria
 

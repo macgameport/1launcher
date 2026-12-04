@@ -332,6 +332,11 @@ a new game build, 26983845, is out (the installed one is 26404411, 1.6.4f1). In 
 began the update by itself (`StateFlags` 1046, 1.2 GB in `steamapps/downloading/949230`); no file of the game
 changed. The launcher's check for a waiting update (#17) will ask at the next start.
 
+**NL1d (2026-12-04, on James's word).** `S734M.app` was opened on the Studio, which starts the Windows Steam in
+its own wrapper (Wine 11.0). Its saved sign-in file was written anew at 01:55, and the connection log holds one
+`'OK'` sign-in that day and no refusal. So all three wrappers on the Studio hold a new sign-in, and none holds the
+refused one of 4 July.
+
 **What it decides (row Q6):** the launcher's own start is a way to sign in again, so candidate A strands
 nobody, and 5.4's words can say "start the game and sign in when Steam asks", with OD5 (a)'s Terminal line as
 the fallback. **What it does not show:** a token that the server refuses, as against one that is missing (Steam

@@ -4,9 +4,9 @@ Written 2026-12-04 on `main` at `046599f`. Tracking issue: #17 (the launcher's c
 
 > **Status: check-it'd 2026-12-04 — build-ready-with-fixes (pass 1b). The fixes of pass 1 (seven lenses) and of
 > pass 1b (a reader and a builder, fitted to the fold) are folded. The decisions of section 11 are answered
-> (2026-12-04, all as recommended). Being built: steps G1 and G2 done, probe G0 run (8.1); G3 to G7 not started.**
+> (2026-12-04, all as recommended). Being built: steps G1 to G3 done, probe G0 run (8.1); G4 to G7 not started.**
 >
-> **🔧 As-built (2026-12-04): partial, steps G1 and G2.** G1 (`43b509e`): `acf_field` returns a value only when it is a
+> **🔧 As-built (2026-12-04): partial, steps G1 to G3.** G1 (`43b509e`): `acf_field` returns a value only when it is a
 > number of at most 18 digits, in its three copies, with 4.0's text; the fixtures at `<temp>/Program Files
 > (x86)/Steam/steamapps/` with the new keys; GT31 and the cases `flagsword` and `noflags`. G2: in both launchers
 > 4.0's settings through `upd_num` (with `…_UPDATE_STALL`, new), 4.1's folder measure, 4.2's line, 4.3's wait with
@@ -19,9 +19,17 @@ Written 2026-12-04 on `main` at `046599f`. Tracking issue: #17 (the launcher's c
 > the old one said the app stops after 60 minutes. **Deviations:** `UPD_ASK_WORDS` is left for G3, where it is
 > used (4.0 put it in G2); GT30 and `upd_show_steam` are not built, since G0 found Steam's window on screen; in
 > `common/test-wrappers.sh` the mutant that names the old "Steam exited" sentence is 28, not 25 (25 adds an
-> older line and still applies). Verify against: the two launchers' update-check blocks, the two
+> older line and still applies). G3: 4.6's question in both launchers, its text as `osascript`'s arguments and
+> `UPD_ASK_WORDS` in both forms, with the sentence "To stop waiting, quit Steam." that 4.6 adds when G0 finds Steam's
+> window (8.1 found it); the comment above `btn=` rewritten. GT26 in both update tests (the arguments whole, a
+> `buildid` holding text, the Terminal form), mutants 53 to 55 (Surviving Mars 52 to 54); mutant 10 (9) also turns
+> GT26 red. The old mutant 5 (Surviving Mars 6) is retired: its number exits 2 and says so. In
+> `common/test-launcher-parity.sh` the list of kept differences holds 13 lines (GT11), and GT29 checks both
+> launchers' default tick against `sinceGrew >= 900` in `common/launch-progress.swift`, with mutants 37 (one
+> launcher) and 38 (both, so that rule 2 stays green). The AppleScript was compiled with `osacompile` and not shown;
+> the real dialog is seen at GL0 or GL1. Verify against: the two launchers' update-check blocks, the two
 > `test-update-check.sh` files, `common/test-wrappers.sh` (OT15 (c), mutant 28), `common/test-launcher-parity.sh`
-> (unchanged, passes), `cities-skylines-2/scripts/test-install.sh` (copies equal).
+> (rules 2 and GT29), `cities-skylines-2/scripts/test-install.sh` (copies equal).
 
 Words used below. **The block** is the text between `# >>> update-check` and `# <<< update-check`, which both
 launchers hold (Cities: Skylines II: `cities-skylines-2/launchers/launch-cs2-dxmt11.sh`; Surviving Mars:

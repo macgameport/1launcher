@@ -447,6 +447,7 @@ UPDATE_TIMEOUT=$(upd_num "${SM_UPDATE_TIMEOUT:-}" 86400 0)   # give up after thi
 UPDATE_ASK_SECS=$(upd_num "${SM_UPDATE_ASK_SECS:-}" 120 1)   # unanswered question -> launch the installed build
 [ "$UPDATE_TICK" -le "$UPDATE_STALL" ] || UPDATE_TICK=$UPDATE_STALL   # the standing-still check is made at ticks
 UPDATE_QUIET=300                                              # the player's line says so when nothing has moved for this long
+UPD_ASK_WORDS="Updating can take a few minutes, or more than an hour for a large update. Keep a laptop plugged in and its lid open. To stop waiting, quit Steam."   # said by the question before an update, in both its forms
 acf_field() {   # first "<key>" "<value>" pair, if its value is a number of at most 18 digits; otherwise nothing
   local v
   v=$(sed -n "s/^[[:space:]]*\"$1\"[[:space:]]*\"\([^\"]*\)\".*/\1/p" "$MANIFEST" 2>/dev/null | head -1)
@@ -533,13 +534,13 @@ check_game_update() {
     skip)  ;;
     *)
       if [ "$QUIET" = "1" ]; then
-        # Assigned first, then tested: as an argument of `[`, bash 3.2 brace-expands the {…, …} in the
-        # nested quotes, `[` gets too many arguments, and the player's "Update first" is lost (2026-11-10).
+        # The text travels as arguments, as _alert's does, and never as AppleScript source, so nothing the
+        # manifest holds can be read as AppleScript (docs/plans/long-game-updates.md, 4.6).
         local btn
-        btn=$(osascript -e "button returned of (display dialog \"$msg Updating can take several minutes.\" buttons {\"Play anyway\", \"Update first\"} default button \"Update first\" with title \"Surviving Mars: Relaunched\" giving up after $UPDATE_ASK_SECS)" 2>/dev/null)
+        btn=$(osascript -e 'on run a' -e 'button returned of (display dialog (item 1 of a) buttons {"Play anyway", "Update first"} default button "Update first" with title (item 2 of a) giving up after ((item 3 of a) as integer))' -e 'end run' -- "$msg $UPD_ASK_WORDS" "$TITLE" "$UPDATE_ASK_SECS" 2>/dev/null)
         [ "$btn" = "Update first" ] && ans=update
       elif [ -t 0 ]; then
-        printf '%s\nUpdate first? [Y/n] (no answer in %ss = play the installed build) ' "$msg" "$UPDATE_ASK_SECS"
+        printf '%s %s\nUpdate first? [Y/n] (no answer in %ss = play the installed build) ' "$msg" "$UPD_ASK_WORDS" "$UPDATE_ASK_SECS"
         if read -r -t "$UPDATE_ASK_SECS" ans; then
           case "$ans" in [nN]*) ans=play ;; *) ans=update ;; esac
         else

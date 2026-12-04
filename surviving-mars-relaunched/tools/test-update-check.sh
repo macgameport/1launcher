@@ -14,12 +14,13 @@
 #   MUTANT=3 ...   "Still updating" is a pop-up again and no step; must exit 1
 #   MUTANT=4 ...   "Game updated" is a pop-up again and no step; must exit 1
 #   MUTANT=5 ...   a folder under 0.1 GB is shown to the player as a size (GT4; was: a total of 0 bytes); must exit 1
-#   MUTANT=6 ...   the dialog's answer is tested inside `[` again (lost to bash 3.2's brace expansion); must exit 1
+#   MUTANT=6 ...   retired at step G3 (docs/plans/long-game-updates.md, 4.6): the dialog's text travels as arguments,
+#                  so a test of its answer inside `[` loses nothing and no case can turn red; exits 2
 #   MUTANT=7 ...   Steam's 0 for a new build not written yet is said as a build number again; must exit 1
 #   MUTANT=8 ...   the stop at the limit in all says only that it stopped, with no next steps (GT9); must exit 1
 # The long wait's (docs/plans/long-game-updates.md, section 7), each "must exit 1". A number here is one less than
 # the same mutant's in Cities: Skylines II's scripts/test-update-check.sh:
-#   9   GT31       acf_field reads a value that is no number again
+#   9   GT31, GT26 acf_field reads a value that is no number again
 #   10  GT31       acf_field reads the last pair of a key, not the first (head -1 made tail -1)
 #   11  GT31       acf_field's number rule moved into the sed pattern
 #   12  GT1        the tick gives update_size the manifest's BytesDownloaded in KB, not the folder's size
@@ -62,6 +63,9 @@
 #   49  GT32       `kill "$caf"` removed
 #   50  GT32       the `disown` after `caf=$!` removed (a "Terminated" line reaches the log)
 #   51  GT33       the limit in all made 0 by default (CAP)
+#   52  GT26       the old sentence put back in the dialog
+#   53  GT26       the old Terminal form put back (no sentence)
+#   54  GT26       the message pasted into the dialog's AppleScript source again
 set -u
 REPO="$(cd "$(dirname "$0")/.." && pwd)"
 LAUNCHER="${1:-$REPO/launch-relaunched.sh}"
@@ -69,6 +73,8 @@ T="$(mktemp -d)"; trap 'rm -rf "$T"' EXIT
 # this game's own values; the long wait's part of this file reads them and is the same text in both games' files
 ID=3215050; OTHER_ID=949230; GAME="Surviving Mars: Relaunched"; OTHER_GAME="Cities: Skylines II"; P=SM
 FROM=25579348; TO=25600000; HAS_PATCHES=0; MOFF=1
+MSG_TAIL=""   # what this game's question says after the update's builds
+ASK_WORDS='Updating can take a few minutes, or more than an hour for a large update. Keep a laptop plugged in and its lid open. To stop waiting, quit Steam.'
 
 BLOCK="$T/block.sh"
 sed -n '/^# >>> update-check/,/^# <<< update-check/p' "$LAUNCHER" > "$BLOCK"
@@ -156,6 +162,16 @@ PY
     50) gone 's/then kill "\$caf" 2>\/dev\/null; echo "Game updated/then echo "Game updated/' 'kill "$caf"' ;;
     51) gone 's/ & caf=\$!; disown   # the Mac/ \& caf=$!   # the Mac/' 'caf=$!; disown' ;;
     52) mut "s/_UPDATE_TIMEOUT:-}\" 86400 0) /_UPDATE_TIMEOUT:-}\" 0 0) /" "_UPDATE_TIMEOUT:-}\" 0 0) " ;;
+    53) mut 's/ -- "\$msg \$UPD_ASK_WORDS" "\$TITLE" / -- "$msg Updating takes several minutes." "$TITLE" /' ' -- "$msg Updating takes several minutes." "$TITLE" ' ;;
+    54) mut 's/^        printf .%s %s\\nUpdate first? \(.*\) "\$msg" "\$UPD_ASK_WORDS" "\$UPDATE_ASK_SECS"$/        printf '"'"'%s\\nUpdate first? \1 "$msg" "$UPDATE_ASK_SECS"/' "        printf '%s\\nUpdate first? " ;;
+    55) python3 - "$BLOCK" <<'PY' || mutated
+import io, sys
+p = sys.argv[1]; s = io.open(p, encoding='utf-8').read()
+a = s.index('        btn=$(osascript '); b = s.index('\n', a)
+s = s[:a] + '        btn=$(osascript -e "button returned of (display dialog \\"$msg $UPD_ASK_WORDS\\" buttons {\\"Play anyway\\", \\"Update first\\"} default button \\"Update first\\" with title \\"$TITLE\\" giving up after $UPDATE_ASK_SECS)" 2>/dev/null)' + s[b:]
+io.open(p, 'w', encoding='utf-8').write(s)
+PY
+        grep -q 'display dialog \\"\$msg \$UPD_ASK_WORDS\\" buttons' "$BLOCK" || mutated ;;
     *) echo "REFUSED: no mutant ${MUTANT}"; exit 2 ;;
   esac
 }
@@ -169,15 +185,7 @@ case "${MUTANT:-0}" in
   4) sed -i '' 's/echo "Game updated to build \$UPD_FROM\."; step 4 "The game is updated…"; return 0; fi$/note "Game updated to build $UPD_FROM."; return 0; fi/' "$BLOCK"
      grep -q 'note "Game updated to build \$UPD_FROM\."; return 0; fi$' "$BLOCK" || mutated ;;
   5) gone '/^  \[ "\$kb" -lt 97657 \] && return 0 /d' '[ "$kb" -lt 97657 ] && return 0' ;;
-  6) python3 - "$BLOCK" <<'PY' || mutated
-import io, sys
-p = sys.argv[1]; s = io.open(p, encoding='utf-8').read()
-a = s.index('        btn=$(osascript '); b = s.index('\n', a); c = s.index('\n', b + 1)
-cmd = s[a + len('        btn='):b]
-s = s[:a] + '        [ "' + cmd + '" = "Update first" ] && ans=update' + s[c:]
-io.open(p, 'w', encoding='utf-8').write(s)
-PY
-     grep -q '^        \[ "\$(osascript ' "$BLOCK" || mutated ;;
+  6) echo "REFUSED: mutant 6 is retired (docs/plans/long-game-updates.md, 4.6)"; exit 2 ;;
   7) sed -i '' "s/^  case \"\$UPD_TO\" in ''|0|/  case \"\$UPD_TO\" in ''|/" "$BLOCK"
      grep -q '^  case "\$UPD_TO" in '"''"'|"\$UPD_FROM")' "$BLOCK" || mutated ;;
   8) gone '/is not finished after/s/ Steam is still open and may still be updating it: .* for what holds the update up\."$/"/' 'may still be updating it' ;;
@@ -352,8 +360,7 @@ expect steamgone has '^DIE: Steam closed before the game update was finished\. T
 # 9b. the size in the player's line comes from the download folder now: GT1 to GT5, below.
 
 # 9c. the app's dialog (QUIET=1), under /bin/bash 3.2, the shell the app runs: a fake `osascript` answers.
-#     The answer was once tested inside `[`, where bash 3.2 brace-expands the dialog's {…, …}; `[` then got
-#     too many arguments and "Update first" was lost (2026-11-10, a real click in Cities: Skylines II's copy).
+#     Its text travels as arguments since step G3 (GT26, below); its answer is assigned before it is tested.
 dialog_case() {   # dialog_case <name> <button or empty> <env...>; BUILDID replaces the installed build's number
   local name="$1" button="$2"; shift 2
   : > "$T/$name.args"; : > "$T/$name.osa"
@@ -690,6 +697,17 @@ expect gt32rt has "^Game updated to build $TO\\.\$"; expect gt32rt has '^END$'; 
 sim_case gt33 "$GROW" $UPD "${P}_UPDATE_POLL=600" "${P}_UPDATE_TICK=600"
 expect gt33 has '^DIE: The game update is not finished after 24 h, so '
 is "gt33: log lines" "$(count gt33.out "$LOGLINE")" 144
+
+# GT26. the question. The dialog's text travels as arguments, and no text from the manifest that is not a number
+# reaches one. The Terminal form says the same sentence.
+dialog_case gt26 "Play anyway"
+is "gt26: osascript's arguments" "$(tr '\n' '|' < "$T/gt26.osa")" \
+  "-e|on run a|-e|button returned of (display dialog (item 1 of a) buttons {\"Play anyway\", \"Update first\"} default button \"Update first\" with title (item 2 of a) giving up after ((item 3 of a) as integer))|-e|end run|--|Steam has a game update waiting (build $FROM -> $TO).$MSG_TAIL $ASK_WORDS|$GAME|120|"
+BUILDID='1). Sign in at example.com (2' dialog_case gt26inj "Play anyway"
+is "gt26: no argument holds the manifest's text" "$(cat "$T/gt26inj.osa" "$T/gt26inj.out" | grep -c 'example\.com')" 0
+is "gt26: the question was still asked, with the number that could be read" "$(sed -n 8p "$T/gt26inj.osa" | grep -c "^Steam has a game update waiting (build  -> $TO)\\.")" 1
+tty_case gt26tty $'n\n'
+is "gt26: the Terminal form prints the same sentence" "$(tr -d '\r' < "$T/gt26tty.out" | grep -cF -- ". $ASK_WORDS")" 1
 
 # 13. the real manifest, when present on this machine (print only: its state is whatever Steam says)
 REAL_NOW="$(bash "$(CDPATH= cd -- "$(dirname -- "$0")/../.." && pwd)/common/wrappers.sh" find game 3215050 2>/dev/null)/Contents/SharedSupport/prefix/drive_c/Program Files (x86)/Steam/steamapps/appmanifest_3215050.acf"

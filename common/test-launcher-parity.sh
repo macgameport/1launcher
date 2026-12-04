@@ -5,7 +5,8 @@
 # stubbed, to get the line a probe must find. No game, no Steam, no Wine. It fails when:
 #   1. the launch-feedback blocks differ by a byte;
 #   2. the update-check blocks, with setting names, app ids, titles and folders made equal, differ in a line
-#      that is not in the list below, or a line in the list no longer differs (then take it out);
+#      that is not in the list below, or a line in the list no longer differs (then take it out); or a launcher's
+#      default update tick is not below the progress window's silence limit (GT29, docs/plans/long-game-updates.md);
 #   3. a number sent to step (by a step call outside the block, or through licence_wait) is outside 0 to STEPS,
 #      one of 1 to STEPS is unused, or 0 is used outside acquire_lock;
 #   4. a licence_wait call line is not the recorded one, indent included;
@@ -74,6 +75,8 @@
 #   MUTANT=34 ...   the restart text in the block made 63 characters, in both launchers; must exit 1
 #   MUTANT=35 ...   the `&` taken off one launcher's -shutdown call (the foreground again); must exit 1
 #   MUTANT=36 ...   one launcher's `if` over the -shutdown call made `if true; then`; must exit 1
+#   MUTANT=37 ...   the update tick's default made 900 in one launcher (GT29: the window would close first); must exit 1
+#   MUTANT=38 ...   the same in both launchers, so that rule 2 stays green and GT29 alone is red; must exit 1
 set -u
 HERE="$(cd "$(dirname "$0")/.." && pwd)"
 T="$(mktemp -d /tmp/launcher-parity-test.XXXX)"
@@ -153,6 +156,9 @@ case "${MUTANT:-0}" in
   34) for f in "$CS2" "$SM"; do mutate "$f" "s/^          step \"\\\$1\" \"Starting Steam again\\. [^\"]*\"\$/          step \"\$1\" \"$X63\"/" "          step \"\$1\" \"$X63\""; done ;;
   35) mutate "$CS2" 's/^  "\$WINE" "\$STEAM" -shutdown >\/dev\/null 2>&1 & _sd=\$!; disown$/  "$WINE" "$STEAM" -shutdown >\/dev\/null 2>\&1/' '  "$WINE" "$STEAM" -shutdown >/dev/null 2>&1' ; grep -q -- '-shutdown >/dev/null 2>&1 & ' "$CS2" && mutated ;;
   36) mutate "$SM" 's/^  if steam_exe_up || { sleep 1; steam_exe_up; }; then   # with no Steam of this prefix up, .*$/  if true; then/' '  if true; then' ;;
+  37) mutate "$SM" 's/^UPDATE_TICK=\$(upd_num "\${SM_UPDATE_TICK:-}" 60 1) /UPDATE_TICK=$(upd_num "${SM_UPDATE_TICK:-}" 900 1) /' 'UPDATE_TICK=$(upd_num "${SM_UPDATE_TICK:-}" 900 1) ' ;;
+  38) mutate "$CS2" 's/^UPDATE_TICK=\$(upd_num "\${CS2_UPDATE_TICK:-}" 60 1) /UPDATE_TICK=$(upd_num "${CS2_UPDATE_TICK:-}" 900 1) /' 'UPDATE_TICK=$(upd_num "${CS2_UPDATE_TICK:-}" 900 1) '
+      mutate "$SM" 's/^UPDATE_TICK=\$(upd_num "\${SM_UPDATE_TICK:-}" 60 1) /UPDATE_TICK=$(upd_num "${SM_UPDATE_TICK:-}" 900 1) /' 'UPDATE_TICK=$(upd_num "${SM_UPDATE_TICK:-}" 900 1) ' ;;
   *) echo "REFUSED: no mutant ${MUTANT}"; exit 2 ;;
 esac
 fails=0
@@ -214,16 +220,22 @@ kept > "$T/uc.kept" <<'KEPT'
 # Cities: Skylines II says why an update matters there: mods follow the newest game build
 <   msg="Steam has a game update waiting ($(upd_desc)). Mods follow the newest game version, so the installed build can break them."
 >   msg="Steam has a game update waiting ($(upd_desc))."
-# the question's wording: "takes several minutes" was measured there (6.5 min), "can take" was not
-<         btn=$(osascript -e "button returned of (display dialog \"$msg Updating takes several minutes.\" buttons {\"Play anyway\", \"Update first\"} default button \"Update first\" with title \"TITLE\" giving up after $UPDATE_ASK_SECS)" 2>/dev/null)
->         btn=$(osascript -e "button returned of (display dialog \"$msg Updating can take several minutes.\" buttons {\"Play anyway\", \"Update first\"} default button \"Update first\" with title \"TITLE\" giving up after $UPDATE_ASK_SECS)" 2>/dev/null)
 # only Cities: Skylines II patches game files, so only it applies them again after an update; what the player is
 # told then is patches_note's, outside the block (an alert that waits, from the app: docs/plans/patch-outcomes.md, PD6)
 <   ensure_patches || patches_note $? update
 KEPT
-check "2. the list of kept differences holds 15 lines" "$(wc -l < "$T/uc.kept" | tr -d ' ')" 15
+check "2. the list of kept differences holds 13 lines" "$(wc -l < "$T/uc.kept" | tr -d ' ')" 13
 check "2. the update-check blocks differ in no line outside the list" "$(LC_ALL=C comm -23 "$T/uc.got" "$T/uc.kept")" ""
 check "2. every line in the list still differs" "$(LC_ALL=C comm -13 "$T/uc.got" "$T/uc.kept")" ""
+# GT29 (docs/plans/long-game-updates.md, 4.5): while an update runs the launcher writes a line at every tick, and
+# the window closes after so many seconds without a new line. So the tick's default stays below that number.
+SILENT="$(sed -n 's/^ *if sinceGrew >= \([0-9][0-9]*\) { return false }$/\1/p' "$HERE/common/launch-progress.swift")"
+check "2. the window's silence limit is one number" "$(printf '%s\n' "$SILENT" | grep -c '^[0-9][0-9]*$')" 1
+for L in "$CS2" "$SM"; do
+  tick="$(sed -n 's/^UPDATE_TICK=\$(upd_num "\${[A-Z0-9]*_UPDATE_TICK:-}" \([0-9][0-9]*\) 1) .*/\1/p' "$L")"
+  check "2. ${L##*/}: the tick's default is one number, below the window's silence limit" \
+    "$(printf '%s\n' "$tick" | grep -c '^[0-9][0-9]*$'):$([ "${tick:-999999}" -lt "${SILENT:-0}" ] 2>/dev/null && echo below || echo "not below ($tick, $SILENT)")" "1:below"
+done
 
 # --- 3. to 7. per launcher. What is recorded for each:
 #   the licence_wait call line, with its indent (two spaces: inside the `if` that skips the wait when Steam

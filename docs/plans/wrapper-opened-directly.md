@@ -321,6 +321,17 @@ game's manifest kept `StateFlags` 4, so no update was started. The Windows Steam
 marker (3a), which S734M clears at its next start. Each saved token is still in its `local.vdf`, unchanged since
 2026-07-04: a refusal does not remove it. Script: `<workspace>/wrapper-opened-directly/bin/ck-run.sh`.
 
+**NL1c (2026-12-03, on James's word, James at the Studio).** The Cities: Skylines II guide's line ("Steam in the
+game's wrapper") was run as printed in that game's wrapper. "Sign in to Steam", 700×440, was open within 6 s and
+**drew**: a capture of that window alone, measured and not looked at, has mean colours from 40 to 103 across five
+bands, not black. James signed in through it with "Remember me" (21:26:48, `'OK'`), and Steam's main window,
+2200×1360, drew too (mean 79 to 120). `-shutdown` stopped it in 2 s with no `.crash`. ⚠ This wrapper runs the
+Studio's own 11.16, which carries the cross-process child-window fix of cs2 #1; the 11.16 of the guide's step 6
+does not, and the guide's note that Steam's windows are black there stands, untested by this. **Found besides:**
+a new game build, 26983845, is out (the installed one is 26404411, 1.6.4f1). In the minute it was signed in, Steam
+began the update by itself (`StateFlags` 1046, 1.2 GB in `steamapps/downloading/949230`); no file of the game
+changed. The launcher's check for a waiting update (#17) will ask at the next start.
+
 **What it decides (row Q6):** the launcher's own start is a way to sign in again, so candidate A strands
 nobody, and 5.4's words can say "start the game and sign in when Steam asks", with OD5 (a)'s Terminal line as
 the fallback. **What it does not show:** a token that the server refuses, as against one that is missing (Steam

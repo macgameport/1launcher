@@ -303,7 +303,7 @@ with `Access Denied` and Steam cleared its token, which is the case Q6 could not
 refuses, not one that is missing), here on a visible start, not `-silent`. The wrapper's token was the one of
 2026-07-04 that the Studio's wrappers share, and its last sign-in had been on 2026-11-27. At 18:34:28, about
 three minutes in, the sign-in files were rewritten with `RememberPassword` 1 and Steam signed in; nothing was
-typed by the session, so a person at the Studio signed in through that window. The main window, "Steam",
+typed by the session; the maintainer, at the Studio, signed in through that window (confirmed afterwards). The main window, "Steam",
 1280×800, followed. `steam.exe -shutdown` stopped it in 2 s with **no** `.crash` (so the marker of 3a is that
 wrapper's, not every wrapper's); its wineserver left by itself 30 s later. macOS asked nothing. What it shows:
 the guide's line works in this wrapper, and a refused token brings the same sign-in window. Not shown: the

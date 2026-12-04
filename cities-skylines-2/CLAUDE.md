@@ -13,7 +13,7 @@ Durable record = this repo + its issues + `<workspace>/change-ledger.txt`.
 
 **Never search, or grant access, above a `1launcher` folder:** `~/Library/Application Support` holds other apps' private data.
 
-**What the move costs the four source trees** (`build-1116`, `build-1116-unify`, `dxmt-fork`, `dxmt-v080`): their build files hold the tree's absolute path, so each must be configured again before its next build, and a rebuilt module is not byte-identical to the installed one, because the build path is compiled in. They are still the only copy of the work in them.
+**What the move costs the four source trees** (`build-1116`, `build-1116-unify`, `dxmt-fork`, `dxmt-v080`): their build files hold the tree's absolute path, so each must be configured again before its next build, and a rebuilt module is not byte-identical to the installed one, because the build path is compiled in. What went into them can be rebuilt (James, 2026-12-03; checked that day): the build scripts and every patch are in this repo's `scripts/` (`build-engine-1116.sh`, `build-winemac.sh`, `build-dxmt-fork.sh` and the `.patch` files beside them; the one winemac.drv commit never pushed, `1b5ac95`, equals `winemac-crossprocess-dxmt-glue.patch` line for line, and was pushed to `hub` that day), `dxmt-v080`'s branch is on `origin` and `hub`, and no installed wrapper or app points into them. `dxmt-fork` holds only an uncommitted experiment of 2026-08-29, superseded by `dxmt-v080`'s remote-layer branch.
 
 | What | Path |
 |---|---|

@@ -4,9 +4,9 @@ Written 2026-12-04 on `main` at `046599f`. Tracking issue: #17 (the launcher's c
 
 > **Status: check-it'd 2026-12-04 — build-ready-with-fixes (pass 1b). The fixes of pass 1 (seven lenses) and of
 > pass 1b (a reader and a builder, fitted to the fold) are folded. The decisions of section 11 are answered
-> (2026-12-04, all as recommended). Being built: steps G1 to G3 done, probe G0 run (8.1); G4 to G7 not started.**
+> (2026-12-04, all as recommended). Being built: steps G1 to G4 done, probe G0 run (8.1); G5 to G7 not started.**
 >
-> **🔧 As-built (2026-12-04): partial, steps G1 to G3.** G1 (`43b509e`): `acf_field` returns a value only when it is a
+> **🔧 As-built (2026-12-04): partial, steps G1 to G4.** G1 (`43b509e`): `acf_field` returns a value only when it is a
 > number of at most 18 digits, in its three copies, with 4.0's text; the fixtures at `<temp>/Program Files
 > (x86)/Steam/steamapps/` with the new keys; GT31 and the cases `flagsword` and `noflags`. G2: in both launchers
 > 4.0's settings through `upd_num` (with `…_UPDATE_STALL`, new), 4.1's folder measure, 4.2's line, 4.3's wait with
@@ -27,9 +27,17 @@ Written 2026-12-04 on `main` at `046599f`. Tracking issue: #17 (the launcher's c
 > `common/test-launcher-parity.sh` the list of kept differences holds 13 lines (GT11), and GT29 checks both
 > launchers' default tick against `sinceGrew >= 900` in `common/launch-progress.swift`, with mutants 37 (one
 > launcher) and 38 (both, so that rule 2 stays green). The AppleScript was compiled with `osacompile` and not shown;
-> the real dialog is seen at GL0 or GL1. Verify against: the two launchers' update-check blocks, the two
+> the real dialog is seen at GL0 or GL1. G4: 4.5 in `common/launch-progress.swift` (the rule since the window
+> opened gone with its parameter, `--decide <log> <since grew> <since final, or -1> <parent 1|0>`, the timer on
+> `ProcessInfo.processInfo.systemUptime`, the comments and `usage()`); in `common/test-launch-progress.sh` the
+> `--decide` cases in the new form, GT13 (the four that close) and GT28 (the source holds no `sinceStart`, `5400`
+> or `Date()`; the old five-argument form exits 2; a long update's line shows), mutant 9 now puts a limit since the
+> window opened back in the timer, and a new mutant 11 puts the clock's time in place of awake time; all 11 red. The
+> window's awake-time counting is not run in a window here; the apps installed on the two Macs keep the old window
+> until their next setup. Verify against: the two launchers' update-check blocks, the two
 > `test-update-check.sh` files, `common/test-wrappers.sh` (OT15 (c), mutant 28), `common/test-launcher-parity.sh`
-> (rules 2 and GT29), `cities-skylines-2/scripts/test-install.sh` (copies equal).
+> (rules 2 and GT29), `cities-skylines-2/scripts/test-install.sh` (copies equal), `common/launch-progress.swift` and
+> `common/test-launch-progress.sh`.
 
 Words used below. **The block** is the text between `# >>> update-check` and `# <<< update-check`, which both
 launchers hold (Cities: Skylines II: `cities-skylines-2/launchers/launch-cs2-dxmt11.sh`; Surviving Mars:

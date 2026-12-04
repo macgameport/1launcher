@@ -13,8 +13,11 @@
 #   MUTANT=6 ...    the window never closes after the final step; must exit 1
 #   MUTANT=7 ...    the window stays up on ERROR:; must exit 1
 #   MUTANT=8 ...    no limit on a log that stopped growing; must exit 1
-#   MUTANT=9 ...    no limit on the time since start; must exit 1
+#   MUTANT=9 ...    a limit since the window opened put back in its timer (GT28: a long game update would lose the
+#                   window); must exit 1. Until 2026-12-04 this was the opposite, "no limit on the time since start"
 #   MUTANT=10 ...   the window outlives the shim that started it; must exit 1
+#   MUTANT=11 ...   the timer counts the clock's time, which runs on while the Mac sleeps, not awake time (GT28);
+#                   must exit 1
 set -u
 HERE="$(cd "$(dirname "$0")" && pwd)"
 SRC="$HERE/launch-progress.swift"
@@ -40,8 +43,21 @@ case "${MUTANT:-0}" in
   6) drop 'if sinceFinal >= 5 { return false }' ;;
   7) drop 'if case .error = r { return false }' ;;
   8) drop 'if sinceGrew >= 900 { return false }' ;;
-  9) drop 'if sinceStart >= 5400 { return false }' ;;
+  9) python3 - "$T/p.swift" <<'PY' || mutated
+import io, sys
+p = sys.argv[1]; s = io.open(p, encoding='utf-8').read()
+o = '    let now = ProcessInfo.processInfo.systemUptime\n'
+assert s.count(o) == 1
+s = s.replace(o, o + '    if now - opened >= 5400 { app.terminate(nil) }\n')
+o = 'var finalAt: TimeInterval? = nil\n'
+assert s.count(o) == 1
+s = s.replace(o, o + 'let opened = ProcessInfo.processInfo.systemUptime\n')
+io.open(p, 'w', encoding='utf-8').write(s)
+PY
+     ;;
   10) drop 'if !parentIsStarter { return false }' ;;
+  11) sed -i '' 's/ProcessInfo\.processInfo\.systemUptime/Date().timeIntervalSince1970/' "$T/p.swift"
+      [ "$(grep -c 'Date()\.timeIntervalSince1970' "$T/p.swift")" = 2 ] || mutated ;;
   *) echo "REFUSED: no mutant ${MUTANT}"; exit 2 ;;
 esac
 P="$T/launch-progress"
@@ -81,22 +97,26 @@ check "no ===== line: the whole log is the session" "$(parse "[2/5] two\n[3/5] t
 check "a bad byte in an earlier session: the last still parses" "$(parse "${H1}[1/5] one \xff\xfe\n${H2}[2/5] two\n")" "2 5 two"
 check "a bad byte in this session: the step after it still parses" "$(parse "${H1}\xff\xfe a line that is not UTF-8\n[2/5] two\n")" "2 5 two"
 
-# --- whether the window stays up: <since the log grew> <since the final step, or -1> <since start> <parent>
+# --- whether the window stays up: <since the log grew> <since the final step, or -1> <parent>. There is no limit
+#     since the window opened (docs/plans/long-game-updates.md, 4.5): GT13 and GT28.
 MID="${H1}[2/5] Starting Steam and signing in…\n"; END="${H1}[5/5] Starting the game…\n"
-check "a step in progress: show" "$(decide "$MID" 10 -1 20 1)" show
-check "no step yet: show" "$(decide "$H1" 1 -1 1 1)" show
-check "4 s after the final step: show" "$(decide "$END" 0 4 60 1)" show
-check "5 s after the final step: close" "$(decide "$END" 0 5 60 1)" close
-check "ERROR: close at once" "$(decide "${MID}ERROR: Steam did not sign in.\n" 0 -1 20 1)" close
-check "899 s of silence: show" "$(decide "$MID" 899 -1 1000 1)" show
-check "900 s of silence: close" "$(decide "$MID" 900 -1 1000 1)" close
-check "5399 s since start: show" "$(decide "$MID" 10 -1 5399 1)" show
-check "5400 s since start: close" "$(decide "$MID" 10 -1 5400 1)" close
-check "the parent is no longer the starter: close" "$(decide "$MID" 10 -1 20 0)" close
+check "a step in progress: show" "$(decide "$MID" 10 -1 1)" show
+check "no step yet: show" "$(decide "$H1" 1 -1 1)" show
+check "4 s after the final step: show" "$(decide "$END" 0 4 1)" show
+check "GT13: 5 s after the final step: close" "$(decide "$END" 0 5 1)" close
+check "GT13: ERROR: close at once" "$(decide "${MID}ERROR: Steam did not sign in.\n" 0 -1 1)" close
+check "899 s of silence: show" "$(decide "$MID" 899 -1 1)" show
+check "GT13: 900 s of silence: close" "$(decide "$MID" 900 -1 1)" close
+check "GT13: the parent is no longer the starter: close" "$(decide "$MID" 10 -1 0)" close
+check "GT28: a long game update, 59 s after its last line: show" \
+  "$(decide "${H1}[4/5] Updating the game: 2 h 5 min so far, 100.4 GB written…\n" 59 -1 1)" show
+"$P" --decide "$T/log" 10 -1 5399 1 > "$T/usage.out" 2>&1; check "GT28: --decide in its old form, with seconds since start: exit 2" "$?" 2
+check "GT28: the source holds no sinceStart, no 5400 and no Date()" \
+  "$(grep -cE 'sinceStart|5400|Date\(\)' "$T/p.swift")" 0
 
 # --- anything else is a usage error, before any window
 "$P" --parse > "$T/usage.out" 2>&1; check "--parse with no log: exit 2" "$?" 2
-"$P" --decide "$T/log" 1 x 1 1 > "$T/usage.out" 2>&1; check "--decide with a value that is no number: exit 2" "$?" 2
+"$P" --decide "$T/log" 1 x 1 > "$T/usage.out" 2>&1; check "--decide with a value that is no number: exit 2" "$?" 2
 "$P" --bogus "$T/log" > "$T/usage.out" 2>&1; check "an unknown argument: exit 2" "$?" 2
 
 echo "$fails failure(s)"

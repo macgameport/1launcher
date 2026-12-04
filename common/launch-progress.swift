@@ -7,7 +7,7 @@
 //   LP_TITLE="<game>" LP_LOG=<launcher log> launch-progress     the window
 //   launch-progress --parse <log>      prints "<n> <N> <text>", "error" or "0 0"
 //   launch-progress --decide <log> <seconds since the log grew> <seconds since the final step, or -1>
-//                   <seconds since start> <1 if the parent is still the starter, else 0>
+//                   <1 if the parent is still the starter, else 0>
 //                                      prints "show" or "close"
 // Both test modes return before any window object is made, and the window's timer calls the same two
 // functions. Tests: common/test-launch-progress.sh.
@@ -65,19 +65,20 @@ func reading(ofLog path: String) -> Reading {
 // designed silence of a launch that is moving is the wait for Steam's sign-in after its one hint line, a little
 // over 9 minutes (the Surviving Mars cloud sync is 5), so 15 without
 // a line means the launcher is stuck, gone, or waiting at an alert nobody has answered (Surviving Mars's
-// note before a first start waits without a limit; its alert stays up when this window goes); a game update is allowed 60 minutes and can run a little past that, so 90 in all;
-// and a window whose shim has gone has nothing left to report.
-func staysUp(_ r: Reading, sinceGrew: Double, sinceFinal: Double, sinceStart: Double, parentIsStarter: Bool) -> Bool {
+// note before a first start waits without a limit; its alert stays up when this window goes); and a window
+// whose shim has gone has nothing left to report. There is no limit since the window opened: a game update may
+// run for many hours, and the launcher writes a line at least once a minute while it runs, so the 15 minutes of
+// silence end the window when the launcher has stopped (docs/plans/long-game-updates.md, 4.5).
+func staysUp(_ r: Reading, sinceGrew: Double, sinceFinal: Double, parentIsStarter: Bool) -> Bool {
     if case .error = r { return false }
     if sinceFinal >= 5 { return false }
     if sinceGrew >= 900 { return false }
-    if sinceStart >= 5400 { return false }
     if !parentIsStarter { return false }
     return true
 }
 
 func usage() -> Never {
-    FileHandle.standardError.write(Data("usage: launch-progress --parse <log> | --decide <log> <since grew> <since final, or -1> <since start> <parent 1|0>\n       the window: LP_TITLE and LP_LOG in the environment, no arguments\n".utf8))
+    FileHandle.standardError.write(Data("usage: launch-progress --parse <log> | --decide <log> <since grew> <since final, or -1> <parent 1|0>\n       the window: LP_TITLE and LP_LOG in the environment, no arguments\n".utf8))
     exit(2)
 }
 
@@ -91,11 +92,11 @@ if args.count > 1 {
         }
         exit(0)
     }
-    if args.count == 7, args[1] == "--decide",
-       let grew = Double(args[3]), let final = Double(args[4]), let start = Double(args[5]),
-       args[6] == "1" || args[6] == "0" {
-        let up = staysUp(reading(ofLog: args[2]), sinceGrew: grew, sinceFinal: final, sinceStart: start,
-                         parentIsStarter: args[6] == "1")
+    if args.count == 6, args[1] == "--decide",
+       let grew = Double(args[3]), let final = Double(args[4]),
+       args[5] == "1" || args[5] == "0" {
+        let up = staysUp(reading(ofLog: args[2]), sinceGrew: grew, sinceFinal: final,
+                         parentIsStarter: args[5] == "1")
         print(up ? "show" : "close")
         exit(0)
     }
@@ -140,12 +141,14 @@ func logSize() -> UInt64 {
     ((try? FileManager.default.attributesOfItem(atPath: logPath))?[.size] as? NSNumber)?.uint64Value ?? 0
 }
 let starter = getppid()   // the shim; once it is gone this process belongs to launchd
-let started = Date()
+// Times are awake time: Apple documents systemUptime as the time the system has been awake since its last
+// restart, so it does not advance while the Mac sleeps, and a Mac that slept through an update does not wake to
+// 15 minutes of "silence". Not measured here (docs/plans/long-game-updates.md, 4.5).
 var lastSize = logSize()
-var lastGrew = started
-var finalAt: Date? = nil
+var lastGrew: TimeInterval = ProcessInfo.processInfo.systemUptime
+var finalAt: TimeInterval? = nil
 Timer.scheduledTimer(withTimeInterval: 1.0, repeats: true) { _ in
-    let now = Date()
+    let now = ProcessInfo.processInfo.systemUptime
     let size = logSize()
     if size != lastSize { lastSize = size; lastGrew = now }
     let r = reading(ofLog: logPath)
@@ -161,9 +164,8 @@ Timer.scheduledTimer(withTimeInterval: 1.0, repeats: true) { _ in
         }
         if n == of && finalAt == nil { finalAt = now }
     }
-    let up = staysUp(r, sinceGrew: now.timeIntervalSince(lastGrew),
-                     sinceFinal: finalAt.map { now.timeIntervalSince($0) } ?? -1,
-                     sinceStart: now.timeIntervalSince(started), parentIsStarter: getppid() == starter)
+    let up = staysUp(r, sinceGrew: now - lastGrew, sinceFinal: finalAt.map { now - $0 } ?? -1,
+                     parentIsStarter: getppid() == starter)
     if !up || !win.isVisible { app.terminate(nil) }   // not visible: the player closed it by its button
 }
 app.run()

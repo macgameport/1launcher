@@ -1427,6 +1427,16 @@ This is UL4: the offer within a day of the first opening after the release (the 
 Mac to the new version, after which the line is gone. Not seen here: the daily check made by itself rather than by
 hand, which UL4's first half explains (the check runs only when 14unch3r opens or Surviving Mars's launcher starts).
 
+## UL4 on the MacBook (2026-12-04): passed
+
+James at the MacBook, set up from `release` at `v0.3.1` by both pasted lines on 2026-11-25. No session reads or
+runs anything on that Mac, so this rests on what James saw and pasted back. The sheet said "1launcher v0.4.0 is
+out." and "This Mac has v0.3.1.", with the notes from their first line, "v0.4.0 (2026-12-01)". Not Now was the
+default button, as on the Studio. He clicked Update, and Terminal ended with "Cities: Skylines II: updated." /
+"Surviving Mars: Relaunched: updated." / "Everything is up to date: 1launcher v0.4.0." / "Updated. You can close this
+window." So a second Mac came from `v0.3.1` to `v0.4.0` through the offer. Not read: the stamps, the state and
+what was rebuilt, which the Studio's run measured.
+
 ## UD5's rulesets, set on 2026-11-25 (on James's word: "Yes, set them")
 
 Made with the project's GitHub login through GitHub's API, when the repository had none. Both read back as

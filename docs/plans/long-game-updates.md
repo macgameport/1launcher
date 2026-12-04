@@ -2,8 +2,9 @@
 
 Written 2026-12-04 on `main` at `046599f`. Tracking issue: #17 (the launcher's check for a waiting game update).
 
-> **Status: pass 1 of `check it` (seven lenses) is folded, 2026-12-04; the fold is being re-checked. Not build-ready
-> until a dated verdict line stands here.**
+> **Status: check-it'd 2026-12-04 — build-ready-with-fixes (pass 1b). The fixes of pass 1 (seven lenses) and of
+> pass 1b (a reader and a builder, fitted to the fold) are folded. Not started: the decisions of section 11
+> and probe G0 come first.**
 
 Words used below. **The block** is the text between `# >>> update-check` and `# <<< update-check`, which both
 launchers hold (Cities: Skylines II: `cities-skylines-2/launchers/launch-cs2-dxmt11.sh`; Surviving Mars:
@@ -44,7 +45,7 @@ asleep.
 | 14 | The question before an update is built as AppleScript source with the manifest's build numbers pasted in (`launch-cs2-dxmt11.sh:433`, `launch-relaunched.sh:505`), while every other text the launchers show travels as an argument (`_alert`, `_notify`: `launch-cs2-dxmt11.sh:54` to `:57`, `launch-relaunched.sh:115` to `:118`). `acf_field` returns whatever stands between the quotes, number or not | those lines |
 | 15 | The window's timer counts wall-clock time (`Date()`): a Mac that sleeps for 15 minutes wakes to a log that "has not grown for 900 s", and the window closes while the launcher goes on | `common/launch-progress.swift:147` to `:166` |
 | 16 | Nothing in the launchers keeps the Mac awake. The installers do, with `caffeinate -i -w $$` | `common/install-core.sh:350` |
-| 17 | A launcher reuses a Steam that is already running. The Cities: Skylines II launcher does so only when the last 20 lines of Steam's connection log hold a sign-in line, and stops otherwise ("Steam is running but not logged in"), so after a long update the player must quit Steam before starting the game again | `launch-cs2-dxmt11.sh:333` to `:335`; `launch-relaunched.sh:398` |
+| 17 | A launcher reuses a Steam that is already running. The Cities: Skylines II launcher does so only when the last 20 lines of Steam's connection log hold a sign-in line, and stops otherwise ("Steam is running but not logged in"), so after a long update the player must quit Steam before starting the game again | `launch-cs2-dxmt11.sh:333` to `:336`; `launch-relaunched.sh:398` |
 | 18 | While a launcher waits it holds the launch lock: a second start of the same game stops after 90 tries, and that game's installer, and so the built-in update for it, is refused | `launch-cs2-dxmt11.sh:255`; `common/install-core.sh:340` to `:345` |
 
 ## 2. Measured (two updates of one build, 26404411 to 26983845; Config, Measured and Inferred kept apart)
@@ -135,7 +136,7 @@ Steam client build at the 2026-12-03 update: 1794536281.
 ### 2.4 Inferred, not measured
 
 1. **The manifest's two counts are written when an update stops and when its download completes, not while it
-   runs.** Three Macs' worth of reads show them standing still for up to an hour while data arrived (2.1, 2.2).
+   runs.** Both Macs' reads show them standing still for up to an hour while data arrived (2.1, 2.2).
    Whether one is written at the start of an update that was never stopped is not shown.
 2. **The download folder grows as the update is staged.** Measured: it grew by about 15 MB a second on the
    MacBook. Inferred: that it ends near the stage total, from Steam's "preallocated" and "Verified" sizes and
@@ -177,7 +178,8 @@ states are from that run. The Swift of 4.5 and the dialog of 4.6 were not run.
 
 ### 4.0 Settings and the manifest's values: plain numbers only
 
-The four settings of section 1's row 13, and the new one, go through one function, at the head of the block:
+The four settings of section 1's row 13, and the new one, go through one function, at the head of the block
+(step G2; `UPD_ASK_WORDS` of 4.6 is set with them):
 
 ```bash
 upd_num() {   # <value> <default> <least> -> the value as a plain number of at most 9 digits, or the default
@@ -271,8 +273,8 @@ The line a player reads at a tick is one of three:
 
 | When | The line |
 |---|---|
+| Nothing in the mark has changed for five minutes or more (`UPDATE_QUIET`): this row wins over the next | "Updating the game: 47 min so far, no progress for 12 min…" |
 | The folder holds 0.1 GB or more, and not less than at an earlier tick | "Updating the game: 39 min so far, 55.6 GB written…" |
-| Nothing in the mark has changed for five minutes or more (`UPDATE_QUIET`) | "Updating the game: 47 min so far, no progress for 12 min…" |
 | Otherwise (Steam's first pass over the files; the folder shrinking at the commit) | "Updating the game: 2 min so far…" |
 
 - **The amount alone, with no total** (GD3). The folder is measured in bytes staged, and Steam's own window
@@ -283,12 +285,13 @@ The line a player reads at a tick is one of three:
   the line reads "55.6 GB written".
 - **No number that runs backwards.** `top` is the most KB seen in this wait; a smaller size is not shown.
 - **Minutes past 60** are written "1 h 5 min so far". The log line keeps plain minutes.
-- **The window cuts a line at about 60 characters** and does not wrap (`common/launch-progress.swift:140` to
-  `:144`: one label, 368 points, 12-point system font; the words lens measured each candidate). The longest
+- **The window cuts a line at about 60 characters** and does not wrap (`common/launch-progress.swift:125` to
+  `:129`: one label, 368 points, 12-point system font; the words lens measured each candidate). The longest
   lines the code can write before the limit of 24 hours, "Updating the game: 23 h 59 min so far, 110.1 GB
   written…" and "Updating the game: 23 h 59 min so far, no progress for 59 min…", are 56 and 62 characters.
   The words lens's report gives 330 of the 368 points for "…12 h 55 min so far, 100.4 GB written…" and 364 for
-  the "no progress" line at its longest. Parity rule 6 holds a step
+  the "no progress" line at its longest. A standing-still limit set above an hour can make the "no progress"
+  line longer than 62 characters (67 at most), and the window then cuts its end: accepted, for a setting. Parity rule 6 holds a step
   text to 62 characters as written and to no `"` inside it, so the step line calls `upd_mins $waited`
   without quotes (the value is the loop's own number).
 - So advice about sleep, and how to end the wait, cannot go in the window. It goes in the question (4.6).
@@ -300,7 +303,7 @@ apply_game_update() {
   local waited=0 last=0 moved=0 top=0 rc kb total size mark seen caf
   echo "Updating the game through Steam ($(upd_desc))…"
   step 4 "Updating the game. A large update can take over an hour…"
-  caffeinate -i -w $$ >/dev/null 2>&1 & caf=$!      # the Mac does not fall asleep by itself during the wait (GD9)
+  caffeinate -i -w $$ >/dev/null 2>&1 & caf=$!; disown   # the Mac does not fall asleep by itself during the wait (GD9)
   seen="$(update_staged_kb) $(acf_field StateFlags) $(acf_field BytesDownloaded) $(acf_field BytesStaged)"
   "$WINE" "$STEAM" "steam://validate/949230" >/dev/null 2>&1 & disown
   while [ "$UPDATE_TIMEOUT" = 0 ] || [ "$waited" -lt "$UPDATE_TIMEOUT" ]; do
@@ -353,7 +356,9 @@ messages.
   the installers do (`common/install-core.sh:350`). `-w $$` ends it with the launcher if the launcher stops
   with `die`; when the update is in, it is ended at once, so that a game session does not keep the Mac awake
   on the launcher's account. It does not stop the sleep of a closed lid or of an empty battery; the question
-  says so (4.6).
+  says so (4.6). **`disown` after `caf=$!` is needed:** without it bash 3.2 writes a line "… Terminated: 15
+  caffeinate …" with the launcher's path to stderr when the job is ended, and the app's shim sends stderr to
+  the log (both re-checks measured it; with `disown` it is silent).
 - **What standing still can be, that the app cannot tell apart:** an update paused in Steam, one queued
   behind another app's download, a full disk, a lost connection, the account's Steam session taken by a
   Steam in another wrapper (the other game started, or the Windows Steam opened), or Steam busy checking
@@ -376,9 +381,10 @@ Standing still. The time is `$(upd_mins $UPDATE_STALL)`: "1 h" by default.
 The limit in all. The time is `$(upd_mins $UPDATE_TIMEOUT)`: "24 h" by default.
 
 > The game update is not finished after 24 h, so Cities: Skylines II will not start this time. Steam is still
-> updating it: leave Steam open and keep the Mac awake. When Cities: Skylines II shows a Play button in
-> Steam's library, do not press it: quit Steam (in Steam's menu, Steam > Exit), then start the game again
-> from its app.
+> open and may still be updating it: leave Steam open and keep the Mac awake. When Cities: Skylines II shows a
+> Play button in Steam's library, do not press it: quit Steam (in Steam's menu, Steam > Exit), then start the
+> game again from its app. If no Play button comes, look at the Downloads page in Steam's window for what
+> holds the update up.
 
 Steam closed (today: "Steam exited while updating the game. Start the game again and choose Update first."):
 
@@ -390,12 +396,14 @@ Steam closed (today: "Steam exited while updating the game. Start the game again
   the launcher applies after an update.
 - **"Quit Steam" stays** (section 1, row 17): after a long update the Cities: Skylines II launcher would
   refuse the Steam it finds running.
-- **The words that depend on probe G0** (section 8): "Look at the Downloads page in Steam's window", and the
-  question's sentence about quitting Steam (4.6). If G0 shows Steam's window is not on screen, the launcher
+- **The words that depend on probe G0** (section 8): "Look at the Downloads page in Steam's window" in the
+  first message, the last sentence of the second, and the question's sentence about quitting Steam (4.6). If G0 shows Steam's window is not on screen, the launcher
   forwards `steam://open/downloads` to the running Steam just before the first two messages, from one
   function both call:
   `upd_show_steam() { steam_exe_up && { "$WINE" "$STEAM" "steam://open/downloads" >/dev/null 2>&1 & disown; }; return 0; }`
-  (one more line that differs between the launchers, for `$STEAM_WINE`: the parity list then holds 14).
+  (one more line that differs between the launchers, for `$STEAM_WINE`: the parity list counts both sides of a
+  difference, so it then holds 15). The `steam_exe_up` test in it is held by reading and by no test: no case
+  can have Steam gone at that point, since the same poll has just found it running.
   If that does not bring the window up either, the words are changed before they are built, and this plan is
   checked again for that part.
 - Not verified: that the Windows Steam draws its menu inside its own window, where "Steam > Exit" is. James
@@ -405,9 +413,10 @@ Steam closed (today: "Steam exited while updating the game. Start the game again
 
 - The rule `if sinceStart >= 5400 { return false }` goes, with its parameter: `staysUp` and `--decide` lose
   "seconds since start", so `--decide` takes `<log> <since grew> <since final, or -1> <parent 1|0>`.
-- The timer counts awake time. `started` goes; `lastGrew` and `finalAt` hold
-  `ProcessInfo.processInfo.systemUptime`, which does not advance while the Mac sleeps, where today they hold
-  `Date()`. So a Mac that slept does not wake to "900 s without a line". Not run; Apple documents the value
+- The timer counts awake time. `started` (`:143`) goes; `lastGrew` (`:145`) starts as
+  `ProcessInfo.processInfo.systemUptime`, `now` (`:148`) is that value at each firing, `finalAt` (`:146`)
+  becomes a `TimeInterval?`, and the two `timeIntervalSince` calls (`:164`, `:165`) become subtractions. The
+  value does not advance while the Mac sleeps, where today's `Date()` does. So a Mac that slept does not wake to "900 s without a line". Not run; Apple documents the value
   as the time the system has been awake since its last restart.
 - What still closes the window: an `ERROR:` line, 5 s after the final step, 900 s awake without a new line in
   the log, a shim that has gone, and the player's click on its close button. During an update the launcher
@@ -415,9 +424,10 @@ Steam closed (today: "Steam exited while updating the game. Start the game again
   fire while the wait is alive; a test holds the tick's default below the window's number (GT29).
 - Every place that names the old form: in `common/launch-progress.swift` the header (`:9`, `:10`), the
   comment above `staysUp` and the function (`:63` to `:77`), `usage()` (`:80`), the `--decide` parsing
-  (`:93` to `:98`) and the timer (`:147` to `:166`); in `common/test-launch-progress.sh` the header (`:16`),
-  line `:43`, the `--decide` cases (`:84` to `:95`) and the usage case (`:99`, which becomes `1 x 1`); and
-  `docs/plans/launch-experience.md:210` and `:214`.
+  (`:94` to `:98`) and the timer with its declarations (`:143` to `:166`); in `common/test-launch-progress.sh` the header (`:16`),
+  line `:43`, the `--decide` cases (`:84` to `:95`) and the usage case (`:99`, which becomes `1 x 1`); and in
+  `docs/plans/launch-experience.md` lines `:176` and `:177` (the old first line and "3.4 of 5.1 GB"), `:209`
+  to `:210` and `:214` to `:215`.
 
 ### 4.6 The question before the update, and the first line (GD4)
 
@@ -440,7 +450,11 @@ UPD_ASK_WORDS="Updating can take a few minutes, or more than an hour for a large
 - **The Terminal form** (`printf`, both launchers) carries no sentence about time today; it gains the same
   one: `printf '%s %s\nUpdate first? [Y/n] …' "$msg" "$UPD_ASK_WORDS" "$UPDATE_ASK_SECS"`.
 - **The first line** of the update: "Updating the game. A large update can take over an hour…" (56
-  characters).
+  characters). It is part of 4.3's fragment and so lands with step G2.
+- The comment above `btn=` about bash 3.2 expanding the braces inside `[` is history once the text is in
+  single-quoted arguments: it is rewritten, and the mutant that put the test inside `[` (Cities: Skylines II 5,
+  Surviving Mars 6) is retired, since nothing can turn it red any more (measured by the second builder).
+- The fake `osascript`'s record holds a `--` argument between `end run` and the message.
 - **If G0 shows Steam's window can be reached**, the sentence gains: "To stop waiting, quit Steam."
 - The measured range is 15 seconds to 81 minutes (2.3); the size is not known when the question is asked, so
   the sentence names the cause of a long wait instead of a number.
@@ -478,12 +492,12 @@ Each code step lands with its tests in one commit. All are committed to `main`.
 | Step | What | Files |
 |---|---|---|
 | G0 | The probe of section 8, on James's word | a script in `<workspace>/long-game-updates/`, its output beside it; the result in this plan |
-| G1 | 4.0: `upd_num` and the settings; `acf_field` in its three copies. Tests GT10 and GT31; the fixtures' new place and keys (section 7) | the two launchers, `common/install-core.sh`, the two `test-update-check.sh`; `cities-skylines-2/scripts/test-install.sh` and `test-licence-wait-probe.sh` must pass unchanged |
-| G2 | 4.1 to 4.4, after G0 and after GD1, GD2, GD3, GD7, GD8 and GD9. Tests GT1 to GT5, GT7, GT9, GT14 to GT23, GT25, GT27, GT32, GT33, and GT30 if G0 says so; today's cases 7b, 8 and 9b rewritten | the two launchers, the two `test-update-check.sh` |
-| G3 | 4.6, after GD4. Tests GT11, GT26 and GT29; today's case 9c and the two mutants that name the `btn=` line or the old first line (Cities: Skylines II mutant 1, Surviving Mars mutant 2); the parity list and its count | the two launchers, the two `test-update-check.sh`, `common/test-launcher-parity.sh` |
+| G1 | 4.0's `acf_field` in its three copies, with GT31 and the fixtures' new place and keys (section 7). Nothing a player sees changes | the two launchers, `common/install-core.sh`, the two `test-update-check.sh`; `cities-skylines-2/scripts/test-install.sh` and `test-licence-wait-probe.sh` must pass unchanged |
+| G2 | 4.0's settings and 4.1 to 4.4 in one commit, with the first line of 4.6, after G0 and after GD1 to GD4 and GD7 to GD9. The settings do not land before the wait that uses them: `main` never holds the 24-hour limit without the standing-still rule. Tests GT1 to GT5, GT7, GT9, GT10, GT14 to GT23, GT25, GT27, GT32, GT33, and GT30 if G0 says so. Today's cases 7b, 8, 9 (`steamgone`, the "Steam closed" words) and 9b rewritten; today's mutants that no longer apply as written: Cities: Skylines II 1 and Surviving Mars 2 (the old first line), 3 and 4 (the "Game updated" line now begins with `kill`), 4 and 5 (the zero-total rule is gone: the number takes GT4's "0.1 GB rule removed"), 9 and 8 (rewritten against the new limit message). `common/test-wrappers.sh`: OT15 (c) and its mutant 25 name the old "Steam exited" sentence in both launchers | the two launchers, the two `test-update-check.sh`, `common/test-wrappers.sh` |
+| G3 | The rest of 4.6: the question as arguments, `UPD_ASK_WORDS`, the Terminal form. Tests GT11, GT26 and GT29; today's case 9c; mutant 5 (Surviving Mars 6) retired; the parity list and its count | the two launchers, the two `test-update-check.sh`, `common/test-launcher-parity.sh` |
 | G4 | 4.5. Tests GT13 and GT28 | `common/launch-progress.swift`, `common/test-launch-progress.sh` |
-| G5 | Every mutant of all four test files applied and recorded (exit criterion 3), then every test file | no file changes but the record |
-| G6 | The record: `CHANGELOG.md` under Unreleased, where the paragraph of `046599f` (line 18, "It stops after 60 minutes…") is replaced by the one in the review corrections below; `cities-skylines-2/GOTCHAS.md` (the manifest's counts are checkpoints, measure the folder; a setting with a leading zero dropped the launcher to its next top-level line); rows in `cities-skylines-2/EXPERIMENTS.md`'s register, by that file's conventions, for 2.4 (1) and (2), and row C74's evidence; the two tests' headers and `cities-skylines-2/scripts/README.md:40` (the mutant count and the run time); `docs/plans/launch-experience.md:210` and `:214`; the settings' names where the launchers' headers list settings; this plan's as-built note | those files |
+| G5 | Every mutant of all four test files and of `common/test-wrappers.sh` applied and recorded (exit criterion 3), then every test file | no file changes but the record |
+| G6 | The record: `CHANGELOG.md` under Unreleased, where the paragraph of `046599f` (line 18, "It stops after 60 minutes…") is replaced by the one in the review corrections below; `cities-skylines-2/GOTCHAS.md` (the manifest's counts are checkpoints, measure the folder; a setting with a leading zero dropped the launcher to its next top-level line; a background job ended with `kill` prints a line unless it was disowned); rows in `cities-skylines-2/EXPERIMENTS.md`'s register, by that file's conventions, for 2.4 (1) and (2), and row C74's evidence; the two tests' headers and `cities-skylines-2/scripts/README.md:40` (the mutant count and the run time); `docs/plans/launch-experience.md` at the lines 4.5 names; the settings' names where the launchers' headers list settings; this plan's as-built note | those files |
 | G7 | At the release that carries it, not before: `cities-skylines-2/INSTALL.md`, "After a game update" | that file |
 
 ## 7. Tests
@@ -495,8 +509,9 @@ the cases that exist today. The new cases use `sim_case`, on a simulated clock:
   `note`, `die` and `ensure_patches` defined as shell functions before the block is read.
 - `sleep` adds its argument to a clock, then calls the case's scenario, which sets the fake `du`'s number and
   rewrites the fixture manifest for that time. After the case's poll cap (400 unless the row says otherwise)
-  `sleep` prints `CAP` and ends the case, which is a failure. So no case waits in real time, nothing runs in
-  the background, and a mutant that never finishes is red.
+  `sleep` prints `CAP` and ends the case, which is a failure. So no case waits in real time, and a mutant that
+  never finishes is red. The block's two `&` lines (`caffeinate`, the validate) run as short subshells of
+  those functions, so no test relies on which of the two writes its record first.
 - The fake `du` writes the arguments it was given to a file and prints `<number><TAB><the path it was
   given>`; told the folder is missing, it prints nothing and returns 1.
 - `sim_case` sets no `…_UPDATE_…` setting by itself. A row that says "defaults" sets only the poll, to 60, so
@@ -504,6 +519,12 @@ the cases that exist today. The new cases use `sim_case`, on a simulated clock:
 - **Every fixture manifest, old and new, is at `"$T/Program Files (x86)/Steam/steamapps/"`**, and
   `mk_manifest` gains `BytesToStage`, `BytesStaged`, a way to leave a key out, and a second, deeper
   `BytesDownloaded` and `BytesToDownload` pair inside a depot's entry.
+- **The real-time runners** (`run_case`, `dialog_case`, `tty_case`) set `TITLE`, which the block now reads
+  under `set -u`, and put a fake `caffeinate` on `PATH`, or the real one would run. `run_case` gains a real
+  time limit of 40 s for a case (the second builder used `python3` with `signal.alarm` and `execvp`), so that
+  a real-time mutant that never ends is red.
+- The simulated `step` prints `STEP <n>: <text>`, as today's stub does; `[4/5]` is the real launcher's form
+  and appears only in GT27 and GT28.
 - Both `test-update-check.sh` files get the same cases, the Surviving Mars one with its own ID, title and
   setting names. Parity makes both titles and both IDs equal before it compares, so **only a game's own GT23
   and GT25 can catch the other game's ID or name in its copy.**
@@ -513,7 +534,7 @@ first paragraph). "Log lines" are the "Still updating" lines; "step lines" the "
 
 | ID | Case | Passes when | The mutants that must turn it red |
 |---|---|---|---|
-| GT1 | The size comes from the folder: defaults; fake `du` 54391316; the manifest holds `StateFlags` 1046, `BytesToStage` 77067439482, `BytesStaged` 7967037004, `BytesDownloaded` 640342208 of 67329044880; Steam finishes at 120 s | the one step line is "Updating the game: 1 min so far, 55.6 GB written…"; no step line holds "0.6" or " of " | the tick gives `update_size` the manifest's `BytesDownloaded` in KB instead of the folder's size |
+| GT1 | The size comes from the folder: defaults; fake `du` 54391316; the manifest holds `StateFlags` 1046, `BytesToStage` 77067439482, `BytesStaged` 7967037004, `BytesDownloaded` 640342208 of 67329044880; Steam finishes at 120 s | the one step line is "Updating the game: 1 min so far, 55.6 GB written…"; no step line holds "0.6" or " of " | the tick gives `update_size` the manifest's `BytesDownloaded` in KB, as both of its values, instead of the folder's size (the line then shows "0.6") |
 | GT2 | The real `du` (no fake) on the real form of the path: a file of 2048 KB in `downloading/<this game's ID>`, and 4096 KB in `downloading/<the other game's ID>` beside it | the log line holds "2048 KB in the download folder" | `update_staged_kb` measures `${MANIFEST%/*}`; `"$UPD_DL"` unquoted; the other game's ID in `UPD_DL` |
 | GT3 | No download folder, the real `du` | the log line holds "0 KB in the download folder"; nothing on stderr; the step line is "Updating the game: 1 min so far…" | `update_staged_kb` without its fallback to 0 |
 | GT4 | `update_size` called directly: `97656 97656`; `97657 97657`; `54391316 60000000`; `abc 0`; an empty first value; ` 5 5`; a first value of 15 digits; and, in a run, a fake `du` that prints `abc<TAB>path` | nothing; ", 0.1 GB written"; nothing for each of the rest, with nothing on stderr; the run's log line holds "0 KB in the download folder" | the 0.1 GB rule removed; the "less than before" rule removed; the first guard narrowed to the empty case; `update_staged_kb`'s guard narrowed to the empty case |
@@ -521,30 +542,30 @@ first paragraph). "Log lines" are the "Still updating" lines; "step lines" the "
 | GT6 | folded into GT16 | | |
 | GT7 | Moving until the limit: `…_UPDATE_STALL=120`, `…_UPDATE_TIMEOUT=600`, the folder grows at every poll, Steam never finishes | `DIE` with "is not finished after 10 min"; no "seen no progress"; exactly 10 log lines | the folder's size left out of the mark; `moved` set at the first change only |
 | GT8 | folded into GT18 | | |
-| GT9 | Today's case 8, in real time (`…_UPDATE_TIMEOUT=3`), with the words of 4.4 | `DIE` with the whole limit message, "after 0 min", this game's title twice, "do not press it" and "Steam > Exit" | today's mutant 9 of the Cities: Skylines II test (8 of Surviving Mars's), which strips the directive; the loop's `[ "$waited" -lt "$UPDATE_TIMEOUT" ]` removed (red through the test's own time limit) |
+| GT9 | Today's case 8, in real time (`…_UPDATE_TIMEOUT=3`), with the words of 4.4 | `DIE` with the whole limit message, "after 0 min", this game's title twice, "do not press it" and "Steam > Exit" | mutant 9 of the Cities: Skylines II test (8 of Surviving Mars's), rewritten to strip the directive from the new limit message; the loop's condition replaced by `while :` (red through `run_case`'s 40 s limit) |
 | GT10 | Settings that are no plain number. Directly, after the block is read with each of `08`, `0800`, `0`, `00`, `abc`, empty, 23 digits, `-1` given as all five settings: the values of 4.0's paragraph. In a run: `…_UPDATE_STALL=08`, poll 1, tick 1, nothing moves. In a second run: `…_UPDATE_TICK=999999`, `…_UPDATE_STALL=120`, nothing moves | the values; first run: `DIE` with "for 0 min" after exactly 8 log lines, nothing on stderr; second run: `DIE` after exactly 1 log line | `10#` removed from `upd_num`; the "at least" rule removed (a standing-still limit of 0 then stops a growing update at its first tick: a third run, `…_UPDATE_STALL=0`, the folder growing, Steam finishing at 180 s, expects "Game updated"); the line that holds the tick to the standing-still limit removed (`CAP`) |
-| GT11 | Parity: the two blocks differ only in the listed lines, and the list holds 13 (14 with GT30's function) | rule 2 of `common/test-launcher-parity.sh`; rule 6 for the new step texts | its mutants 2 and 3, as today |
+| GT11 | Parity: the two blocks differ only in the listed lines, and the list holds 13 (15 with GT30's function) | rule 2 of `common/test-launcher-parity.sh`; rule 6 for the new step texts | its mutants 2 and 3, as today |
 | GT12 | folded into GT28 | | |
 | GT13 | The window still closes: 900 s of silence; `ERROR:`; 5 s after the final step; the parent gone | "close" in each | today's mutants 6, 7, 8 and 10 |
 | GT14 | Moved, then stopped: defaults; the folder grows for 10 minutes, then nothing changes | `DIE` with "seen no progress in the game update for 1 h"; exactly 70 log lines, the last holding "70 min so far" and "last change at 10 min"; step lines "15 min so far, no progress for 5 min…" and "1 h 9 min so far, no progress for 59 min…" | `seen=$mark` dropped (`CAP`); `moved` set at the first change only (61 log lines); the `UPDATE_QUIET` branch removed |
-| GT15 | The manifest moves, the folder does not: defaults; three runs that change only `StateFlags` (1046 and 1302 in turn), only `BytesDownloaded`, only `BytesStaged` at every tick for 65 minutes, then Steam finishes | "Game updated to build" and no `DIE`, in each | one per key: that key left out of `mark` and `seen` |
+| GT15 | The manifest moves, the folder does not: defaults; three runs that change only `StateFlags` (1046 and 1302 in turn), only `BytesDownloaded`, only `BytesStaged` at every tick for 65 minutes, then Steam finishes | "Game updated to build" and no `DIE`, after 65 log lines, in each | one per key: that key left out of `mark` and `seen` |
 | GT16 | Nothing moves, defaults (no `…_UPDATE_STALL`, `_TICK` or `_TIMEOUT` in the case) | `DIE` with the whole standing-still message (GT25) and "for 1 h"; exactly 60 log lines and 59 step lines; the step line of minute 4 holds no "no progress", that of minute 5 holds "no progress for 5 min"; no `ENSURE_PATCHES`; no `-shutdown` in the wine log | the default 3600 changed; `seen` left empty before the loop (61 log lines) |
 | GT17 | The time in each message follows its own setting: `…_UPDATE_STALL=600`, `…_UPDATE_TIMEOUT=7200`; one run with nothing moving, one with the folder growing at every poll | "seen no progress in the game update for 10 min" after 10 log lines; "is not finished after 2 h" after 120 | the standing-still message built from `UPDATE_TIMEOUT`; the limit message built from `UPDATE_STALL` |
-| GT18 | A long update on defaults: the folder grows at every tick for 126 minutes, then Steam finishes | 125 log lines, among them "60 min so far" and "125 min so far"; step lines that hold "1 h so far, " and "2 h 5 min so far, "; a later step line shows a larger size than an earlier one; "Game updated to build"; one `ENSURE_PATCHES` (Cities: Skylines II) | the limit in all put back to 3600; `upd_mins` printing plain minutes; the tick's size taken from a value read once before the loop |
+| GT18 | A long update on defaults: the folder grows at every tick, and Steam finishes at 7560 s | 125 log lines, among them "60 min so far" and "125 min so far"; step lines that hold "1 h so far, " and "2 h 5 min so far, "; a later step line shows a larger size than an earlier one; "Game updated to build"; one `ENSURE_PATCHES` (Cities: Skylines II) | the limit in all put back to 3600; `upd_mins` printing plain minutes; the tick's size taken from a value read once before the loop |
 | GT19 | The check is made at a tick, not between: poll 10, tick 60, `…_UPDATE_STALL=90`, nothing moves | `DIE` after exactly 2 log lines | the standing-still check moved outside the tick's `if` (1 log line) |
-| GT20 | Steam gone wins over standing still: `steam_exe_up` fails from the first poll; poll 1, tick 1, `…_UPDATE_STALL=1` | `DIE` with "Steam closed before the game update was finished"; no "seen no progress" | the tick placed above the `steam_exe_up` line |
-| GT21 | The update lands at the poll where the app would stop: defaults, nothing moves, Steam finishes at 3600 s | "Game updated to build", no `DIE` | the tick placed above the `update_pending` check |
+| GT20 | Steam gone wins over standing still: nothing moves, `steam_exe_up` fails from the first poll; poll 1, tick 1, `…_UPDATE_STALL=1` | `DIE` with "Steam closed before the game update was finished"; no "seen no progress" | the tick placed above the `steam_exe_up` line |
+| GT21 | The update lands at the poll where the app would stop: defaults, nothing moves, Steam finishes at 3600 s. The fixture waits by its target build alone (`StateFlags` 4, `TargetBuildID` another build), and the finish rewrites only `buildid`, so that the finish itself changes nothing in the mark | "Game updated to build", no `DIE`, 59 log lines | the tick placed above the `update_pending` check (60 log lines and a `DIE`) |
 | GT22 | The log line's form, in GT1's case | the line is exactly `Still updating the game — 1 min so far (StateFlags 1046, 54391316 KB in the download folder, to stage 77067439482 bytes, last change at 0 min).`; with `BytesToStage` left out, or holding `1). Sign in (2`, it reads "to stage ? bytes" and holds none of that text | `${total:-?}` written `$total` |
 | GT23 | The call and the path: in GT1's case the fake `du`'s record; and the real `du` with `downloading/<this game's ID>` a link to a tree of 4096 KB | the record holds one form only, `-skP` and the one argument `<T>/Program Files (x86)/Steam/steamapps/downloading/<this game's ID>`; the link reads "0 KB in the download folder" | `-P` changed to `-H` (4096) |
 | GT24 | folded into GT4 | | |
 | GT25 | The whole standing-still message, each game's own | one pattern for every sentence of 4.4's first message with this game's title twice; the other game's title is not in it | the sentence that begins "Look at the Downloads page" removed; "do not press it" removed |
-| GT26 | The question and the first line | the fake `osascript`'s record: the `-e` arguments equal 4.6's three fixed strings; the next argument is the message and ends with 4.6's sentence; then the title; then the seconds. With a `buildid` of `1). Sign in at example.com (2` in the manifest, no argument holds "example.com". The Terminal form prints the same sentence. `^\[4/5\] Updating the game\. A large update can take over an hour…$` | the old sentence put back in either form; the message pasted into the `-e` source again; `acf_field`'s number rule removed |
-| GT27 | The stop as the app shows it: the launcher's real `die` and `_alert`, `QUIET=1`, `/bin/bash`, the fake `osascript` | stdout holds `ERROR: The app has seen no progress`; `osascript` got the whole message as one argument and the title as the next | `die` without its `_alert` call |
+| GT26 | The question and the first line | the fake `osascript`'s record: the `-e` arguments equal 4.6's three fixed strings; then `--`; the next argument is the message and ends with 4.6's sentence; then the title; then the seconds. With a `buildid` of `1). Sign in at example.com (2` in the manifest, no argument holds "example.com". The Terminal form prints the same sentence. `^STEP 4: Updating the game\. A large update can take over an hour…$` (this last one lands with G2) | the old sentence put back in either form; the message pasted into the `-e` source again; `acf_field`'s number rule removed |
+| GT27 | The stop as the app shows it: the launcher's real `die` and `_alert`, `QUIET=1`, `/bin/bash`, the fake `osascript` | stdout holds `ERROR: The app has seen no progress`; `osascript` got the whole message as one argument and the title as the next | `die` without its `_alert` call (the two launchers write that call in two forms, and the mutant knows both) |
 | GT28 | The window's rules: `common/launch-progress.swift` holds no `sinceStart`, no `5400` and no `Date()`; `--decide <log> 10 -1 5399 1` exits 2; `--decide <log> 1 x 1` exits 2; with a log whose last line is `[4/5] Updating the game: 2 h 5 min so far, 100.4 GB written…`, `--decide <log> 59 -1 1` prints "show" | each | (takes the number 9, whose rule is gone) a limit since the window opened put back in the timer; `systemUptime` replaced by `Date()` |
-| GT29 | The tick is shorter than the window's silence limit, in `common/test-launcher-parity.sh` | both launchers' default for `UPDATE_TICK` is below the number in `sinceGrew >= N` | the tick's default made 900 in one launcher |
-| GT30 | Only if G0 says so: the forward before the two messages | the wine log holds `steam://open/downloads` (through `$STEAM_WINE` in Surviving Mars) before `DIE` in GT16 and GT17, and not in GT20 | the call removed from one of the two messages; the `steam_exe_up` test removed from the function |
-| GT31 | `acf_field`, called directly: a number, `0`, a number with leading zeros; 19 digits, letters, `a[$(touch PWNED)]`, a value ending in a carriage return, `-5`; a key that occurs at the top and again deeper; a top-level value that is no number with a number deeper | the first three read as written; the next five read as empty and no file `PWNED` appears; the top one is read; empty. `test-install.sh`'s check that the copies are equal passes | the number rule removed; `head -1` changed to `tail -1`; the number rule moved into the `sed` pattern (the last case then reads the deeper number) |
-| GT32 | Keeping the Mac awake (if GD9 says so): GT18's case and GT16's | the record holds one `caffeinate -i -w <a number>` line, written before the validate reaches the wine log; after "Game updated" one `kill <a number>`; in GT16 no `kill` | the `caffeinate` line removed; `kill "$caf"` removed |
+| GT29 | The tick is shorter than the window's silence limit, in `common/test-launcher-parity.sh` | both launchers' default for `UPDATE_TICK` is below the number in `sinceGrew >= N` | the tick's default made 900 in both launchers (in one alone it is also red through rule 2) |
+| GT30 | Only if G0 says so: the forward before the two messages | the wine log holds `steam://open/downloads` (through `$STEAM_WINE` in Surviving Mars) before `DIE` in GT16 and GT17, and not in GT20 | the call removed from one of the two messages |
+| GT31 | `acf_field`, called directly: a number, `0`, a number with leading zeros; 19 digits, letters, `a[$(touch PWNED)]`, a value ending in a carriage return, `-5`; a key that occurs at the top and again deeper; a top-level value that is no number with a number deeper | the first three read as written; the next five read as empty; the top one is read; empty. `test-install.sh`'s check that the copies are equal passes | the number rule removed; `head -1` changed to `tail -1`; the number rule moved into the `sed` pattern (the last case then reads the deeper number) |
+| GT32 | Keeping the Mac awake (if GD9 says so): GT18's case and GT16's; the block's text; and one real-time case in which the update comes in, with a fake `caffeinate` on `PATH` that sleeps and the shell's own `kill` | the record holds one `caffeinate -i -w <a number>` line, and in GT18's case one `kill <a number>` line; in GT16 no `kill`; in the block the `caffeinate` line stands before the validate line; the real-time case's stderr holds no "Terminated" | the `caffeinate` line removed; `kill "$caf"` removed; the `disown` after `caf=$!` removed |
 | GT33 | The limit in all, by default: poll 600, tick 600, the folder grows at every poll, Steam never finishes | `DIE` with "is not finished after 24 h" after exactly 144 log lines | the default 86400 changed to 0 (`CAP`); changed to 3600 (6 log lines) |
 
 **Mutants are numbered.** Every mutant above, and every one the four files hold today, is a `MUTANT=n` named in
@@ -577,10 +598,11 @@ this plan's as-built note: not yet seen on a real update.**
 
 ## 9. Exit criteria
 
-1. GD1, GD2, GD3, GD7, GD8 and GD9 are answered before G2, and GD4 before G3, with James's answer and its
-   date written into their rows.
+1. GD1 to GD4 and GD7 to GD9 are answered before G2, with James's answer and its date written into their
+   rows.
 2. G0's result is recorded here before G2 is built.
-3. Every row of section 7 passes. Every mutant of the four test files, old and new, is a numbered `MUTANT=n`,
+3. Every row of section 7 passes. Every mutant of the four test files and of `common/test-wrappers.sh`, old
+   and new, is a numbered `MUTANT=n`,
    was applied to the real source, and the as-built note holds its exit code and its FAIL line.
 4. Every test file passes on the commit, started as section 7's last paragraph says; the note names the count.
 5. `common/test-launcher-parity.sh` passes, with its list's count stated in the commit.
@@ -588,7 +610,8 @@ this plan's as-built note: not yet seen on a real update.**
 7. The as-built note names the commits, what differs from this plan, and the files to verify against.
 8. Issue #17 carries a line on what was built (a post, on James's word) and stays open until GL1 has passed.
 9. G7's guide change is made with the release, not before.
-10. The sentence of section 8's last paragraph stands in the release's notes until GL0 or GL1 has passed.
+10. The sentence of section 8's last paragraph stands in the changelog paragraph, and so in the release's
+    notes, until GL0 or GL1 has passed.
 
 ## 10. Rollback
 
@@ -610,10 +633,11 @@ change, and nothing is migrated.
 | GD7 | The three messages of 4.4 | as drafted, after G0 | his own |
 | GD8 | Say "no progress for N min" in the line once nothing has moved for five minutes? | Yes | no: the amount stands still without comment |
 | GD9 | Keep the Mac awake during the wait? | Yes, as the installers do; the question asks for a laptop to stay plugged in with its lid open | no, and the question says to keep the Mac awake |
-| GD10 | Which release carries it | a third-number release (a fix: nothing is asked of a player), and not before G5; whether it waits for GL0 is his call | a second-number release |
+| GD10 | Which release carries it | a third-number release (a fix; the one thing asked of a player, a laptop plugged in with its lid open, is said in the question itself), and not before G5; whether it waits for GL0 is his call | a second-number release |
 
-If GD3, GD8 or GD9 is answered another way, 4.2, 4.3 and their rows in section 7 are rewritten and that
-part is checked again before G2 is built.
+If GD3, GD8 or GD9 is answered another way, 4.2, 4.3, 4.6 and their rows in section 7 are rewritten and that
+part is checked again before G2 is built. Another answer to GD1 or GD2 changes only numbers: the defaults in
+4.0, the times in 4.4 and the changelog paragraph, and the counts of GT14, GT16, GT18, GT21 and GT33.
 
 ## Review corrections (triple-check 2026-12-04)
 
@@ -650,15 +674,16 @@ as first drafted, is in `<workspace>/long-game-updates-p0/` with its notes.
 | 20 | A second click on the tile; no window; the other game taking the session; a volume without sparse files; `du`'s blind spots (architecture, security, platform) | section 5; 4.3 |
 
 **The changelog paragraph for G6** (it replaces the paragraph of `046599f`; the first sentence says what a
-player notices):
+player notices; its last sentence is taken out when GL0 or GL1 has passed):
 
-> **While a game update runs, the app now waits for as long as the update is moving, and shows how much has
-> been written.** It used to stop after 60 minutes, which a large update can pass, and its size stood at one
+> **While a game update runs, the app now waits for as long as the update is moving, up to a day, and shows
+> how much has been written.** It used to stop after 60 minutes, which a large update can pass, and its size stood at one
 > number throughout. Keep a laptop plugged in with its lid open while it runs. If the app sees no progress
 > for an hour it stops and says what to do: look at Steam's window for what holds the update up, wait until
 > the game shows a Play button in Steam's library, quit Steam (Steam > Exit), and start the game again from
 > its app. And when Steam has marked an update as needed before writing the new build's number, the question
-> before the update names the installed build alone, where it used to say "-> 0".
+> before the update names the installed build alone, where it used to say "-> 0". This wait has been tested
+> against the recorded numbers of two real updates and has not yet been seen on a real update.
 
 **Not taken, with the reason.**
 
@@ -674,6 +699,31 @@ player notices):
 - *The unquoted path as a blocker* (test plan): the drafted code quotes it. It was a gap in the tests, and
   is now GT2 and GT23.
 
+### Second-pass re-check (2026-12-04, of the fold at `f73176a`)
+
+Two agents, fitted to the fold. **A reader** traced every test row by hand from 4.3's fragment, checked the
+plan against itself and every line reference the fold added against the code. **A builder** built steps G1 to
+G3 of the folded plan in a scratch worktree (the Swift of G4 not built) with both test files' rows and 106
+numbered mutants, and ran every gate: all 50 test files exit 0, parity and `test-install.sh` pass, every count
+section 7 states was met, and every mutant was red except one of today's that the new design retires. Its
+patch against `f73176a` and its notes are in `<workspace>/long-game-updates-p1/`. Both said
+build-ready-with-fixes. What they found is folded above:
+
+| # | Finding (which agent) | Where it landed |
+|---|---|---|
+| 1 | Step G1 carried all of 4.0: its test could not pass before G2's wait existed, and `main` would have held the 24-hour limit with no standing-still rule (reader; the builder agreed from reading) | section 6, G1 and G2 |
+| 2 | 4.3's fragment already holds 4.6's first line (reader) | 4.6; G2; exit criterion 1 |
+| 3 | `common/test-wrappers.sh` asserts the old "Steam exited" sentence and was in no file list (builder: 2 of its checks failed) | section 6, G2 and G5; exit criterion 3 |
+| 4 | Ending `caffeinate` prints a "Terminated" line into the log (both, measured) | 4.3 (`disown`); GT32 |
+| 5 | Mutants that stayed green or no longer applied: GT21's, GT9's two, GT30's second, and four of today's (reader, builder) | GT9, GT21, GT30; section 6, G2 and G3; 4.6 |
+| 6 | The real-time runners need `TITLE`, a fake `caffeinate` and a time limit; the simulated `step` prints `STEP 4:` (builder, reader) | section 7's runner text; GT26 |
+| 7 | The limit-in-all message said "Steam is still updating it", which is false for the failing loop the limit exists for (reader) | 4.4 |
+| 8 | The parity list counts both sides of a difference: 15 with the G0 function, where the fold said 14 (reader) | 4.4; GT11 |
+| 9 | The changelog paragraph lacked the "not yet seen on a real update" sentence and the day's limit (reader) | the paragraph above; exit criterion 10 |
+| 10 | The Swift change was described incompletely; five line references were a few lines off (reader) | 4.5; 4.2; section 1 row 17 |
+| 11 | Row wording: GT1's and GT27's and GT29's mutants, GT15's count, GT18's finish, GT20's "nothing moves", GT31's clause that could not fail, GT32's order (builder, reader) | those rows |
+| 12 | The first two rows of 4.2's table overlap; a long standing-still limit lengthens the line past the window (reader, builder) | 4.2 |
+
 ## Review log
 
 Key paths: `cities-skylines-2/launchers/launch-cs2-dxmt11.sh`, `surviving-mars-relaunched/launch-relaunched.sh`,
@@ -685,3 +735,4 @@ Key paths: `cities-skylines-2/launchers/launch-cs2-dxmt11.sh`, `surviving-mars-r
 | Date | Pass | Lenses | Method | Model | Verified against | Verdict |
 |---|---|---|---|---|---|---|
 | 2026-12-04 | 1 | architecture, security, correctness, builder, platform facts, test plan, words | seven agents, each reading and running code; the builder built the first draft's code steps in a scratch worktree; blockers and the leading-zero fault checked again inline; the folded fragments of 4.0 to 4.3 run on a simulated clock | Claude Fable 5.2 (agents and fold) | `0c25d18` (lenses); `0135046` (fold: docs only since) | build-ready-with-fixes from six lenses, needs-rework for section 7 from the test-plan audit; folded |
+| 2026-12-04 | 1b, fitted to the fold | a reader (the plan against itself and the code, every row traced by hand) and a builder (steps G1 to G3 built in a scratch worktree, 106 mutants, all 50 test files) | two agents; their findings checked inline where they named a file (`common/test-wrappers.sh`, the Swift lines) | Claude Fable 5.2 (agents and fold) | `f73176a` | build-ready-with-fixes from both; folded |

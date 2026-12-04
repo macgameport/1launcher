@@ -439,8 +439,11 @@ UPDATE_POLL="${SM_UPDATE_POLL:-10}"          # seconds between manifest reads wh
 UPDATE_TIMEOUT="${SM_UPDATE_TIMEOUT:-3600}"  # give up waiting for Steam after this long
 UPDATE_ASK_SECS="${SM_UPDATE_ASK_SECS:-120}" # unanswered question -> launch the installed build
 UPDATE_TICK="${SM_UPDATE_TICK:-60}"          # seconds between "so far" lines while updating
-acf_field() {   # first top-level "<key>" "<value>" pair; the three keys used here occur once
-  sed -n "s/^[[:space:]]*\"$1\"[[:space:]]*\"\([^\"]*\)\".*/\1/p" "$MANIFEST" 2>/dev/null | head -1
+acf_field() {   # first "<key>" "<value>" pair, if its value is a number of at most 18 digits; otherwise nothing
+  local v
+  v=$(sed -n "s/^[[:space:]]*\"$1\"[[:space:]]*\"\([^\"]*\)\".*/\1/p" "$MANIFEST" 2>/dev/null | head -1)
+  case "$v" in *[!0-9]*|???????????????????*) v= ;; esac
+  echo "$v"
 }
 update_pending() {   # 0 = update waiting, 1 = current, 2 = manifest unreadable. Sets UPD_FROM/UPD_TO.
   local flags target

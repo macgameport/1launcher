@@ -15,6 +15,11 @@
 #   MUTANT=6 ...   the dialog's answer is tested inside `[` again (lost to bash 3.2's brace expansion); must exit 1
 #   MUTANT=7 ...   Steam's 0 for a new build not written yet is said as a build number again; must exit 1
 #   MUTANT=8 ...   the stop at the time limit says only that it stopped, with no next steps (2026-12-04); must exit 1
+#   MUTANT=9 ...  acf_field reads a value that is no number again; must exit 1
+#   MUTANT=10 ...  acf_field reads the last pair of a key, not the first (head -1 made tail -1); must exit 1
+#   MUTANT=11 ...  acf_field's number rule moved into the sed pattern, so a rejected top-level value falls
+#                    through to a deeper pair of the same name; must exit 1
+# (9 to 11: docs/plans/long-game-updates.md, 4.0 and GT31.)
 set -u
 REPO="$(cd "$(dirname "$0")/.." && pwd)"
 LAUNCHER="${1:-$REPO/launch-relaunched.sh}"
@@ -47,12 +52,22 @@ PY
      grep -q '^  case "\$UPD_TO" in '"''"'|"\$UPD_FROM")' "$BLOCK" || mutated ;;
   8) sed -i '' 's/ Steam is still updating it: leave Steam open\..*then start the game again from its app\."$/"/' "$BLOCK"
      grep -q 'leave Steam open' "$BLOCK" && mutated ;;
+  9) sed -i '' '/^  case "\$v" in \*\[!0-9\]\*|/d' "$BLOCK"; grep -q '^  case "\$v" in' "$BLOCK" && mutated ;;
+  10) sed -i '' '/^  v=\$(sed -n /s/ | head -1)$/ | tail -1)/' "$BLOCK"; grep -q '| tail -1)$' "$BLOCK" || mutated ;;
+  11) sed -i '' -e '/^  v=\$(sed -n /s/\\(\[^\\"\]\*\\)/\\([0-9]\\{1,18\\}\\)/' -e '/^  case "\$v" in \*\[!0-9\]\*|/d' "$BLOCK"
+     grep -q '0-9.\\{1,18' "$BLOCK" && ! grep -q '^  case "\$v" in' "$BLOCK" || mutated ;;
   *) echo "REFUSED: no mutant ${MUTANT}"; exit 2 ;;
 esac
 
-mk_manifest() {   # flags buildid target [file]; BYTES_TODO and BYTES_DONE replace the two byte counts
-  local f="${4:-$T/appmanifest_3215050.acf}"
-  cat > "$f" <<EOF
+# Every fixture manifest is where Steam keeps it, under "Program Files (x86)", so that the path has a space and
+# parentheses in it. mk_manifest <flags> <buildid> <target> [file]: BYTES_TODO, BYTES_DONE, BYTES_TOSTAGE and
+# BYTES_STAGED replace the four counts, and OMIT="<key> <key>" leaves top-level keys out. A download entry
+# deeper in the file holds a second BytesDownloaded and BytesToDownload pair, as a real manifest can
+# (docs/plans/long-game-updates.md, 4.0).
+SAPPS="$T/Program Files (x86)/Steam/steamapps"; MF="$SAPPS/appmanifest_3215050.acf"; mkdir -p "$SAPPS"
+mk_manifest() {
+  local f="${4:-$MF}"
+  cat <<EOF | awk -v omit=" ${OMIT:-} " '{ k = $1; gsub(/"/, "", k); if (/^\t"/ && index(omit, " " k " ")) next; print }' > "$f"
 "AppState"
 {
 	"appid"		"3215050"
@@ -60,8 +75,18 @@ mk_manifest() {   # flags buildid target [file]; BYTES_TODO and BYTES_DONE repla
 	"buildid"		"$2"
 	"BytesToDownload"		"${BYTES_TODO:-1048576000}"
 	"BytesDownloaded"		"${BYTES_DONE:-0}"
+	"BytesToStage"		"${BYTES_TOSTAGE:-6000000000}"
+	"BytesStaged"		"${BYTES_STAGED:-0}"
 	"TargetBuildID"		"$3"
 	"AutoUpdateBehavior"		"1"
+	"DlcDownloads"
+	{
+		"1"
+		{
+			"BytesDownloaded"		"111"
+			"BytesToDownload"		"222"
+		}
+	}
 }
 EOF
 }
@@ -87,11 +112,11 @@ chmod +x "$FAKEWINE"
 run_case() {
   local name="$1" in="$2"; shift 2
   : > "$T/$name.args"
-  env SM_UPDATE_TIMEOUT=15 "$@" FAKE_ARGLOG="$T/$name.args" FAKE_MANIFEST="$T/appmanifest_3215050.acf" \
+  env SM_UPDATE_TIMEOUT=15 "$@" FAKE_ARGLOG="$T/$name.args" FAKE_MANIFEST="$MF" \
     bash -c '
       set -u
       QUIET="${QUIET:-0}"; STEAM_WINE="'"$FAKEWINE"'"; STEAM="steam.exe"
-      MANIFEST="${MANIFEST_OVERRIDE:-'"$T"'/appmanifest_3215050.acf}"
+      MANIFEST="${MANIFEST_OVERRIDE:-'"$MF"'}"
       note() { echo "NOTE: $1"; }
       step() { echo "STEP $1: $2"; }
       die()  { echo "DIE: $1"; exit 1; }
@@ -198,10 +223,10 @@ dialog_case() {   # dialog_case <name> <button or empty> <env...>
   : > "$T/$name.args"; : > "$T/$name.osa"
   mk_manifest 6 25579348 25600000
   env PATH="$FAKEBIN:$PATH" FAKE_BUTTON="$button" FAKE_OSALOG="$T/$name.osa" SM_UPDATE_TIMEOUT=15 "$@" \
-    FAKE_ARGLOG="$T/$name.args" FAKE_MANIFEST="$T/appmanifest_3215050.acf" \
+    FAKE_ARGLOG="$T/$name.args" FAKE_MANIFEST="$MF" \
     /bin/bash -c '
       set -u
-      QUIET=1; STEAM_WINE="'"$FAKEWINE"'"; STEAM="steam.exe"; MANIFEST="'"$T"'/appmanifest_3215050.acf"
+      QUIET=1; STEAM_WINE="'"$FAKEWINE"'"; STEAM="steam.exe"; MANIFEST="'"$MF"'"
       note() { echo "NOTE: $1"; }; step() { echo "STEP $1: $2"; }; die() { echo "DIE: $1"; exit 1; }
       steam_exe_up() { return 0; }
       . "'"$BLOCK"'"
@@ -227,10 +252,10 @@ tty_case() {   # tty_case <name> <input> <env...>
   printf '%s' "$input" > "$T/$name.in"
   mk_manifest 6 25579348 25600000
   # shellcheck disable=SC2016
-  env SM_UPDATE_TIMEOUT=15 "$@" FAKE_ARGLOG="$T/$name.args" FAKE_MANIFEST="$T/appmanifest_3215050.acf" \
+  env SM_UPDATE_TIMEOUT=15 "$@" FAKE_ARGLOG="$T/$name.args" FAKE_MANIFEST="$MF" \
     script -q "$T/$name.out" bash -c '
       set -u
-      QUIET=0; STEAM_WINE="'"$FAKEWINE"'"; STEAM="steam.exe"; MANIFEST="'"$T"'/appmanifest_3215050.acf"
+      QUIET=0; STEAM_WINE="'"$FAKEWINE"'"; STEAM="steam.exe"; MANIFEST="'"$MF"'"
       note() { echo "NOTE: $1"; }; step() { echo "STEP $1: $2"; }; die() { echo "DIE: $1"; exit 1; }
       steam_exe_up() { return 0; }
       . "'"$BLOCK"'"
@@ -244,6 +269,26 @@ tty_case ttyyes $'\n' SM_UPDATE_POLL=1 FAKE_DELAY=1 FAKE_NEWBUILD=25600000
 expect ttyyes has 'steam://validate/3215050'; expect ttyyes has 'Game updated to build 25600000'
 tty_case ttysilent '' SM_UPDATE_ASK_SECS=1
 expect ttysilent has 'WARNING: game update waiting'; expect ttysilent lacks 'steam://'
+
+# 5c. a StateFlags that is no number reads as an unreadable manifest, and the check is skipped (4.0)
+mk_manifest 'six' 25579348 25600000; run_case flagsword $NUL
+expect flagsword has 'update check skipped'; expect flagsword has 'RC:0'; expect flagsword lacks 'steam://'
+OMIT=StateFlags mk_manifest 6 25579348 25600000; run_case noflags $NUL
+expect noflags has 'update check skipped'
+
+# GT31 (docs/plans/long-game-updates.md). acf_field, called directly, as the block holds it: a number, 0 and a
+# number with leading zeros read as written; 19 digits, letters, a command in brackets, a carriage return and a
+# minus read as empty; a key at the top and again deeper reads the top one; a top-level value that is no number,
+# with a number deeper, reads as empty, never as the deeper number; a key that is not there reads as empty.
+sed -n '/^acf_field() {/,/^}/p' "$BLOCK" > "$T/acf.sh"
+mkdir -p "$T/cwd"
+printf '%s\n' '"AppState"' '{' '	"n"		"26983845"' '	"z"		"0"' '	"lz"		"007"' '	"d19"		"1234567890123456789"' \
+  '	"let"		"abc"' '	"inj"		"a[$(touch PWNED)]"' "	\"cr\"		\"12$(printf '\r')\"" '	"neg"		"-5"' '	"twice"		"111"' '	"bad"		"x9"' \
+  '	"Depots"' '	{' '		"1"' '		{' '			"twice"		"222"' '			"bad"		"333"' '		}' '	}' '}' > "$T/gt31.acf"
+( cd "$T/cwd" && MANIFEST="$T/gt31.acf" /bin/bash -c '. "$1"; for k in n z lz d19 let inj cr neg twice bad absent; do printf "%s[%s] " "$k" "$(acf_field "$k")"; done' _ "$T/acf.sh" ) > "$T/gt31.out" 2>&1
+if [ "$(cat "$T/gt31.out")" = "n[26983845] z[0] lz[007] d19[] let[] inj[] cr[] neg[] twice[111] bad[] absent[] " ] \
+   && [ ! -e "$T/cwd/PWNED" ]; then PASS=$((PASS + 1))
+else FAIL=$((FAIL + 1)); echo "FAIL [gt31] acf_field read: $(cat "$T/gt31.out")"; fi
 
 # 13. the real manifest, when present on this machine (print only: its state is whatever Steam says)
 REAL_NOW="$(bash "$(CDPATH= cd -- "$(dirname -- "$0")/../.." && pwd)/common/wrappers.sh" find game 3215050 2>/dev/null)/Contents/SharedSupport/prefix/drive_c/Program Files (x86)/Steam/steamapps/appmanifest_3215050.acf"

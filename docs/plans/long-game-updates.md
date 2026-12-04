@@ -4,7 +4,16 @@ Written 2026-12-04 on `main` at `046599f`. Tracking issue: #17 (the launcher's c
 
 > **Status: check-it'd 2026-12-04 — build-ready-with-fixes (pass 1b). The fixes of pass 1 (seven lenses) and of
 > pass 1b (a reader and a builder, fitted to the fold) are folded. The decisions of section 11 are answered
-> (2026-12-04, all as recommended). Not started: step G1 may be built now; G2 waits for probe G0.**
+> (2026-12-04, all as recommended). Being built: step G1 done; G2 waits for probe G0.**
+>
+> **🔧 As-built (2026-12-04): partial, step G1 only.** `acf_field` returns a value only when it is a number of at
+> most 18 digits, in its three copies (the two launchers, `common/install-core.sh`), with 4.0's text. Both
+> `test-update-check.sh` files: fixtures at `<temp>/Program Files (x86)/Steam/steamapps/`, with `BytesToStage`,
+> `BytesStaged`, `OMIT` and a deeper `BytesDownloaded`/`BytesToDownload` pair; GT31 (called directly, from the
+> block's own copy); cases `flagsword` and `noflags` (a `StateFlags` that is no number, or none, skips the check);
+> mutants Cities: Skylines II 10 to 12 and Surviving Mars 9 to 11 (GT31's three), each applied and seen red.
+> Deviation: none in code; the `noflags` case is added beside GT31. Verify against: the three `acf_field`
+> copies, the two `test-update-check.sh` files, `cities-skylines-2/scripts/test-install.sh` (copies equal).
 
 Words used below. **The block** is the text between `# >>> update-check` and `# <<< update-check`, which both
 launchers hold (Cities: Skylines II: `cities-skylines-2/launchers/launch-cs2-dxmt11.sh`; Surviving Mars:

@@ -139,8 +139,11 @@ acquire_lock() {   # <tries, 2 s apart> -- 0 = this launcher holds the lock; nee
   return 1
 }
 release_lock() { [ "$(lock_holder)" = "$$" ] && rm -f "$LOCK"; return 0; }
-acf_field() {   # first top-level "<key>" "<value>" pair; the three keys used here occur once
-  sed -n "s/^[[:space:]]*\"$1\"[[:space:]]*\"\([^\"]*\)\".*/\1/p" "$MANIFEST" 2>/dev/null | head -1
+acf_field() {   # first "<key>" "<value>" pair, if its value is a number of at most 18 digits; otherwise nothing
+  local v
+  v=$(sed -n "s/^[[:space:]]*\"$1\"[[:space:]]*\"\([^\"]*\)\".*/\1/p" "$MANIFEST" 2>/dev/null | head -1)
+  case "$v" in *[!0-9]*|???????????????????*) v= ;; esac
+  echo "$v"
 }
 
 # --- this script's own

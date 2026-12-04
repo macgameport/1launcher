@@ -361,10 +361,18 @@ fi
 #     licence wait so a freshly started Steam has had time to refresh the app's manifest.
 MANIFEST="$WINEPREFIX/drive_c/Program Files (x86)/Steam/steamapps/appmanifest_949230.acf"
 # >>> update-check — scripts/test-update-check.sh sources everything between these markers
-UPDATE_POLL="${CS2_UPDATE_POLL:-10}"          # seconds between manifest reads while updating
-UPDATE_TIMEOUT="${CS2_UPDATE_TIMEOUT:-3600}"  # give up waiting for Steam after this long
-UPDATE_ASK_SECS="${CS2_UPDATE_ASK_SECS:-120}" # unanswered question -> launch the installed build
-UPDATE_TICK="${CS2_UPDATE_TICK:-60}"          # seconds between "so far" lines while updating
+upd_num() {   # <value> <default> <least> -> the value as a plain number of at most 9 digits, or the default
+  case "$1" in ''|*[!0-9]*|??????????*) echo "$2"; return 0 ;; esac
+  local n=$((10#$1))
+  if [ "$n" -ge "$3" ]; then echo "$n"; else echo "$2"; fi
+}
+UPDATE_POLL=$(upd_num "${CS2_UPDATE_POLL:-}" 10 1)            # seconds between manifest reads while updating
+UPDATE_TICK=$(upd_num "${CS2_UPDATE_TICK:-}" 60 1)            # seconds between "so far" lines while updating
+UPDATE_STALL=$(upd_num "${CS2_UPDATE_STALL:-}" 3600 1)        # give up when nothing has moved for this long
+UPDATE_TIMEOUT=$(upd_num "${CS2_UPDATE_TIMEOUT:-}" 86400 0)   # give up after this long in all; 0 = no such limit
+UPDATE_ASK_SECS=$(upd_num "${CS2_UPDATE_ASK_SECS:-}" 120 1)   # unanswered question -> launch the installed build
+[ "$UPDATE_TICK" -le "$UPDATE_STALL" ] || UPDATE_TICK=$UPDATE_STALL   # the standing-still check is made at ticks
+UPDATE_QUIET=300                                              # the player's line says so when nothing has moved for this long
 acf_field() {   # first "<key>" "<value>" pair, if its value is a number of at most 18 digits; otherwise nothing
   local v
   v=$(sed -n "s/^[[:space:]]*\"$1\"[[:space:]]*\"\([^\"]*\)\".*/\1/p" "$MANIFEST" 2>/dev/null | head -1)
@@ -384,40 +392,63 @@ upd_desc() {   # the update in words. Steam can mark an update as needed before 
   #              number, and writes 0 until then (the MacBook, 2026-12-04): that is said as no number, not as 0
   case "$UPD_TO" in ''|0|"$UPD_FROM") echo "installed build $UPD_FROM" ;; *) echo "build $UPD_FROM -> $UPD_TO" ;; esac
 }
-update_size() {   # <bytes downloaded> <bytes to download> -> ", 3.4 of 5.1 GB" for the player's line, or nothing
-  case "$1" in ''|*[!0-9]*) return 0 ;; esac
+UPD_DL="${MANIFEST%/*}/downloading/949230"    # where Steam stages the files of an update of this game
+update_staged_kb() {   # KB on disk in the download folder; 0 when there is none
+  local kb
+  kb=$(du -skP "$UPD_DL" 2>/dev/null | cut -f1)
+  case "$kb" in ''|*[!0-9]*|???????????????*) kb=0 ;; esac
+  echo "$kb"
+}
+upd_mins() {   # <seconds> -> "14 min"; from an hour on "1 h 5 min", and "2 h" on the hour
+  local h=$(($1 / 3600)) m=$(($1 % 3600 / 60))
+  if [ "$h" = 0 ]; then echo "$m min"; elif [ "$m" = 0 ]; then echo "$h h"; else echo "$h h $m min"; fi
+}
+update_size() {   # <KB in the download folder> <the most KB seen in this wait> -> ", 55.6 GB written", or nothing
+  case "$1" in ''|*[!0-9]*|???????????????*) return 0 ;; esac
   case "$2" in ''|*[!0-9]*) return 0 ;; esac
-  [ "$((10#$2))" = 0 ] && return 0                # Steam gives no total
-  [ "$((10#$1))" = "$((10#$2))" ] && return 0     # equal: what an idle manifest keeps from the last update
-  echo ", $((10#$1 / 1000000000)).$((10#$1 / 100000000 % 10)) of $((10#$2 / 1000000000)).$((10#$2 / 100000000 % 10)) GB"
+  local kb=$((10#$1)) top=$((10#$2))
+  [ "$kb" -lt 97657 ] && return 0     # under 0.1 GB: nothing to say yet
+  [ "$kb" -lt "$top" ] && return 0    # less than before: Steam is moving the files into the game
+  local b=$((kb * 1024))
+  echo ", $((b / 1000000000)).$((b / 100000000 % 10)) GB written"
 }
 apply_game_update() {
-  local waited=0 last=0 rc got total size
+  local waited=0 last=0 moved=0 top=0 rc kb total size mark seen caf
   # Each message is a line of detail for the log and a short step 4 for the player: an update is the
   # longest wait of a launch, and the progress window shows steps only.
   echo "Updating the game through Steam ($(upd_desc))…"
-  step 4 "Updating the game. This can take several minutes…"
+  step 4 "Updating the game. A large update can take over an hour…"
+  caffeinate -i -w $$ >/dev/null 2>&1 & caf=$!; disown   # the Mac does not fall asleep by itself during the wait (GD9)
+  seen="$(update_staged_kb) $(acf_field StateFlags) $(acf_field BytesDownloaded) $(acf_field BytesStaged)"
   # Forwarded to the running Steam. It validates the installed build first — our patched DLLs
   # count as mismatches, which is expected — then runs the real update. 1.6.0f1 -> 1.6.2f1 was
   # 5.1 GB and ~6.5 min (ledger 2026-10-10). No `timeout` wrapper: macOS has none, and
   # `timeout … wine` exits 127 having done nothing.
   "$WINE" "$STEAM" "steam://validate/949230" >/dev/null 2>&1 & disown
-  while [ "$waited" -lt "$UPDATE_TIMEOUT" ]; do
+  while [ "$UPDATE_TIMEOUT" = 0 ] || [ "$waited" -lt "$UPDATE_TIMEOUT" ]; do
     sleep "$UPDATE_POLL"; waited=$((waited + UPDATE_POLL))
     update_pending; rc=$?
-    if [ "$rc" = 1 ]; then echo "Game updated to build $UPD_FROM."; step 4 "The game is updated…"; return 0; fi
-    steam_exe_up || die "Steam exited while updating the game. Start the game again and choose Update first."
+    if [ "$rc" = 1 ]; then kill "$caf" 2>/dev/null; echo "Game updated to build $UPD_FROM."; step 4 "The game is updated…"; return 0; fi
+    steam_exe_up || die "Steam closed before the game update was finished. To go on with it, start the game again and choose Update first."
     if [ $((waited - last)) -ge "$UPDATE_TICK" ]; then
       last=$waited
-      got=$(acf_field BytesDownloaded); total=$(acf_field BytesToDownload); size=$(update_size "$got" "$total")
-      echo "Still updating the game — $((waited / 60)) min so far (StateFlags $(acf_field StateFlags), $got of $total bytes)."
-      step 4 "Updating the game: $((waited / 60)) min so far${size}…"
+      kb=$(update_staged_kb); [ "$kb" -gt "$top" ] && top=$kb
+      total=$(acf_field BytesToStage)
+      mark="$kb $(acf_field StateFlags) $(acf_field BytesDownloaded) $(acf_field BytesStaged)"
+      if [ "$mark" != "$seen" ]; then seen=$mark; moved=$waited; fi
+      echo "Still updating the game — $((waited / 60)) min so far (StateFlags $(acf_field StateFlags), $kb KB in the download folder, to stage ${total:-?} bytes, last change at $((moved / 60)) min)."
+      # The player is told what to look for and what to do next, in the order they will meet it (James,
+      # 2026-12-04). Steam is left running: `die` only releases the lock. The log line above comes first, so
+      # that the log's last line shows the state at the stop.
+      [ $((waited - moved)) -ge "$UPDATE_STALL" ] && die "The app has seen no progress in the game update for $(upd_mins $UPDATE_STALL), so it has stopped waiting and Cities: Skylines II will not start this time. Steam is still open. Look at the Downloads page in Steam's window: the update may be paused, waiting behind another download, or stopped because the disk is full or the internet connection is gone. Once it runs again, leave Steam open and keep the Mac awake. When Cities: Skylines II shows a Play button in Steam's library, do not press it: quit Steam (in Steam's menu, Steam > Exit), then start the game again from its app."
+      if [ $((waited - moved)) -ge "$UPDATE_QUIET" ]; then size=", no progress for $(upd_mins $((waited - moved)))"
+      else size=$(update_size "$kb" "$top"); fi
+      step 4 "Updating the game: $(upd_mins $waited) so far${size}…"
     fi
   done
-  # The player is told what to do next, in the order they will meet it (James, 2026-12-04: a 64 GB update took
-  # 39 minutes on the Studio and was on course for more than 60 on the MacBook). Steam is left running: `die`
-  # only releases the lock.
-  die "The game update is not finished after $((UPDATE_TIMEOUT / 60)) minutes, so Cities: Skylines II will not start this time. Steam is still updating it: leave Steam open. When Cities: Skylines II shows a Play button in Steam's library, quit Steam (in Steam's menu, Steam > Exit), then start the game again from its app."
+  # The limit in all (24 hours of awake time unless set): Steam may still be moving, or failing in a loop, so it is
+  # left to it, and the player is told how to see which.
+  die "The game update is not finished after $(upd_mins $UPDATE_TIMEOUT), so Cities: Skylines II will not start this time. Steam is still open and may still be updating it: leave Steam open and keep the Mac awake. When Cities: Skylines II shows a Play button in Steam's library, do not press it: quit Steam (in Steam's menu, Steam > Exit), then start the game again from its app. If no Play button comes, look at the Downloads page in Steam's window for what holds the update up."
 }
 check_game_update() {
   local rc ans=play msg

@@ -76,7 +76,7 @@ case "${MUTANT:-0}" in
   25) printf '%s\n' '    steam_exe_up || die "Steam exited while updating the game. Open Steam inside the wrapper, let the update finish, then relaunch."' >> "$C/cities-skylines-2/launchers/launch-cs2-dxmt11.sh" ;;
   26) mutate 's/Otherwise start the game again and sign in when Steam\x27s own sign-in window opens/Otherwise open Steam in the SM wrapper, sign in, then launch again. Was/' 'open Steam in the SM wrapper' "$C/surviving-mars-relaunched/launch-relaunched.sh" ;;
   27) printf '%s\n' 'In the Steam inside the wrapper, right-click the game.' >> "$C/surviving-mars-relaunched/INSTALL.md" ;;
-  28) mutate 's/ Start the game again and choose Update first\./ Relaunch./' 'game. Relaunch.' "$C/cities-skylines-2/launchers/launch-cs2-dxmt11.sh" ;;
+  28) mutate 's/ To go on with it, start the game again and choose Update first\./ Relaunch./' 'finished. Relaunch.' "$C/cities-skylines-2/launchers/launch-cs2-dxmt11.sh" ;;
   29) mutate 's/^3\. Launch Steam inside the wrapper[^\n]*\n/3. MUTANT-29\n/m' 'MUTANT-29' "$C/cities-skylines-2/INSTALL.md" ;;
 esac
 cp "$W" "$RT/wrappers.sh"; cp "$W" "$SMST/wrappers.sh"
@@ -311,7 +311,7 @@ CS2L="$C/cities-skylines-2/launchers/launch-cs2-dxmt11.sh"; SML="$C/surviving-ma
 check "OT15 (c) the CS2 launcher's sign-in words name Steam's own sign-in window" "$(grep -c 'die "Steam did not auto-login.*Steam.s own sign-in window' "$CS2L")" 1
 check "OT15 (c) the SM launcher's sign-in words name Steam's own sign-in window" "$(grep -c 'die "Steam did not sign in by itself.*Steam.s own sign-in window' "$SML")" 1
 for L in "$CS2L" "$SML"; do
-  check "OT15 (c) $(basename "$L"): an update Steam left asks for a new start and Update first" "$(grep -c 'die "Steam exited while updating the game\. Start the game again and choose Update first\."' "$L")" 1
+  check "OT15 (c) $(basename "$L"): an update Steam left asks for a new start and Update first" "$(grep -c 'die "Steam closed before the game update was finished\. To go on with it, start the game again and choose Update first\."' "$L")" 1
 done
 
 echo "test-wrappers: $pass passed, $fail failed"

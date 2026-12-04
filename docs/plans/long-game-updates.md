@@ -4,16 +4,24 @@ Written 2026-12-04 on `main` at `046599f`. Tracking issue: #17 (the launcher's c
 
 > **Status: check-it'd 2026-12-04 — build-ready-with-fixes (pass 1b). The fixes of pass 1 (seven lenses) and of
 > pass 1b (a reader and a builder, fitted to the fold) are folded. The decisions of section 11 are answered
-> (2026-12-04, all as recommended). Being built: step G1 done; probe G0 run (8.1); G2 may be built.**
+> (2026-12-04, all as recommended). Being built: steps G1 and G2 done, probe G0 run (8.1); G3 to G7 not started.**
 >
-> **🔧 As-built (2026-12-04): partial, step G1 only.** `acf_field` returns a value only when it is a number of at
-> most 18 digits, in its three copies (the two launchers, `common/install-core.sh`), with 4.0's text. Both
-> `test-update-check.sh` files: fixtures at `<temp>/Program Files (x86)/Steam/steamapps/`, with `BytesToStage`,
-> `BytesStaged`, `OMIT` and a deeper `BytesDownloaded`/`BytesToDownload` pair; GT31 (called directly, from the
-> block's own copy); cases `flagsword` and `noflags` (a `StateFlags` that is no number, or none, skips the check);
-> mutants Cities: Skylines II 10 to 12 and Surviving Mars 9 to 11 (GT31's three), each applied and seen red.
-> Deviation: none in code; the `noflags` case is added beside GT31. Verify against: the three `acf_field`
-> copies, the two `test-update-check.sh` files, `cities-skylines-2/scripts/test-install.sh` (copies equal).
+> **🔧 As-built (2026-12-04): partial, steps G1 and G2.** G1 (`43b509e`): `acf_field` returns a value only when it is a
+> number of at most 18 digits, in its three copies, with 4.0's text; the fixtures at `<temp>/Program Files
+> (x86)/Steam/steamapps/` with the new keys; GT31 and the cases `flagsword` and `noflags`. G2: in both launchers
+> 4.0's settings through `upd_num` (with `…_UPDATE_STALL`, new), 4.1's folder measure, 4.2's line, 4.3's wait with
+> `caffeinate` disowned, 4.4's three messages, and 4.6's first line. Both `test-update-check.sh` files carry the
+> simulated clock (`sim_case`) and GT1 to GT33 except G3's rows (GT11, GT26 but its first-line check, GT29) and
+> GT30; a real-time GT32 case under `/bin/bash` checks that no "Terminated" line is written. Mutants: Cities:
+> Skylines II 1 to 52, Surviving Mars 1 to 51 (one less from 10 on), all 103 applied and seen red; old 1, 3, 4
+> and 9 (8) rewritten, 5 (6) kept until G3. The test is built from the second builder's reference test
+> (`<workspace>/long-game-updates-p1/`), cut to G2. `CHANGELOG.md`'s Unreleased paragraph is G6's already, since
+> the old one said the app stops after 60 minutes. **Deviations:** `UPD_ASK_WORDS` is left for G3, where it is
+> used (4.0 put it in G2); GT30 and `upd_show_steam` are not built, since G0 found Steam's window on screen; in
+> `common/test-wrappers.sh` the mutant that names the old "Steam exited" sentence is 28, not 25 (25 adds an
+> older line and still applies). Verify against: the two launchers' update-check blocks, the two
+> `test-update-check.sh` files, `common/test-wrappers.sh` (OT15 (c), mutant 28), `common/test-launcher-parity.sh`
+> (unchanged, passes), `cities-skylines-2/scripts/test-install.sh` (copies equal).
 
 Words used below. **The block** is the text between `# >>> update-check` and `# <<< update-check`, which both
 launchers hold (Cities: Skylines II: `cities-skylines-2/launchers/launch-cs2-dxmt11.sh`; Surviving Mars:

@@ -3,8 +3,8 @@
 Written 2026-12-04 on `main` at `046599f`. Tracking issue: #17 (the launcher's check for a waiting game update).
 
 > **Status: check-it'd 2026-12-04 — build-ready-with-fixes (pass 1b). The fixes of pass 1 (seven lenses) and of
-> pass 1b (a reader and a builder, fitted to the fold) are folded. Not started: the decisions of section 11
-> and probe G0 come first.**
+> pass 1b (a reader and a builder, fitted to the fold) are folded. The decisions of section 11 are answered
+> (2026-12-04, all as recommended). Not started: step G1 may be built now; G2 waits for probe G0.**
 
 Words used below. **The block** is the text between `# >>> update-check` and `# <<< update-check`, which both
 launchers hold (Cities: Skylines II: `cities-skylines-2/launchers/launch-cs2-dxmt11.sh`; Surviving Mars:
@@ -622,18 +622,20 @@ change, and nothing is migrated.
 
 ## 11. Decisions for James
 
-| ID | Question | Recommended | Other answers |
-|---|---|---|---|
-| GD1 | A limit on the whole wait? | 24 hours of awake time: far beyond a real update on an ordinary connection, and it ends a Steam that fails in a loop (4.3) | none; 48 hours; keep 60 minutes |
-| GD2 | How long may nothing move before the app stops? | 60 minutes: never sooner than today, and the line says "no progress" from minute 5 (GD8) | 30; 15 |
-| GD3 | The size in the player's line | "55.6 GB written", with no total, so that it cannot disagree with Steam's own window (4.2) | "55.6 of about 77 GB"; minutes only |
-| GD4 | The sentence in the question and the first line | 4.6's, the same in both games | his own |
-| GD5 | Should the window's bar show how far the update is? | No: it shows the step, and the line beside it carries the amount | yes, in a later plan |
-| GD6 | After an update of any length, start the game by itself? | Yes, as today. With GD1 that can be many hours after the click | ask first when the update took more than an hour |
-| GD7 | The three messages of 4.4 | as drafted, after G0 | his own |
-| GD8 | Say "no progress for N min" in the line once nothing has moved for five minutes? | Yes | no: the amount stands still without comment |
-| GD9 | Keep the Mac awake during the wait? | Yes, as the installers do; the question asks for a laptop to stay plugged in with its lid open | no, and the question says to keep the Mac awake |
-| GD10 | Which release carries it | a third-number release (a fix; the one thing asked of a player, a laptop plugged in with its lid open, is said in the question itself), and not before G5; whether it waits for GL0 is his call | a second-number release |
+James answered all ten on 2026-12-04, at the MacBook: "All as recommended".
+
+| ID | Question | Recommended | Other answers | James (2026-12-04) |
+|---|---|---|---|---|
+| GD1 | A limit on the whole wait? | 24 hours of awake time: far beyond a real update on an ordinary connection, and it ends a Steam that fails in a loop (4.3) | none; 48 hours; keep 60 minutes | as recommended |
+| GD2 | How long may nothing move before the app stops? | 60 minutes: never sooner than today, and the line says "no progress" from minute 5 (GD8) | 30; 15 | as recommended |
+| GD3 | The size in the player's line | "55.6 GB written", with no total, so that it cannot disagree with Steam's own window (4.2) | "55.6 of about 77 GB"; minutes only | as recommended |
+| GD4 | The sentence in the question and the first line | 4.6's, the same in both games | his own | as recommended |
+| GD5 | Should the window's bar show how far the update is? | No: it shows the step, and the line beside it carries the amount | yes, in a later plan | as recommended |
+| GD6 | After an update of any length, start the game by itself? | Yes, as today. With GD1 that can be many hours after the click | ask first when the update took more than an hour | as recommended |
+| GD7 | The three messages of 4.4 | as drafted, after G0 | his own | as recommended: the words as drafted; if G0 shows Steam's window does not offer what they say, the changed words come back to him before G2 |
+| GD8 | Say "no progress for N min" in the line once nothing has moved for five minutes? | Yes | no: the amount stands still without comment | as recommended |
+| GD9 | Keep the Mac awake during the wait? | Yes, as the installers do; the question asks for a laptop to stay plugged in with its lid open | no, and the question says to keep the Mac awake | as recommended |
+| GD10 | Which release carries it | a third-number release (a fix; the one thing asked of a player, a laptop plugged in with its lid open, is said in the question itself), and not before G5; whether it waits for GL0 is his call | a second-number release | as recommended: a third-number release, not before G5. Whether it waits for GL0 is not yet answered |
 
 If GD3, GD8 or GD9 is answered another way, 4.2, 4.3, 4.6 and their rows in section 7 are rewritten and that
 part is checked again before G2 is built. Another answer to GD1 or GD2 changes only numbers: the defaults in

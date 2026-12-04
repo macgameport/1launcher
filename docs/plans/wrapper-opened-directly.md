@@ -309,6 +309,18 @@ wrapper's, not every wrapper's); its wineserver left by itself 30 s later. macOS
 the guide's line works in this wrapper, and a refused token brings the same sign-in window. Not shown: the
 `-silent` start with a refused token, the Cities: Skylines II wrapper, and its 11.16 engine.
 
+**NL1b (2026-12-03, on James's word, the session alone).** The two other wrappers that held the 2026-07-04 token,
+the game wrapper of Cities: Skylines II (11.16 engine) and the Windows Steam's (Wine 11.0), each had their Steam
+started `-silent` as the launcher starts it, one after the other, with no other Steam up. Both were **refused**
+by the server ("Access Denied", "Do not reconnect"), 11 s after the start in each. So the shared token of
+2026-07-04 is refused everywhere, two months before the date it carries, and neither game app would sign in by
+itself until someone signs in again in that wrapper. In each a window of 630×397 opened after the refusal (its
+title was not read and no capture was taken, so that it is the sign-in window, and whether it draws on 11.16, is
+not shown); each Steam was stopped with `-shutdown` after 23 s (2 s and 4 s to stop), before any sign-in. The
+game's manifest kept `StateFlags` 4, so no update was started. The Windows Steam's wrapper again left a `.crash`
+marker (3a), which S734M clears at its next start. Each saved token is still in its `local.vdf`, unchanged since
+2026-07-04: a refusal does not remove it. Script: `<workspace>/wrapper-opened-directly/bin/ck-run.sh`.
+
 **What it decides (row Q6):** the launcher's own start is a way to sign in again, so candidate A strands
 nobody, and 5.4's words can say "start the game and sign in when Steam asks", with OD5 (a)'s Terminal line as
 the fallback. **What it does not show:** a token that the server refuses, as against one that is missing (Steam

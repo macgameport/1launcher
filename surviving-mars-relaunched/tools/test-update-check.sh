@@ -13,6 +13,8 @@
 #   MUTANT=4 ...   "Game updated" is a pop-up again and no step; must exit 1
 #   MUTANT=5 ...   a total of 0 bytes is shown to the player as a size; must exit 1
 #   MUTANT=6 ...   the dialog's answer is tested inside `[` again (lost to bash 3.2's brace expansion); must exit 1
+#   MUTANT=7 ...   Steam's 0 for a new build not written yet is said as a build number again; must exit 1
+#   MUTANT=8 ...   the stop at the time limit says only that it stopped, with no next steps (2026-12-04); must exit 1
 set -u
 REPO="$(cd "$(dirname "$0")/.." && pwd)"
 LAUNCHER="${1:-$REPO/launch-relaunched.sh}"
@@ -41,6 +43,10 @@ s = s[:a] + '        [ "' + cmd + '" = "Update first" ] && ans=update' + s[c:]
 io.open(p, 'w', encoding='utf-8').write(s)
 PY
      grep -q '^        \[ "\$(osascript ' "$BLOCK" || mutated ;;
+  7) sed -i '' "s/^  case \"\$UPD_TO\" in ''|0|/  case \"\$UPD_TO\" in ''|/" "$BLOCK"
+     grep -q '^  case "\$UPD_TO" in '"''"'|"\$UPD_FROM")' "$BLOCK" || mutated ;;
+  8) sed -i '' 's/ Steam is still updating it: leave Steam open\..*then start the game again from its app\."$/"/' "$BLOCK"
+     grep -q 'leave Steam open' "$BLOCK" && mutated ;;
   *) echo "REFUSED: no mutant ${MUTANT}"; exit 2 ;;
 esac
 
@@ -129,7 +135,13 @@ expect flags4mismatch has 'WARNING: game update waiting'
 
 # 5. StateFlags not 4 with no target recorded still counts
 mk_manifest 6 25579348 ""; run_case flagsonly $NUL SM_UPDATE=skip
-expect flagsonly has 'WARNING: game update waiting \(build 25579348 -> \?\)'
+expect flagsonly has 'WARNING: game update waiting \(installed build 25579348\)'
+
+# 5b. Steam has marked an update as needed and has not written the new build's number yet: it writes 0
+#     (the MacBook, 2026-12-04, StateFlags not 4). Said without a number, never as "-> 0"
+mk_manifest 1046 25579348 0; run_case target0pending $NUL SM_UPDATE=skip
+expect target0pending has 'WARNING: game update waiting \(installed build 25579348\) — launching'
+expect target0pending lacks '-> 0'
 
 # 6. unreadable manifest -> skipped, never fatal
 run_case nomanifest $NUL MANIFEST_OVERRIDE="$T/does-not-exist.acf"
@@ -153,7 +165,8 @@ expect apply lacks '^NOTE: (Updating the game|Still updating|Game updated)'
 # 8. apply, Steam never finishes -> dies at the timeout
 mk_manifest 6 25579348 25600000
 run_case timeout $NUL SM_UPDATE=apply SM_UPDATE_POLL=1 SM_UPDATE_TIMEOUT=3
-expect timeout has 'DIE: The game update did not finish'
+expect timeout has 'DIE: The game update is not finished after 0 minutes, so Surviving Mars: Relaunched will not start this time\.'
+expect timeout has 'Steam is still updating it: leave Steam open\. When Surviving Mars: Relaunched shows a Play button in Steam.s library, quit Steam \(in Steam.s menu, Steam > Exit\), then start the game again from its app\.$'
 
 # 9. apply, Steam exits mid-update -> dies with that reason
 mk_manifest 6 25579348 25600000

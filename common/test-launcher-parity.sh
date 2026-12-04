@@ -108,7 +108,7 @@ case "${MUTANT:-0}" in
   0) ;;
   1) mutate "$SM" 's/^  echo "\[\$1\/\$STEPS\] \$2"$/  echo "[$1\/$STEPS]  $2"/' '  echo "[$1/$STEPS]  $2"' ;;
   2) mutate "$CS2" 's/^apply_game_update() {$/apply_game_update() {   # changed in one launcher only/' 'changed in one launcher only' ;;
-  3) mutate "$SM" 's/^  msg="Steam has a game update waiting (build \$UPD_FROM -> \$UPD_TO)\."$/  msg="Steam has a game update waiting (build $UPD_FROM -> $UPD_TO). Mods follow the newest game version, so the installed build can break them."/' 'so the installed build can break them."' ;;
+  3) mutate "$SM" 's/^  msg="Steam has a game update waiting (\$(upd_desc))\."$/  msg="Steam has a game update waiting ($(upd_desc)). Mods follow the newest game version, so the installed build can break them."/' 'so the installed build can break them."' ;;
   4) mutate "$SM" 's/^step 5 "Starting /step 6 "Starting /' 'step 6 "Starting ' ;;
   5) mutate "$CS2" 's/^step 1 "Checking the Mac fixes /step 2 "Checking the Mac fixes /' 'step 2 "Checking the Mac fixes ' ;;
   6) mutate "$CS2" 's/^  licence_wait 3 "\${CS2_LICENCE_WAIT:-}" 15$/  licence_wait 3 "${CS2_LICENCE_WAIT:-}" 30/' '  licence_wait 3 "${CS2_LICENCE_WAIT:-}" 30' ;;
@@ -212,8 +212,8 @@ kept > "$T/uc.kept" <<'KEPT'
 <   "$WINE" "$STEAM" "steam://validate/APPID" >/dev/null 2>&1 & disown
 >   "$STEAM_WINE" "$STEAM" "steam://validate/APPID" >/dev/null 2>&1 & disown
 # Cities: Skylines II says why an update matters there: mods follow the newest game build
-<   msg="Steam has a game update waiting (build $UPD_FROM -> $UPD_TO). Mods follow the newest game version, so the installed build can break them."
->   msg="Steam has a game update waiting (build $UPD_FROM -> $UPD_TO)."
+<   msg="Steam has a game update waiting ($(upd_desc)). Mods follow the newest game version, so the installed build can break them."
+>   msg="Steam has a game update waiting ($(upd_desc))."
 # the question's wording: "takes several minutes" was measured there (6.5 min), "can take" was not
 <         btn=$(osascript -e "button returned of (display dialog \"$msg Updating takes several minutes.\" buttons {\"Play anyway\", \"Update first\"} default button \"Update first\" with title \"TITLE\" giving up after $UPDATE_ASK_SECS)" 2>/dev/null)
 >         btn=$(osascript -e "button returned of (display dialog \"$msg Updating can take several minutes.\" buttons {\"Play anyway\", \"Update first\"} default button \"Update first\" with title \"TITLE\" giving up after $UPDATE_ASK_SECS)" 2>/dev/null)
@@ -245,7 +245,7 @@ Some patches could not be applied. Update and run setup: INSTALL.md, After a gam
 # alert that waits, and scripts/test-update-check.sh asserts them
 Not every Mac fix is out yet for this build of the game. It may still run. See INSTALL.md, After a game update.
 # the update that was declined, or that nobody was there to answer
-WARNING: game update waiting (build $UPD_FROM -> $UPD_TO) — launching the installed build. CS2_UPDATE=apply takes it.
+WARNING: game update waiting ($(upd_desc)) — launching the installed build. CS2_UPDATE=apply takes it.
 # the closing line: the only sign that Steam is down on this Mac, for a player with two
 Cities: Skylines II closed.
 # a new version of 1launcher is out: said at most twice per version, before the first step (the update-notice
@@ -257,7 +257,7 @@ kept > "$T/notes.sm" <<'KEPT'
 Steam Cloud could not sync at sign-in (Steam's logs/cloud_log.txt says why); playing with this Mac's saves.
 Steam Cloud: no sign-in sync logged; playing with this Mac's saves.
 # the update that was declined, or that nobody was there to answer
-WARNING: game update waiting (build $UPD_FROM -> $UPD_TO) — launching the installed build. SM_UPDATE=apply takes it.
+WARNING: game update waiting ($(upd_desc)) — launching the installed build. SM_UPDATE=apply takes it.
 # the click helper is missing: it is part of the install
 The click helper (tools/frame-fix.exe) is missing, so this install is damaged: open the installer again. If clicks miss meanwhile, press Option+Return twice.
 # the closing line: the only sign that Steam is down on this Mac, for a player with two

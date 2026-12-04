@@ -445,11 +445,15 @@ acf_field() {   # first top-level "<key>" "<value>" pair; the three keys used he
 update_pending() {   # 0 = update waiting, 1 = current, 2 = manifest unreadable. Sets UPD_FROM/UPD_TO.
   local flags target
   flags=$(acf_field StateFlags); UPD_FROM=$(acf_field buildid); target=$(acf_field TargetBuildID)
-  UPD_TO="${target:-?}"
+  UPD_TO="$target"
   [ -n "$flags" ] || return 2
   [ "$flags" != 4 ] && return 0                     # 4 = fully installed, nothing scheduled
   [ -n "$target" ] && [ "$target" != 0 ] && [ "$target" != "$UPD_FROM" ] && return 0
   return 1
+}
+upd_desc() {   # the update in words. Steam can mark an update as needed before it writes the new build's
+  #              number, and writes 0 until then (the MacBook, 2026-12-04): that is said as no number, not as 0
+  case "$UPD_TO" in ''|0|"$UPD_FROM") echo "installed build $UPD_FROM" ;; *) echo "build $UPD_FROM -> $UPD_TO" ;; esac
 }
 update_size() {   # <bytes downloaded> <bytes to download> -> ", 3.4 of 5.1 GB" for the player's line, or nothing
   case "$1" in ''|*[!0-9]*) return 0 ;; esac
@@ -462,7 +466,7 @@ apply_game_update() {
   local waited=0 last=0 rc got total size
   # Each message is a line of detail for the log and a short step 4 for the player: an update is the
   # longest wait of a launch, and the progress window shows steps only.
-  echo "Updating the game through Steam (build $UPD_FROM -> $UPD_TO)…"
+  echo "Updating the game through Steam ($(upd_desc))…"
   step 4 "Updating the game. This can take several minutes…"
   # Forwarded to the running Steam, which validates the installed build and then runs the update.
   # No `timeout` wrapper: macOS has none, and `timeout … wine` exits 127 having done nothing.
@@ -479,14 +483,17 @@ apply_game_update() {
       step 4 "Updating the game: $((waited / 60)) min so far${size}…"
     fi
   done
-  die "The game update did not finish within $((UPDATE_TIMEOUT / 60)) minutes. Steam is still running in the wrapper: let it finish, then relaunch."
+  # The player is told what to do next, in the order they will meet it (James, 2026-12-04: a 64 GB update took
+  # 39 minutes on the Studio and was on course for more than 60 on the MacBook). Steam is left running: `die`
+  # only releases the lock.
+  die "The game update is not finished after $((UPDATE_TIMEOUT / 60)) minutes, so Surviving Mars: Relaunched will not start this time. Steam is still updating it: leave Steam open. When Surviving Mars: Relaunched shows a Play button in Steam's library, quit Steam (in Steam's menu, Steam > Exit), then start the game again from its app."
 }
 check_game_update() {
   local rc ans=play msg
   update_pending; rc=$?
   if [ "$rc" = 2 ]; then echo "NOTE: cannot read the game's Steam manifest — update check skipped."; return 0; fi
   if [ "$rc" = 1 ]; then echo "Game build $UPD_FROM is current."; return 0; fi
-  msg="Steam has a game update waiting (build $UPD_FROM -> $UPD_TO)."
+  msg="Steam has a game update waiting ($(upd_desc))."
   case "${SM_UPDATE:-ask}" in
     apply) ans=update ;;
     skip)  ;;
@@ -508,7 +515,7 @@ check_game_update() {
       ;;
   esac
   if [ "$ans" != update ]; then
-    note "WARNING: game update waiting (build $UPD_FROM -> $UPD_TO) — launching the installed build. SM_UPDATE=apply takes it."
+    note "WARNING: game update waiting ($(upd_desc)) — launching the installed build. SM_UPDATE=apply takes it."
     return 0
   fi
   apply_game_update

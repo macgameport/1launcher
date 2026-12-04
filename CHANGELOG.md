@@ -15,6 +15,8 @@ Update first. Each install guide has a section, "Steam in the game's wrapper", w
 that Steam by hand (docs/plans/wrapper-opened-directly.md, option N;
 issue #27).
 
+**If a game update is still running when the app stops waiting, the app now says what to do next.** It stops after 60 minutes, which a large update can pass. Its message now says to leave Steam open, wait until the game shows a Play button in Steam's library, quit Steam (Steam > Exit), and start the game again from its app. Before, it said only to let Steam finish and relaunch. And when Steam has marked an update as needed before writing the new build's number, the question before the update names the installed build alone, where it used to say "-> 0".
+
 ## v0.4.0 (2026-12-01)
 
 **One pasted line installs 14unch3r by itself, and its window then installs the games**

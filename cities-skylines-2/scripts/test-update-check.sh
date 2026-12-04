@@ -18,6 +18,8 @@
 #   MUTANT=5 ...   the dialog's answer is tested inside `[` again (lost to bash 3.2's brace expansion); must exit 1
 #   MUTANT=6 ...   repatch.sh's exit 3 (no fix yet for this build) treated as 1 after an update; must exit 1
 #   MUTANT=7 ...   the alert after an update made a note again (PD6); must exit 1
+#   MUTANT=8 ...   Steam's 0 for a new build not written yet is said as a build number again; must exit 1
+#   MUTANT=9 ...   the stop at the time limit says only that it stopped, with no next steps (2026-12-04); must exit 1
 # (6 and 7: docs/plans/patch-outcomes.md, 2.6 and PT7.)
 set -u
 REPO="$(cd "$(dirname "$0")/.." && pwd)"
@@ -53,6 +55,10 @@ PY
      grep -q '^  ensure_patches || patches_note 1 update$' "$BLOCK" || mutated ;;
   7) sed -i '' 's/^  \[ "\$QUIET" = 1 \] && _alert "\$s" warning$/  note "$s"/' "$PNOTE"
      grep -q '^  note "\$s"$' "$PNOTE" || mutated ;;
+  8) sed -i '' "s/^  case \"\$UPD_TO\" in ''|0|/  case \"\$UPD_TO\" in ''|/" "$BLOCK"
+     grep -q '^  case "\$UPD_TO" in '"''"'|"\$UPD_FROM")' "$BLOCK" || mutated ;;
+  9) sed -i '' 's/ Steam is still updating it: leave Steam open\..*then start the game again from its app\."$/"/' "$BLOCK"
+     grep -q 'leave Steam open' "$BLOCK" && mutated ;;
   *) echo "REFUSED: no mutant ${MUTANT}"; exit 2 ;;
 esac
 
@@ -151,7 +157,13 @@ expect flags4mismatch has 'WARNING: game update waiting'
 
 # 5. StateFlags not 4 with no target recorded still counts
 mk_manifest 6 23700737 ""; run_case flagsonly $NUL CS2_UPDATE=skip
-expect flagsonly has 'WARNING: game update waiting \(build 23700737 -> \?\)'
+expect flagsonly has 'WARNING: game update waiting \(installed build 23700737\)'
+
+# 5b. Steam has marked an update as needed and has not written the new build's number yet: it writes 0
+#     (the MacBook, 2026-12-04, StateFlags not 4). Said without a number, never as "-> 0"
+mk_manifest 1046 23700737 0; run_case target0pending $NUL CS2_UPDATE=skip
+expect target0pending has 'WARNING: game update waiting \(installed build 23700737\) — launching'
+expect target0pending lacks '-> 0'
 
 # 6. unreadable manifest -> skipped, never fatal
 run_case nomanifest $NUL MANIFEST_OVERRIDE="$T/does-not-exist.acf"
@@ -191,7 +203,9 @@ expect patches1-q0 has "^$FAIL_SENT\$"; expect patches1-q0 lacks '^ALERT|^NOTE: 
 # 8. apply, Steam never finishes -> dies at the timeout and does not repatch
 mk_manifest 6 23700737 25127643
 run_case timeout $NUL CS2_UPDATE=apply CS2_UPDATE_POLL=1 CS2_UPDATE_TIMEOUT=3
-expect timeout has 'DIE: The game update did not finish'; expect timeout lacks 'ENSURE_PATCHES'
+expect timeout has 'DIE: The game update is not finished after 0 minutes, so Cities: Skylines II will not start this time\.'
+expect timeout has 'Steam is still updating it: leave Steam open\. When Cities: Skylines II shows a Play button in Steam.s library, quit Steam \(in Steam.s menu, Steam > Exit\), then start the game again from its app\.$'
+expect timeout lacks 'ENSURE_PATCHES'
 
 # 9. apply, Steam exits mid-update -> dies with that reason
 mk_manifest 6 23700737 25127643

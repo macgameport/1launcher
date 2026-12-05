@@ -1046,7 +1046,7 @@ it level before any start that follows a run of the real wrapper's Steam), and t
 | D12 | #21's public text says "likely a winemac per-window layout mismatch" | Correct it after M0, with a comment that says what was read and from which file. Asked of James before it is posted |
 | D13 | If route 2 passes: build it now, or park it until the arm64 plan's P1 | Parked. A pass changes nothing for players before P1 (section 2), today's stack works, and the result is written into #16 as an input to the arm64 plan's D5. Build it now only if leaving Wine 10 is wanted for itself |
 | D14 | V1's stock 11.16 DLLs came from a tree that went to the Trash on 2026-12-03: restore it, or rebuild | **Decided 2026-12-05 (James: "No, rebuild"):** `build-1116-unify` is not in the Trash, so the stock tree was rebuilt into `<sm-workspace>/probe-d3d12/build/` the same day (`CS2_BUILD_ONLY=1`, one download of the pinned wine-11.16 tarball, one compile; no wrapper changed). So D1's "no compile" no longer describes route 2's probes, and D5's side DLL is no longer their only compile. The folder goes to the Trash when the investigation ends (exit criterion 9) |
-| D15 | **Open.** M0's leftovers: `probe-d3d12/m0/dl` (the CodeWeavers archive, 142 MB) and `m0/x` (what was unpacked of it, 9.0 MB by `du -sh` on 2026-12-05) are kept with no reason recorded | `m0/dl` to the Trash now, on James's word: M0's result and the archive's SHA-256 are in `m0/RESULT.md` and `m0/sha256.txt`, and the archive can be fetched again from the address in M0. `m0/x` stays until M1 is decided, because M1 may read CrossOver's ntdll export from it (D5), and goes to the Trash then. **Both now is open to James too:** `m0/x`'s reason holds only if M1 goes CrossOver's ntdll way, which D5 as answered (the side DLL) does not take, and the archive it came from can be fetched again |
+| D15 | **Decided 2026-12-05: both to the Trash (James: "Trash both"); done the same day, `m0/RESULT.md` and `m0/sha256.txt` stay.** M0's leftovers: `probe-d3d12/m0/dl` (the CodeWeavers archive, 142 MB) and `m0/x` (what was unpacked of it, 9.0 MB by `du -sh` on 2026-12-05) are kept with no reason recorded | `m0/dl` to the Trash now, on James's word: M0's result and the archive's SHA-256 are in `m0/RESULT.md` and `m0/sha256.txt`, and the archive can be fetched again from the address in M0. `m0/x` stays until M1 is decided, because M1 may read CrossOver's ntdll export from it (D5), and goes to the Trash then. **Both now is open to James too:** `m0/x`'s reason holds only if M1 goes CrossOver's ntdll way, which D5 as answered (the side DLL) does not take, and the archive it came from can be fetched again |
 
 **Answered 2026-11-30 (James: "They all make sense"): D1 to D13 as recommended. D11's hours are not named yet, so no probe that starts Wine runs unattended; M0a and M0 start nothing.** D14 was decided on 2026-12-05. **D15 is open.**
 
@@ -1099,7 +1099,7 @@ the real wrapper is touched.
    reported `current`, and the backup of rule 4 is still in place. If a login was asked on any day, the
    finding is recorded and James has decided (rule 7).
 9. Both scratch wrappers, every probe engine, the rebuilt tree `probe-d3d12/build/` (D14), M0's `m0/dl` and
-   `m0/x` (D15), any other unpacked archive and the two moved manifests have gone to the Trash, or the
+   `m0/x` (D15, done 2026-12-05), any other unpacked archive and the two moved manifests have gone to the Trash, or the
    keeping of each is recorded with its reason. `probe-d3d12/` keeps the outputs.
 10. Every probe day's record shows that day's gate of rule 4, and each further gate of that day (the two
     verdicts, the saves against `remotecache.vdf`, no waiting update, the game's build, James's word about
@@ -1300,7 +1300,7 @@ that only two are needed.
 | Minors: the scripts' names and outputs, the kept-aside files, the manifest copies | 1.6; rule 3; V1 step 2 |
 | Minors: rule 1's command; when `winlist` is built | Rule 1; 1.6; S0 step 1 |
 | Minors: `cloud_log.previous.txt`; `wine.d3dm21-BAK` | Rule 4, rule 7, S0 "Read"; 1.9 and rule 12 |
-| Minors: the ntdll export patch that is not in the repository; `m0/dl` and `m0/x` | M1 step 5; D15 (open) and exit criterion 9 |
+| Minors: the ntdll export patch that is not in the repository; `m0/dl` and `m0/x` | M1 step 5; D15 (decided and done 2026-12-05) and exit criterion 9 |
 
 #### The third lens: saves and Steam Cloud safety (Fable, reported and folded 2026-12-05)
 

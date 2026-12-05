@@ -4,9 +4,9 @@ Written 2026-12-04 on `main` at `046599f`. Tracking issue: #17 (the launcher's c
 
 > **Status: check-it'd 2026-12-04 — build-ready-with-fixes (pass 1b). The fixes of pass 1 (seven lenses) and of
 > pass 1b (a reader and a builder, fitted to the fold) are folded. The decisions of section 11 are answered
-> (2026-12-04, all as recommended). Being built: steps G1 to G6 done, probe G0 run (8.1); G7 waits for the release. GL0 is planned (8.2): its section was check-it'd 2026-12-05 — build-ready-with-fixes (pass 2b), folded (pass 2 the same day said needs-rework, and the section was reworked). Its decisions GLD1 to GLD4 were taken as recommended on 2026-12-04; GLD3a and GLD5 were taken as recommended on 2026-12-05; not run.**
+> (2026-12-04, all as recommended). Being built: steps G1 to G6 done, probe G0 run (8.1); G7 waits for the release. GL0 is planned (8.2): its section was check-it'd 2026-12-05 — build-ready-with-fixes (pass 2b), folded (pass 2 the same day said needs-rework, and the section was reworked). Its decisions GLD1 to GLD4 were taken as recommended on 2026-12-04; GLD3a and GLD5 were taken as recommended on 2026-12-05. GL0 and GL2 ran on 2026-12-05 at the Studio (8.3). GL2 passed. GL0 is counted passed on James's word ("Count it passed", 2026-12-05): two real updates ran through the wait, one each way, but no direction met "Passes when" 1 to 7 as written (the count of condition 2 failed as an instrument, condition 5 was met only in GL2's start, condition 6 was not watched). The release (GD10, GLD4) no longer waits for GL0; nothing is tagged. GL1 is still to come.**
 >
-> **🔧 As-built (2026-12-04): partial, steps G1 to G6.** G1 (`43b509e`): `acf_field` returns a value only when it is a
+> **🔧 As-built (2026-12-05): partial. Steps G1 to G6 built (2026-12-04); GL0 and GL2 run (2026-12-05), GL0 passed by James's decision, GL2 passed; G7 and GL1 to come.** G1 (`43b509e`): `acf_field` returns a value only when it is a
 > number of at most 18 digits, in its three copies, with 4.0's text; the fixtures at `<temp>/Program Files
 > (x86)/Steam/steamapps/` with the new keys; GT31 and the cases `flagsword` and `noflags`. G2: in both launchers
 > 4.0's settings through `upd_num` (with `…_UPDATE_STALL`, new), 4.1's folder measure, 4.2's line, 4.3's wait with
@@ -48,7 +48,22 @@ Written 2026-12-04 on `main` at `046599f`. Tracking issue: #17 (the launcher's c
 > retired; a run took 53 s at G5). `check-experiments.py` and `check-links.py` exit 0. Verify against: the two launchers' update-check blocks, the two
 > `test-update-check.sh` files, `common/test-wrappers.sh` (OT15 (c), mutant 28), `common/test-launcher-parity.sh`
 > (rules 2 and GT29), `cities-skylines-2/scripts/test-install.sh` (copies equal), `common/launch-progress.swift` and
-> `common/test-launch-progress.sh`.
+> `common/test-launch-progress.sh`. **GL0 and GL2 (2026-12-05, the Studio, set up from `75c618f`; 8.3):** Surviving
+> Mars was switched to its `1.0.7` branch and back, each a real update through the app's "Update first" (8.34 GB and
+> 8.72 GB staged, under two minutes of Steam's work each), and on the way back James paused the update in
+> Steam until the app stopped waiting. Seen on a real Steam: the question in both its forms, tick lines with a rising
+> KB number that agree with a sampler beside them, the "GB written" line, "no progress for 5 min" and "6 min", the
+> stop with 4.4's first message 7 min 18 s after the mark's last change, "Game updated" and the game's start, both
+> ways. GL2 passed. GL0 is counted passed on James's word ("Count it passed", 2026-12-05) and not by 8.2's letter:
+> condition 2's count failed as an instrument (`ps eww` shows no environment on macOS 27.2.1), condition 5 was met
+> only in GL2's start, and condition 6 was not watched. **Deviations from 8.2:** James went on at step 5 with the
+> count at 0; no line of the window was read on the way out; `SM_UPDATE_STALL` was still set on the way back; Steam
+> took the paused update up by itself before the question (8.3, finding 1). The Mac is back on `release`, `v0.4.0`.
+> Not seen: an update of over an hour, Cities: Skylines II's launcher, the Terminal form, sleep. Verify against: 8.3;
+> `<workspace>/long-game-updates-gl0/` (`step5-7-notes.txt`, `gate-3a.log`, `gate-8a.log`, `sampler.csv`,
+> `content-phases.txt`, `PUT-BACK.md`); `cities-skylines-2/EXPERIMENTS.md` C74, C93 and C94;
+> `surviving-mars-relaunched/launch-relaunched.sh` (the comment above the block);
+> `surviving-mars-relaunched/docs/plans/one-wrapper-per-game.md` (U3); `CHANGELOG.md` under Unreleased.
 
 Words used below. **The block** is the text between `# >>> update-check` and `# <<< update-check`, which both
 launchers hold (Cities: Skylines II: `cities-skylines-2/launchers/launch-cs2-dxmt11.sh`; Surviving Mars:
@@ -201,6 +216,13 @@ Steam client build at the 2026-12-03 update: 1794536281.
    Valve's list of `steam://open/` names, perhaps 70 % that it does); whether `BytesToStage` is written at
    the start of an update that runs without a stop; and whether a laptop left alone sleeps during an update
    (2.3's last row says Steam does nothing to prevent it).
+
+**Since GL0 (2026-12-05, 8.3, finding 10), measured on Surviving Mars's engine and two updates of about 8.5 GB:** of
+(1), the two counts read 0 through an update that was never stopped, until its download had ended, and each stop
+wrote them; of (2), the folder ended at the stage total (under 0.1 % above it), stood there during "Verifying
+Staged", and the last tick's number was lower; of (3), the folder rose from under 2 GB and did not show its full
+size at once; of (5), `BytesToStage` was written when the download began, and Steam's window was on screen (James
+read its progress and paused in it).
 
 ## 3. Target
 
@@ -640,11 +662,13 @@ Nothing can bring a real update of Cities: Skylines II on demand, so GL1 waits f
 brings one for Surviving Mars (8.2), and not for Cities: Skylines II, which has one branch. **Until GL0 has
 passed, the change rests on fixtures made from section 2's numbers, and the changelog paragraph and this plan's
 as-built note say so: not yet seen on a real update. The release that carries the change is not tagged before GL0
-has passed (GLD4).**
+has passed (GLD4).** (2026-12-05: GL0 ran and is counted passed on James's word, 8.3. The changelog paragraph and
+the as-built note now carry the sentence below, and the release no longer waits for GL0.)
 
 **The sentence after GL0.** When GL0 has passed, the sentence becomes "Seen on N real update(s) of Surviving Mars
 of a few minutes each; not yet on an update of over an hour, nor on Cities: Skylines II", N being the directions
-that passed. Each caveat leaves only on its own evidence: "not yet on an update of over an hour" when a GL1 is
+that passed. (As written on 2026-12-05, N is 2, "of a few minutes each" reads "of under two minutes each", which
+is what was measured, and the sentence also names the pause of GL2: 8.3.) Each caveat leaves only on its own evidence: "not yet on an update of over an hour" when a GL1 is
 graded "passed, long"; "nor on Cities: Skylines II" when a GL1 has passed on Cities: Skylines II. The sentence is
 taken out when both are gone; a GL1 "passed, short" on Surviving Mars changes only N.
 
@@ -691,6 +715,10 @@ sentence are kept, and so is 4.6's text. Nothing in 4.1 to 4.3 changes: the fold
 verifies and gone after a commit, as 4.1 says, and `StateFlags` stays 4 throughout, as 2.4 inferred.
 
 ### 8.2 GL0, as planned (2026-12-04; reworked 2026-12-05 after its check, not run)
+
+**Run on 2026-12-05: the record is 8.3.** The text below is the plan as it stood before the run. Where it says "not
+measured" of step 3a (U3), of the clock time of the 7 counted minutes, or of whether Steam resumes a paused update
+(step 9), 8.3 has the measurement.
 
 **Why a moved file does not serve.** The launcher takes its update path only when the manifest says an update is
 waiting: `update_pending` (`launch-relaunched.sh:461`; Cities: Skylines II `launch-cs2-dxmt11.sh:390`) returns
@@ -902,7 +930,7 @@ session, whose first acts are to read the log and to check that no Steam of the 
 is there.
 
 **Decisions for James.** GLD1 to GLD4 were taken as recommended on 2026-12-04 (James: "All as recommended"). GLD3
-is amended by GLD3a. **GLD3a and GLD5 were taken as recommended on 2026-12-05** (James: "Both as recommended"): GL2 by a pause, and the older build's account file accepted into Steam Cloud with the checks of steps 2, 6, 9 and 10.
+is amended by GLD3a. **GLD3a and GLD5 were taken as recommended on 2026-12-05** (James: "Both as recommended"): GL2 by a pause, and the older build's account file accepted into Steam Cloud with the checks of steps 2, 6, 9 and 10. **GLD6 was put and answered after the run, on 2026-12-05** (James: "Count it passed"): 8.3.
 
 | # | Question | Recommended | Other | James |
 |---|---|---|---|---|
@@ -912,11 +940,148 @@ is amended by GLD3a. **GLD3a and GLD5 were taken as recommended on 2026-12-05** 
 | GLD3a | How does GL2 make the update stand still? | James pauses it in Steam's Downloads page: no network cut, it meets GL2's conditions, and "paused" is the first cause 4.4's message names | Wi-Fi off at the question: it takes down this session, Remote Control, the other sessions and the VPN, and the session must end its turn first (above) | as recommended (2026-12-05) |
 | GLD5 | Steam Cloud during GL0 | accept that the older build's account file goes up, with step 2's copies, the looks at Mod Manager at steps 6 and 9, and step 10's SHA-256 comparison | James turns Steam Cloud off for this game in Steam's window before step 5 and on again after step 9: the window shows the account's name, and the cloud's account file may then differ from this Mac's and bring a conflict question of its own | as recommended (2026-12-05) |
 | GLD4 | Does the release (GD10) wait for GL0? | yes: GL0 costs an hour at the Studio, and a release seen on one real update says less in its notes than one that has | release without it, the notes saying "not yet seen on a real update" | as recommended (2026-12-04) |
+| GLD6 | After the run (8.3): is GL0 counted passed, though no direction meets "Passes when" 1 to 7 as written? Condition 2's count failed as an instrument (the tick rate shows the settings arrived), condition 5 was met only in GL2's start, condition 6 was not watched (held by GT13; in GL2 the window closed when the alert came) | put to him with what was seen | run a direction again | "Count it passed" (2026-12-05) |
 
 **What follows from GLD4.** The release is not tagged before GL0 has passed, which is at least one direction meeting
 "Passes when" 1 to 7 (above). The release's tag carries no change to `launch-relaunched.sh`, `launch-cs2-dxmt11.sh`
 or `common/launch-progress.swift` made after step 1's commit; if it does, its notes say which commit was seen on a
-real update.
+real update. (2026-12-05: GL0 is counted passed, GLD6, so the tag no longer waits for it. Step 1's commit was
+`75c618f`. The write-up of 8.3 changes the comment above the block in `launch-relaunched.sh` and no code.)
+
+### 8.3 GL0, as run (2026-12-05, the Studio; GL2 at its step 8)
+
+**Config.** The Mac Studio, macOS 27.2.1. Surviving Mars set up from `main` at `75c618f` (step 1; the update state
+`manual`), and 14unch3r built from the same commit (`CFBundleVersion` 1.0; it has no version string of its own). The
+game's wrapper (`wrapper-3215050.app`), engine "wine-10.0 (Sikarugir)" with D3DMetal 3.0. Steam's client: package
+manifest "version" 1794536281. The network: James's VPN on during the way out (his words); not recorded for the way
+back. The settings, by `launchctl setenv`: `SM_UPDATE_POLL` 2, `SM_UPDATE_TICK` 4 and `SM_UPDATE_ASK_SECS` 900 from
+step 4; `SM_UPDATE_STALL` 420 from step 8a (the defaults: 10, 60, 120 and 3600). The two builds: `public` 25579348
+(the game's menu: "Version 1.1.1.406343") and the branch `1.0.7`, 25206688 ("Version 1.0.7.…"). The sampler of step 4
+read every 5 s from 02:40:18 to step 10 (9095 lines). The record is in `<workspace>/long-game-updates-gl0/`:
+`step5-7-notes.txt` (the session's notes of steps 5 to 10), `gate-3a.log` and `gate-8a.log`, `sampler.csv`,
+`content-phases.txt` (Steam's state words with their times, taken from its `content_log.txt`; no line of the log
+itself) and `PUT-BACK.md`. The launcher's log carries no clock time: its numbers below were counted from the three
+sessions' lines (the starts of 13:10:39, 14:39:26 and 14:48:52), numbers and counts only, and placed in time by the
+sampler's count of the log's lines. Of steps 0 to 2 the notes hold only step 1's commit and the 18 files of step 2's
+saves listing.
+
+**Measured.**
+
+| Step | What | Value |
+|---|---|---|
+| 3a | The gate after `BetaKey` `1.0.7` was written into `UserConfig` | Before Steam (02:39:31): `StateFlags` 4, `buildid` and `TargetBuildID` 25579348, the folder 0 KB, `MountedConfig` holding `language` alone. Signed in after 11 s. The first sign came 2 s after the sign-in: `StateFlags` 6. At that read `TargetBuildID` and the four `Bytes…` values were empty, the folder 0 KB, `BetaKey` unchanged in `UserConfig`, none in `MountedConfig`. Steam stopped at 02:39:46; the same values after it; no `.crash` marker. So `BytesToDownload` gave no size at 3a. The gate's closing list of Steam's state words is empty in the log |
+| 5 | The question, the way out | At 13:11. Title "Surviving Mars: Relaunched"; buttons "Play anyway" and "Update first" (the default); the text in the form "installed build 25579348" with 4.6's sentence word for word. The sampler first read `TargetBuildID` 25206688 at 13:11:22, after Steam's "Prefetching Info" (13:11:14) and before the click |
+| 5 | The count of `SM_UPDATE_TICK=4` in the launcher's environment (`ps eww`) | 0, and 0 for `HOME` as well: `ps eww` showed no environment of that process. The instrument failed; the count says nothing about the settings. James clicked "Update first" |
+| 5 | Steam's phases, the way out | "Priority First" 13:11:51 (the forwarded validation); "Reconfiguring" 13:11:51; "Verifying Installed" 13:11:52 to 13:12:09; "Preallocating" 13:12:09; "Downloading, Staging" 13:12:10 to 13:13:07; "Verifying Staged" 13:13:07 to 13:13:20; "Committing" 13:13:20 to 13:13:22; "Fully Installed" 13:13:22; "App Running" 13:13:23. The notes give the click as about 13:11:52 to 13:11:55 |
+| 5 | The sampler, the way out | `StateFlags` 6 and the folder 0 KB until 13:12:07; from 13:12:13 `StateFlags` 1030, `BytesToStage` 8,335,924,731 and the folder rising (1,891,276 KB at 13:12:13 to 8,146,276 KB at 13:13:08); `BytesDownloaded` and `BytesStaged` 0 at every read until 13:13:13, when they read 1,011,616,848 and 8,335,924,731; at 13:13:23 `buildid` 25206688, `StateFlags` 4, the folder 0 KB |
+| 5 | The wait's length, the way out | about 91 s: from Steam's "Priority First" (13:11:51) to "Fully Installed" (13:13:22) |
+| 5 | `caffeinate` lines of `pmset -g assertions` | 2 before the click; 4 from 13:11:58 to 13:13:13; 2 at 13:13:28 |
+| 5 | The window, the way out | James did not see the progress window (his words). No line of it was read, and whether it stayed up and closed was not watched. Steam's own window showed "Validating" at 20 % and later "Verifying" at 98 % |
+| 6 | The older build | A notice, "Some downloadable content requires a game update in order to work.", with OK. The menu came: "Version 1.0.7.396349", and later at the menu "Version 1.0.7.396501". Mod Manager: Installed Mods 1 (the Relaunched Fix Pack). After Mod Manager was closed, the Fix Pack's own notice: 9 of its fixes are switched off on this build (the load-order move among them). No agreement and no Paradox login was asked. No save was loaded. Quit from the menu |
+| 7 | The launcher's log, the start of 13:10:39 | "Updating the game through Steam (installed build 25579348)"; 22 "Still updating" lines, their KB numbers 0, 0, 0, 0, 984060, 2902836, 3878744, 4653056, 5367272, 6016540, 6594104, 6973476, 7289732, 7444624, 7531292, 7623712, 7738820, 7819924, 8146276, 8146276, 8146276, 8108728; each, taken in order, lies between two reads of the sampler that follow one another. 17 "[4/5]" lines with "GB written", from 1.0 to 8.3. "Game updated to build 25206688" once; "[5/5] Starting" once; `ERROR` 0; `WARNING` 0 |
+| 7 | The manifest and the saves | `buildid` and `TargetBuildID` 25206688, `StateFlags` 4; `UserConfig` and `MountedConfig` each hold `language` and `BetaKey`. Of the 18 files of the saves folder only `account.dat` and `account.dat.bak` differ from step 2 |
+| 7 | Steam Cloud after the older build's quit (13:16) | One upload batch of 9 files, all reported uploaded: `account.dat`, `account.dat.bak` and seven autosaves whose bytes on this Mac had not changed since step 2 (dated 2026-11-23 to 2026-11-25). No conflict, no error. The earlier uploads for this game were 2 files per session (2026-11-26 and 2026-11-27) |
+| 8a | The gate after `BetaKey` was taken out of `UserConfig` (13:20) | Before Steam (13:20:48): `StateFlags` 4, `buildid` and `TargetBuildID` 25206688, `MountedConfig` still holding `BetaKey`. Signed in after 8 s. The first sign came 2 s after the sign-in: `StateFlags` 6, with `TargetBuildID` and the `Bytes…` values emptied and the folder 0 KB. Steam stopped at 13:21:00; no `.crash` marker. As 3a. `SM_UPDATE_STALL` 420 was set and read back |
+| 8 | GL2: the question and the pause | The start of 14:39:26. The question as at step 5, in the form "installed build 25206688". "Update first": Steam's "Priority First" 14:40:07, "Verifying Installed" 14:40:12 to 14:40:30, "Downloading, Staging" from 14:40:30, "Stopping" 14:40:32 (James's pause). The sampler's last change of the mark is at 14:40:34: 29,496,736 bytes downloaded, 1,397,969,515 of 8,724,479,295 staged, the folder 1,406,732 KB, and those values at every read after it. Steam's page then showed "UPDATE REQUIRED", "20% Complete" and a button "UPDATE" (James) |
+| 8 | GL2: the window and the log | James read in the window: "Updating the game: 5 min so far, 1.4 GB written…", then "5 min so far, no progress for 5 min…", "6 min so far, no progress for 5 min…" and "7 min so far, no progress for 6 min…". The log's first "no progress for" line came at about 14:45:55, 5 min 21 s after the mark's last change. The log holds 112 "Still updating" lines (from the seventh on, 1406732 KB) and 76 "[4/5]" lines with "GB written" (1.1, then 1.4), then 30 "[4/5]" lines with "no progress for": 15 name 5 min and 15 name 6 min, and none of the 30 holds "GB written" |
+| 8 | GL2: the stop | `ERROR` at 14:47:52, 7 min 18 s by the clock after the mark's last change. The alert's text equals the log's line word for word and begins "The app has seen no progress in the game update for 7 min". The alert's icon is a generic folder with a warning badge, not the app's icon. The progress window closed before James clicked OK (his words). No "Game updated" line and no "[5/5]" line in that session. James then quit Steam with Steam > Exit |
+| 9 | The way back: Steam before the question | James started the game again at 14:48:52. At 14:49:00 Steam's log reads "scheduler update : Priority Auto Update", and "Downloading, Staging" from 14:49:01. The folder went from 1,406,732 KB (14:48:58) to 6,905,332 KB (14:49:28) with `BytesDownloaded` unchanged. The launcher's "Checking for a game update" line was written between the sampler's reads of 14:49:13 and 14:49:18: after Steam had taken the update up |
+| 9 | The way back: the question and the rest | The question in the form "build 25206688 -> 25579348"; "Update first"; James sent Steam's page at 75 % ("UPDATING", a button "PAUSE"). Asked whether he had pressed Steam's UPDATE button, he did not say that he had. The launcher's first line of the update was written between 14:49:28 and 14:49:33. Steam: "Stopping" 14:49:30 and a new run from 14:49:31; "Stopping" again 14:49:36; "Priority First" 14:49:45; "Downloading, Staging" to 14:50:05; "Verifying Staged" to 14:50:19; "Committing" to 14:50:21; "Fully Installed" 14:50:21; "App Running" 14:50:22. The manifest's counts were written at the reads after each stop (14:49:33: 499,500,832 and 7,386,329,601; 14:49:38: 563,262,096 and 8,034,503,201) and at 14:50:13 (842,556,064 and 8,724,479,295). At 14:50:23 `buildid` 25579348, `StateFlags` 4, the folder 0 KB |
+| 9 | The launcher's log, the start of 14:48:52 | "Updating the game through Steam (build 25206688 -> 25579348)"; 12 "Still updating" lines in about 53 s (the click at about 14:49:30, the end at 14:50:23), their KB numbers 7664384, 7861336, 7861336, 7861704, 7932812, 8055036, 8146380, 8207264, 8526456, 8526456, 8526456, 8502384, each in order between two reads of the sampler that follow one another; 11 "[4/5]" lines with "GB written", from 7.8 to 8.7; "Game updated to build 25579348" once; "[5/5] Starting"; no `ERROR`. `SM_UPDATE_STALL` was still 420 by the notes' list of settings ("from step 8a to step 10"); 8.2's step 9 had it unset first |
+| 9 | The public build again | The menu: "Version 1.1.1.406343", the same after Mod Manager. Mod Manager showed Installed Mods 1 at once; neither the notice about downloadable content nor the Fix Pack's (James) |
+| all | Each direction's totals | The way out: 1,011,616,848 bytes downloaded, 8,335,924,731 staged. The way back: 842,556,064 downloaded in all, 8,724,479,295 staged. 8.2's bound was 9.6 GB to download |
+| all | The folder's highest KB against `BytesToStage` | The way out: 8,146,276 KB against 8,335,924,731 bytes (8,140,552 KB). The way back: 8,526,456 KB against 8,724,479,295 bytes (8,519,999 KB). Each is above the total by under 0.1 %. In both logs the last KB number is lower than the one before it (8,108,728; 8,502,384), and the sampler's next read is 0 |
+| 10 | Put back | `launchctl getenv` empty for all four settings; the sampler stopped. The manifest: `buildid` and `TargetBuildID` 25579348, `StateFlags` 4; `UserConfig` and `MountedConfig` each hold `language` alone (Steam took `BetaKey` out of `MountedConfig` itself on the way back). The saves against step 2: only `account.dat` and `account.dat.bak` differ, 18 files. `LocalStorage.lua` differs from step 2: `Install` (a 10-digit time) rewritten, and an empty `AutoDisableDeprecated` added. Steam Cloud after the way back (14:51): `account.dat` and `account.dat.bak` uploaded; no download, no conflict, no error. `downloading/3215050` absent; `steamapps/temp` 0 KB. No `.crash` marker; nothing of the wrapper running. Surviving Mars set up from `release` by its pasted line (exit 0): the stamps read `release`, `v0.4.0` for both games and for 14unch3r, the state `current`. Both copies of the manifest went to the Trash. The saves copy and the copy of `LocalStorage.lua` are kept until 2026-12-12, then offered for the Trash |
+
+**Judged against 8.2's "Passes when", each direction by itself.**
+
+| # | The way out (25579348 to 25206688) | The way back (25206688 to 25579348, the start of 14:48:52) |
+|---|---|---|
+| 1 | Met: 4.6's sentence, word for word | Met: the question came in the form "build 25206688 -> 25579348" with 4.6's sentence word for word (James's capture of the dialog, read by the session) |
+| 2 | **Not met as written.** The count was 0, because its instrument shows no environment at all. The tick rate is met: 22 lines in the wait of about 91 s, against one line per 60 s by default | No count is recorded. The tick rate: 12 lines in about 53 s |
+| 3 | Met: the KB numbers rise from 0 to 8,146,276, each between two sampler reads | Met: from 7,664,384 to 8,526,456, each between two sampler reads |
+| 4 | Met: 17 lines, 1.0 GB to 8.3 GB | Met: 11 lines, 7.8 GB to 8.7 GB |
+| 5 | **Not met:** James did not see the window | **Not met in this start.** In GL2's start of 14:39:26, the same direction, James read "Updating the game: 5 min so far, 1.4 GB written…", which equals a line of the log |
+| 6 | **Not watched** | **Not watched.** In GL2's start the window closed by itself when the alert came |
+| 7 | Met: "Game updated to build 25206688", no `ERROR`, "[5/5] Starting" after it | Met: "Game updated to build 25579348", no `ERROR`, "[5/5] Starting" after it |
+
+So neither direction meets 1 to 7 as written: both lack 2's count, 5 and 6, and the way back has 5 only from GL2's
+start. Whether the menu came, recorded apart: it came on both builds. None of 8.2's "Fails, as a finding" was seen:
+the way out ended on "Game updated to build 25206688", the game did not start while the pause held, and the KB number
+rose from 0. The notes record none of 8.2's void conditions: Steam signed in by itself at both gates, and Steam Cloud
+reported no conflict.
+
+**GL2, against "GL2 passes when".**
+
+| Condition | As run |
+|---|---|
+| From about 5 minutes after the mark's last change, the window and the log say "no progress for 5 min" | Met: James read it in the window; the log's first such line came 5 min 21 s after the change |
+| The log's `ERROR` line equals 4.4's first message with "7 min" and Surviving Mars's title | Met: the session read the whole line (the watch of that start printed it), and it is 4.4's first message with "7 min" and "Surviving Mars: Relaunched" in both places; the alert James captured shows the same text |
+| James gives the alert's first words | Met: the alert's text equals the log's line word for word |
+| The window closed when the alert came | Met: it had closed before James clicked OK |
+| James's words say what Steam's Downloads page showed | Met: "UPDATE REQUIRED", "20% Complete", a button "UPDATE". How he reached the page, which step 8 also asked, is not in the notes |
+
+GL2 passed. 8.2 left unmeasured how much longer than 7 counted minutes the stop takes by the clock: 18 s here, at a
+poll of 2 s and a tick of 4 s.
+
+**James's decision (2026-12-05): "Count it passed".** GL0 is counted passed, though no direction meets 1 to 7 as
+written. What he accepted, and why each is acceptable:
+
+- **Condition 2, the count.** Its instrument failed, not the settings: `ps eww` shows no environment of another
+  process on macOS 27.2.1, not even `HOME`. The tick rate, one line every 4 to 5 s against the default 60 s, shows
+  that the settings arrived.
+- **Condition 5, met only in GL2's start.** There James read "Updating the game: 5 min so far, 1.4 GB written…",
+  which equals a line of the log.
+- **Condition 6, not watched.** That the window closes 5 s after the final step is held by
+  `common/test-launch-progress.sh` (GT13), and in GL2 the window closed by itself when the alert came.
+
+With that, GLD4's condition and exit criterion 11 are met, on his word and not by 8.2's letter: the release (GD10) no
+longer waits for GL0. Nothing was tagged or released here. Two things stand for the release: 8.2's "What follows from
+GLD4" (the commit seen on a real update is `75c618f`; the write-up's commit changes one comment in
+`launch-relaunched.sh`, above the block, and no code), and G7.
+
+**Findings.** Each is measured as said; what is inferred is marked.
+
+1. **Steam takes a paused update up by itself at its next start.** 8.2's step 9 said that whether Steam resumes a
+   paused update when the launcher forwards the validation "is not measured". Measured: after GL2's pause and
+   Steam > Exit, the next start of Steam began the update again at 14:49:00 under "Priority Auto Update", before the
+   launcher's "Checking for a game update" line (between 14:49:13 and 14:49:18) and so before the question. The
+   launcher's validation came after the click, at about 14:49:30. Steam's log shows "Stopping" at 14:49:30 and at
+   14:49:36, each followed by a new run, and "Priority First" at 14:49:45. James did not say that he pressed anything in Steam. So the
+   question was asked about an update that was already running, and "Play anyway" was not tried in that state.
+   *Inferred, not measured:* that the two stops are Steam starting the job again for the validation.
+2. **A waiting update that was never started stays waiting** (U3 of
+   `surviving-mars-relaunched/docs/plans/one-wrapper-per-game.md`). With `AutoUpdateBehavior` 1, Steam marked the
+   change of branch 2 s after the sign-in (`StateFlags` 6, both ways) and fetched nothing: the folder stayed 0 KB at
+   both gates, and at steps 5 and 8 until the forwarded validation, which came 72 s and 41 s after the launcher's
+   start. The target build was written later than `StateFlags` 6: at step 5 at 13:11:22, with the question already up,
+   and at step 8 after the click. Both first questions named the installed build alone. *Inferred:* that the late
+   target is the cause of that form. Not measured: a Steam left running for longer than that.
+3. **Steam uploaded seven older autosaves besides the two account files** at the older build's quit, their bytes on
+   this Mac unchanged since step 2; no conflict. GLD5 expected the account file alone. After the way back only the two
+   account files went up. *Inferred, not measured:* why the seven went up; the notes give no cause.
+4. **`ps eww` shows no environment of another process on macOS 27.2.1.** Step 5's instrument cannot work there. A
+   later plan that needs to know whether a setting reached a process measures an effect of the setting, as the tick
+   rate did here.
+5. **The older build's notices.** Build 25206688 showed a notice about downloadable content and, only after Mod
+   Manager had been closed, the Relaunched Fix Pack's own notice (9 fixes switched off). The version's last number
+   changed between two looks at the menu (396349, then 396501). On 25579348 neither notice came and the version stayed
+   1.1.1.406343.
+6. **The alert's icon** is a generic folder with a warning badge, not the app's icon.
+7. **The player's line drops "GB written" once "no progress for" shows.**
+8. **`LocalStorage.lua` changed** (`Install` rewritten, an empty `AutoDisableDeprecated` added). The plan did not ask
+   for it to be put back, and it was not.
+9. **Both forms of the question were seen:** "installed build N" at the first start of each direction, "build N -> M"
+   at the start after the pause.
+10. **The manifest's counts and the folder** (2.4 (1), (2), (3) and (5); `cities-skylines-2/EXPERIMENTS.md` C93 and
+    C94). In an update that ran without a stop, `BytesToStage` was written when the download began, and
+    `BytesDownloaded` and `BytesStaged` read 0 until the download had ended. Each of the three stops wrote both counts
+    by the next read. The folder rose with the staging from under 2 GB, on this engine too, ended at the stage total,
+    stood there while Steam verified, and was at 0 KB after the commit.
+
+**What it does not show.** 8.2's list stands. Besides: the window on the way out (not seen); the Terminal form; a
+question answered with "Play anyway" while Steam already runs a paused update; and why Steam's Cloud upload took the
+seven autosaves.
 
 ## 9. Exit criteria
 
@@ -935,9 +1100,12 @@ real update.
 10. The sentence of section 8's last paragraph stands in the changelog paragraph until GL0 has passed. Then section 8's
     rule "The sentence after GL0" holds: it becomes "Seen on N real update(s) of Surviving Mars of a few minutes
     each; not yet on an update of over an hour, nor on Cities: Skylines II", which stands in the release's notes;
-    each caveat leaves only on its own evidence, and the sentence is taken out when both are gone.
+    each caveat leaves only on its own evidence, and the sentence is taken out when both are gone. (2026-12-05:
+    GL0 is counted passed; the changelog paragraph holds the new sentence, with N at 2 and the measured length.)
 11. The release that carries this is not tagged before GL0 has passed (GLD4): at least one direction meets 8.2's
-    "Passes when" 1 to 7. It also meets what 8.2 says follows from GLD4.
+    "Passes when" 1 to 7. It also meets what 8.2 says follows from GLD4. (2026-12-05: met on James's word, "Count
+    it passed" (GLD6, 8.3), and not by the letter: no direction met 1 to 7 as written. The release may be tagged as
+    far as GL0 goes; it is not tagged yet.)
 
 ## 10. Rollback
 
@@ -962,7 +1130,7 @@ James answered all ten on 2026-12-04, at the MacBook: "All as recommended".
 | GD7 | The three messages of 4.4 | as drafted, after G0 | his own | as recommended: the words as drafted; if G0 shows Steam's window does not offer what they say, the changed words come back to him before G2 |
 | GD8 | Say "no progress for N min" in the line once nothing has moved for five minutes? | Yes | no: the amount stands still without comment | as recommended |
 | GD9 | Keep the Mac awake during the wait? | Yes, as the installers do; the question asks for a laptop to stay plugged in with its lid open | no, and the question says to keep the Mac awake | as recommended |
-| GD10 | Which release carries it | a third-number release (a fix; the one thing asked of a player, a laptop plugged in with its lid open, is said in the question itself), and not before G5; whether it waits for GL0 is his call | a second-number release | as recommended: a third-number release, not before G5. It waits for GL0 (GLD4, 2026-12-04) |
+| GD10 | Which release carries it | a third-number release (a fix; the one thing asked of a player, a laptop plugged in with its lid open, is said in the question itself), and not before G5; whether it waits for GL0 is his call | a second-number release | as recommended: a third-number release, not before G5. It waits for GL0 (GLD4, 2026-12-04). GL0 is counted passed since 2026-12-05 (GLD6, 8.3) |
 
 If GD3, GD8 or GD9 is answered another way, 4.2, 4.3, 4.6 and their rows in section 7 are rewritten and that
 part is checked again before G2 is built. Another answer to GD1 or GD2 changes only numbers: the defaults in

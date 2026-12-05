@@ -21,7 +21,7 @@
 > `current`; recipe measured (cache deleted → all 10 cloud files re-downloaded in 22 s, no conflict) ·
 > T5 7 test files pass, 7 mutants red · T6 boot-verify PASS, S734M content_log 0 lines for 3215050 ·
 > T7 0 · T8 parity pass · T10/T11 pass with mutants. **U1 measured** (no validate needed after the move),
-> **U2 measured** (the clone signs in with no login). U3, U4 unmeasured.
+> **U2 measured** (the clone signs in with no login). U3, U4 unmeasured. (U3 measured 2026-12-05: section 2, "Updater".)
 > Deviations: (1) standalone `make-engine.sh` and `engine/` KEPT — cs2's `CLAUDE.md` documents
 > `CS2_ENGINE=~/sm-patch/engine/wine-d3dm30` (C82), which the plan missed; (2) `--rebuild` instead of
 > `--replace-bak` (the BAK is kept, so the old name misled); (3) A0's cloud gate = last exit upload `ok`,
@@ -272,6 +272,14 @@ re-run. The build script, not the operator, carries A0 and the guards.
   2026-11-02); `steam://validate` runs an update regardless of the flag (cs2 GOTCHAS 2026-10-10).
   **Unmeasured (U3):** whether Steam sets `StateFlags 6` / `TargetBuildID` under `1`; cs2 #17 was
   measured under `0`. The next real SM patch is that test, as cs2 says of its own check.
+  **U3 measured, 2026-12-05** (`docs/plans/long-game-updates.md` 8.3, steps 3a and 8a; the update was a change
+  of Steam branch, to `1.0.7` and back, not a patch): under `1`, Steam set `StateFlags 6` 2 s after the sign-in,
+  both ways, with `TargetBuildID` empty at that read, and fetched nothing (the download folder 0 KB) until the
+  launcher forwarded `steam://validate`, 72 s and 41 s after the launcher's start. `TargetBuildID` was written
+  later, and the first question named the installed build alone. **One case is not as this section says:** an
+  update that had been started and then paused, Steam took up by itself at its next start ("Priority Auto
+  Update"), before the launcher's question. Not measured: a Steam left running longer than about a minute
+  with an update waiting.
   cs2's check has modes `ask|apply|skip` (`launch-cs2-dxmt11.sh:21`), default `ask`: a dialog, and
   after 120 s unanswered it launches the installed build. **`SM_UPDATE` keeps that default.** It is
   not "silently stale": the dialog recurs on every launch until the update is applied, and with
@@ -381,7 +389,7 @@ with the judgment calls named:
   MacBook (Phase E); its quiescence-gate blocker was already A0.
 - **Rejected:** none. **Unmeasured, kept visible:** U1 (validate over a moved folder — T2), U2
   (clone signs in without a new login — T1), U3 (`AutoUpdateBehavior 1` surfaces a pending update —
-  the next SM patch), U4 (the `steam://install/3215050` path Phase B ships in the `:112` message:
+  the next SM patch; measured 2026-12-05 on a change of branch, section 2, "Updater"), U4 (the `steam://install/3215050` path Phase B ships in the `:112` message:
   probe = forward it once with the game already installed and read `content_log`, expecting no
   download and no error; the first real reinstall is the full test), the storefront UI on this engine
   (no probe; nothing ships on it).

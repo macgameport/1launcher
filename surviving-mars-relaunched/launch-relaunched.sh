@@ -434,10 +434,10 @@ case "$SIGNIN" in
 esac
 first_start_copy
 
-# 2b) Is a game update waiting? Copied from cs2's launch-cs2-dxmt11.sh § 2b (its #17). This launcher runs
-#     Steam -silent and shuts it down when the game exits, and the manifest reads AutoUpdateBehavior 1,
-#     so Steam never updates the game on its own: this check is the only updater, and nothing downloads
-#     while the game runs. Checked after the cloud sync so the saves' verdict comes first.
+# 2b) Is a game update waiting? Copied from cs2's launch-cs2-dxmt11.sh § 2b (its #17). Steam runs -silent, is shut
+#     down when the game exits, and reads AutoUpdateBehavior 1: it marks a waiting update (StateFlags 6) and fetches
+#     nothing until this check forwards the validation, but an update started and then paused it takes up again by
+#     itself at its next start (measured 2026-12-05, docs/plans/long-game-updates.md 8.3). After the cloud sync.
 # >>> update-check — tools/test-update-check.sh sources everything between these markers
 upd_num() {   # <value> <default> <least> -> the value as a plain number of at most 9 digits, or the default
   case "$1" in ''|*[!0-9]*|??????????*) echo "$2"; return 0 ;; esac

@@ -940,3 +940,4 @@ wrappers' engines. Repo line numbers were read at `00b289d` and hold at `9124ad1
 |---|---|---|---|---|---|---|
 | 2026-11-30 | 1 | platform facts; correctness with probe-builder; safety, architecture and decisions | three agents; the coordinator verified both blockers and the disputed points | Fable | `71fb210` | build-ready-with-fixes; folded the same day |
 | 2026-11-30 | 1b, a fitted re-check of the fold | the fold's edits against the code and this Mac | one agent; the coordinator verified item 1 | Fable | `9124ad1` | build-ready-with-fixes; folded the same day |
+| 2026-12-05 | 2, a fitted re-check before S0 (started) | inputs still there; builder simulation of S0 and V1; saves and Steam Cloud safety | the first two on Opus 5.5, because the account's Fable limit was reached the same day (it resets 2026-12-09); the safety lens and the fold wait for Fable (James, 2026-12-05: "Opus now, split") | Opus 5.5, then Fable | `1a1a486` | pending |

@@ -1,6 +1,6 @@
 # Surviving Mars on Wine 11: two routes for DirectX 12, and the probes that choose
 
-**Status: Triple-checked 2026-11-30 — build-ready-with-fixes (pass 1b), folded.** Pass 1 was folded the
+**Status: Triple-checked 2026-11-30 — build-ready-with-fixes (pass 1b), folded.** **Re-checked 2026-12-05 in part (pass 2, two of three lenses; not folded): S0 build-ready-with-fixes, V1 needs-rework** (its stock 11.16 DLLs came from a tree that went to the Trash on 2026-12-03). The findings are recorded, unfolded, in "Second-pass re-check" at the foot; the safety lens and the fold wait for Fable (from 2026-12-09). Do not run S0 or V1 before the fold. Pass 1 was folded the
 same day, and the fitted re-check of that fold (pass 1b) found no blocker; its fixes are folded too.
 Here "build" means running the probes of section 4: this is an investigation, not a plan to build code from.
 Drafted 2026-11-30 by an agent on James's question of that day, from the repo, the two workspaces and the
@@ -921,6 +921,63 @@ five files). The fold measured the stock `d3d11.dll` and `d3d10.dll` sizes and r
 | 10 | "D5" was ambiguous | Section 2 ("Neither", route 2); D13 |
 | 11 | V4 for speed repeats V3's leg; M0a and M0 before S0; `load-probe.sh`'s output folder; Wine started directly; the redistributables' manifest; three copies of one sign-in | V4 step 3; section 4's order, M0, D1, risk 9; rule 10; 1.6; S0 "Read"; risk 2 |
 
+### Second-pass re-check (2026-12-05, against `1a1a486`): findings of two lenses, not folded yet
+
+Lens A (are the inputs still there and true) and lens C (builder simulation of S0 and V1), both on Opus 5.5,
+read only. The coordinator confirmed the blocker (`build-1116-unify`, `build-1116` and `dxmt-v080` are absent from
+the Cities: Skylines II workspace) and the click-helper finding (`launch-relaunched.sh:574-578` runs
+`tools/frame-fix.exe --watch` beside the game; this plan does not name it). The third lens (saves and Steam Cloud,
+in the light of `docs/plans/long-game-updates.md` 8.3 finding 3: an ordinary start and quit uploaded seven autosaves
+whose bytes had not changed) and the fold wait for Fable. Until the fold, the text above is as of pass 1b.
+
+- **[BLOCKER] V1 step 2 has no source for Wine's own `dxgi.dll` and `d3d11.dll`.** They came from
+  `<cs2-workspace>/build-1116-unify/wine-1116-build/dlls/…`, in the Trash since 2026-12-03 (`a8549c7`); no other
+  stock 11.16 copy is on the Mac. Two ways, James's choice: (a) he restores `build-1116-unify` from the Trash, if it
+  has not been emptied (a session cannot list the Trash); (b) a rebuild into the probe folder:
+  `CS2_BUILD_ONLY=1 CS2_BUILD_DIR=<sm-workspace>/probe-d3d12/build bash cities-skylines-2/scripts/build-engine-1116.sh`
+  (it downloads the sha256-pinned wine-11.16 tarball, about 45 MB; runs `brew install` of six packages, all present,
+  so `HOMEBREW_NO_AUTO_UPDATE=1`; compiles for 45 to 60 min by its own estimate; changes no wrapper; needs no Steam
+  of the Cities: Skylines II wrapper running). V1's "No download and no compile" then changes, the build folder joins
+  the root `CLAUDE.md` line for `probe-d3d12/`, and it goes to the Trash when the investigation ends.
+- **[SHOULD-FIX] Check the stock DLLs by origin, not size.** The build path is compiled into the DLLs, so a tree at
+  another path gives other sizes than 1,863,947 / 4,593,078 / 1,721,594. Use `strings | grep -c IMTLDXGIAdapter`:
+  0 in Wine's own `dxgi.dll` and `d3d11.dll`, against 20 and 4 in DXMT's. `d3d12.dll` = 742,528 still holds.
+- **[SHOULD-FIX] The `d3d10.dll` swap is not needed** (lens A): `build-engine-1116.sh:154` copies only `d3d11`,
+  `dxgi` and `winemetal` from the DXMT donor, and the engine's `d3d10.dll` holds only Wine source paths, so it is
+  Wine's own; 1.5's open question is answered by that reading. Swapping it is harmless and becomes optional.
+- **[SHOULD-FIX] Launcher citations moved** (long-game-updates G1 to G3 and #27): `:88`→`:92`, `:91`→`:95`,
+  `:92-93`→`:96-97`, `:94`→`:98`, `:95-96`→`:99-100`, `:98-102`→`:102-106`, `:141-150`→`:145-154`,
+  `:189-195`→`:193-199`, `:394`→`:398`, `:395`→`:399`, `:520-526`→`:566-572`, `:545-550`→`:591-596`; `:4`, `:35-56`
+  hold. `README.md:150` is now `:151`. The header's "hold at `9124ad1`" is re-dated at the fold.
+- **[SHOULD-FIX] Evidence in the Trash.** 1.2's C83 logs (`build-1116-unify/probe-logs/`, `ntdll-variants/`,
+  `engine-configure.log`) and 1.4's MoltenVK extension list (`steam-A-daily-ntdll.err`) are in the Trash; so are the
+  source trees 1.3, 1.4, 1.5 and M1 step 5 cite. Stock-source cites can be re-read at `wine-mirror/wine` tag
+  `wine-11.16` through `gh api`, `dxmt-v080` from `hub` or `origin`. V1 should keep the extension list it prints.
+  `EXPERIMENTS.md` C83's evidence column cites the same folder (a matter for that file).
+- **[SHOULD-FIX] A refused or shared sign-in.** 1.8 and S0 step 4 predate NL1 to NL1d
+  (`docs/plans/wrapper-opened-directly.md`): on 2026-12-03 Steam refused the July sign-in shared by three wrappers
+  ("Access Denied"), and a `-silent` Steam with a refused sign-in shows a sign-in window (Q6). The clones would be a
+  third and fourth holder of the sign-in renewed on 2026-12-03. Add the outcome: a refusal or a sign-in window stops
+  the probe (James signs in there only on his word), and rule 7's check of the real wrapper comes first. Whether a
+  clone's sign-in can cost the real wrapper its own is for the safety lens.
+- **[SHOULD-FIX] S0 step 5 and 1.6: the click helper.** On Wine 10 clicks land sideways until `frame-fix.exe --watch`
+  runs beside the game (`launch-relaunched.sh:574-578`); without it James's "load a save" may not land.
+- **[SHOULD-FIX] V1 step 3: `wineboot -u` needs its environment and a bounded end** (no sync variables; the clone's
+  `Frameworks`, then the engine's `lib`; wait 30 s, then `wineserver -k`, as `build-engine-1116.sh`'s "one-time
+  prefix update" does, since `services.exe` never leaves). "How long" is until `wineboot` returns.
+- **[SHOULD-FIX] Rule 4 names no anchor for `signin_outcome`**; point at `split-wrapper.sh:64-75` (`rc_entries`,
+  `unsynced`) and its way of loading the launcher's functions, so the gate runs the same way each day.
+- **[MINOR]** Name the two `bin/` scripts, their outputs, the kept-aside DLLs (e.g. `*.dxmt`) and the manifest
+  copies (which hold the account number and are never quoted); give rule 1's command; say when `winlist` is built
+  into `probe-d3d12/bin/`; read `cloud_log.previous.txt` if Steam rotated the log; note `wine.d3dm21-BAK` in the
+  clones beside rule 12; `build-engine-1116.sh:105` names `scripts/wine-ntdll-unix-call-export.patch`, which is not
+  in the repo (re-derive from M0's CrossOver source if D5 takes that route); `probe-d3d12/m0/dl` (142 MB) and `m0/x`
+  are kept with no reason recorded: name a reason or offer them for the Trash.
+- **Unchanged:** the game's wrapper and engine, game build 25579348, the 11.16 engine in the Cities: Skylines II
+  wrapper (`d3d12.dll` 742,528), C89, C92, M0a and M0's results, the 11.23 and vkd3d 2.2 facts; the clone volume
+  and 209 GB free; the two wrappers' `libgnutls` and `libfreetype` are byte-identical.
+
+
 ## Review log
 
 Key paths: `surviving-mars-relaunched/launch-relaunched.sh`, `surviving-mars-relaunched/tools/split-wrapper.sh`,
@@ -940,4 +997,4 @@ wrappers' engines. Repo line numbers were read at `00b289d` and hold at `9124ad1
 |---|---|---|---|---|---|---|
 | 2026-11-30 | 1 | platform facts; correctness with probe-builder; safety, architecture and decisions | three agents; the coordinator verified both blockers and the disputed points | Fable | `71fb210` | build-ready-with-fixes; folded the same day |
 | 2026-11-30 | 1b, a fitted re-check of the fold | the fold's edits against the code and this Mac | one agent; the coordinator verified item 1 | Fable | `9124ad1` | build-ready-with-fixes; folded the same day |
-| 2026-12-05 | 2, a fitted re-check before S0 (started) | inputs still there; builder simulation of S0 and V1; saves and Steam Cloud safety | the first two on Opus 5.5, because the account's Fable limit was reached the same day (it resets 2026-12-09); the safety lens and the fold wait for Fable (James, 2026-12-05: "Opus now, split") | Opus 5.5, then Fable | `1a1a486` | pending |
+| 2026-12-05 | 2, a fitted re-check before S0 (started) | inputs still there; builder simulation of S0 and V1; saves and Steam Cloud safety | the first two on Opus 5.5, because the account's Fable limit was reached the same day (it resets 2026-12-09); the safety lens and the fold wait for Fable (James, 2026-12-05: "Opus now, split") | Opus 5.5, then Fable | `1a1a486` | lenses A and C: S0 build-ready-with-fixes, V1 needs-rework; recorded in "Second-pass re-check", not folded; the safety lens and the fold pending |

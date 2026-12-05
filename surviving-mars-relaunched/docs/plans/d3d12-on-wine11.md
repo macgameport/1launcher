@@ -941,6 +941,12 @@ whose bytes had not changed) and the fold wait for Fable. Until the fold, the te
   the root `CLAUDE.md` line for `probe-d3d12/`, and it goes to the Trash when the investigation ends.
   **James chose (b) on 2026-12-05 ("No, rebuild"): `build-1116-unify` is not in the Trash.** The rebuild was started
   the same day into `<sm-workspace>/probe-d3d12/build/`, and the root `CLAUDE.md` line names the folder.
+  **Measured the same day:** the script exited 0 at about 17:14 (configure began 17:04 on this run), every stage of
+  its log ran, and its last line says no wrapper was changed. The folder holds 7.3 GB. Wine's own DLLs are in
+  `build/wine-1116-build/dlls/<name>/x86_64-windows/`, all four with `IMTLDXGIAdapter` 0 (the installed DXMT ones in
+  the game's wrapper: `dxgi.dll` 20, `d3d11.dll` 4): `dxgi.dll` 1,868,043 B, `d3d11.dll` 4,597,174, `d3d10.dll`
+  1,725,690, `d3d12.dll` 746,624. So the sizes moved as the next item predicts, and so did `d3d12.dll`'s: the
+  742,528 below is the installed engine's, not this tree's. V1 takes these four files, judged by origin.
 - **[SHOULD-FIX] Check the stock DLLs by origin, not size.** The build path is compiled into the DLLs, so a tree at
   another path gives other sizes than 1,863,947 / 4,593,078 / 1,721,594. Use `strings | grep -c IMTLDXGIAdapter`:
   0 in Wine's own `dxgi.dll` and `d3d11.dll`, against 20 and 4 in DXMT's. `d3d12.dll` = 742,528 still holds.

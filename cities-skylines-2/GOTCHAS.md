@@ -3421,3 +3421,44 @@ Found on the Studio when the disk was short: `<the game's data>/.cache/backtrace
   `scripts/settings-series.sh` now removes the dumps its own series made, at its end.
 - **A dump is private:** it is a memory image, with paths and account ids in it. Never attach one anywhere public.
 - **Rule:** after any series of game starts, look at the free space and at this folder.
+
+## Steam's manifest counts are checkpoints: measure the download folder (2026-12-04)
+
+**While an update runs, `BytesDownloaded` and `BytesStaged` in `appmanifest_<id>.acf` stand still.** On the Studio
+(2026-12-03) both read 12 MB and 1113 MB at every 30-second read from minute 0 to minute 37 of a 67.3 GB update,
+then jumped to 64,210 MB and 73,497 MB at minute 38. On the MacBook (2026-12-04) the launcher's 60 tick lines all
+read 640,342,208 of 67,329,044,880 bytes while Steam's own window went from 29 % to 67 %. The counts are written
+when an update stops and when its download completes (`docs/plans/long-game-updates.md`, 2.1 to 2.4).
+
+- **What moves:** the size of `steamapps/downloading/<id>`, read with `du -sk` (allocated blocks, so Wine's
+  preallocation does not count). On the MacBook it grew about 15 MB a second while the counts stood still.
+- **It runs backwards at the end:** a commit moves the files out, and the folder is gone after it.
+- **The manifest leaves out two state bits** (8 Update Queued, 256 Update Running) that Steam's log prints, so
+  `StateFlags` 1046 can stand for 38 minutes with nothing in it saying the update runs.
+- **Rule:** to tell whether an update moves, compare the folder's size between reads; never a manifest count.
+  The launchers do so since `2d85128`.
+
+## A setting with a leading zero dropped the launcher to its next top-level line (2026-12-04)
+
+**`CS2_UPDATE_TIMEOUT=08` started the game in the middle of an update, with no alert and no patches.** Bash reads
+`08` in `$((…))` as an octal number, fails on the 8, and in a function called from the script's top level that
+error drops the rest of the function: bash goes on with the script's next top-level line, which was the game's
+start. Measured in a scratch script under `/bin/bash` 3.2.57 by two review passes of
+`docs/plans/long-game-updates.md` (section 1, row 13); no player is known to have met it.
+
+- **Fixed in `2d85128`:** every update setting goes through `upd_num`, which takes only a plain number of at most
+  9 digits, reads it as `10#$1`, and gives the default for anything else (GT10 of that plan).
+- **Rule:** a number that comes from the environment is checked as text (`case … *[!0-9]*`) before any `$(( ))`
+  sees it, and read with `10#`. An arithmetic error in bash is not a failed command that `set -e` or `||` catches.
+
+## A background job ended with `kill` prints "Terminated" into the log unless it was disowned (2026-12-04)
+
+**Bash 3.2 reports a job it started with `&` when the job is killed: a line "… Terminated: 15 caffeinate …"
+naming the script's path, on stderr.** The app's shim sends stderr to the launcher's log, so the line would land
+there, path and all. Measured by both re-checks of `docs/plans/long-game-updates.md` (4.3); with `disown` right
+after `caf=$!` nothing is printed.
+
+- **The launchers** start `caffeinate -i -w $$ & caf=$!; disown` before an update's wait and `kill "$caf"` when the
+  update is in (`2d85128`). Mutant 51 of `scripts/test-update-check.sh` (50 of Surviving Mars's) removes the
+  `disown`, and the real-time case `gt32rt` turns red.
+- **Rule:** a helper started with `&` that the script will `kill` later is disowned at once.

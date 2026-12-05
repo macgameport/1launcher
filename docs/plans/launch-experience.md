@@ -173,8 +173,8 @@ for the log, followed by a short `step 4` for the player:
 
 | Today, as `note` | The log keeps, as `echo` | The player sees, as `step 4` |
 |---|---|---|
-| Updating the game through Steam (build A -> B)… | the same line | Updating the game. This can take several minutes… |
-| Still updating the game — N min so far (StateFlags …, … bytes). | the same line | Updating the game: N min so far, 3.4 of 5.1 GB… The size is left out when Steam gives no total or the two numbers are equal, which is what an idle record keeps from the last update |
+| Updating the game through Steam (build A -> B)… | the same line | Updating the game. A large update can take over an hour… (since 2026-12-04, `docs/plans/long-game-updates.md` 4.6; it was "This can take several minutes…"; and the log's line names the installed build alone, "installed build A", when Steam has written no new build, `046599f`) |
+| Still updating the game — N min so far (StateFlags …, … bytes). | the same line | Updating the game: N min so far, 3.4 of 5.1 GB… The size is left out when Steam gives no total or the two numbers are equal, which is what an idle record keeps from the last update. **Since 2026-12-04** (`docs/plans/long-game-updates.md` 4.2) the line is "Updating the game: 1 h 5 min so far, 55.7 GB written…", the size of the download folder, and the log's line names the folder's size, the stage total and the minute of the last change: the manifest's two counts stood still for an hour while data arrived |
 | Game updated to build B. | the same line | The game is updated… |
 
 The 60 seconds between "still updating" lines becomes a variable in both blocks,
@@ -206,13 +206,14 @@ of 312 was wrong), and both labels cut a longer text with an ellipsis.
    the bar and the text. Once a step with
    n equal to N has been seen, later lines are ignored: the game's own output follows it in the same log.
 3. **It ends by what the log says, with no process matching.** It closes 5 seconds after the final step,
-   at once on `ERROR:`, 15 minutes after the log last grew, 90 minutes after it started, and when its
-   parent process is no longer the shim that started it. A game update is allowed 60 minutes and can
-   run a little past that. The longest designed silence is the Surviving
-   Mars cloud sync, 5 minutes.
+   at once on `ERROR:`, 15 minutes after the log last grew, and when its
+   parent process is no longer the shim that started it. The longest designed silence is the Surviving
+   Mars cloud sync, 5 minutes. (Until 2026-12-04 it also closed 90 minutes after it started, while a game
+   update was allowed 60 minutes; `docs/plans/long-game-updates.md` 4.5 took that rule out, since an update
+   now runs as long as it moves, and counts the times in awake time.)
 4. **Two modes for tests, both returning before any window object is made.** `--parse <log>` prints
    `<n> <N> <text>`, `error` or `0 0`. `--decide <log> <seconds since the log grew> <seconds since the
-   final step, or -1> <seconds since start> <1 if the parent is still the starter, else 0>` prints `show`
+   final step, or -1> <1 if the parent is still the starter, else 0>` prints `show`
    or `close`. The window's timer calls the same
    two functions.
 5. **What it shows.** The bold line reads `<TITLE> is starting`, and `<TITLE> is starting: step n of N`
@@ -463,7 +464,7 @@ in place of the panel, and fake launchers that sleep one second.
 
 | # | Test | Passes when | Mutants, each must exit 1 |
 |---|---|---|---|
-| LX1 | `common/test-launch-progress.sh`: compiles the panel, then `--parse` and `--decide` on fixtures. Exit 2 with a reason if `swiftc` is missing, which is not a pass | no step: `0 0`; the last step wins; an earlier session holding a step and `ERROR:` with an empty last session: `0 0`; `ERROR:` before a later step in one session: `error`; `ERROR:` or `===== ` in mid-line: no effect; game lines such as `[UnityMemory] …` after the final step: still `5 5 text`; `[6/5] x` and `[0/0] x` ignored; `[0/5] x` accepted; no `===== ` line: the whole log; no file: `0 0`; a bad byte in an earlier session: the last still parses. `--decide`: `show`, then `close` at 5 s after the final step, on `ERROR:`, at 900 s of silence, at 5400 s since start, and with the parent gone | the first step wins; the whole file is read; `ERROR:` is ignored; n above N accepted; the final step does not latch; each of the five limits removed |
+| LX1 | `common/test-launch-progress.sh`: compiles the panel, then `--parse` and `--decide` on fixtures. Exit 2 with a reason if `swiftc` is missing, which is not a pass | no step: `0 0`; the last step wins; an earlier session holding a step and `ERROR:` with an empty last session: `0 0`; `ERROR:` before a later step in one session: `error`; `ERROR:` or `===== ` in mid-line: no effect; game lines such as `[UnityMemory] …` after the final step: still `5 5 text`; `[6/5] x` and `[0/0] x` ignored; `[0/5] x` accepted; no `===== ` line: the whole log; no file: `0 0`; a bad byte in an earlier session: the last still parses. `--decide`: `show`, then `close` at 5 s after the final step, on `ERROR:`, at 900 s of silence, and with the parent gone (the case at 5400 s since start went with that rule on 2026-12-04: `docs/plans/long-game-updates.md` GT28) | the first step wins; the whole file is read; `ERROR:` is ignored; n above N accepted; the final step does not latch; each of the five limits removed (four since 2026-12-04; the test's mutant 9 now puts a limit since the window opened back, and mutant 11 the clock's time in place of awake time) |
 | LX2 | `common/test-launch-feedback.sh`: the `QUIET=` line, the config and the block of each launcher, under `set -u`, driven by `CS2_QUIET`/`CS2_PANEL` and `SM_QUIET`/`SM_PANEL`, with a recording `osascript` and `sleep` | quiet with the panel: `step` posts 0, `note` posts 1; quiet without: 1 and 1; not quiet: 0 and 0; the line reads `[n/N] text`; the title passed is that game's; a text with `"` and `\` arrives as one unchanged argument; both AppleScript statements pass `osacompile`. `licence_wait`: unset gives sleeps 15, 15, 15 and lines at 45, 30, 15; `20` gives 15, 5 and lines at 20, 5; `15` gives one of each; `0` gives the `Licence wait: 0 s` line, no step, no sleep; `08` is 8; `abc`, empty, `9999` and `99999` are the default; the plain line is printed once | `step` ignores `PANEL`; `note` is silenced by `PANEL`; the `PANEL=` line deleted; `SM_PANEL` in the Cities: Skylines II launcher; the text pasted into the source again; the setting ignored; the remainder dropped; validation removed |
 | LX3 | `common/test-launcher-parity.sh` | the eight rules of 3.7 | one byte changed in one copy of the block; a new differing line in an update-check block; a listed line made equal; a step numbered past `STEPS`; a step number unused; a wait call line changed; a milestone put back to `note`; a quote added to a step text; a probe pattern changed; the wait made unconditional; a `die` with no `ERROR:`; a `die` with its own `osascript` line; a second `note`; `step 0` outside `acquire_lock`; a 63-character step text |
 | LX4 | Both `test-update-check.sh`, with `UPDATE_TICK` at 1 and a stub `step() { echo "STEP $1: $2"; }` | `^STEP 4: Updating the game\. This`; at least one `^STEP 4: Updating the game: .* so far`; `^STEP 4: The game is updated`; no `^NOTE: ` line for any of the three; a total of 0 bytes gives the text with no size and no error; the existing assertions still pass | each of the three messages through `note` again; the zero-total guard removed |

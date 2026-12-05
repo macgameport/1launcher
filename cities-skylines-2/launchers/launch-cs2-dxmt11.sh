@@ -30,6 +30,13 @@
 #                                      ask (default) offers it; with no one to answer — no
 #                                      terminal, or no reply within 2 minutes — the installed
 #                                      build launches with a warning. apply takes it unasked.
+#   CS2_UPDATE_POLL, CS2_UPDATE_TICK, CS2_UPDATE_STALL, CS2_UPDATE_TIMEOUT, CS2_UPDATE_ASK_SECS
+#                                      the update's wait, in seconds (default 10, 60, 3600, 86400 and
+#                                      120): between reads, between "so far" lines, with nothing moving
+#                                      before it stops, in all (0 = no limit), and for an answer to the
+#                                      question. A value that is not a plain number of at most 9
+#                                      digits, or is 0 where 0 has no meaning, gives the
+#                                      default (docs/plans/long-game-updates.md, 4.0)
 set -u
 
 # ---------------------------------------------------------------- locate the wrapper

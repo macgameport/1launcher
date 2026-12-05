@@ -63,6 +63,10 @@
 #   + 39 s (15), + 54 s (30), + 57 or + 68 s (45). The game sometimes stalls a fixed 13.5 s before
 #   "Account storage loaded" (10/10 of those runs, 7 of 23 at 45 s); cause not identified, README.
 # SM_UPDATE=ask|apply|skip -> what to do when Steam has a game update waiting (default ask; see 2b).
+# SM_UPDATE_POLL, SM_UPDATE_TICK, SM_UPDATE_STALL, SM_UPDATE_TIMEOUT, SM_UPDATE_ASK_SECS -> the update's wait, in
+#   seconds (default 10, 60, 3600, 86400 and 120): between reads, between "so far" lines, with nothing moving before
+#   it stops, in all (0 = no limit), and for an answer to the question. A value that is not a plain number of at
+#   most 9 digits, or is 0 where 0 has no meaning, gives the default (docs/plans/long-game-updates.md, 4.0).
 # L1_SIGNIN_SECS=<s> -> how long to wait for Steam's sign-in, 0 to 999 (default 600: a question from macOS can
 #   hold it; within that time a Steam that leaves is started again, at most twice; tools/licence-wait-probe.sh
 #   sets 120).

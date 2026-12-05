@@ -4,9 +4,9 @@ Written 2026-12-04 on `main` at `046599f`. Tracking issue: #17 (the launcher's c
 
 > **Status: check-it'd 2026-12-04 — build-ready-with-fixes (pass 1b). The fixes of pass 1 (seven lenses) and of
 > pass 1b (a reader and a builder, fitted to the fold) are folded. The decisions of section 11 are answered
-> (2026-12-04, all as recommended). Being built: steps G1 to G5 done, probe G0 run (8.1); G6 and G7 not started.**
+> (2026-12-04, all as recommended). Being built: steps G1 to G6 done, probe G0 run (8.1); G7 waits for the release.**
 >
-> **🔧 As-built (2026-12-04): partial, steps G1 to G5.** G1 (`43b509e`): `acf_field` returns a value only when it is a
+> **🔧 As-built (2026-12-04): partial, steps G1 to G6.** G1 (`43b509e`): `acf_field` returns a value only when it is a
 > number of at most 18 digits, in its three copies, with 4.0's text; the fixtures at `<temp>/Program Files
 > (x86)/Steam/steamapps/` with the new keys; GT31 and the cases `flagsword` and `noflags`. G2: in both launchers
 > 4.0's settings through `upd_num` (with `…_UPDATE_STALL`, new), 4.1's folder measure, 4.2's line, 4.3's wait with
@@ -38,7 +38,14 @@ Written 2026-12-04 on `main` at `046599f`. Tracking issue: #17 (the launcher's c
 > `common/test-wrappers.sh`, 187 numbers. 185 exit 1, each with a FAIL line; the two retired ones (Cities: Skylines
 > II 5, Surviving Mars 6) exit 2 and say so. By file: the Cities: Skylines II update test 54 of 55, Surviving
 > Mars's 53 of 54, parity 38 of 38, the window test 11 of 11, the wrappers test 29 of 29. Each run's exit code and
-> FAIL line are in section 12. Then all 50 test files exit 0 at that commit, each started directly. Verify against: the two launchers' update-check blocks, the two
+> FAIL line are in section 12. Then all 50 test files exit 0 at that commit, each started directly. G6: the changelog
+> paragraph needed no change (G2 put in this plan's); three sections at the foot of `cities-skylines-2/GOTCHAS.md`
+> (the manifest's counts are checkpoints; the leading zero, with the error skipping an `||` measured again in a scratch
+> script; the `disown`); `cities-skylines-2/EXPERIMENTS.md` rows C93 (2.4 (1)) and C94 (2.4 (2) and (3)), both
+> `PARTIAL`, and C74's notes, still `PARTIAL` until GL1; `docs/plans/launch-experience.md`'s table rows, its point 3
+> and 4 and LX1, each with the old text kept and dated; the five update settings in both launchers' headers. The
+> tests' headers and `cities-skylines-2/scripts/README.md:40` were already current from G2 and G3 (55 mutants, 5
+> retired; a run took 53 s at G5). `check-experiments.py` and `check-links.py` exit 0. Verify against: the two launchers' update-check blocks, the two
 > `test-update-check.sh` files, `common/test-wrappers.sh` (OT15 (c), mutant 28), `common/test-launcher-parity.sh`
 > (rules 2 and GT29), `cities-skylines-2/scripts/test-install.sh` (copies equal), `common/launch-progress.swift` and
 > `common/test-launch-progress.sh`.

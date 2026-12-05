@@ -4,7 +4,7 @@ Written 2026-12-04 on `main` at `046599f`. Tracking issue: #17 (the launcher's c
 
 > **Status: check-it'd 2026-12-04 — build-ready-with-fixes (pass 1b). The fixes of pass 1 (seven lenses) and of
 > pass 1b (a reader and a builder, fitted to the fold) are folded. The decisions of section 11 are answered
-> (2026-12-04, all as recommended). Being built: steps G1 to G6 done, probe G0 run (8.1); G7 waits for the release. GL0 is planned (8.2, not checked), its decisions open.**
+> (2026-12-04, all as recommended). Being built: steps G1 to G6 done, probe G0 run (8.1); G7 waits for the release. GL0 is planned (8.2, not checked), its decisions GLD1 to GLD4 taken as recommended on 2026-12-04; not run.**
 >
 > **🔧 As-built (2026-12-04): partial, steps G1 to G6.** G1 (`43b509e`): `acf_field` returns a value only when it is a
 > number of at most 18 digits, in its three copies, with 4.0's text; the fixtures at `<temp>/Program Files
@@ -682,7 +682,7 @@ page is reached in it, so 4.4's "Look at the Downloads page in Steam's window" a
 sentence are kept, and so is 4.6's text. Nothing in 4.1 to 4.3 changes: the folder is 0 KB while Steam
 verifies and gone after a commit, as 4.1 says, and `StateFlags` stays 4 throughout, as 2.4 inferred.
 
-### 8.2 GL0, as planned (2026-12-04, not run)
+### 8.2 GL0, as planned (2026-12-04, not run; decisions taken the same day)
 
 **Why a moved file does not serve.** The launcher takes its update path only when the manifest says an update is
 waiting: `update_pending` (`launch-cs2-dxmt11.sh:390`) returns "waiting" for a `StateFlags` other than 4, or a
@@ -738,9 +738,9 @@ of the launcher reports a conflict, stop and ask James. Downloads: two, at most 
 the Studio's rate. `launchctl setenv` lasts until it is unset or the Mac restarts, and only the two update settings
 are set.
 
-**Decisions for James.**
+**Decisions for James.** All four taken as recommended on 2026-12-04 (James: "All as recommended").
 
-| # | Question | Recommended | Other |
+| # | Question | Recommended (taken) | Other |
 |---|---|---|---|
 | GLD1 | How is GL0 made? | Surviving Mars's `1.0.7` branch and back, as above | wait for GL1, the next real update; or a file moved out with a hand-edited `StateFlags`, which nobody has tried and Steam may undo |
 | GLD2 | How is the branch chosen? | the session writes `BetaKey` with Steam closed, checked at 3a before James is needed | James chooses it in Steam's window, which shows the account's name and may start the download at once |

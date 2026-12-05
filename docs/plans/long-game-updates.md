@@ -4,9 +4,9 @@ Written 2026-12-04 on `main` at `046599f`. Tracking issue: #17 (the launcher's c
 
 > **Status: check-it'd 2026-12-04 — build-ready-with-fixes (pass 1b). The fixes of pass 1 (seven lenses) and of
 > pass 1b (a reader and a builder, fitted to the fold) are folded. The decisions of section 11 are answered
-> (2026-12-04, all as recommended). Being built: steps G1 to G4 done, probe G0 run (8.1); G5 to G7 not started.**
+> (2026-12-04, all as recommended). Being built: steps G1 to G5 done, probe G0 run (8.1); G6 and G7 not started.**
 >
-> **🔧 As-built (2026-12-04): partial, steps G1 to G4.** G1 (`43b509e`): `acf_field` returns a value only when it is a
+> **🔧 As-built (2026-12-04): partial, steps G1 to G5.** G1 (`43b509e`): `acf_field` returns a value only when it is a
 > number of at most 18 digits, in its three copies, with 4.0's text; the fixtures at `<temp>/Program Files
 > (x86)/Steam/steamapps/` with the new keys; GT31 and the cases `flagsword` and `noflags`. G2: in both launchers
 > 4.0's settings through `upd_num` (with `…_UPDATE_STALL`, new), 4.1's folder measure, 4.2's line, 4.3's wait with
@@ -34,7 +34,11 @@ Written 2026-12-04 on `main` at `046599f`. Tracking issue: #17 (the launcher's c
 > or `Date()`; the old five-argument form exits 2; a long update's line shows), mutant 9 now puts a limit since the
 > window opened back in the timer, and a new mutant 11 puts the clock's time in place of awake time; all 11 red. The
 > window's awake-time counting is not run in a window here; the apps installed on the two Macs keep the old window
-> until their next setup. Verify against: the two launchers' update-check blocks, the two
+> until their next setup. G5, at `a8a0b7b` in a detached worktree: every mutant of the four test files and of
+> `common/test-wrappers.sh`, 187 numbers. 185 exit 1, each with a FAIL line; the two retired ones (Cities: Skylines
+> II 5, Surviving Mars 6) exit 2 and say so. By file: the Cities: Skylines II update test 54 of 55, Surviving
+> Mars's 53 of 54, parity 38 of 38, the window test 11 of 11, the wrappers test 29 of 29. Each run's exit code and
+> FAIL line are in section 12. Then all 50 test files exit 0 at that commit, each started directly. Verify against: the two launchers' update-check blocks, the two
 > `test-update-check.sh` files, `common/test-wrappers.sh` (OT15 (c), mutant 28), `common/test-launcher-parity.sh`
 > (rules 2 and GT29), `cities-skylines-2/scripts/test-install.sh` (copies equal), `common/launch-progress.swift` and
 > `common/test-launch-progress.sh`.
@@ -715,6 +719,222 @@ James answered all ten on 2026-12-04, at the MacBook: "All as recommended".
 If GD3, GD8 or GD9 is answered another way, 4.2, 4.3, 4.6 and their rows in section 7 are rewritten and that
 part is checked again before G2 is built. Another answer to GD1 or GD2 changes only numbers: the defaults in
 4.0, the times in 4.4 and the changelog paragraph, and the counts of GT14, GT16, GT18, GT21 and GT33.
+
+## 12. G5: every mutant, run at `a8a0b7b`
+
+Each `MUTANT=n` was started directly, one at a time per file, in a detached worktree of `a8a0b7b` (G4's commit), its output written to a file and its exit code read by the runner (section 7). The FAIL line is the first line of the output that starts `FAIL`, cut at 160 characters; for the retired numbers it is the refusal. One number past each file's last was also run: four files refuse it with `REFUSED: no mutant <n>` and exit 2; `common/test-wrappers.sh` has no such refusal and runs as the plain test, exit 0, so it was no mutant.
+
+### `cities-skylines-2/scripts/test-update-check.sh`: 54 of 55 exit 1
+
+| n | exit | FAIL line |
+|---|---|---|
+| 1 | 1 | FAIL [apply] expected has /^Updating the game through Steam \(build 23700737 -> 25127643\)…$/ — output: |
+| 2 | 1 | FAIL [apply] expected has /^Still updating the game — 0 min so far \(StateFlags 6, 0 KB in the download folder, to stage 6000000000 bytes, last change at 0 m... |
+| 3 | 1 | FAIL [apply] expected has /^Game updated to build 25127643\.$/ — output: |
+| 4 | 1 | FAIL [apply] expected has /^STEP 4: Updating the game: 0 min so far…$/ — output: |
+| 5 | 2 | REFUSED: mutant 5 is retired (docs/plans/long-game-updates.md, 4.6) |
+| 6 | 1 | FAIL [patches3-q1] expected has /^The game is updated\. Not every Mac fix is out yet for the new build; it may still run\. See INSTALL\.md, After a game upda... |
+| 7 | 1 | FAIL [patches3-q1] expected has /^ALERT: The game is updated\. Not every Mac fix is out yet for the new build; it may still run\. See INSTALL\.md, After a ga... |
+| 8 | 1 | FAIL [target0pending] expected has /WARNING: game update waiting \(installed build 23700737\) — launching/ — output: |
+| 9 | 1 | FAIL [timeout] expected has /^DIE: The game update is not finished after 0 min, so Cities: Skylines II will not start this time\. Steam is still open and may... |
+| 10 | 1 | FAIL [flagsword] expected has /update check skipped/ — output: |
+| 11 | 1 | FAIL [gt15done] expected has /^Game updated to build 25127643\.$/ — output: |
+| 12 | 1 | FAIL [gt31] acf_field read: n[26983845] z[0] lz[007] d19[] let[] inj[] cr[] neg[] twice[111] bad[333] absent[]  |
+| 13 | 1 | FAIL [gt1] expected has /^STEP 4: Updating the game: 1 min so far, 55\.6 GB written…$/ — output: |
+| 14 | 1 | FAIL [apply] expected has /^Still updating the game — 0 min so far \(StateFlags 6, 0 KB in the download folder, to stage 6000000000 bytes, last change at 0 m... |
+| 15 | 1 | FAIL [gt23: du is called in one form, -skP and the folder] got '<-skP></var/folders/59/rxmbr05s4_58_55rj60jtkym0000gn/T/tmp.galcBO2zfQ/Program><Files><(x86)/... |
+| 16 | 1 | FAIL [gt23: du is called in one form, -skP and the folder] got '<-skP></var/folders/59/rxmbr05s4_58_55rj60jtkym0000gn/T/tmp.6wl04hXVCE/Program Files (x86)/St... |
+| 17 | 1 | FAIL [apply] expected has /^Still updating the game — 0 min so far \(StateFlags 6, 0 KB in the download folder, to stage 6000000000 bytes, last change at 0 m... |
+| 18 | 1 | FAIL [gt4: update_size, seven calls] got 'a[] b[, 0.1 GB written] c[, 55.6 GB written] d[] e[] f[] g[] ', want 'a[] b[, 0.1 GB written] c[] d[] e[] f[] g[] ' |
+| 19 | 1 | FAIL [gt4: update_size, seven calls] got 'a[] b[, 0.1 GB written] c[] d[] e[] f[] g[, 126419751.9 GB written] ', want 'a[] b[, 0.1 GB written] c[] d[] e[] f[... |
+| 20 | 1 | FAIL [gt4du] expected has /, 0 KB in the download folder, / — output: |
+| 21 | 1 | FAIL [gt5: the four step lines] got 'STEP 4: Updating the game: 1 min so far, 51.2 GB written…\|STEP 4: Updating the game: 2 min so far, 76.8 GB written…\|STEP... |
+| 22 | 1 | FAIL [gt23: du was called] got '', want 'yes' |
+| 23 | 1 | FAIL [gt7] expected has /^DIE: The game update is not finished after 10 min, so / — output: |
+| 24 | 1 | FAIL [apply] expected has /steam.exe steam://validate/949230/ — output: |
+| 25 | 1 | FAIL [timeout] expected has /^DIE: The game update is not finished after 0 min, so Cities: Skylines II will not start this time\. Steam is still open and may... |
+| 26 | 1 | FAIL [gt10: all five settings given as '08'] got '    \|/var/folders/59/rxmbr05s4_58_55rj60jtkym0000gn/T/tmp.dZaQUpfYj9/block.sh: line 4: 08: value too great ... |
+| 27 | 1 | FAIL [gt10: all five settings given as '0'] got '0 0 0 0 0\|', want '10 60 3600 0 120\|' |
+| 28 | 1 | FAIL [gt10b] expected has /^DIE: The app has seen no progress in the game update for 2 min, so / — output: |
+| 29 | 1 | FAIL [gt14] expected has /^DIE: The app has seen no progress in the game update for 1 h, so / — output: |
+| 30 | 1 | FAIL [gt14] expected has /^STEP 4: Updating the game: 15 min so far, no progress for 5 min…$/ — output: |
+| 31 | 1 | FAIL [gt15flags] expected has /^Game updated to build 25127643\.$/ — output: |
+| 32 | 1 | FAIL [gt15done] expected has /^Game updated to build 25127643\.$/ — output: |
+| 33 | 1 | FAIL [gt15staged] expected has /^Game updated to build 25127643\.$/ — output: |
+| 34 | 1 | FAIL [gt10: all five settings given as '0'] got '10 60 7200 0 120\|', want '10 60 3600 0 120\|' |
+| 35 | 1 | FAIL [gt1] expected has /^Still updating the game — 1 min so far \(StateFlags 1046, 54391316 KB in the download folder, to stage 77067439482 bytes, last chan... |
+| 36 | 1 | FAIL [gt10a] expected has /^DIE: The app has seen no progress in the game update for 0 min, so / — output: |
+| 37 | 1 | FAIL [timeout] expected has /^DIE: The game update is not finished after 0 min, so Cities: Skylines II will not start this time\. Steam is still open and may... |
+| 38 | 1 | FAIL [gt10: all five settings given as 'abc'] got '10 60 3600 3600 120\|', want '10 60 3600 86400 120\|' |
+| 39 | 1 | FAIL [gt14] expected has /^DIE: The app has seen no progress in the game update for 1 h, so / — output: |
+| 40 | 1 | FAIL [gt5: the four step lines] got 'STEP 4: Updating the game: 1 min so far…\|STEP 4: Updating the game: 2 min so far…\|STEP 4: Updating the game: 3 min so fa... |
+| 41 | 1 | FAIL [gt16: log lines and step lines] got '60:60', want '60:59' |
+| 42 | 1 | FAIL [gt20] expected has /^DIE: Steam closed before the game update was finished\. To go on with it, start the game again and choose Update first\.$/ — output: |
+| 43 | 1 | FAIL [gt1: one step line] got '2', want '1' |
+| 44 | 1 | FAIL [gt22a] expected has /^Still updating the game — 1 min so far \(StateFlags 1046, 54391316 KB in the download folder, to stage \? bytes, last change at 0... |
+| 45 | 1 | FAIL [gt23: du is called in one form, -skP and the folder] got '<-skH></var/folders/59/rxmbr05s4_58_55rj60jtkym0000gn/T/tmp.GO9M1WNuOB/Program Files (x86)/St... |
+| 46 | 1 | FAIL [gt16] expected has /^DIE: The app has seen no progress in the game update for 1 h, so it has stopped waiting and Cities: Skylines II will not start thi... |
+| 47 | 1 | FAIL [gt16] expected has /^DIE: The app has seen no progress in the game update for 1 h, so it has stopped waiting and Cities: Skylines II will not start thi... |
+| 48 | 1 | FAIL [gt27: osascript got the whole message as one argument and the title as the next] got '', want 'Cities: Skylines II' |
+| 49 | 1 | FAIL [gt32: gt18's record] got 'kill \|wine steam.exe steam://validate/949230\|', want 'caffeinate -i -w N\|kill N\|wine steam.exe steam://validate/949230\|' |
+| 50 | 1 | FAIL [gt32: gt18's record] got 'caffeinate -i -w N\|wine steam.exe steam://validate/949230\|', want 'caffeinate -i -w N\|kill N\|wine steam.exe steam://validate/... |
+| 51 | 1 | FAIL [gt32rt] expected lacks /Terminated/ — output: |
+| 52 | 1 | FAIL [gt10: all five settings given as 'abc'] got '10 60 3600 0 120\|', want '10 60 3600 86400 120\|' |
+| 53 | 1 | FAIL [gt26: osascript's arguments] got '-e\|on run a\|-e\|button returned of (display dialog (item 1 of a) buttons {"Play anyway", "Update first"} default butto... |
+| 54 | 1 | FAIL [gt26: the Terminal form prints the same sentence] got '0', want '1' |
+| 55 | 1 | FAIL [gt26: osascript's arguments] got '-e\|button returned of (display dialog "Steam has a game update waiting (build 23700737 -> 25127643). Mods follow the ... |
+
+### `surviving-mars-relaunched/tools/test-update-check.sh`: 53 of 54 exit 1
+
+| n | exit | FAIL line |
+|---|---|---|
+| 1 | 1 | FAIL [headless] expected has /WARNING: game update waiting \(build 25579348 -> 25600000\)/ — output: |
+| 2 | 1 | FAIL [apply] expected has /^Updating the game through Steam \(build 25579348 -> 25600000\)…$/ — output: |
+| 3 | 1 | FAIL [apply] expected has /^Still updating the game — 0 min so far \(StateFlags 6, 0 KB in the download folder, to stage 6000000000 bytes, last change at 0 m... |
+| 4 | 1 | FAIL [apply] expected has /^Game updated to build 25600000\.$/ — output: |
+| 5 | 1 | FAIL [apply] expected has /^STEP 4: Updating the game: 0 min so far…$/ — output: |
+| 6 | 2 | REFUSED: mutant 6 is retired (docs/plans/long-game-updates.md, 4.6) |
+| 7 | 1 | FAIL [target0pending] expected has /WARNING: game update waiting \(installed build 25579348\) — launching/ — output: |
+| 8 | 1 | FAIL [timeout] expected has /^DIE: The game update is not finished after 0 min, so Surviving Mars: Relaunched will not start this time\. Steam is still open ... |
+| 9 | 1 | FAIL [flagsword] expected has /update check skipped/ — output: |
+| 10 | 1 | FAIL [gt15done] expected has /^Game updated to build 25600000\.$/ — output: |
+| 11 | 1 | FAIL [gt31] acf_field read: n[26983845] z[0] lz[007] d19[] let[] inj[] cr[] neg[] twice[111] bad[333] absent[]  |
+| 12 | 1 | FAIL [gt1] expected has /^STEP 4: Updating the game: 1 min so far, 55\.6 GB written…$/ — output: |
+| 13 | 1 | FAIL [apply] expected has /^Still updating the game — 0 min so far \(StateFlags 6, 0 KB in the download folder, to stage 6000000000 bytes, last change at 0 m... |
+| 14 | 1 | FAIL [gt23: du is called in one form, -skP and the folder] got '<-skP></var/folders/59/rxmbr05s4_58_55rj60jtkym0000gn/T/tmp.rjiSEVHPDr/Program><Files><(x86)/... |
+| 15 | 1 | FAIL [gt23: du is called in one form, -skP and the folder] got '<-skP></var/folders/59/rxmbr05s4_58_55rj60jtkym0000gn/T/tmp.QfOEJT8IcB/Program Files (x86)/St... |
+| 16 | 1 | FAIL [apply] expected has /^Still updating the game — 0 min so far \(StateFlags 6, 0 KB in the download folder, to stage 6000000000 bytes, last change at 0 m... |
+| 17 | 1 | FAIL [gt4: update_size, seven calls] got 'a[] b[, 0.1 GB written] c[, 55.6 GB written] d[] e[] f[] g[] ', want 'a[] b[, 0.1 GB written] c[] d[] e[] f[] g[] ' |
+| 18 | 1 | FAIL [gt4: update_size, seven calls] got 'a[] b[, 0.1 GB written] c[] d[] e[] f[] g[, 126419751.9 GB written] ', want 'a[] b[, 0.1 GB written] c[] d[] e[] f[... |
+| 19 | 1 | FAIL [gt4du] expected has /, 0 KB in the download folder, / — output: |
+| 20 | 1 | FAIL [gt5: the four step lines] got 'STEP 4: Updating the game: 1 min so far, 51.2 GB written…\|STEP 4: Updating the game: 2 min so far, 76.8 GB written…\|STEP... |
+| 21 | 1 | FAIL [gt23: du was called] got '', want 'yes' |
+| 22 | 1 | FAIL [gt7] expected has /^DIE: The game update is not finished after 10 min, so / — output: |
+| 23 | 1 | FAIL [apply] expected has /steam.exe steam://validate/3215050/ — output: |
+| 24 | 1 | FAIL [timeout] expected has /^DIE: The game update is not finished after 0 min, so Surviving Mars: Relaunched will not start this time\. Steam is still open ... |
+| 25 | 1 | FAIL [gt10: all five settings given as '08'] got '    \|/var/folders/59/rxmbr05s4_58_55rj60jtkym0000gn/T/tmp.SJ4tnTffUZ/block.sh: line 4: 08: value too great ... |
+| 26 | 1 | FAIL [gt10: all five settings given as '0'] got '0 0 0 0 0\|', want '10 60 3600 0 120\|' |
+| 27 | 1 | FAIL [gt10b] expected has /^DIE: The app has seen no progress in the game update for 2 min, so / — output: |
+| 28 | 1 | FAIL [gt14] expected has /^DIE: The app has seen no progress in the game update for 1 h, so / — output: |
+| 29 | 1 | FAIL [gt14] expected has /^STEP 4: Updating the game: 15 min so far, no progress for 5 min…$/ — output: |
+| 30 | 1 | FAIL [gt15flags] expected has /^Game updated to build 25600000\.$/ — output: |
+| 31 | 1 | FAIL [gt15done] expected has /^Game updated to build 25600000\.$/ — output: |
+| 32 | 1 | FAIL [gt15staged] expected has /^Game updated to build 25600000\.$/ — output: |
+| 33 | 1 | FAIL [gt10: all five settings given as '0'] got '10 60 7200 0 120\|', want '10 60 3600 0 120\|' |
+| 34 | 1 | FAIL [gt1] expected has /^Still updating the game — 1 min so far \(StateFlags 1046, 54391316 KB in the download folder, to stage 77067439482 bytes, last chan... |
+| 35 | 1 | FAIL [gt10a] expected has /^DIE: The app has seen no progress in the game update for 0 min, so / — output: |
+| 36 | 1 | FAIL [timeout] expected has /^DIE: The game update is not finished after 0 min, so Surviving Mars: Relaunched will not start this time\. Steam is still open ... |
+| 37 | 1 | FAIL [gt10: all five settings given as 'abc'] got '10 60 3600 3600 120\|', want '10 60 3600 86400 120\|' |
+| 38 | 1 | FAIL [gt14] expected has /^DIE: The app has seen no progress in the game update for 1 h, so / — output: |
+| 39 | 1 | FAIL [gt5: the four step lines] got 'STEP 4: Updating the game: 1 min so far…\|STEP 4: Updating the game: 2 min so far…\|STEP 4: Updating the game: 3 min so fa... |
+| 40 | 1 | FAIL [gt16: log lines and step lines] got '60:60', want '60:59' |
+| 41 | 1 | FAIL [gt20] expected has /^DIE: Steam closed before the game update was finished\. To go on with it, start the game again and choose Update first\.$/ — output: |
+| 42 | 1 | FAIL [gt1: one step line] got '2', want '1' |
+| 43 | 1 | FAIL [gt22a] expected has /^Still updating the game — 1 min so far \(StateFlags 1046, 54391316 KB in the download folder, to stage \? bytes, last change at 0... |
+| 44 | 1 | FAIL [gt23: du is called in one form, -skP and the folder] got '<-skH></var/folders/59/rxmbr05s4_58_55rj60jtkym0000gn/T/tmp.w7ubEcVBMV/Program Files (x86)/St... |
+| 45 | 1 | FAIL [gt16] expected has /^DIE: The app has seen no progress in the game update for 1 h, so it has stopped waiting and Surviving Mars: Relaunched will not st... |
+| 46 | 1 | FAIL [gt16] expected has /^DIE: The app has seen no progress in the game update for 1 h, so it has stopped waiting and Surviving Mars: Relaunched will not st... |
+| 47 | 1 | FAIL [gt27: osascript got the whole message as one argument and the title as the next] got '', want 'Surviving Mars: Relaunched' |
+| 48 | 1 | FAIL [gt32: gt18's record] got 'kill \|wine steam.exe steam://validate/3215050\|', want 'caffeinate -i -w N\|kill N\|wine steam.exe steam://validate/3215050\|' |
+| 49 | 1 | FAIL [gt32: gt18's record] got 'caffeinate -i -w N\|wine steam.exe steam://validate/3215050\|', want 'caffeinate -i -w N\|kill N\|wine steam.exe steam://validate... |
+| 50 | 1 | FAIL [gt32rt] expected lacks /Terminated/ — output: |
+| 51 | 1 | FAIL [gt10: all five settings given as 'abc'] got '10 60 3600 0 120\|', want '10 60 3600 86400 120\|' |
+| 52 | 1 | FAIL [gt26: osascript's arguments] got '-e\|on run a\|-e\|button returned of (display dialog (item 1 of a) buttons {"Play anyway", "Update first"} default butto... |
+| 53 | 1 | FAIL [gt26: the Terminal form prints the same sentence] got '0', want '1' |
+| 54 | 1 | FAIL [gt26: osascript's arguments] got '-e\|button returned of (display dialog "Steam has a game update waiting (build 25579348 -> 25600000). Updating can tak... |
+
+### `common/test-launcher-parity.sh`: 38 of 38 exit 1
+
+| n | exit | FAIL line |
+|---|---|---|
+| 1 | 1 | FAIL  1. the two copies are the same, byte for byte (got 'differ', want 'same') |
+| 2 | 1 | FAIL  2. the update-check blocks differ in no line outside the list (got '< apply_game_update() {   # changed in one launcher only |
+| 3 | 1 | FAIL  2. every line in the list still differs (got '<   msg="Steam has a game update waiting ($(upd_desc)). Mods follow the newest game version, so the insta... |
+| 4 | 1 | FAIL  3. launch-relaunched.sh uses every step from 1 to STEPS and none above (got '1 2 3 4 6', want '1 2 3 4 5') |
+| 5 | 1 | FAIL  3. launch-cs2-dxmt11.sh uses every step from 1 to STEPS and none above (got '2 3 4 5', want '1 2 3 4 5') |
+| 6 | 1 | FAIL  4. launch-cs2-dxmt11.sh calls licence_wait once, on the recorded line (got '1:  licence_wait 3 "${CS2_LICENCE_WAIT:-}" 30', want '1:  licence_wait 3 "$... |
+| 7 | 1 | FAIL  5. launch-cs2-dxmt11.sh: no note call that is not in the list (got 'Steam is already running…', want '') |
+| 8 | 1 | FAIL  6. launch-relaunched.sh: every step and note text is one plain literal with no " and no \ (got 'step at line 401: "Starting \"Steam\" and signing in…"'... |
+| 9 | 1 | FAIL  8. sm-licence-wait-probe.sh: its wait_lines finds that line for 15 and not for 45 (got '0:0', want '1:0') |
+| 10 | 1 | FAIL  4. launch-cs2-dxmt11.sh calls licence_wait once, on the recorded line (got '1:licence_wait 3 "${CS2_LICENCE_WAIT:-}" 15', want '1:  licence_wait 3 "${C... |
+| 11 | 1 | FAIL  7. launch-relaunched.sh: die begins by printing ERROR:, calls _alert, and has no osascript of its own (got '  echo "$1":1:0', want '  echo "ERROR: $1":... |
+| 12 | 1 | FAIL  7. launch-cs2-dxmt11.sh: die begins by printing ERROR:, calls _alert, and has no osascript of its own (got '  echo "ERROR: $1":0:1', want '  echo "ERRO... |
+| 13 | 1 | FAIL  7. launch-relaunched.sh defines note and step once each, inside the block (got '3:1', want '2:0') |
+| 14 | 1 | FAIL  3. launch-cs2-dxmt11.sh uses step 0, and only inside acquire_lock (got '2:1', want '1:1') |
+| 15 | 1 | FAIL  6. launch-relaunched.sh: no step text is longer than 62 characters as written (got '[63: xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx... |
+| 16 | 1 | FAIL  9. the two copies are the same, byte for byte (got 'differ', want 'same') |
+| 17 | 1 | FAIL  10. launch-relaunched.sh: the number is that of its one "Starting Steam and signing in…" step (got '1', want '2') |
+| 18 | 1 | FAIL  10. launch-cs2-dxmt11.sh holds no loop of forty polls (got '1', want '0') |
+| 19 | 1 | FAIL  10. launch-cs2-dxmt11.sh: the hint in the block is one plain literal, sent with the caller's step number (got '1:0', want '1:1') |
+| 20 | 1 | FAIL  10. launch-relaunched.sh: a die behind the call names the question from macOS (got '0', want '1') |
+| 21 | 1 | FAIL  10. launch-cs2-dxmt11.sh defines that function once, outside the block (got '0', want '1') |
+| 22 | 1 | FAIL  10. launch-cs2-dxmt11.sh calls signin_wait once, outside the block (got '2', want '1') |
+| 23 | 1 | FAIL  10. launch-cs2-dxmt11.sh: the hint in the block is one plain literal, sent with the caller's step number (got '0:1', want '1:1') |
+| 24 | 1 | FAIL  10. launch-relaunched.sh: the call is signin_wait <number> <function> steam_exe_up start_steam \|\| ... (got '0:0', want '1:1') |
+| 25 | 1 | FAIL  11. the two copies are the same, byte for byte (got 'differ', want 'same') |
+| 26 | 1 | FAIL  11. launch-relaunched.sh holds the block once, after its one acquire_lock call and before its first step 1 (got '1:1:1:not after:before', want '1:1:1:a... |
+| 27 | 1 | FAIL  11. launch-cs2-dxmt11.sh holds the block once, after its one acquire_lock call and before its first step 1 (got '1:1:1:after:not before', want '1:1:1:a... |
+| 28 | 1 | FAIL  5. launch-cs2-dxmt11.sh: every note in the list is still called (got '1launcher $_l1v is out. Open the 14unch3r app to update.', want '') |
+| 29 | 1 | FAIL  10. launch-cs2-dxmt11.sh: the call is signin_wait <number> <function> steam_exe_up start_steam \|\| ... (got '0:0', want '1:1') |
+| 30 | 1 | FAIL  12. launch-relaunched.sh: no line of start_steam holds nohup, setsid, env, exec or bash -c (got '1', want '0') |
+| 31 | 1 | FAIL  12. launch-cs2-dxmt11.sh: a BEFORE= line and the rm -f of the .crash marker stand before it in the function (got '1:0', want '1:1') |
+| 32 | 1 | FAIL  12. launch-relaunched.sh: a BEFORE= line and the rm -f of the .crash marker stand before it in the function (got '0:1', want '1:1') |
+| 33 | 1 | FAIL  12. launch-cs2-dxmt11.sh holds one start line, and it ends >/dev/null 2>&1 & disown (got '2:2', want '1:1') |
+| 34 | 1 | FAIL  12. launch-cs2-dxmt11.sh: the restart text in the block is one plain literal, sent with the caller's step number (got '1:0', want '1:1') |
+| 35 | 1 | FAIL  12. launch-cs2-dxmt11.sh holds one -shutdown line, inside the markers, in the background with its process id kept (got '1:0', want '1:1') |
+| 36 | 1 | FAIL  12. launch-relaunched.sh: that line stands directly under if steam_exe_up \|\| { sleep 1; steam_exe_up; }; then (got 'no:   if true; then', want 'yes') |
+| 37 | 1 | FAIL  2. the update-check blocks differ in no line outside the list (got '< UPDATE_TICK=$(upd_num "${X_UPDATE_TICK:-}" 60 1)            # seconds between "so... |
+| 38 | 1 | FAIL  2. launch-cs2-dxmt11.sh: the tick's default is one number, below the window's silence limit (got '1:not below (900, 900)', want '1:below') |
+
+### `common/test-launch-progress.sh`: 11 of 11 exit 1
+
+| n | exit | FAIL line |
+|---|---|---|
+| 1 | 1 | FAIL  the last step wins (got '1 5 one', want '2 5 two') |
+| 2 | 1 | FAIL  only the last session counts: its own step (got '5 5 Starting the game…', want '1 5 one') |
+| 3 | 1 | FAIL  ERROR: before a later step in one session: error (got '2 5 two', want 'error') |
+| 4 | 1 | FAIL  a number above its total is no step: [6/5] x is ignored (got '6 5 x', want '2 5 two') |
+| 5 | 1 | FAIL  the game's own lines after the final step change nothing (got 'error', want '5 5 Starting the game…') |
+| 6 | 1 | FAIL  GT13: 5 s after the final step: close (got 'show', want 'close') |
+| 7 | 1 | FAIL  GT13: ERROR: close at once (got 'show', want 'close') |
+| 8 | 1 | FAIL  GT13: 900 s of silence: close (got 'show', want 'close') |
+| 9 | 1 | FAIL  GT28: the source holds no sinceStart, no 5400 and no Date() (got '1', want '0') |
+| 10 | 1 | FAIL  GT13: the parent is no longer the starter: close (got 'show', want 'close') |
+| 11 | 1 | FAIL  GT28: the source holds no sinceStart, no 5400 and no Date() (got '2', want '0') |
+
+### `common/test-wrappers.sh`: 29 of 29 exit 1
+
+| n | exit | FAIL line |
+|---|---|---|
+| 1 | 1 | FAIL: WT1 a marked bare wrapper among unmarked apps is found |
+| 2 | 1 | FAIL: WT2 the named wrapper is printed, its trailing slash gone |
+| 3 | 1 | FAIL: WT3 with a marked bare wrapper beside it, the marked one is printed |
+| 4 | 1 | FAIL: WT1 ...and nothing for the other game |
+| 5 | 1 | FAIL: WT4 two wrappers marked alike: exit 2, standard output empty |
+| 6 | 1 | FAIL: WT5 not a candidate: a symlink to a whole marked wrapper (find) |
+| 7 | 1 | FAIL: WT5 not a candidate: a quarantine attribute (find) |
+| 8 | 1 | FAIL: WT5 not a candidate: no wine64 (find) |
+| 9 | 1 | FAIL: WT5 step 4 passes over a symlink |
+| 10 | 1 | FAIL: WT5 a candidate shaped as P3 read an installer-made wrapper (folder 755, Contents and prefix 777) |
+| 11 | 1 | FAIL: WT5b ...and Surviving Mars |
+| 12 | 1 | FAIL: WT5b one that holds the program but is marked steam-wrapper is passed over |
+| 13 | 1 | FAIL: WT2 SM_WRAPPER for Surviving Mars, and not for Cities: Skylines II |
+| 14 | 1 | FAIL: WT5 ...list shows it under its own ID |
+| 15 | 1 | FAIL: WT5c incomplete: exit 1 when it has a prefix |
+| 16 | 1 | FAIL: WT5c incomplete: exit 1 for a CS2.app or a system-folder CS2dxmt11.app with no prefix |
+| 17 | 1 | FAIL: WT12 the code files that spell an old wrapper name are the census list |
+| 18 | 1 | FAIL: WT12 the code files that spell an old wrapper name are the census list |
+| 19 | 1 | FAIL: WT15 the CS2 launcher in a runtime folder, wrappers.sh beside it, finds the marked wrapper |
+| 20 | 1 | FAIL: WT15 the SM launcher in a state folder finds its marked wrapper |
+| 21 | 1 | FAIL: WT15 the badge patch run by hand finds the marked wrapper |
+| 22 | 1 | FAIL: WT4b the CS2 launcher with two marked alike: exit 1, the duplicates line, no Wine started |
+| 23 | 1 | FAIL: WT4b the SM launcher with two marked alike: the duplicates line, no Wine started |
+| 24 | 1 | FAIL: WT4b the badge patch with two marked alike: the duplicates line |
+| 25 | 1 | FAIL: OT15 (a) no line sends a player to open the Steam inside a wrapper, outside the list |
+| 26 | 1 | FAIL: OT15 (a) no line sends a player to open the Steam inside a wrapper, outside the list |
+| 27 | 1 | FAIL: OT15 (a) no line sends a player to open the Steam inside a wrapper, outside the list |
+| 28 | 1 | FAIL: OT15 (c) launch-cs2-dxmt11.sh: an update Steam left asks for a new start and Update first |
+| 29 | 1 | FAIL: OT15 (b) every entry of the list matches a line |
 
 ## Review corrections (triple-check 2026-12-04)
 

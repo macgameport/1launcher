@@ -4,7 +4,7 @@ Written 2026-12-04 on `main` at `046599f`. Tracking issue: #17 (the launcher's c
 
 > **Status: check-it'd 2026-12-04 — build-ready-with-fixes (pass 1b). The fixes of pass 1 (seven lenses) and of
 > pass 1b (a reader and a builder, fitted to the fold) are folded. The decisions of section 11 are answered
-> (2026-12-04, all as recommended). Being built: steps G1 to G6 done, probe G0 run (8.1); G7 waits for the release.**
+> (2026-12-04, all as recommended). Being built: steps G1 to G6 done, probe G0 run (8.1); G7 waits for the release. GL0 is planned (8.2, not checked), its decisions open.**
 >
 > **🔧 As-built (2026-12-04): partial, steps G1 to G6.** G1 (`43b509e`): `acf_field` returns a value only when it is a
 > number of at most 18 digits, in its three copies, with 4.0's text; the fixtures at `<temp>/Program Files
@@ -681,6 +681,71 @@ update changed" where Steam writes "AppID 949230 App update changed", so it neve
 page is reached in it, so 4.4's "Look at the Downloads page in Steam's window" and the second message's last
 sentence are kept, and so is 4.6's text. Nothing in 4.1 to 4.3 changes: the folder is 0 KB while Steam
 verifies and gone after a commit, as 4.1 says, and `StateFlags` stays 4 throughout, as 2.4 inferred.
+
+### 8.2 GL0, as planned (2026-12-04, not run)
+
+**Why a moved file does not serve.** The launcher takes its update path only when the manifest says an update is
+waiting: `update_pending` (`launch-cs2-dxmt11.sh:390`) returns "waiting" for a `StateFlags` other than 4, or a
+`TargetBuildID` that is not 0 and not `buildid`, and the wait ends at the first read where neither holds (`:438`).
+A file moved out of the game's folder changes neither, so the launcher would call the game current, start it, and
+never wait. G0 showed the same from the other side: after a validation the manifest read 4 throughout (8.1).
+
+**What does serve: a Steam branch of Surviving Mars.** Read on 2026-12-04 from Steam's own `appcache/appinfo.vdf`
+in the Surviving Mars wrapper (branch names, build numbers and sizes only; the reader is a scratch script, not in
+the repo): Cities: Skylines II has one branch, `public` (26983845). Surviving Mars has two: `public` (25579348,
+the installed build) and `1.0.7`, "Rollback version" (25206688), with no password. A change of branch is a real
+update by Steam's own path: the manifest reads it as waiting with the other build as its target, Steam downloads
+what differs, and the launcher's question, wait, size line and "Game updated" all run as they would for a release.
+Changing back is a second real update. Upper bound of the download, from the same file: the branch's depots come to
+9.6 GB to download (8.96 GB of it the main depot) and 10.4 GB on disk, and `public`'s to 9.9 GB (the two smaller
+depots may be add-ons, fetched only if the account owns them); what Steam fetches is the difference, which
+nobody can know before it runs. Surviving Mars's manifest has `AutoUpdateBehavior` 1, "update when the game is
+started", so Steam should leave the change waiting until the launcher forwards it.
+
+**The steps** (at the Studio, each on James's word; James is needed at 4 to 6 and 8 to 9, to click and to read the
+screen; the session does the rest):
+
+| # | Who | What | Recorded |
+|---|---|---|---|
+| 0 | session | No Steam of the account running anywhere (the three wrappers, the native app), no game; Surviving Mars's manifest reads `StateFlags` 4 and `buildid` 25579348; at least 20 GB free | the values |
+| 1 | session | Set Surviving Mars up from `main`: `bash surviving-mars-relaunched/scripts/setup.sh` (its update state becomes `manual`) | the commit; that the deployed launcher equals `main`'s |
+| 2 | session | Copies, before anything changes: the manifest into `<workspace>/long-game-updates-gl0/`, and the saves folder into the state folder's `backup/gl0-<stamp>`, the way `first_start_copy` does it (`launch-relaunched.sh:282`: the folder by its own name, `cp -Rp`, no slash) | the two paths; file count of the saves copy |
+| 3 | session | With Steam closed, write `"BetaKey" "1.0.7"` into the manifest's `UserConfig` block, which is what Steam writes when a branch is chosen in its window; read the file back | that the line is there |
+| 3a | session | **The check that it took** (GLD2): start the wrapper's Steam as G0 did (`-silent`, the saved sign-in), read the manifest every 10 s for 3 minutes, then `-shutdown`. Expected: `StateFlags` other than 4 and `TargetBuildID` 25206688, with no download started (the folder absent or 0 KB). If the manifest stays at 4 and 25579348, or Steam took the line out, the hand edit does not serve: put the copy back, and step 3 becomes James choosing `1.0.7` in Steam's window (game, Properties, Betas) and quitting Steam at once | the manifest's numbers per read; whether the folder appeared |
+| 4 | session | A short tick for the app's launcher: `launchctl setenv SM_UPDATE_POLL 2` and `launchctl setenv SM_UPDATE_TICK 4`, so that apps opened afterwards carry them and a short download still gives several tick lines (taken out at step 10) | that `launchctl getenv` reads them |
+| 5 | James | Start Surviving Mars from 14unch3r. When the question comes, read it: it must hold "build 25579348 -> 25206688" and 4.6's sentence ("Updating can take a few minutes, or more than an hour for a large update. Keep a laptop plugged in and its lid open. To stop waiting, quit Steam."). Click "Update first". Watch the window's line | what the question said (James's words), and whether the window's size rose |
+| 6 | James | When the menu comes, quit the game from the menu. **Load no save:** an older build is not asked to read saves made by a newer one | that the menu came |
+| 7 | session | Read the launcher's log of that start: the count of tick lines, the KB numbers in order, the "Game updated to build 25206688" line, `ERROR:` lines (expected none); the manifest now 25206688 and `StateFlags` 4. Numbers and counts only | the counts and numbers |
+| 8 | James and session | **GL2 on the way back** (GLD3). Session, Steam closed: take the `BetaKey` line out (back to `public`) and `launchctl setenv SM_UPDATE_STALL 120`. James: start the game from 14unch3r; when the question comes, turn the Mac's network off (Wi-Fi off, or the cable out), then click "Update first". After about 2 minutes with nothing moving the app must stop with 4.4's alert and the window must close. James opens Steam's window, looks at its Downloads page and says whether it shows the update held up (no capture), turns the network on again, and quits Steam with Steam > Exit, as the message says | the alert's first words (James's), the "no progress for" line in the log, that the window closed |
+| 9 | James | `launchctl unsetenv SM_UPDATE_STALL` (session). Start the game again; the question names 25206688 -> 25579348; click "Update first"; it runs to "Game updated" and the menu; quit from the menu | as 5 to 7 |
+| 10 | session | Put back: `launchctl unsetenv` for the tick and the poll; the manifest reads 25579348, `StateFlags` 4, no `BetaKey`; no file in the saves folder newer than step 2's copy (if one is, James decides); Surviving Mars set up again from `release` by its pasted line, so the update state is `current`; the manifest copy to the Trash; the saves copy kept a week, then offered for the Trash | the values; what was trashed |
+
+**Passes when** (GL0): at step 5 the question shows 4.6's sentence; at step 7 the log holds at least two tick
+lines whose KB number rises from one to the next, "Game updated to build 25206688" and no `ERROR:`, and the game
+reached its menu; step 9 the same for the way back. GL2 passes at step 8 as its row says. **Void:** another Steam of
+the account ran during it; Steam asked for a sign-in; the update finished before the question (then nothing was
+waited for: the next step is run again). **Not a pass, and not void:** a download so short that only one tick line
+came; then the step stands as run and GL1 is still the only proof of a long wait.
+
+**What it does not show.** A long update: Surviving Mars's whole game is 10.8 GB, so the wait will be minutes, not
+hours, and the window's limits over an hour are left to GL1. Cities: Skylines II's launcher: its block is the same
+as this one's but for names (`common/test-launcher-parity.sh`, rule 2), and it has no branch to switch to. Sleep: the
+Studio is set never to sleep.
+
+**Risks.** Starting an older build: settings files may be rewritten by it, which step 2's copy and step 10's check
+cover; no save is loaded. Steam Cloud: the game is not saved in, so nothing new should go up; if the cloud check
+of the launcher reports a conflict, stop and ask James. Downloads: two, at most 9.6 GB and 9.9 GB, at most an hour or so at
+the Studio's rate. `launchctl setenv` lasts until it is unset or the Mac restarts, and only the two update settings
+are set.
+
+**Decisions for James.**
+
+| # | Question | Recommended | Other |
+|---|---|---|---|
+| GLD1 | How is GL0 made? | Surviving Mars's `1.0.7` branch and back, as above | wait for GL1, the next real update; or a file moved out with a hand-edited `StateFlags`, which nobody has tried and Steam may undo |
+| GLD2 | How is the branch chosen? | the session writes `BetaKey` with Steam closed, checked at 3a before James is needed | James chooses it in Steam's window, which shows the account's name and may start the download at once |
+| GLD3 | Is GL2 run on the way back (step 8)? | yes: the way back is a real fetch anyway, and taking the network away at the question makes the stop certain | GL2 left for later |
+| GLD4 | Does the release (GD10) wait for GL0? | yes: GL0 costs an hour at the Studio, and a release seen on one real update says less in its notes than one that has | release without it, the notes saying "not yet seen on a real update" |
 
 ## 9. Exit criteria
 

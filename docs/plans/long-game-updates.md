@@ -4,7 +4,7 @@ Written 2026-12-04 on `main` at `046599f`. Tracking issue: #17 (the launcher's c
 
 > **Status: check-it'd 2026-12-04 — build-ready-with-fixes (pass 1b). The fixes of pass 1 (seven lenses) and of
 > pass 1b (a reader and a builder, fitted to the fold) are folded. The decisions of section 11 are answered
-> (2026-12-04, all as recommended). Being built: steps G1 to G6 done, probe G0 run (8.1); G7 waits for the release. GL0 is planned (8.2): its section was check-it'd 2026-12-05 — build-ready-with-fixes (pass 2b), folded (pass 2 the same day said needs-rework, and the section was reworked). Its decisions GLD1 to GLD4 were taken as recommended on 2026-12-04; GLD3a and GLD5 are open; not run.**
+> (2026-12-04, all as recommended). Being built: steps G1 to G6 done, probe G0 run (8.1); G7 waits for the release. GL0 is planned (8.2): its section was check-it'd 2026-12-05 — build-ready-with-fixes (pass 2b), folded (pass 2 the same day said needs-rework, and the section was reworked). Its decisions GLD1 to GLD4 were taken as recommended on 2026-12-04; GLD3a and GLD5 were taken as recommended on 2026-12-05; not run.**
 >
 > **🔧 As-built (2026-12-04): partial, steps G1 to G6.** G1 (`43b509e`): `acf_field` returns a value only when it is a
 > number of at most 18 digits, in its three copies, with 4.0's text; the fixtures at `<temp>/Program Files
@@ -902,15 +902,15 @@ session, whose first acts are to read the log and to check that no Steam of the 
 is there.
 
 **Decisions for James.** GLD1 to GLD4 were taken as recommended on 2026-12-04 (James: "All as recommended"). GLD3
-is amended by GLD3a. **GLD3a and GLD5 are open** (2026-12-05), and GL0 is not run before they are answered.
+is amended by GLD3a. **GLD3a and GLD5 were taken as recommended on 2026-12-05** (James: "Both as recommended"): GL2 by a pause, and the older build's account file accepted into Steam Cloud with the checks of steps 2, 6, 9 and 10.
 
 | # | Question | Recommended | Other | James |
 |---|---|---|---|---|
 | GLD1 | How is GL0 made? | Surviving Mars's `1.0.7` branch and back, as above | wait for GL1, the next real update; or a file moved out with a hand-edited `StateFlags`, which nobody has tried and Steam may undo | as recommended (2026-12-04) |
 | GLD2 | How is the branch chosen? | the session writes `BetaKey` with Steam closed, checked at 3a before James is needed | James chooses it in Steam's window, which shows the account's name and, by Valve's page, starts the download at once | as recommended (2026-12-04) |
-| GLD3 | Is GL2 run on the way back (step 8)? | yes: the way back is a real fetch anyway | GL2 left for later | as recommended (2026-12-04): yes. Its means was "the network taken away at the question"; amended by GLD3a, open |
-| GLD3a | How does GL2 make the update stand still? | James pauses it in Steam's Downloads page: no network cut, it meets GL2's conditions, and "paused" is the first cause 4.4's message names | Wi-Fi off at the question: it takes down this session, Remote Control, the other sessions and the VPN, and the session must end its turn first (above) | open |
-| GLD5 | Steam Cloud during GL0 | accept that the older build's account file goes up, with step 2's copies, the looks at Mod Manager at steps 6 and 9, and step 10's SHA-256 comparison | James turns Steam Cloud off for this game in Steam's window before step 5 and on again after step 9: the window shows the account's name, and the cloud's account file may then differ from this Mac's and bring a conflict question of its own | open |
+| GLD3 | Is GL2 run on the way back (step 8)? | yes: the way back is a real fetch anyway | GL2 left for later | as recommended (2026-12-04): yes. Its means was "the network taken away at the question"; amended by GLD3a (a pause, 2026-12-05) |
+| GLD3a | How does GL2 make the update stand still? | James pauses it in Steam's Downloads page: no network cut, it meets GL2's conditions, and "paused" is the first cause 4.4's message names | Wi-Fi off at the question: it takes down this session, Remote Control, the other sessions and the VPN, and the session must end its turn first (above) | as recommended (2026-12-05) |
+| GLD5 | Steam Cloud during GL0 | accept that the older build's account file goes up, with step 2's copies, the looks at Mod Manager at steps 6 and 9, and step 10's SHA-256 comparison | James turns Steam Cloud off for this game in Steam's window before step 5 and on again after step 9: the window shows the account's name, and the cloud's account file may then differ from this Mac's and bring a conflict question of its own | as recommended (2026-12-05) |
 | GLD4 | Does the release (GD10) wait for GL0? | yes: GL0 costs an hour at the Studio, and a release seen on one real update says less in its notes than one that has | release without it, the notes saying "not yet seen on a real update" | as recommended (2026-12-04) |
 
 **What follows from GLD4.** The release is not tagged before GL0 has passed, which is at least one direction meeting

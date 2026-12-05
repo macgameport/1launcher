@@ -939,6 +939,8 @@ whose bytes had not changed) and the fold wait for Fable. Until the fold, the te
   so `HOMEBREW_NO_AUTO_UPDATE=1`; compiles for 45 to 60 min by its own estimate; changes no wrapper; needs no Steam
   of the Cities: Skylines II wrapper running). V1's "No download and no compile" then changes, the build folder joins
   the root `CLAUDE.md` line for `probe-d3d12/`, and it goes to the Trash when the investigation ends.
+  **James chose (b) on 2026-12-05 ("No, rebuild"): `build-1116-unify` is not in the Trash.** The rebuild was started
+  the same day into `<sm-workspace>/probe-d3d12/build/`, and the root `CLAUDE.md` line names the folder.
 - **[SHOULD-FIX] Check the stock DLLs by origin, not size.** The build path is compiled into the DLLs, so a tree at
   another path gives other sizes than 1,863,947 / 4,593,078 / 1,721,594. Use `strings | grep -c IMTLDXGIAdapter`:
   0 in Wine's own `dxgi.dll` and `d3d11.dll`, against 20 and 4 in DXMT's. `d3d12.dll` = 742,528 still holds.

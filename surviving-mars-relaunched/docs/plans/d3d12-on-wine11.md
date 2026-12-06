@@ -1028,6 +1028,8 @@ it level before any start that follows a run of the real wrapper's Steam), and t
 | M1 | for the `wineboot -u` of step 3; the run itself in hours named under D11 | Wine may ask a question at the update; the rest is logs, and the script ends the run after a fixed time if nothing faults |
 | M2 | yes | an administrator's password at the screen, and a crash to watch |
 
+**Watching remotely counts for S0 and V1 (decided 2026-12-05).** Asked whether S0 and V1 could run with James watching the Studio over Screen Sharing, too laggy for play but enough for questions, menus and a look, he answered "sure". Neither needs play: S0 asks answers, the autosave option, a load and a quit; V1 asks whether a picture appears. V2 and V3 still need him in front of the Studio: a laggy share would mislead a judgement of the picture or of the frame rate. The same day, asked rule 4's MacBook question, he could not say without starting a session there, so its saves folder is copied on the MacBook before S0 (rule 4).
+
 ## 5. Decisions for James
 
 | # | Question | Recommendation |

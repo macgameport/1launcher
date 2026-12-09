@@ -1097,6 +1097,7 @@ GLD4" (the commit seen on a real update is `75c618f`; the write-up's commit chan
     update and plays may find it installed at the next start. *Open:* the question before an update says nothing of
     saves and has "Update first" as its default button, the guide has no section on choosing a version, and neither
     has been changed. *Not measured:* a new colony on 1.2.0, and the other saves.
+    James keeps the Studio on 1.2.0 ("Stay on 1.2.0", 2026-12-09).
 10. **The manifest's counts and the folder** (2.4 (1), (2), (3) and (5); `cities-skylines-2/EXPERIMENTS.md` C93 and
     C94). In an update that ran without a stop, `BytesToStage` was written when the download began, and
     `BytesDownloaded` and `BytesStaged` read 0 until the download had ended. Each of the three stops wrote both counts

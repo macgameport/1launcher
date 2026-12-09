@@ -1035,9 +1035,10 @@ clones were made from build 25579348 with step 3's comparison clean (0 differenc
 then the MacBook uploaded its account files, the Studio took them, and the real wrapper was updated to build 26812332
 (patch 1.2.0, the Machine Utopia update). **Both clones are therefore of an older build than
 the real wrapper, and 1.2.0 refuses saves of 1.1.1** (`docs/plans/long-game-updates.md`, 8, finding 11), which S0 step 5 and
-V3 need to load. So the clones are kept as they are until James has chosen the version: back on the branch `1.1.1`
-they are brought level (rule 4); on 1.2.0 they are made again after a new gate, and a colony begun on 1.2.0 is
-needed first. The gate passed on the new build at 15:00 before its first start (backup
+V3 need to load. **Decided 2026-12-09 (James: "Stay on
+1.2.0").** So both clones are made again from the real wrapper after a new gate, and before that James begins a colony on
+1.2.0, saves it and quits, so that S0 step 5 and V3 have a save that loads. The old clones go to the Trash when the new
+ones are made. The gate passed on the new build at 15:00 before its first start (backup
 `d3d12-probe-20261209-150051`, the saves as they were before 1.2.0); the game has run since, so it is run once more.
 Measurements of the game made before this date are of an older build.
 

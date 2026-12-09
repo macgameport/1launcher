@@ -1030,6 +1030,14 @@ it level before any start that follows a run of the real wrapper's Steam), and t
 
 **Watching remotely counts for S0 and V1 (decided 2026-12-05).** Asked whether S0 and V1 could run with James watching the Studio over Screen Sharing, too laggy for play but enough for questions, menus and a look, he answered "sure". Neither needs play: S0 asks answers, the autosave option, a load and a quit; V1 asks whether a picture appears. V2 and V3 still need him in front of the Studio: a laggy share would mislead a judgement of the picture or of the frame rate. The same day, asked rule 4's MacBook question, he could not say without starting a session there, so its saves folder is copied on the MacBook before S0 (rule 4).
 
+**S0's state on 2026-12-09: prepared, not started.** On 2026-12-05 rule 1's check and rule 4's gate passed, and both
+clones were made from build 25579348 with step 3's comparison clean (0 differences). No clone has been started. Since
+then the MacBook uploaded its account files, the Studio took them, and the real wrapper was updated to build 26812332
+(patch 1.2.0, the Machine Utopia update). **Both clones are therefore of an old build: they are made again from the real wrapper,
+after a new gate, before step 4.** The gate passed on the new build at 15:00 before its first start (backup
+`d3d12-probe-20261209-150051`, the saves as they were before 1.2.0); the game has run since, so it is run once more.
+Measurements of the game made before this date are of an older build.
+
 ## 5. Decisions for James
 
 | # | Question | Recommendation |

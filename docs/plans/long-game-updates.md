@@ -1073,6 +1073,21 @@ GLD4" (the commit seen on a real update is `75c618f`; the write-up's commit chan
    for it to be put back, and it was not.
 9. **Both forms of the question were seen:** "installed build N" at the first start of each direction, "build N -> M"
    at the start after the pause.
+10. **Playing the installed build with an update waiting (2026-12-09, the Studio; a real update, 25579348 to
+    26812332, patch 1.2.0).** This is the state finding 1 left untried. *Measured:* the launcher found the update at
+    its check and started the installed build at 06:31 (its log has the WARNING line; whether "Play anyway" was
+    clicked or the question ran out after 120 s is not recorded). At 06:31:36 the manifest read `StateFlags` 1046, which
+    holds "Update Started". The game then stood at its menu until 15:00. All that time Steam began the update, staged for 3 to 4 s,
+    stopped with "Application running" and began again: 2,497 starts in the part of `content_log.txt` that had not
+    rotated away (12:31 to 15:00), about 1,000 an hour, each with the download already complete (1.37 GB) and the same
+    6.07 of 8.73 GB staged. When the game closed (a `WM_CLOSE`, rc 0), Steam committed the update in about 3 s
+    ("finished update", `UpdateResult` 0) while the launcher was waiting for the cloud upload, which also went through.
+    The next start said "Game build 26812332 is current" and reached the menu (Version 1.2.0.411514, James).
+    *Inferred, not measured:* that the start of the game is what set the download going (`AutoUpdateBehavior` 1 is
+    "update when the game is started"); the log of 06:31 had rotated away. *Not measured:* what the loop costs the game
+    in frame rate or the disk in writes, and whether Cities: Skylines II's Steam does the same.
+    So the comment at `launch-relaunched.sh` 2b ("fetches nothing until this check forwards the validation") holds
+    up to the start of the game, as finding 2 measured, and not after it. No change to the launcher is decided.
 10. **The manifest's counts and the folder** (2.4 (1), (2), (3) and (5); `cities-skylines-2/EXPERIMENTS.md` C93 and
     C94). In an update that ran without a stop, `BytesToStage` was written when the download began, and
     `BytesDownloaded` and `BytesStaged` read 0 until the download had ended. Each of the three stops wrote both counts

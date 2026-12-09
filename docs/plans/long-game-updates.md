@@ -1088,6 +1088,15 @@ GLD4" (the commit seen on a real update is `75c618f`; the write-up's commit chan
     in frame rate or the disk in writes, and whether Cities: Skylines II's Steam does the same.
     So the comment at `launch-relaunched.sh` 2b ("fetches nothing until this check forwards the validation") holds
     up to the start of the game, as finding 2 measured, and not after it. No change to the launcher is decided.
+11. **An update can shut a player out of their colonies, and "Play anyway" put it off by one session only (2026-12-09).** *Measured:*
+    1.2.0 refused the save James chose: "This savegame is from an older version of Surviving Mars: Relaunched. To load
+    it, right-click the game in Steam, go to Properties > Game Versions & Betas, and select the 1.1.1 version." Steam's
+    `appinfo.vdf` in the wrapper holds a branch `1.1.1`. The 15 savegame files are byte for byte those of the backup made
+    before 1.2.0; only `account.dat` and its `.bak` changed. The patch notes and the release post do not mention saves. The
+    Relaunched Fix Pack reported 4 of its fixes switched off on 1.2.0. *Follows from finding 10:* a player who declines the
+    update and plays may find it installed at the next start. *Open:* the question before an update says nothing of
+    saves and has "Update first" as its default button, the guide has no section on choosing a version, and neither
+    has been changed. *Not measured:* a new colony on 1.2.0, and the other saves.
 10. **The manifest's counts and the folder** (2.4 (1), (2), (3) and (5); `cities-skylines-2/EXPERIMENTS.md` C93 and
     C94). In an update that ran without a stop, `BytesToStage` was written when the download began, and
     `BytesDownloaded` and `BytesStaged` read 0 until the download had ended. Each of the three stops wrote both counts

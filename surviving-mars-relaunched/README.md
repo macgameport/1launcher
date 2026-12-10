@@ -140,6 +140,11 @@ On a Mac whose D3DMetal came from CrossOver, after CrossOver updates it: `bash t
 ## Known limits
 
 - Steam Workshop subscriptions are untested; Paradox Mods work from the in-game Mod Manager.
+- **Slow since the game's patch 1.2.0: set Antialiasing to AMD FSR 2** in the game's video options. With Antialiasing at
+  "TAA", its default, the game picks the method itself, and 1.2.0 changed the pick on this setup from AMD FSR 2 to Intel XeSS
+  (read in the source it ships, `ModTools/Src/CommonLua/Core/options.lua`). Upscaling follows Antialiasing and cannot be
+  set to FSR 2 by itself. On a MacBook (M3 Max) this ended the lag, with a lower frame limit set in the same session; no frame
+  rate was measured (2026-12-09).
 - **Heat on a laptop: set a frame limit.** The game's own source (it ships in `ModTools/Src`) gives the defaults:
   Vsync on and a Frame Rate Limit of 240, and neither is saved until someone changes it. On a 60 Hz display that
   means 60 frames a second; on a MacBook's 120 Hz panel it allows 120, twice the work for the same picture. Set

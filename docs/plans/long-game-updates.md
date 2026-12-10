@@ -1101,9 +1101,18 @@ GLD4" (the commit seen on a real update is `75c618f`; the write-up's commit chan
 12. **1.2.0 in play (2026-12-09, the Studio).** James began a colony on 1.2.0, saved it and quit; rc 0, the save uploaded. He
     reports: "The game performance is much more laggy" (seen over Screen Sharing; no frame rate was measured on either
     version). *Measured:* the game's `LocalStorage.lua` now has `Upscaling = "XESS"`; it was `"FSR2"` on 2026-12-05, at the last run
-    on 1.1.1 before that day's clones. The resolution is unchanged (2560 x 1440). *Not known:* whether 1.2.0 changed the
-    upscaler or a person did, and whether it is the cause. *Next:* the same colony and view with each of the two, read from
-    Metal's frame counter.
+    on 1.1.1 before that day's clones. The resolution is unchanged (2560 x 1440). *Not known that
+    afternoon:* whether 1.2.0 changed the upscaler or a person did, and whether it is the cause.
+    **Answered that evening, on the MacBook: 1.2.0 did.** *Measured:* with Antialiasing at its default, "TAA", the game picks
+    the method itself (`ModTools/Src/CommonLua/Core/options.lua`, `OnMsg.Autorun`), and Upscaling is forced to follow
+    Antialiasing. 1.1.1 (read in the Studio's clones) took XeSS only on an Intel card or where FSR 2 is not supported; 1.2.0 takes
+    XeSS wherever it is supported. D3DMetal shows the game an AMD card, so the old rule gave FSR 2 and the new one gives XeSS.
+    The MacBook had `Upscaling = "XESS"` after the update too, and James found it "very laggy". He set Antialiasing to AMD FSR 2
+    and reports "that fixed it"; the file then held `Antialiasing = "FSR2"` and `Upscaling = "FSR2"`. *Not separated:* the frame
+    limit was changed as well (120 before, 60 in the file after), and no frame rate was measured. *Also new in 1.2.0, its
+    effect not known:* the game's log names feature level 12.2 (12.1 before), and the MacBook's first launch log on 1.2.0 has 12
+    shader converter warnings about compute quad operations, where the seven launches before it have none. *Open:* the same
+    change on the Studio (James, later).
 10. **The manifest's counts and the folder** (2.4 (1), (2), (3) and (5); `cities-skylines-2/EXPERIMENTS.md` C93 and
     C94). In an update that ran without a stop, `BytesToStage` was written when the download began, and
     `BytesDownloaded` and `BytesStaged` read 0 until the download had ended. Each of the three stops wrote both counts

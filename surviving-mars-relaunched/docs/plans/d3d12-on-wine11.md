@@ -1,5 +1,7 @@
 # Surviving Mars on Wine 11: two routes for DirectX 12, and the probes that choose
 
+**S0 RAN ON 2026-12-10 AND FAILED: a clone's Steam uploads the account files to Steam Cloud although its game manifest is moved out. No later probe runs, and no clone is started, until D4 is decided again and this plan is changed and re-checked ("S0's result").**
+
 **Status: Triple-checked 2026-11-30 — build-ready-with-fixes (pass 1b), folded.** **Re-checked 2026-12-05 (pass 2, three lenses; as they found it, S0 was build-ready-with-fixes and V1 needs-rework, its stock 11.16 DLLs having come from a tree that went to the Trash on 2026-12-03); folded 2026-12-05; the fitted re-check of that fold (a reader and a builder, both Fable) found no blocker, and its fixes are folded too.** **check-it'd 2026-12-05 — build-ready-with-fixes (pass 2), for S0 and V1.** The findings, and where each was folded, are in "Second-pass re-check (2026-12-05" and "Fitted re-check of the fold (2026-12-05)" at the foot. S0 and V1 each still run only on James's word, with him at the Studio ("Who must be there"). Pass 1 was folded the
 same day, and the fitted re-check of that fold (pass 1b) found no blocker; its fixes are folded too.
 Here "build" means running the probes of section 4: this is an investigation, not a plan to build code from.
@@ -7,7 +9,7 @@ Drafted 2026-11-30 by an agent on James's question of that day, from the repo, t
 three wrappers of the Studio, read only: nothing was opened, no Wine, Steam or game was started, nothing was
 built, and nothing was fetched but pages and source files read through `gh api`. It gathers what is known,
 names the probes that must run first, and outlines what a build would be; that build gets its own checked
-plan. No probe has run. Each probe runs on James's word. refs #21. Commits go to `main` (CLAUDE.md,
+plan. At drafting no probe had run. Each probe runs on James's word. refs #21. Commits go to `main` (CLAUDE.md,
 "Branches: only when required"). What the check found and where each finding went is at the foot ("Review
 corrections").
 
@@ -363,8 +365,9 @@ Trash; the same stock source is in `<sm-workspace>/probe-d3d12/build/wine-11.16/
   wrapper and does not see a Steam in another wrapper or in a clone.
 - The MacBook holds its own copy of the saves on the same account. A conflict there blocks its uploads
   without a word when the game is started outside Steam (`:39-41`). Its saves have not been read for this plan.
-- **Not measured: whether a Steam that does not hold the game as installed uploads anything when the game
-  exits.** Probe S0 measures it before any engine is changed.
+- **Measured by S0 on 2026-12-10: a Steam that does not hold the game as installed uploads at the game's exit all the
+  same** ("S0's result"). It is the game's own start, with `steam_appid.txt`, that brings Steam's sync in; the sign-in
+  alone brought nothing.
 - The real prefix's `localconfig.vdf` and `sharedconfig.vdf` hold no `cloudenabled` key (the check's reading,
   2026-11-30). So where Steam keeps the per-game Steam Cloud switch, and whether it roams with the account,
   is not known.
@@ -567,7 +570,7 @@ because C83's wording and #21's public text rest on them whatever route 2 says.
 5. **Neither scratch wrapper's Steam holds the game as installed.** Each clone's
    `steamapps/appmanifest_3215050.acf` is moved into the probe folder, so that Steam does not pull at sign-in
    (1.8). The game is started by its path with `steam_appid.txt`. S0 measures that this also stops the
-   upload. If it does not, the probes stop and D4 is put to James again.
+   upload. If it does not, the probes stop and D4 is put to James again. **S0 showed on 2026-12-10 that it does not.**
 6. **No save is made, and no option is changed.**
    - Before the first load of a day James reads the game's autosave option aloud, and it is written down.
    - A save is loaded to look at it, sessions are kept short, and the game is quit from its menu.
@@ -1030,7 +1033,33 @@ it level before any start that follows a run of the real wrapper's Steam), and t
 
 **Watching remotely counts for S0 and V1 (decided 2026-12-05).** Asked whether S0 and V1 could run with James watching the Studio over Screen Sharing, too laggy for play but enough for questions, menus and a look, he answered "sure". Neither needs play: S0 asks answers, the autosave option, a load and a quit; V1 asks whether a picture appears. V2 and V3 still need him in front of the Studio: a laggy share would mislead a judgement of the picture or of the frame rate. The same day, asked rule 4's MacBook question, he could not say without starting a session there, so its saves folder is copied on the MacBook before S0 (rule 4).
 
-**S0's state on 2026-12-09: prepared, not started.** On 2026-12-05 rule 1's check and rule 4's gate passed, and both
+**S0's result (2026-12-10, James over Screen Sharing): FAILED at step 7. The moved-out manifest does not stop the upload.**
+Run folder `probe-d3d12/runs/S0-20261210-002745/`, backup `d3d12-probe-20261210-002746`, build 26812332, the Wine 10 clone.
+
+- *Before:* the conflict below was cleared at 00:24 on James's word by the guide's steps (the cloud's copy taken, no conflict, change
+  191); the next exit uploaded, and the gate passed. Both clones were then made again (`bin/clone.sh`; they had never been started),
+  with 0 differences and the real wrapper's new `Antialiasing = "FSR2"`.
+- *Step 4, clean:* an OK sign-in 34 s after Steam was first seen, no microphone question, no sign-in window; 60 s later no line for
+  the game in `cloud_log.txt`.
+- *Step 5:* `Mars.exe` was started at 00:30. In the same second Steam wrote its first lines for the game (a `Starting sync (init,)`, a
+  check of the local files, its cache file): by this plan's letter already a stop. **The save could not be loaded:** "some required
+  downloadable content is not installed". From the game's source: a save lists every expansion available when it was made
+  (`CommonLua/Dlc.lua`, `GetAvailableDlcList`), and a missing one blocks the load (`CommonLua/SavegameMetadata.lua`,
+  `ValidateSaveMetadata`). *Inferred, not measured:* the expansions' files are in the clone, and Steam answers "not installed" because the
+  manifest is gone. The autosave option was not read.
+- *Step 6, the control held:* only `account.dat` and `account.dat.bak` changed.
+- *Step 7:* James chose to quit normally and measure. At the exit (00:57:48) Steam ran its ordinary exit sync (`up,AC Exit`), skipped the
+  saves as unmodified, and **uploaded both account files, result OK: the cloud went from change 192 to 193.** No conflict. No manifest
+  for the game and no `downloading/3215050` appeared; Steam made `downloading/228980` (the redistributables).
+- *Stopped there.* Step 8's second reading was not made. Steam was stopped by rule 8; no process holds a clone's prefix.
+- *What it left:* the cloud's two account files are the clone's (6151 and 6150 bytes; 6326 before). The file is encrypted and was not
+  read; by the source it holds options, the mod list, hints and finished mysteries, not colonies. So, as "Decides" says, **the Studio's
+  real wrapper is started first and must report `current`, before the game is started on the MacBook;** and James looks there at his
+  options and the mod. The files from before the test are in the backup.
+- *The clones* stay, not to be started, until D4 is decided. The Wine 11 clone has never been started; the Wine 10 clone has
+  (`probe-d3d12/started-w10`).
+
+**What came before it. S0's state on 2026-12-09: prepared, not started.** On 2026-12-05 rule 1's check and rule 4's gate passed, and both
 clones were made from build 25579348 with step 3's comparison clean (0 differences). No clone has been started. Since
 then the MacBook uploaded its account files, the Studio took them, and the real wrapper was updated to build 26812332
 (patch 1.2.0, the Machine Utopia update). **Both clones are therefore of an older build than
@@ -1068,7 +1097,7 @@ conflict is not cleared: that writes to the real wrapper, and waits for James.
 | D1 | Which route is probed first | Route 2, after the two reading probes M0a and M0 and after S0: it needs no compile, and its answer decides whether route 1's crash probes are worth running |
 | D2 | A probe folder with two scratch wrappers in the Surviving Mars workspace, `<sm-workspace>/probe-d3d12/`, and its line in CLAUDE.md | Yes. The workspace already holds `probe-*` folders; a wrapper there is new for this game, as Workers & Resources' is for its own |
 | D3 | The Wine 11 clone: a clone of the game's wrapper with its prefix updated to Wine 11, or, as the fallback V1 names, a clone of the wrapper of Cities: Skylines II with the game's folder cloned in (C83's way) | The game's wrapper first. **The fallback needs James's word of its own and its own conditions:** rule 4's gate and backup for 949230 as well, `appmanifest_949230.acf` moved out as well as 3215050's (otherwise that Steam pulls that game's cloud and may start an update of about 100 GB), both apps read in `cloud_log.txt`, and its own S0 before anything else runs in it |
-| D4 | How the scratch wrappers are kept away from Steam Cloud | Rule 5 (the manifest moved out), proven by S0. If S0 shows an upload, the next thing to measure is the scratch Steam in offline mode. Switching Steam Cloud off for the game in the scratch Steam is **not used** until it is shown where Steam keeps that switch and that it does not roam with the account (1.8) |
+| D4 | How the scratch wrappers are kept away from Steam Cloud | Rule 5 (the manifest moved out), proven by S0. If S0 shows an upload, the next thing to measure is the scratch Steam in offline mode. Switching Steam Cloud off for the game in the scratch Steam is **not used** until it is shown where Steam keeps that switch and that it does not roam with the account (1.8) **S0 showed an upload on 2026-12-10, so this is open again; James has not decided.** To weigh with offline mode: with the manifest moved out, no save of the real game loads in a clone (its expansions count as not installed), and moving it out did not stop the upload, so it buys nothing at the exit; a clone that went offline with changed account files would send them if it ever signed in again |
 | D5 | The one compile among the probes, the side DLL of M1 | Allow it when M1 is reached, by the archived line. It is 41 lines and a 4-line `.def`, already written, and its output goes nowhere but the probe folder |
 | D6 | The CrossOver source archive (149 MB) for M0 | Fetch it first, independent of route 2. M0 starts nothing, and D9 and D12 wait on it |
 | D7 | MoltenVK 1.4.2 (60 MB) for V4 | Fetch it only if V4 is reached |

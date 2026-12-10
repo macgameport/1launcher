@@ -1045,6 +1045,13 @@ lower frame limit) ended the lag; the same change on the Studio is James's, stil
 clones still wait for it. The gate passed on the new build at 15:00 before its first start (backup
 `d3d12-probe-20261209-150051`, the saves as they were before 1.2.0); the game has run since, so it is run once more.
 Measurements of the game made before this date are of an older build.
+*Late that evening, and it replaces "the clones still wait" above:* James said the Studio's FSR 2 check "should not be a
+blocker", and **both clones were made again from build 26812332**, on the gate of 15:20 (the real wrapper's `cloud_log.txt`
+still at the 2990 lines that gate noted). Step 3's comparison: 19 save files, 0 differences in the saves and in `userdata`,
+nothing unsynced, for each clone. The clones of 1.1.1 went to the Trash; neither new clone has been started. **Before step 4
+the real wrapper is still started and quit once**, by James: the MacBook has been played since the gate, so the Studio's
+saves, and the clones' with them, may be behind the cloud. Then a new gate, and both clones are brought level (rule 4).
+The clones hold `Upscaling = "XESS"`, as the real wrapper did when they were made.
 
 ## 5. Decisions for James
 

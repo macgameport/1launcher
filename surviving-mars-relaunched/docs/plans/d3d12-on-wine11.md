@@ -1,8 +1,8 @@
 # Surviving Mars on Wine 11: two routes for DirectX 12, and the probes that choose
 
-**REWORKED 2026-12-10; checked 2026-12-10 by three lenses, fixes folded, the fold not re-checked yet. No probe runs, and no clone is made or started, until the fold has been re-checked and James has given his word for S0b.** S0 ran on 2026-12-10 and failed: a clone's Steam uploads the account files to Steam Cloud although its game manifest is moved out ("S0's result", C95). Asked whether to rework the plan around Steam's offline mode, with the copy keeping its install record, James said the same day: "Yes, rework it". The rework: a clone runs only inside a network box of macOS's, which is the guarantee, with its Steam in offline mode and the game's manifest left in place, which is what should make Steam and a save usable there (rule 5, 1.6a, probe S0b). The box is measured for a Wine program on both engines (`probe-d3d12/box/RESULT.md`), and the scripts that hold a clone in it are built and tested on fakes (1.6a); Steam and the game inside it, and offline mode, are not. D16 to D19 are open.
+**Triple-checked 2026-12-10 — build-ready-with-fixes for S0b and V1, fixes folded; later probes follow their results; no probe runs without James's word, and D16 to D19 are open.** The plan was reworked on 2026-12-10 and checked the same day: three lenses, a fold, and a fitted re-check of that fold, whose fixes are folded and covered by the tests of 1.6a. No clone is made or started until James has given his word for S0b. S0 ran on 2026-12-10 and failed: a clone's Steam uploads the account files to Steam Cloud although its game manifest is moved out ("S0's result", C95). Asked whether to rework the plan around Steam's offline mode, with the copy keeping its install record, James said the same day: "Yes, rework it". The rework: a clone runs only inside a network box of macOS's, which is the guarantee, with its Steam in offline mode and the game's manifest left in place, which is what should make Steam and a save usable there (rule 5, 1.6a, probe S0b). The box is measured for a Wine program on both engines (`probe-d3d12/box/RESULT.md`), and the scripts that hold a clone in it are built and tested on fakes (1.6a); Steam and the game inside it, and offline mode, are not. D16 to D19 are open.
 
-**Status: reworked 2026-12-10; checked 2026-12-10 by three lenses, fixes folded, the fold not re-checked yet.** The three lenses (a builder that typed the scripts in and ran them, a safety lens and a consistency lens) read the rework at `180bb7e`; what they found and where each finding went is at the foot ("Review corrections (check of 2026-12-10)"). The fold is new text and has no verdict of its own until its fitted re-check. What was checked before the rework is history, not a verdict on this text: the plan of 2026-11-30 had its pass 1 and the fitted re-check 1b that day, and on 2026-12-05 a pass 2 of three lenses, a fold and a fitted re-check of that fold (a reader and a builder), which called S0 and V1 build-ready-with-fixes. Those passes read rules 1, 4 to 8, S0 and V1 as they were before the rework. Their findings, and where each was folded, are at the foot ("Review corrections", "Second-pass re-check", "Fitted re-check of the fold"); what the rework changed is in "Rework of 2026-12-10" there.
+**Status: Triple-checked 2026-12-10 — build-ready-with-fixes for S0b and V1, fixes folded; later probes follow their results; no probe runs without James's word, and D16 to D19 are open.** The three lenses (a builder that typed the scripts in and ran them, a safety lens and a consistency lens) read the rework at `180bb7e`; what they found and where each finding went is at the foot ("Review corrections (check of 2026-12-10)"). One fresh agent then re-checked the fold at `58efe00` and called S0b and V1 build-ready-with-fixes with no blocker; its twelve findings and where each went are in "Fitted re-check of the fold (2026-12-10)" there. The verdict is for S0b and V1 as written; what an offline Steam does in the box is still a hypothesis that S0b measures. What was checked before the rework is history, not a verdict on this text: the plan of 2026-11-30 had its pass 1 and the fitted re-check 1b that day, and on 2026-12-05 a pass 2 of three lenses, a fold and a fitted re-check of that fold (a reader and a builder), which called S0 and V1 build-ready-with-fixes. Those passes read rules 1, 4 to 8, S0 and V1 as they were before the rework. Their findings, and where each was folded, are at the foot ("Review corrections", "Second-pass re-check", "Fitted re-check of the fold"); what the rework changed is in "Rework of 2026-12-10" there.
 Here "build" means running the probes of section 4: this is an investigation, not a plan to build code from.
 Drafted 2026-11-30 by an agent on James's question of that day, from the repo, the two workspaces and the
 three wrappers of the Studio, read only: nothing was opened, no Wine, Steam or game was started, nothing was
@@ -394,20 +394,21 @@ Exit codes: 0 done, 1 a finding or a failure, 2 refused, 3 void or not yet.
 
 | Script | What it does | What it refuses, or reports |
 |---|---|---|
-| `enter.sh` | read first by the three below: outside the box it reads the network (`curl` to 1.1.1.1), runs the calling script again inside the box, reads the network again, and writes both readings to the run folder's `net-outside.txt` | a `*_proxy` variable; a proxy switched on in macOS |
+| `enter.sh` | read first by `steam.sh`, `game.sh`, `boxed.sh` and `saves.sh`: outside the box it reads the network (`curl` to 1.1.1.1), runs the calling script again inside the box, reads the network again, and writes both readings to the run folder's `net-outside.txt` | a `*_proxy` variable; a proxy switched on in macOS |
 | `env.sh` | read next, inside the box: the clone, the engine, the variables of 1.6, with `winebrowser.exe` switched off as a second lock; `sandboxed`, `all_boxed`, `outside`, `box_check` | a folder that is not `scratch-w10.app` or `scratch-w11.app` of this probe folder; **not in the box** (the kernel's refusal of a connect, never a variable); **a clone without `BOXED-ONLY`** |
 | `steam.sh check` | `box_check`: `nettest.exe` through the named engine on the clone's prefix, with a listener on localhost. `BOX: HOLDS` is four lines blocked with 10013 and two localhost connects | `BOX: BROKEN`: a process on the prefix is not boxed, or nettest got out. `BOX: VOID`: no network outside the box, the port taken, or a block that was not the box's |
 | `steam.sh start` | the check, then Steam with `-silent -no-cef-sandbox`; notes both logs' line counts and first-line checksums, this Mac's listeners, and the start in `started-<clone>` | no `RUN`; the macOS Steam running; a `steam.exe` outside this clone; anything holding the prefix; offline mode not set in every account of `loginusers.vdf`; no manifest for the game; a check that is not `HOLDS` |
 | `steam.sh status` | one line: Steam up, processes on the prefix, all boxed, connections outside localhost, new lines in `connection_log.txt`, and the log findings; exit 1 at a finding | no `RUN` (on 2026-12-10 a `status` without it counted the whole log and raised a false alarm). Findings: `unboxed-process`, `connection-outside-localhost`, `log:server-answered`, `log:cloud-sync` |
-| `steam.sh watch` | waits up to ten minutes for a `steam.exe` on the prefix, then `status` every 30 s into `watch.txt`; at a finding it stops Steam (exit 1); when Steam has left, tested twice 2 s apart, it says so (exit 0) | no `RUN`; no Steam in ten minutes (exit 3, said) |
+| `steam.sh watch` | may be started beside `start`: waits up to ten minutes for `start`'s notes in the run folder and for a `steam.exe` on the prefix, then `status` every 30 s into `watch.txt`. At a finding it stops Steam, with `wineserver -k` if something still holds the prefix, and says how many processes are left (exit 1). It ends with exit 0 only when **nothing holds the prefix**, read twice 5 s apart, so a Steam that restarts itself stays watched | no `RUN`; no notes of `start`, or no Steam, in ten minutes (exit 3, said). **Only leftovers on the prefix** (a `services.exe`, a game without Steam): after ten readings with no `steam.exe` it says so and ends with exit 3; it ends nothing itself, rule 8 does |
 | `steam.sh stop` | rule 8; then writes both logs' lines since the start into the run folder | |
-| `game.sh` | the game, with or without the click helper; `box_check` through the live wineserver before the game and after its exit (`box-after.txt`) | no `RUN`; the clone's Steam not up; a check that is not `HOLDS` |
+| `game.sh` | the game, with or without the click helper; `box_check` through the live wineserver before the game and after its exit (`box-after.txt`). **It ends with the code of the check after the game** (0 `HOLDS`, 1 `BROKEN`, 3 `VOID`), whatever the game's own code | no `RUN`; the clone's Steam not up; a check that is not `HOLDS` |
+| `saves.sh` | `RUN=<run folder> bin/saves.sh <clone> <engine> <the gate's run folder> <label>`: lists the clone's saves folder into `saves-<label>.tsv`, compares names, sizes and SHA-256 with the gate's listing, and counts what `unsynced` names against the clone's `remotecache.vdf`. It runs in the box, so its own processes never count as unboxed ones on the prefix; it starts no Wine and prints counts only. `CONTROL: HELD` (0) when at least one file differs from the gate's listing, `NOT HELD` (1) | not in the box; no `RUN`; no listing of the gate's backup |
 | `boxed.sh` | one command on a clone's prefix in the box (a prefix update, `wineserver -w`, a `reg` call); `--timeout <s>` ends it with a plain kill | a process on the prefix that is not boxed |
 | `gate.sh` | rule 4's gate and backup; writes `gate.txt` itself, the change number and the cloud log's line count and first-line checksum | a wrapper that is not in `~/Applications` or holds `BOXED-ONLY` (`SM_WRAPPER` is unset first); **fails on an empty change number** |
-| `clone.sh` | both clones from a passed gate. Each copy first gets `BOXED-ONLY`, its engine folder renamed and `wineskinlauncher` renamed; then the markers go, offline mode is set, the links from the prefix's user folder to the real home become plain folders, and the saves are compared with the gate's listing | no passed gate; a `scratch-*.app` or `new-*.app` already there; the real prefix held; Steam run since the gate. A failure at any later step ends the new copies through `end-clone.sh` |
-| `end-clone.sh` | a clone's only end, for `w10`, `w11`, or a left-over `new-w10`, `new-w11`: copies its two Steam logs and its start record to `runs/ended-<name>-<stamp>/`, **removes the files that hold the saved sign-in**, renames `steam.exe` and `wineskinlauncher`, and moves it to the Trash | a clone something holds |
+| `clone.sh` | both clones from a passed gate. Each copy first gets `BOXED-ONLY`, its engine folder renamed and `wineskinlauncher` renamed; then the markers go, offline mode is set, every link under `drive_c/users` with a full path that leaves the prefix becomes a plain folder (relative links stay), and the saves are compared with the gate's listing | no passed gate; a `scratch-*.app` or `new-*.app` already there; the real prefix held; Steam run since the gate. A failure at any later step ends the new copies through `end-clone.sh`: a link into the real wrapper, a link still leaving the prefix, a difference from the gate's backup |
+| `end-clone.sh` | a clone's only end, for `w10`, `w11`, or a left-over `new-w10`, `new-w11`: copies its two Steam logs and its start record to `runs/ended-<name>-<stamp>/`, **removes the files that hold the saved sign-in**, renames `steam.exe` and `wineskinlauncher`, and moves it to the Trash | a clone something holds; **a clone that is a link, whose real place is outside the probe folder, or whose `Info.plist` carries `L1Role`** (`clone.sh` removes that marker, and S0's two clones do not carry it: read 2026-12-10, key names only) |
 | `cloud-after.sh` | reads the real wrapper's cloud log from the gate's line, through a rotation, up to the real wrapper's own first upload: `CLOUD: UNCHANGED` (0), `CHANGED` (1), `NOT YET` (3) | an empty change number, line count or checksum; a wrapper that could be a clone |
-| `lib.sh` | read by all of the above but `enter.sh`: where things are, `real_wrapper`, the rotation-proof log reader, `forget_signin` | |
+| `lib.sh` | read by all of the above but `enter.sh`: where things are, `real_wrapper`, the rotation-proof log reader, `forget_signin`, `outlinks`; **it makes `RUN` a full path**, for every script (`game.sh` changes folder before it writes) | |
 
 - **`status`'s log findings.** `log:server-answered` is an OK sign-in, `Session Replaced` or `Access Denied` in
   `connection_log.txt`; `log:cloud-sync` is one of the launcher's three phrases for the game in `cloud_log.txt`
@@ -430,7 +431,7 @@ Exit codes: 0 done, 1 a finding or a failure, 2 refused, 3 void or not yet.
   could reach.
 - **A test tree.** A copy of `bin/` and `box/` under `/tmp` is a test tree, and only there do the scripts take a
   fake for the real wrapper, a stand-in for the Trash, a backup folder inside the tree, the variable that skips
-  the process check (`L1_SKIP_PID_GUARD`), and two more DLL overrides. In the probe folder none of these is read.
+  the process check (`L1_SKIP_PID_GUARD`), a stand-in for `scutil`, and two more DLL overrides. In the probe folder none of these is read.
 - **A VPN.** `BOX: VOID` while the Mac is online means the reading outside the box could not reach 1.1.1.1:80, which
   a VPN on the Studio may cause. VOID is never a pass: the VPN is put on a server that lets that connect
   through, or paused for the probe, on James's word. Neither weakens the box.
@@ -438,27 +439,36 @@ Exit codes: 0 done, 1 a finding or a failure, 2 refused, 3 void or not yet.
 **The tests, run 2026-12-10** (`bin/test-box.sh`; output in `box/test-box-20261210.txt`). It copies `bin/` and
 `box/` into a test tree and runs the copies on a fake real wrapper, on fake clones that `clone.sh` makes from
 it, with stand-ins for `steam.exe` and `Mars.exe` (`box/fakeapp.exe`, no window, no network) and for the macOS
-Steam. Nothing real is started, ended or changed. **95 checks, 0 not ok, no process left** (61 of them without Wine, 17 on each engine). `bin/test-mutants.sh` breaks one check at a time in a copy
-and runs that copy's tests: **23 mutants, 23 red.** Among them: the entry
-test always yes; the kernel's answer always yes, and without its `lsopen` question; no `BOXED-ONLY` refusal; an
-empty change number at the gate and at `cloud-after.sh`; `watch` not waiting for Steam; `net.sb` without its
-`lsopen` line; a rotated log not noticed; `clone.sh` without the marker, with the home links left, and not ending
-a failed copy; `end-clone.sh` keeping the sign-in files; a clone passing for the real wrapper; no proxy refusal;
+Steam. Nothing real is started, ended or changed. **124 checks, 0 not ok, no process left** (86 of them without
+Wine, 19 on each engine). `bin/test-mutants.sh` breaks one check at a time in a copy and runs that copy's tests:
+**43 mutants, 43 red** (39 without Wine, 4 with). Among them: the entry test always yes; the kernel's answer
+always yes, and without its `lsopen` question; no `BOXED-ONLY` refusal; an empty change number at the gate and
+at `cloud-after.sh`; the gate blind to the exit upload, to the sign-in, to unsynced files; `watch` not waiting
+for `start`'s notes or for Steam, ending as soon as `steam.exe` is gone, never giving up on leftovers; `net.sb`
+without its `lsopen` line; a rotated log not noticed; `clone.sh` without the marker, taking only the links at
+the top of the user folder, leaving them, replacing relative links too, not stopping at a link into the real
+wrapper, blind to a Steam run since the gate, to a held real prefix, to a difference from the backup, and not
+ending a failed copy; `end-clone.sh` keeping the sign-in files, following a link, not asking where the clone
+really is, taking a bundle with a wrapper's marker; a clone passing for the real wrapper; no refusal of a proxy
+variable or of a proxy in macOS; `saves.sh` always saying the control holds, and blind to a changed file;
 `start` blind to the macOS Steam, to another Steam, to offline mode; `status` blind to connections; and, on
-Wine, `box_check` not seeing nettest get out and `game.sh` without its check. The mutants ran before a step
-number in one comment line each of `clone.sh` and `cloud-after.sh` was corrected; the 95 checks ran after.
+Wine, `box_check` not seeing nettest get out, `game.sh` without its check, ending with 0 whatever the check
+after the game says, and keeping a relative run folder. The 124 checks ran at 05:52 and the mutants from 05:57
+to 07:36 on the same files; no script was changed after. The tests also check that every entry script of the
+real `bin/` is executable (three were not, which the copies hid).
 
 What the Wine part shows on each engine, on a prefix made in the box: `BOX: HOLDS`; with a wineserver started
 outside the box, `BROKEN` by the process check, and with that check skipped `BROKEN` because nettest got out
 (the table's third row, through the scripts' own code); a start, with Wine's own processes answered as boxed by
-the kernel; `game.sh` with the check before and after; `watch` stopping Steam at a finding; and `winebrowser`
+the kernel; `game.sh` with the check before and after, its run folder named by a relative path, and ending with 1 when an
+unboxed process came during the game; `watch` stopping Steam at a finding; and `winebrowser`
 stopped by the box alone and by the override, with the control starting the test app.
 
-**The files, by SHA-256 (first 12 digits) as tested:** `boxed.sh` b9fc21963eb2, `clone.sh` 89430939475a,
-`cloud-after.sh` 7f2f41ebb589, `end-clone.sh` 69ac68c61df3, `enter.sh` e0b342919757, `env.sh` e5d736d4a668,
-`game.sh` 539d2847b0d9, `gate.sh` 484597a1adb0, `lib.sh` 46d3f899e6bc, `steam.sh` 6d055e1c7bb8, `test-box.sh`
-22d01e737a60, `test-mutants.sh` 9fae9993b128; `box/net.sb` 155d00eb013d, `box/nettest.exe` 877659ac8db3,
-`box/fakeapp.exe` df6602c4c7ee. `bin/test-box.sh` prints them at its start and checks that its copies are equal.
+**The files, by SHA-256 (first 12 digits) as tested:** `boxed.sh` b9fc21963eb2, `clone.sh` 4ddbafb90e25,
+`cloud-after.sh` 694e75218e48, `end-clone.sh` 50594df7f2bd, `enter.sh` a16441fa52ef, `env.sh` e5d736d4a668,
+`game.sh` 45943a6bf0f1, `gate.sh` 383690f784d3, `lib.sh` 8ba4797e879e, `saves.sh` d62dfe077652, `steam.sh`
+e77640e1de03, `test-box.sh` 1ee27fd5ba82, `test-mutants.sh` 1955b1ed66e4; `box/net.sb` 155d00eb013d,
+`box/nettest.exe` 877659ac8db3, `box/fakeapp.exe` df6602c4c7ee. `bin/test-box.sh` prints them at its start and checks that its copies are equal.
 
 ### 1.7 What an engine switch costs a prefix
 
@@ -768,9 +778,11 @@ because C83's wording and #21's public text rest on them whatever route 2 says.
      made by `bin/clone.sh` after a new gate; a copy that `bin/clone.sh` could not finish is ended the same way,
      by the script itself.
    - **Nothing is typed in a window of a clone's Steam.** In the box a sign-in cannot succeed anyway.
-6. **What a clone's game writes stays in the clone.** `bin/clone.sh` replaces the links from the prefix's user
-   folder to the real home (Documents, Desktop, Downloads and four more) by plain folders, without touching what
-   they pointed at. The limit: the prefix's `Z:` drive is the whole disk, as in every wrapper, so this is true
+6. **What a clone's game writes stays in the clone.** `bin/clone.sh` replaces every link under the prefix's
+   `drive_c/users` that has a full path leaving the prefix by a plain folder, without touching what it pointed
+   at. In the real wrapper that is eight links to the real home: seven at the top of the user folder (Documents,
+   Desktop, Downloads and four more) and one deep in `AppData` (measured 2026-12-10, names and kinds only). The
+   two other user names there are relative links to that user folder and stay, or the saves would be hidden. The limit: the prefix's `Z:` drive is the whole disk, as in every wrapper, so this is true
    of the folders the game uses and not of everything a program could reach (1.6a).
    - **Until S0b has passed, as before the rework:** no save is made, no option is changed, a save is loaded to
      look at it, sessions are kept short, and the game is quit from its menu.
@@ -978,7 +990,7 @@ step 1 holds every file as it was, and the watch of step 5 stops Steam within 30
 S0b's control from the other side: **the same two files, in a clone made the same way but left on the network,
 went up at the game's exit (C95).**
 
-- **Needs:** the fold of 2026-12-10 re-checked, and James's word for the run (D17). D16 and D19 answered, and
+- **Needs:** James's word for the run (D17). D16 and D19 answered, and
   the Trash emptied by James (D19). No download and no compile (`box/nettest.exe` and `box/fakeapp.exe` are
   built). James, at the Studio or over Screen Sharing (as decided for S0 on 2026-12-05), for steps 1, 5, 6 and
   11, and for step 9 if step 5 needed a click.
@@ -1009,7 +1021,9 @@ went up at the game's exit (C95).**
      runs them on fakes, on both engines (1.6a). Wanted: its last line reads `0 not ok` and `processes left on
      the test tree: 0`. Nobody types an unboxed `wineserver` by hand: the red cases are the script's.
   5. `RUN=<run folder> bin/steam.sh start scratch-w10.app scratch-w10.app/Contents/SharedSupport/wine.w10`, and
-     `bin/steam.sh watch` with the same arguments beside it, for as long as Steam is up. `start` makes the box
+     `bin/steam.sh watch` with the same arguments and the same `RUN` beside it, for as long as anything holds
+     the prefix. `RUN` is written as a full path (the scripts make a relative one full, from the folder they
+     were called in). `start` makes the box
      check on the clone's own prefix before Steam and refuses unless it holds. Section 4's opening holds for
      the wait and for a window. Once a `steam.exe` holds the prefix: three minutes, the window list read every
      30 s (`bin/winlist`), then `bin/steam.sh status`.
@@ -1017,8 +1031,12 @@ went up at the game's exit (C95).**
      variables, the click helper); it makes the box check through the wineserver Steam runs on, before the game
      and after its exit. At the menu James says whether the expansions show as his, loads the 1.2.0 colony he
      made on 2026-12-09, looks for two minutes and quits from the menu.
-  7. **The positive control.** At the game's exit the saves folder is listed again, and `unsynced` on the clone
-     must name at least one file: `account.dat` and `account.dat.bak` are expected. That shows there is
+  7. **The positive control.** At the game's exit `RUN=<run folder> bin/saves.sh <the same two arguments> <the
+     gate's run folder> after-game` lists the clone's saves folder and must print `CONTROL: HELD`: at least one
+     file there differs from the gate's listing (`account.dat` and `account.dat.bak` are expected, and the line
+     says how many of the changed files are account files). The count of `unsynced` against the clone's
+     `remotecache.vdf` is written beside it. Nothing is listed by hand: a shell standing in the prefix could
+     read as a process that is not boxed and stop the run, and the script runs in the box. That shows there is
      something to send; that an unboxed Steam sends exactly these is S0's result.
   8. **Five minutes with Steam still up** (the launcher's longest wait for an upload,
      `launch-relaunched.sh:591-596`), the watch running. `bin/steam.sh status`; `box-after.txt` and
@@ -1026,8 +1044,8 @@ went up at the game's exit (C95).**
      the run folder; wait until no process holds the prefix.
   9. **A second start, of Steam alone,** which now holds changed files it could not send, in a run folder of its
      own: `start`, `watch`, five minutes, `status`, `stop`.
-  10. The clone's saves against the gate's listing: what changed is written down (the two account files; an
-      autosave, if the game made one). The kinds of line an offline Steam wrote into its two logs are written
+  10. The clone's saves against the gate's listing, by `bin/saves.sh` again with the label `end`: what changed
+      is written down from `saves-end.tsv` (the two account files; an autosave, if the game made one). The kinds of line an offline Steam wrote into its two logs are written
       down without ids from the copies step 8 and step 9 kept (they may hold ids; no line is quoted), and
       `bin/steam.sh status` gets its patterns for them (1.10 item 14).
   11. **The cloud's own answer.** James starts the real game through its app, an ordinary start. **Once the
@@ -1085,6 +1103,11 @@ went up at the game's exit (C95).**
     launcher's own start, and `bin/cloud-after.sh` is read after that; S0b's pass then lacks "no login", which
     is put to James with the rest clean (a boxed clone cannot have shown its copy of the sign-in).
   - **The control did not hold:** S0b has shown nothing about an upload; put to James, and nothing later runs.
+  - **Step 11 still says `NOT YET` when James quits the real game:** no reading. It is not a pass and not a
+    finding: a stop, put to James (the log is kept; a second ordinary start may be read the same way, on his
+    word). The MacBook stays shut down until it is decided.
+  - **`watch` ends with exit 3 on leftovers:** no finding so far, but something still holds the prefix with no
+    Steam. Rule 8 ends it; the next start waits until nothing holds the prefix.
   - **On any stop:** Steam is stopped (rule 8), no process holds either clone's prefix, and the clones are ended
     or stay unstarted as James says.
 - **Also answers:** 1.10 items 12 and 14, and item 13 for the Wine 10 engine.
@@ -1387,7 +1410,7 @@ closed lid. The gate failed on both verdicts, as it should, while `unsynced` pri
 | D15 | **Decided 2026-12-05: both to the Trash (James: "Trash both"); done the same day, `m0/RESULT.md` and `m0/sha256.txt` stay.** M0's leftovers: `probe-d3d12/m0/dl` (the CodeWeavers archive, 142 MB) and `m0/x` (what was unpacked of it, 9.0 MB by `du -sh` on 2026-12-05) are kept with no reason recorded | `m0/dl` to the Trash now, on James's word: M0's result and the archive's SHA-256 are in `m0/RESULT.md` and `m0/sha256.txt`, and the archive can be fetched again from the address in M0. `m0/x` stays until M1 is decided, because M1 may read CrossOver's ntdll export from it (D5), and goes to the Trash then. **Both now is open to James too:** `m0/x`'s reason holds only if M1 goes CrossOver's ntdll way, which D5 as answered (the side DLL) does not take, and the archive it came from can be fetched again |
 
 | D16 | **Open.** The network box (1.6a) as what keeps a clone off the cloud, with offline mode as what makes Steam usable inside it. James said yes to a rework around offline mode; the box was not put to him in detail | Yes, both. Offline mode alone is a setting of Steam's that would have to be trusted, and one sign-in by mistake would send what the clone kept. The box is the kernel's and was measured on 2026-12-10 for a Wine program. Its costs: every start goes through the probe's scripts, a clone can never be mended by signing it in, and graphics and speed in the box are not measured yet |
-| D17 | **Open.** His word for S0b, once the fold of 2026-12-10 has been re-checked | Asked then, not now. S0b needs the game and Steam quit on the MacBook and that Mac shut down for its length, and him at the screen for four of its steps (1, 5, 6 and 11) |
+| D17 | **Open.** His word for S0b (the fold of 2026-12-10 is re-checked since that day) | Asked when he is at the Studio for it. S0b needs the game and Steam quit on the MacBook and that Mac shut down for its length, and him at the screen for four of its steps (1, 5, 6 and 11) |
 | D18 | **Open.** After S0b has passed: the rules that existed only because a clone's Steam was on the network are made lighter | Yes. **What waits for this answer, and holds until S0b has passed:** James's word about the MacBook before a probe (rule 1), and no save, option or new colony in a clone (rule 6). **What the rework dropped already, with or without this answer,** because the box replaces it: the levelling of a clone before a start (rule 4), the wait for a sign-in with its 60 s stop (section 4's opening), and the copy of the MacBook's saves. That copy is not asked for S0b either: a boxed clone cannot reach the MacBook's saves, and if the box failed, the MacBook's Steam would take the cloud's state as the Studio's does, of which the gate's backup holds every file as it was. **Kept in any case:** nothing on a clone's prefix outside the box (rule 5); the other Steams on the Studio down while a clone runs (rule 1, for three reasons that are not the old one); the gate and backup each probe day (rule 4); the three readings after each run (rule 7) |
 | D19 | **Open.** S0's two clones and the two moved manifests in `probe-d3d12/`. The Wine 10 clone was started on the network and its Steam synced; the Wine 11 clone was never started; neither was made for the box | Both to the Trash through `bin/end-clone.sh`, at S0b step 1 or before, on his word: neither can be used again (rule 5), and the Wine 10 clone is the one copy on this Mac that would do harm if it were started. The script removes each clone's saved sign-in first and keeps its Steam logs; `runs/` keeps S0's outputs. **And James empties the Trash before S0b step 2:** the clones of 1.1.1 that went there on 2026-12-09 were not ended by this script and still hold a live sign-in, and a session can neither list nor empty the Trash. He was told on 2026-12-10 not to put old copies back |
 
@@ -1508,9 +1531,11 @@ the real wrapper is touched.
 12. **Time spent on route 1 for a stack that ends with Rosetta.** Held by the order in section 2.
 13. **Offline mode does not work from a copy, or the save still does not load.** Then the box has nothing
     usable inside it. S0b's "Decides" names each case; none of them costs a save.
-14. **The fold of 2026-12-10 is not re-checked.** The rework was checked by three lenses the same day and its
-    scripts are typed in and tested on fakes; the fold of their findings is new text, and the tests show the
-    scripts, not Steam. Its hypotheses about Steam are marked as such. Nothing runs before the fold's re-check.
+14. **The scripts are tested on fakes, not on Steam.** The rework was checked by three lenses on 2026-12-10,
+    the fold re-checked the same day and the re-check's fixes covered by tests and mutants; all of that shows
+    the scripts and the box for a Wine program. What an offline Steam does in the box is a hypothesis, marked
+    as such, until S0b. The fixes of the fitted re-check were themselves read by their author and
+    then by the session that ran the check, which ran the 124 checks again; no fresh agent has read them.
 
 ## Review corrections (triple-check 2026-11-30)
 
@@ -1766,12 +1791,12 @@ clones, `bin/end-clone.sh`, and M2 never launching the game under `lldb`.
 
 Three lenses on Fable read the rework at `180bb7e`: a builder, which typed 1.6a's scripts in and ran them, a
 safety lens and a consistency lens. All three said build-ready-with-fixes for S0b. One agent on Fable then built
-the scripts for real, tested them on fakes on both engines (1.6a), and folded the findings below. **The fold has
-not been re-checked.** Where a finding was met another way than it asked, the row says so.
+the scripts for real, tested them on fakes on both engines (1.6a), and folded the findings below. The fold was
+re-checked the same day ("Fitted re-check of the fold (2026-12-10)", below). Where a finding was met another way than it asked, the row says so.
 
 | Finding | Where it landed, or why not |
 |---|---|
-| B1 `watch` ended at once beside `start` | `bin/steam.sh watch` waits up to ten minutes for Steam (exit 3 if none), tests twice before believing Steam left, and says how it ended. 1.6a's table; S0b step 5; a mutant |
+| B1 `watch` ended at once beside `start` | `bin/steam.sh watch` waits up to ten minutes for Steam (exit 3 if none), tests twice before believing Steam left, and says how it ended; since the fitted re-check it waits for `start`'s notes too and ends only when nothing holds the prefix. 1.6a's table; S0b step 5; mutants |
 | B2 `cloud-after.sh` said UNCHANGED on two empty numbers | It refuses an empty change number, line count or checksum, and `gate.sh` fails without a change number. 1.6a; rule 4; two mutants |
 | B3 `THROWAWAY` outside `/tmp` skipped `BOXED-ONLY` | **Met another way:** `THROWAWAY` is gone. No script takes a prefix other than a clone's; the tests run copies of the scripts in a test tree under `/tmp`, on fake clones made by `clone.sh`. 1.6a, "A test tree" |
 | B4 `clone.sh` could leave a full, live `new-w11.app` | It refuses when a `scratch-*.app` or `new-*.app` exists, marks and renames each copy right after `cp -Rc`, and at any later failure ends the new copies through `end-clone.sh`, which also takes `new-w10` and `new-w11`. 1.6a; rule 5; a mutant |
@@ -1786,7 +1811,7 @@ not been re-checked.** Where a finding was met another way than it asked, the ro
 | A7 proxies; localhost listeners | `enter.sh` refuses at a `*_proxy` variable or a proxy switched on in macOS (a mutant); `start` writes `listeners.txt`. 1.6a, "Not covered: localhost"; S0b's "Read" |
 | A8 inbound is open | Stated as not covered: 1.6a; risk 1. Not measured again here |
 | A9 the kernel's answer is "any sandbox" | Stated, and narrowed: `sandboxed` also asks whether `lsopen` is denied, which tells this profile from none and from an allow-all one; the network half is nettest's. 1.6a, "What the kernel's answer says"; a mutant |
-| A10 the prefix's Documents, Desktop and Downloads are links to the real home | `clone.sh` replaces every link under the prefix's user folder by a plain folder, the targets untouched (seven links found). The `Z:` drive remains, and is stated. Rule 6; 1.6a; a mutant |
+| A10 the prefix's Documents, Desktop and Downloads are links to the real home | `clone.sh` replaces every link under the prefix's user folder by a plain folder, the targets untouched (seven links at the top of the user folder; the fitted re-check found an eighth, deeper, and `clone.sh` now takes every one). The `Z:` drive remains, and is stated. Rule 6; 1.6a; a mutant |
 | A12 what James is told at the screen | S0b, "What James is told before step 5". The button's name is Steam's usual wording and was not seen here |
 | C1 "step 0", "step 11" | S0b is renumbered after two steps were dropped (the old 5, and the hand check of the old 7): the cloud's reading is step 11, the red check step 4. Every cite was read again |
 | C3 `sandbox_check` says 1 for a pid that is gone | Measured and written down (1.6a); `sandboxed` skips a pid that has left and tests for 1 |
@@ -1797,7 +1822,7 @@ not been re-checked.** Where a finding was met another way than it asked, the ro
 | C9 V1 without a save | S0b's "Decides"; V1's "Needs"; exit criterion 2 |
 | C10 D18 mixed what was dropped with what waits | D18 rewritten in three parts. The MacBook's saves copy is not asked for S0b; D18 says why |
 | C11 "until D4 is decided" | "S0's result", last item: never started again, ended at S0b step 1 (D19) |
-| C12 "that brings Steam's sync in" | 1.8: measured and inferred set apart. C95's title carries the same inference ("once the game is started with `steam_appid.txt`"); that file is not this plan's to change, and it is reported |
+| C12 "that brings Steam's sync in" | 1.8: measured and inferred set apart. C95's title carries the same inference ("once the game is started with `steam_appid.txt`"); C95's title was reworded in the same commit (`58efe00`) |
 | C13 IPv6 | 1.6a: natively, TCP, and the unboxed control had no route |
 | C16, C17 | "Who must be there"; S0b's "Decides", a login asked at step 11 |
 | Gaps: the box or offline mode; a Wine process seen as boxed before step 6; steps that repeat the scripts; "34 s" | S0b's "Read" says whether Steam tried to connect; `test-box.sh` shows the kernel's yes for Wine's own processes on both engines; the old steps 5 and 7's hand check are gone; "S0's result" and 1.8 give the two times that are in the run folder |
@@ -1809,6 +1834,29 @@ were declined (the launcher, `load-probe.sh`), each with its reason above.
 **Also changed by the fold, beyond the findings:** `enter.sh` and `lib.sh` are new files; a script runs itself
 in the box as a child, not in its own place, so that the outside reading can be made after it; "What came before
 it" is shortened to a summary that points at `180bb7e`.
+
+### Fitted re-check of the fold (2026-12-10)
+
+One fresh agent on Fable read the fold at `58efe00` against the scripts, ran the suite (95 of 95, the checksums
+as written) and ran the scripts on fakes of its own. Verdict: build-ready-with-fixes for S0b and for V1, no
+blocker. Its twelve findings were fixed the same day by one agent on Fable, none rejected; each fix in a script
+has a test and at least one mutant seen red (1.6a). The fixes themselves were read by their author and by the
+session that ran the check, which ran the 124 checks again; no fresh agent has read them.
+
+| Finding | Where it landed |
+|---|---|
+| 1 `clone.sh`, `end-clone.sh`, `cloud-after.sh` not executable | made executable; `test-box.sh` checks the real `bin/`, not its copy |
+| 2 `watch` before `start`'s notes left with exit 2 | it waits for the notes within its ten minutes (exit 3 if none). 1.6a's table; S0b step 5; test and mutant |
+| 3 `watch` ended when `steam.exe` was gone 2 s | it ends only when nothing holds the prefix, read twice 5 s apart; after a finding, `stop` and then `wineserver -k`; with only leftovers it ends after ten readings with exit 3 and says so. 1.6a; S0b "Decides"; three tests, two mutants |
+| 4 a relative `RUN` broke `game.sh` | `lib.sh` makes `RUN` a full path for every script; S0b step 5 says a full path. Test and mutant on both engines |
+| 5 `end-clone.sh` followed a link | it refuses a link, a real place outside the probe folder, and a bundle with `L1Role`. Measured first: the real wrapper carries the marker, S0's two clones do not, `clone.sh` removes it. Three tests, three mutants |
+| 6 one link to the home stayed | every link under `drive_c/users` with a full path leaving the prefix: eight in the real wrapper (seven at the top, one in `AppData`); the two relative links to the user folder stay; a link into the real wrapper fails the clone. Rule 6; 1.6a; four tests, four mutants |
+| 7 step 7's control asked the wrong thing | a file differs from the gate's listing; `unsynced` counted beside it. S0b step 7 |
+| 8 no script for the listings | `bin/saves.sh`, run in the box. S0b steps 7 and 10; 1.6a's table; four tests, two mutants |
+| 9 `NOT YET` when James quits | no reading; a stop, put to James. S0b "Decides" |
+| 10 five mutants survived; the macOS proxy refusal untested | tests for the gate's two verdicts and its `unsynced`, and for `clone.sh`'s three; a stand-in for `scutil` in a test tree only. Seven mutants, all red |
+| 11 `game.sh` ended with 0 | it ends with the code of the check after the game. Test and mutant on both engines |
+| 12 row C12 | says that C95's title was reworded in `58efe00` |
 
 ## Review log
 Key paths: `surviving-mars-relaunched/launch-relaunched.sh`, `surviving-mars-relaunched/tools/split-wrapper.sh`,
@@ -1837,4 +1885,5 @@ the repo), and `cities-skylines-2/EXPERIMENTS.md` C95; the lines it cites were r
 | 2026-12-05 | 2, fold | the three lenses' findings into sections 1, 3, 4, 5, 7 and 8 | one Fable agent; every cite it wrote read again, and a two-sided audit of the fold | Fable | `7aa8e2f` | folded; its fitted re-check is the next row |
 | 2026-12-05 | 2, fitted re-check of the fold | the fold's edits against the code and the plan itself; S0 and V1 built on paper | reader + builder (Fable); the coordinator checked three points in the code | Fable | `7aa8e2f` | S0 and V1 build-ready-with-fixes, fixes folded |
 | 2026-12-10 | rework after S0's failure (C95); **not a check** | none | one agent rewrote rules 1, 4 to 8, 11 and 12, 1.6, 1.6a, 1.8 to 1.10, S0b, V1 to V4, M1, M2, D3, D4, D11, D16 to D19, sections 7 and 8; four native measurements for the scripts, no Wine started; a two-sided audit of its own edits | Fable | `21620cd` | **unchecked: no verdict.** A check of the rework comes before S0b |
-| 2026-12-10 | check of the rework, and its fold | builder (typed the scripts in and ran them); safety; consistency | three agents; then one agent built the scripts for real, ran `bin/test-box.sh` and `bin/test-mutants.sh` on fakes on both engines, and folded; a two-sided audit of the fold | Fable | `180bb7e` | build-ready-with-fixes for S0b; folded the same day. **A fitted re-check of the fold is still to come;** no verdict on the fold until then |
+| 2026-12-10 | check of the rework, and its fold | builder (typed the scripts in and ran them); safety; consistency | three agents; then one agent built the scripts for real, ran `bin/test-box.sh` and `bin/test-mutants.sh` on fakes on both engines, and folded; a two-sided audit of the fold | Fable | `180bb7e` | build-ready-with-fixes for S0b; folded the same day; its fitted re-check is the next row |
+| 2026-12-10 | fitted re-check of the fold, and its fixes | the fold's edits against the scripts, the tests and the plan itself | one fresh agent; then one agent fixed its twelve findings, added tests, and ran `bin/test-box.sh` (124 checks) and `bin/test-mutants.sh` (43 red of 43) on the final files | Fable | `58efe00` | build-ready-with-fixes for S0b and V1; fixes folded and covered by the tests |

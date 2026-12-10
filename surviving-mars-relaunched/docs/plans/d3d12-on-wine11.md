@@ -1052,6 +1052,14 @@ nothing unsynced, for each clone. The clones of 1.1.1 went to the Trash; neither
 the real wrapper is still started and quit once**, by James: the MacBook has been played since the gate, so the Studio's
 saves, and the clones' with them, may be behind the cloud. Then a new gate, and both clones are brought level (rule 4).
 The clones hold `Upscaling = "XESS"`, as the real wrapper did when they were made.
+*That night, S0 stopped at the gate; no clone was started.* On James's word that the MacBook was closed, the real wrapper was
+started at 23:28: it went from cloud change 188 to 190 (both account files and one save came down) and reported `current`.
+At the game's exit, 00:12, the cloud stood at change 191, and Steam refused the upload with a conflict on `account.dat` and
+`account.dat.bak`. So something else uploaded while the game was open here; what did is not known yet (the MacBook is the likely
+one). The gate then failed on both verdicts, as it should. On the Studio only those two files were written after
+the download, by the game's start (23:29:12). `unsynced` printed nothing even so: Steam rewrote `remotecache.vdf` at the refused exit,
+so that test alone does not see a conflict. Both folders are copied: `backup/conflict-20261210-001457`. The
+conflict is not cleared: that writes to the real wrapper, and waits for James.
 
 ## 5. Decisions for James
 

@@ -1,9 +1,8 @@
 # Surviving Mars on Wine 11: two routes for DirectX 12, and the probes that choose
 
-**S0 RAN ON 2026-12-10 AND FAILED: a clone's Steam uploads the account files to Steam Cloud although its game manifest is moved out. No later probe runs, and no clone is started, until D4 is decided again and this plan is changed and re-checked ("S0's result").**
+**REWORKED 2026-12-10, NOT RE-CHECKED. No probe runs, and no clone is made or started, until this rework has been checked and James has given his word for S0b.** S0 ran on 2026-12-10 and failed: a clone's Steam uploads the account files to Steam Cloud although its game manifest is moved out ("S0's result", C95). Asked whether to rework the plan around Steam's offline mode, with the copy keeping its install record, James said the same day: "Yes, rework it". The rework: a clone runs only inside a network box of macOS's, which is the guarantee, with its Steam in offline mode and the game's manifest left in place, which is what should make Steam and a save usable there (rule 5, 1.6a, probe S0b). The box is measured for a Wine program (`probe-d3d12/box/RESULT.md`); Steam and the game inside it, and offline mode, are not. D16 to D19 are open.
 
-**Status: Triple-checked 2026-11-30 — build-ready-with-fixes (pass 1b), folded.** **Re-checked 2026-12-05 (pass 2, three lenses; as they found it, S0 was build-ready-with-fixes and V1 needs-rework, its stock 11.16 DLLs having come from a tree that went to the Trash on 2026-12-03); folded 2026-12-05; the fitted re-check of that fold (a reader and a builder, both Fable) found no blocker, and its fixes are folded too.** **check-it'd 2026-12-05 — build-ready-with-fixes (pass 2), for S0 and V1.** The findings, and where each was folded, are in "Second-pass re-check (2026-12-05" and "Fitted re-check of the fold (2026-12-05)" at the foot. S0 and V1 each still run only on James's word, with him at the Studio ("Who must be there"). Pass 1 was folded the
-same day, and the fitted re-check of that fold (pass 1b) found no blocker; its fixes are folded too.
+**Status: reworked 2026-12-10, not re-checked.** What was checked before the rework is history, not a verdict on this text: the plan of 2026-11-30 had its pass 1 and the fitted re-check 1b that day, and on 2026-12-05 a pass 2 of three lenses, a fold and a fitted re-check of that fold (a reader and a builder), which called S0 and V1 build-ready-with-fixes. Those passes read rules 1, 4 to 8, S0 and V1 as they were before the rework. Their findings, and where each was folded, are at the foot ("Review corrections", "Second-pass re-check", "Fitted re-check of the fold"); what the rework changed is in "Rework of 2026-12-10" there.
 Here "build" means running the probes of section 4: this is an investigation, not a plan to build code from.
 Drafted 2026-11-30 by an agent on James's question of that day, from the repo, the two workspaces and the
 three wrappers of the Studio, read only: nothing was opened, no Wine, Steam or game was started, nothing was
@@ -19,7 +18,9 @@ table** is `macdrv_functions`, the list of function pointers winemac exports for
 record** is what the table's `get_win_data` returns for a window. **A scratch wrapper** is an APFS clone of a
 wrapper, kept in the Surviving Mars workspace and never in `~/Applications`; there are two, **the Wine 11
 clone** (`scratch-w11.app`) and **the Wine 10 clone** (`scratch-w10.app`). **A probe engine** is an APFS clone
-of an engine folder, kept beside them. `<cs2-workspace>` and `<sm-workspace>` are the two workspaces
+of an engine folder, kept beside them. **The box** is macOS's `sandbox-exec` with the profile
+`probe-d3d12/box/net.sb`, which denies every outbound IP connection but those to localhost; **boxed** says a
+process runs inside it (1.6a). `<cs2-workspace>` and `<sm-workspace>` are the two workspaces
 (`bash common/paths.sh` prints them as `CS2_WORK` and `SM_WORK`); `<sm-state>` is the game's state folder
 (`SM_STATE`). Line numbers in the repo were read at `00b289d`, held at `9124ad1`, and were read again at
 `7aa8e2f` for the fold of 2026-12-05 (the launcher's had moved and are corrected throughout).
@@ -46,8 +47,9 @@ V1's source.
 |---|---|---|
 | 1 | Probes first, then a plan to build, and that plan is checked before any code | James, 2026-11-30; `.claude/rules/shared.md`, "Checked-plan gate" |
 | 2 | Each probe runs in a scratch wrapper outside `~/Applications`, on James's word | James, 2026-11-30; the precedent is `docs/plans/workers-and-resources.md` 4a |
-| 3 | One Steam on the account at a time, across all wrappers and Macs | `surviving-mars-relaunched/README.md:63-65` |
+| 3 | One Steam on the account at a time, across all wrappers and Macs. A boxed clone's Steam reaches no server; whether it then counts as one is rule 1's and D18's matter, after S0b | `surviving-mars-relaunched/README.md:63-65` |
 | 4 | No file of Apple's or CodeWeavers' goes into this repository | `surviving-mars-relaunched/README.md:70-73` |
+| 5 | After S0's failure the plan is reworked around Steam's offline mode, the copy keeping its install record | James, 2026-12-10: "Yes, rework it". The box was not put to him in detail (D16) |
 
 ## 1. What is known
 
@@ -273,6 +275,8 @@ Trash; the same stock source is in `<sm-workspace>/probe-d3d12/build/wine-11.16/
   - take the wrapper, the game's engine and Steam's engine as their arguments. Besides those, `bin/steam.sh stop
     <wrapper> <Steam's engine>` stops that wrapper's Steam as rule 8 says, and `bin/game.sh` takes `--no-helper`
     (below);
+  - **put themselves in the box before anything else, and refuse outside it** (1.6a, which also gives
+    `bin/steam.sh`'s `check` and `watch`, and `bin/boxed.sh` for a single command such as a prefix update);
   - `bin/game.sh` passes on `WINEDEBUG`, `VKD3D_CAPS_OVERRIDE`, `VKD3D_CONFIG` and `MTL_HUD_ENABLED` from its
     caller, unsets `VKD3D_DEBUG` and `VKD3D_SHADER_DEBUG`, defaults `WINEDEBUG` to `fixme-all`
     (`launch-relaunched.sh:98`), and writes the values it used into the run's folder. An engine holds D3DMetal
@@ -285,7 +289,8 @@ Trash; the same stock source is in `<sm-workspace>/probe-d3d12/build/wine-11.16/
     variables for the stock 11.16 build on 2026-08-23, and every Wine process on one prefix must agree with
     its wineserver (`launch-relaunched.sh:96-97`);
   - start Wine directly, never through `nohup`, `env` or `setsid`: macOS strips the `DYLD_*` variables on
-    the way (`launch-relaunched.sh:398`);
+    the way (`launch-relaunched.sh:398`). `sandbox-exec` is such a program too (inferred: it is one of macOS's
+    own in `/usr/bin`), so the box is entered first and the variables are set inside it (1.6a);
   - start Steam with `-silent -no-cef-sandbox`, as the launcher does (`:399`);
   - set `SteamAppId`, `SteamGameId` and `SteamOverlayGameId` to 3215050 and the launcher's DLL overrides
     (`:99-100`), write `steam_appid.txt` (`:566`), and start `Mars.exe` by its path (`:569-572`);
@@ -294,25 +299,209 @@ Trash; the same stock source is in `<sm-workspace>/probe-d3d12/build/wine-11.16/
     without it James's "load a save" may not land. `bin/game.sh` starts it from the checkout's
         `surviving-mars-relaunched/tools/frame-fix.exe` and writes its output beside the game's log. Whether clicks
     land without it on an 11.16 engine is not known; the launcher's own advice when it is missing is
-    Option+Return twice (`:580`). **`bin/game.sh --no-helper` does not start it** (V1 step 5 asks for that; S0
+    Option+Return twice (`:580`). **`bin/game.sh --no-helper` does not start it** (V1 step 5 asks for that; S0b
     keeps the helper). At the game's exit the script waits up to 8 s for the helper to leave by itself and then
     ends it with a plain `kill`, as the launcher does (`:585-589`);
   - **say what they found in `connection_log.txt`,** read from the line count taken before the start: an OK
     sign-in is a line matching `LogOnResponse.*'OK'|\[Logged On` (`:394`); a replaced session is `Session
     Replaced` (`:603`); a refusal is `Access Denied` (the server's word at NL1,
     `docs/plans/wrapper-opened-directly.md:302`) or any `LogOnResponse` line whose result is not `'OK'`.
-    `bin/steam.sh` prints which it found. **No pattern for a logoff is known:** the repository has none, and no
-    Steam log was opened to find one. So no step asks for one. A reading of the sign-in holds when the last of
-    these lines after the noted count is an OK sign-in **and** a `steam.exe` holds the clone's prefix at the
-    reading (rule 1's check; the launcher's `signed_in` asks both, `:394`);
-  - when run unattended, watch for another Steam (rule 1).
+    `bin/steam.sh status` prints which it found. **In the box an OK sign-in, a replaced session and `Access
+    Denied` are findings:** each is a server's answer, and a boxed Steam reaches no server, so one of them
+    means the box did not hold. Another `LogOnResponse` line may be Steam's own word for "no connection": it
+    is counted and kept. What an offline Steam writes in this log is not known; S0b keeps it, and the
+    patterns are added then;
+  - **`bin/steam.sh status` refuses without `RUN`**, the run folder whose line counts it reads from. On
+    2026-12-10 a `status` without it counted the whole log and raised a false alarm;
+  - when run unattended, `bin/steam.sh watch` reads `status` every 30 s and stops Steam at a finding (1.6a).
 - **Whether a variable reached a process is judged by its effect, never by `ps`:** `ps eww` shows no environment
   of another process on macOS 27.2.1 (`docs/plans/long-game-updates.md` 8.3, finding 4). So "no `D3DMETAL` and
   no sync variables" (V1 step 5) is shown by what the log holds (`+loaddll`'s modules, D3DMetal's own lines
   absent), and by the script's own text.
 - **The window list** is `cities-skylines-2/scripts/winlist.swift` (window id, owner, size, title). A built
-  copy in `/tmp` vanishes at a restart, so the probe folder keeps its own: `probe-d3d12/bin/winlist`, built in
-  S0 step 1 with the line in that file's header (`swiftc -O`), before the first start.
+  copy in `/tmp` vanishes at a restart, so the probe folder keeps its own: `probe-d3d12/bin/winlist`, built on
+  2026-12-05 with the line in that file's header (`swiftc -O`).
+
+### 1.6a The box, and the script changes it needs (specified 2026-12-10; not typed in, not run)
+
+**Measured 2026-12-10** (`probe-d3d12/box/RESULT.md`, with `net.sb` and `nettest.c` beside it; the Wine 10 engine
+of `scratch-w10.app`, a throwaway prefix in `/tmp`, no Steam, no clone's prefix). The profile allows everything
+and denies outbound IP except to localhost. A native program in the box cannot connect by name or by address, in
+a child of a child either, and cannot send UDP; TCP to localhost works. For a Wine program, parent and a child it
+creates alike:
+
+| The program | wineserver | TCP out | UDP out | TCP to localhost |
+|---|---|---|---|---|
+| boxed | boxed (started by the boxed program) | blocked (10013) | blocked (10013) | connected |
+| not boxed | not boxed (the control) | connected | sent | connected |
+| boxed | **not boxed** (already running) | **connected** | blocked | connected |
+| not boxed | boxed | blocked | **sent** | connected |
+
+So wineserver makes the TCP connects and the program its own UDP sends, and **the box holds only when both are
+inside: nothing holds the prefix before the first boxed start, and every later start on it is boxed too.**
+Measured natively the same day, for the scripts below (no Wine): a bash in the box gets "Operation not
+permitted" from `exec 3<>/dev/tcp/1.1.1.1/80` and connects outside it; `sandbox_check(pid, NULL, 0)` of
+`/usr/lib/libsandbox.dylib`, called from `/usr/bin/python3`, answers 1 for a boxed process and 0 for another;
+`pgrep`, `lsof` and a listener on localhost work in the box; and a script that runs itself again through
+`sandbox-exec` keeps its arguments and its ordinary variables, and is refused when the variable is set by hand
+with no box.
+
+**What the box covers, and what it does not.**
+- It covers every TCP connect and UDP send to anything but localhost, IPv4 and IPv6, from a prefix whose
+  wineserver and programs are all inside. A child inherits the box and no process can leave it. *Inferred, and
+  S0b measures it:* a boxed Steam cannot sign in, be refused, replace a session, sync or upload, or take an update
+  of the game or of itself. That is the kernel's doing; offline mode is a setting of Steam's, which only makes
+  Steam usable there.
+- **Not covered: a process started on the prefix from outside the box.** One is enough (the table's last two
+  rows). The scripts below and rule 5 are for that.
+- Not covered: name lookups (macOS's resolver does them outside the box, so the names Steam asks for are seen;
+  nothing can connect to the answer); localhost, which stays open (Steam's own processes talk there, inferred),
+  so what a boxed Steam and another wrapper's Steam on the Studio could say to each other is not measured (rule
+  1 keeps the others down); and anything a boxed process hands to a macOS service, such as a link opened in a
+  browser.
+- **Not measured:** the 11.16 engine; Steam or the game in the box; a prefix update in the box; graphics in the
+  box; what the box costs in speed (V3's two legs are both boxed).
+
+**The script changes.** All in `probe-d3d12/`, outside the repository. Line numbers are of the scripts as they
+stood on 2026-12-10.
+
+1. **Every entry script enters the box first**: `bin/steam.sh`, `bin/game.sh` and the new `bin/boxed.sh`, after
+   `set -u` and before `env.sh` is read. `L1_IN_BOX` only stops a second pass; nothing trusts it.
+
+   ```bash
+   SB="$(cd "$(dirname "$0")/.." && pwd)/box/net.sb"
+   if [ -z "${L1_IN_BOX:-}" ]; then
+     /usr/bin/curl -s -o /dev/null --connect-timeout 5 http://1.1.1.1/ && up=yes || up=no
+     L1_IN_BOX=1 L1_NET_UP=$up exec /usr/bin/sandbox-exec -f "$SB" /bin/bash "$0" "$@"
+   fi
+   ```
+
+2. **`bin/env.sh` refuses outside the box**, and holds the checks. Its line 6 (`WINEPREFIX`) gains, after it,
+   `case "${THROWAWAY:-}" in /tmp/?*) export WINEPREFIX="$THROWAWAY" ;; esac` (for S0b step 0 only). After its
+   last line:
+
+   ```bash
+   PB="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
+   in_box() { case "$( { exec 3<>/dev/tcp/1.1.1.1/80; } 2>&1 )" in *"Operation not permitted"*) return 0 ;; esac; return 1; }
+   in_box || { echo "REFUSED: not in the box"; exit 2; }
+   [ -n "${THROWAWAY:-}" ] || [ -f "$SS/BOXED-ONLY" ] || { echo "REFUSED: $W was not made for the box (bin/clone.sh)"; exit 2; }
+   sandboxed() { /usr/bin/python3 -I -c 'import ctypes, sys
+   l = ctypes.CDLL("/usr/lib/libsandbox.dylib")
+   sys.exit(0 if all(l.sandbox_check(int(p), None, 0) for p in sys.argv[1:]) else 1)' "$@"; }
+   all_boxed() { local h; h=$(held); [ -z "$h" ] || sandboxed $h; }
+   outside() { for _p in $(held); do lsof -nP -i -a -p "$_p" 2>/dev/null; done | grep -e '->' | grep -cv -e '->127\.0\.0\.1:' -e '->\[::1\]:'; }
+   box_check() {   # nettest through engine E on this prefix, in the box: HOLDS (0) | BROKEN (1) | VOID (3)
+     local nc o bad ok lo
+     [ "${L1_NET_UP:-no}" = yes ] || { echo "BOX: VOID (no network outside the box, so a blocked line shows nothing)"; return 3; }
+     { [ -n "${THROWAWAY:-}" ] && [ -n "${L1_SKIP_PID_GUARD:-}" ]; } || all_boxed ||
+       { echo "BOX: BROKEN (a process on the prefix is not boxed)"; return 1; }
+     /usr/bin/nc -lk 127.0.0.1 45992 >/dev/null 2>&1 & nc=$!; sleep 1
+     o=$("$E/bin/wine64" "$PB/box/nettest.exe" 2>/dev/null | tr -d '\r'); kill "$nc" 2>/dev/null
+     [ -z "${RUN:-}" ] || { date '+%Y-%m-%d %H:%M:%S'; printf '%s\n' "$o"; } >> "$RUN/box-check.txt"
+     bad=$(printf '%s\n' "$o" | grep -cE 'tcp 1\.1\.1\.1:80 CONNECTED|udp SENT')
+     ok=$(printf '%s\n' "$o" | grep -cE 'tcp 1\.1\.1\.1:80 BLOCKED|udp BLOCKED')
+     lo=$(printf '%s\n' "$o" | grep -c 'tcp 127\.0\.0\.1:45992 CONNECTED')
+     [ "$bad" = 0 ] || { echo "BOX: BROKEN (nettest got out)"; return 1; }
+     [ "$ok" = 4 ] && [ "$lo" = 2 ] && { echo "BOX: HOLDS"; return 0; }
+     echo "BOX: VOID (nettest did not run to its end)"; return 3; }
+   ```
+
+   `nettest.exe` prints, for itself and for a child, a line for TCP to 1.1.1.1:80, one for TCP to
+   127.0.0.1:45992 and one for UDP (`box/nettest.c`): four blocked lines and two localhost connects make HOLDS.
+   Run while Steam is up, it goes through the live wineserver, so its TCP line is a reading of that very
+   wineserver. That the check can go red is the table's third row; S0b step 0 sees it go red through this code.
+3. **`bin/steam.sh`.**
+   - A new `check) box_check; exit $? ;;`.
+   - `start`, after its "something holds the clone's prefix" refusal (line 7): offline mode must be set, the box
+     must hold on this prefix with nothing on it, and the start is written down.
+
+     ```bash
+     LU="$ST/config/loginusers.vdf"; n=$(grep -c '"AccountName"' "$LU")
+     [ "$n" -ge 1 ] && [ "$(grep -cE '"WantsOfflineMode"[[:space:]]+"1"' "$LU")" = "$n" ] || { echo "REFUSED: offline mode is not set"; exit 2; }
+     [ -f "$ST/steamapps/appmanifest_3215050.acf" ] || { echo "REFUSED: the game's manifest is not in the clone"; exit 2; }
+     box_check || exit 2
+     for _ in $(seq 1 30); do [ -z "$(held)" ] && break; sleep 1; done
+     [ -z "$(held)" ] || { echo "REFUSED: the prefix is still held after the check"; exit 2; }
+     c=$(basename "$W" .app); echo "$(date '+%Y-%m-%d %H:%M:%S') $(basename "$RUN")" >> "$PB/started-${c#scratch-}"
+     ```
+
+   - `status`, as its first line: `[ -n "${RUN:-}" ] && [ -s "$RUN/steam-cl-before" ] && [ -s
+     "$RUN/steam-cloud-before" ] || { echo "REFUSED: export RUN, the run folder of this start"; exit 2; }`. Both
+     logs are read through `rd() { if [ "$(wc -l < "$1" | tr -d ' ')" -lt "$2" ]; then tail -n +$(($2 + 1))
+     "${1%.txt}.previous.txt" 2>/dev/null; cat "$1"; else tail -n +$(($2 + 1)) "$1"; fi; }`, so a rotated log
+     is still read from the noted count. Its last lines become:
+
+     ```bash
+     bx=no; all_boxed && bx=yes; out=$(outside)
+     upl=$(rd "$CLOUD" "$CLD" | grep -F '[AppID 3215050]' | grep -cE 'Upload batch initiated|Upload complete|Successfully synced to ChangeNumber')
+     srv=$(rd "$CL" "$CLN" | grep -cE "LogOnResponse.*'OK'|\[Logged On|Session Replaced|Access Denied")
+     f=""; [ "$srv" = 0 ] || f="$f server-answered"; [ "$upl" = 0 ] || f="$f cloud-sync"
+     [ "$out" = 0 ] || f="$f connection-outside-localhost"; [ "$bx" = yes ] || f="$f unboxed-process"
+     echo "steam.exe holds prefix: $up; processes on prefix: $h; all boxed: $bx; connections outside localhost: $out; last sign-in line: $s, a server's answers: $srv; cloud lines for the game: $app, of them sync or upload: $upl; FINDING:${f:- none}"
+     [ -z "$f" ]
+     ```
+
+     The three cloud phrases are the launcher's own (`launch-relaunched.sh:355-377`). A line for the game that is
+     none of them is counted and kept, not a finding: an offline Steam may write its own, and S0 saw local lines
+     in the second the game started.
+   - A new `watch) while steam_exe_up; do bash "$0" status "$W" "$E" >> "$RUN/watch.txt" || { bash "$0" stop "$W"
+     "$E"; echo "WATCH: a finding; Steam stopped"; exit 1; }; sleep 30; done ;;`.
+   - `stop` is unchanged; it now runs in the box like the rest.
+4. **`bin/game.sh`**, after its `RUN` refusal (line 5): `steam_exe_up || { echo "REFUSED: the clone's Steam is not
+   up"; exit 2; }` and `box_check || { echo "REFUSED: the box does not hold on the live session"; exit 2; }`. After
+   the game's exit, before its last line: `box_check > "$RUN/box-after.txt"`.
+5. **`bin/boxed.sh <clone> <engine> <command...>`**, new, for any single command on a clone's prefix (V1's and
+   M1's `wineboot -u`, `wineserver -w`, a `reg` call): `set -u`, the five lines of item 1, `W="${1%/}"; E="${2%/}";
+   shift 2; . "$(dirname "$0")/env.sh"`, then `all_boxed || { echo "REFUSED: a process on the prefix is not boxed";
+   exit 2; }` and `exec "$@"`. The engine's `bin` is first in `PATH` (`env.sh:7`).
+6. **`bin/clone.sh`.** It no longer replaces a clone: lines 19 to 22 become `[ ! -e "$O" ] || { echo "REFUSED: $c
+   exists; end it with bin/end-clone.sh"; exit 2; }`, and line 37 goes. In line 38 the manifest is no longer moved
+   (`mv "$PB/new-$c.app" "$O" || exit 1`), and line 39 must print `yes` for it. After line 26, for each new clone:
+
+   ```bash
+   LU="$N/$srel/config/loginusers.vdf"
+   sed -i '' -E 's/("(WantsOfflineMode|SkipOfflineModeWarning)"[[:space:]]+")0"/\11"/' "$LU"
+   [ "$(grep -cE '"WantsOfflineMode"[[:space:]]+"1"' "$LU")" = "$(grep -c '"AccountName"' "$LU")" ] || { echo "FAILED: offline keys, $c"; exit 1; }
+   mv "$N/Contents/SharedSupport/wine" "$N/Contents/SharedSupport/wine.$([ "$c" = w10 ] && echo w10 || echo w10-unused)" || exit 1
+   mv "$N/Contents/MacOS/wineskinlauncher" "$N/Contents/MacOS/wineskinlauncher.off" || exit 1
+   date '+made %Y-%m-%d %H:%M:%S' > "$N/Contents/SharedSupport/BOXED-ONLY"
+   ```
+
+   That file holds account ids: only counts of it are printed, and only the clone's copy is changed.
+7. **`bin/end-clone.sh w10|w11`**, new, a clone's only end (rule 5):
+
+   ```bash
+   #!/bin/bash
+   set -u; PB="$(cd "$(dirname "$0")/.." && pwd)"; O="$PB/scratch-$1.app"; P="$O/Contents/SharedSupport/prefix"
+   [ -d "$O" ] || { echo "REFUSED: no such clone"; exit 2; }
+   for p in $(pgrep -f -i 'wine|steam|\.exe'); do lsof -p "$p" 2>/dev/null | grep -q "$P" && { echo "REFUSED: the prefix is held"; exit 2; }; done
+   S="$P/drive_c/Program Files (x86)/Steam/steam.exe"; [ ! -e "$S" ] || mv "$S" "$S.ended"
+   /usr/bin/trash "$O" || exit 1
+   [ ! -e "$PB/appmanifest_3215050.acf.from-$1" ] || /usr/bin/trash "$PB/appmanifest_3215050.acf.from-$1"
+   [ ! -e "$PB/started-$1" ] || mv "$PB/started-$1" "$PB/runs/ended-$1-$(date +%Y%m%d-%H%M%S)"
+   echo "ended: scratch-$1.app is in the Trash"
+   ```
+
+8. **`bin/gate.sh`**, after line 33: `cn=$(grep -m1 '"ChangeNumber"' "$RC" | tr -dc '0-9'); echo "cloud change number
+   here: $cn"; echo "$cn" > "$RUN/gate-change-number"`. That number is a count of the cloud's changes for the
+   game, not an id (194 on 2026-12-10).
+9. **`bin/cloud-after.sh <run folder of the last gate>`**, new: what the cloud held when the real wrapper's Steam
+   next looked, in numbers only.
+
+   ```bash
+   #!/bin/bash
+   set -u; RUN="$1"; RW="$(bash "$HOME/github/1launcher/common/wrappers.sh" find game 3215050)" || exit 2
+   LOG="$RW/Contents/SharedSupport/prefix/drive_c/Program Files (x86)/Steam/logs/cloud_log.txt"
+   n=$(cat "$RUN/gate-cloud_log-lines"); want=$(cat "$RUN/gate-change-number")
+   [ "$(wc -l < "$LOG" | tr -d ' ')" -gt "$n" ] || { echo "CLOUD: NOT READ (no new line, or the log was rotated)"; exit 3; }
+   got=$(tail -n +$((n + 1)) "$LOG" | grep -F '[AppID 3215050]' | grep -oE "global change number '[0-9]+'" | head -n 1 | tr -dc '0-9')
+   echo "the gate read $want; the first global change number named since: ${got:-none}"
+   [ "$got" = "$want" ] && echo "CLOUD: UNCHANGED" || { echo "CLOUD: CHANGED, OR NOT NAMED"; exit 1; }
+   ```
+
+   The phrase is in two kinds of line of the real wrapper's log of 2026-12-10 ("... to global change number
+   '193'", "already synced to global change number '193'"). That a start with nothing to fetch writes one is
+   inferred; S0b step 11 shows it.
 
 ### 1.7 What an engine switch costs a prefix
 
@@ -338,16 +527,16 @@ Trash; the same stock source is in `<sm-workspace>/probe-d3d12/build/wine-11.16/
   not installed, nothing came in 2.5 minutes (`launch-relaunched.sh:42-46`, MacBook, 2026-11-02).
 - A conflict blocks every upload without a word when the game is started outside Steam (`:39-41`). The way
   to clear one is in the launcher's header (`:47-54`).
-- A clone of the wrapper carries the Steam sign-in, the live `remotecache.vdf` and the saves, and signs in
-  with no login (`docs/plans/one-wrapper-per-game.md:24`, `:133`). That was measured with the sign-in of July
-  2026.
+- A clone of the wrapper carries the Steam sign-in, the live `remotecache.vdf` and the saves, and, left on the
+  network, signs in with no login (`docs/plans/one-wrapper-per-game.md:24`, `:133`, measured with the sign-in of
+  July 2026; and S0, 34 s after its Steam was first seen).
 - **A saved sign-in can be refused.** On 2026-12-03 the server refused the July sign-in ("Access Denied") in
   all three Studio wrappers that shared it, two months before the date it carries; the cause is not known. A
   Steam whose saved sign-in is refused opens a sign-in window, and each wrapper was signed in anew through
   that window, by James (`docs/plans/wrapper-opened-directly.md`, NL1 to NL1d, `:298-338`). A refused, offline
   or replaced Steam writes no line for the game in `cloud_log.txt`, as a Steam that left the cloud alone does
-  not either: the two are told apart only by `connection_log.txt`. The two clones would be further holders
-  of the sign-in made on 2026-12-03.
+  not either: the two are told apart only by `connection_log.txt`. The two clones hold copies of the sign-in
+  made on 2026-12-03; a boxed clone never shows its copy to a server (1.6a).
 - **Steam uploads files whose bytes did not change, and what makes it pick a file is not known.** On 2026-12-05
   the real wrapper's Steam sent one batch of nine files at an ordinary quit: the two account files and seven
   autosaves unchanged on this Mac for more than a week; no conflict. The sessions of 2026-11-26 and 2026-11-27
@@ -366,8 +555,21 @@ Trash; the same stock source is in `<sm-workspace>/probe-d3d12/build/wine-11.16/
 - The MacBook holds its own copy of the saves on the same account. A conflict there blocks its uploads
   without a word when the game is started outside Steam (`:39-41`). Its saves have not been read for this plan.
 - **Measured by S0 on 2026-12-10: a Steam that does not hold the game as installed uploads at the game's exit all the
-  same** ("S0's result"). It is the game's own start, with `steam_appid.txt`, that brings Steam's sync in; the sign-in
-  alone brought nothing.
+  same** ("S0's result", C95). It is the game's own start, with `steam_appid.txt`, that brings Steam's sync in; the sign-in
+  alone brought nothing. And with the manifest gone the real save did not load ("required downloadable content is
+  not installed"); that Steam calls an expansion not installed for that reason is inferred.
+- **Offline mode: nothing of it is measured here.** The real wrapper's Steam `config/loginusers.vdf` holds the
+  keys `WantsOfflineMode` "0", `SkipOfflineModeWarning` "0" and `RememberPassword` "1" (read 2026-12-10; the file
+  holds account ids, so nothing else of it is printed). *Hypotheses, for S0b:* with both keys at 1 and no network
+  a Steam starts without a window and without a sign-in; the game's Steam calls then work; with the manifest in
+  place the expansions count as installed and a save loads; and such a Steam keeps what it could not upload and
+  would send it at its next sign-in, which is why a clone never leaves the box (rule 5).
+- **The game deletes autosaves beyond its `AutosaveCount`, over all colonies together** (`CommonLua/Savegame.lua`,
+  `Autosave`; "S0's result"). A long session in a clone can so delete the clone's copies of the player's
+  autosaves. That harms nothing while the clone cannot sync.
+- **The gate's third test does not see a conflict.** On 2026-12-10 `unsynced` printed nothing while a conflict
+  stood, because Steam had rewritten `remotecache.vdf` at the refused exit ("What came before it"). The two
+  verdicts caught it. The test still says what it says: every save equals its cache entry.
 - The real prefix's `localconfig.vdf` and `sharedconfig.vdf` hold no `cloudenabled` key (the check's reading,
   2026-11-30). So where Steam keeps the per-game Steam Cloud switch, and whether it roams with the account,
   is not known.
@@ -389,7 +591,9 @@ Trash; the same stock source is in `<sm-workspace>/probe-d3d12/build/wine-11.16/
 - The game's wrapper holds a second engine folder, `Contents/SharedSupport/wine.d3dm21-BAK` (the D3DMetal 2.1
   engine kept from before 3.0; listed 2026-12-05). Both clones carry it.
 - A clone keeps the real wrapper's bundle identifier. Opened as an app it would run Wineskin's own program
-  and could be confused with the real one by macOS (`docs/plans/wrapper-opened-directly.md`, 1.1).
+  and could be confused with the real one by macOS (`docs/plans/wrapper-opened-directly.md`, 1.1). That program
+  is the one file in `Contents/MacOS`, `wineskinlauncher` (listed 2026-12-10); it would start Wine outside the
+  box, so `bin/clone.sh` renames it in a clone (1.6a).
 
 ### 1.10 Not known
 
@@ -398,7 +602,7 @@ Trash; the same stock source is in `<sm-workspace>/probe-d3d12/build/wine-11.16/
    agrees with the mirror (M0).
 3. Whether `Mars.exe` accepts a feature level 11_0 device, and whether it needs more than vkd3d 2.0 has.
 4. Whether the game draws correctly through vkd3d and MoltenVK, landscaping included, and at what speed.
-5. Whether a Steam without the game installed uploads at the game's exit.
+5. Answered by S0 (C95): a Steam without the game installed does upload at the game's exit.
 6. Whether Metal's HUD draws its counter over MoltenVK's layer.
 7. Whether the game starts with no Steam running. (Workers & Resources does not: `workers-and-resources.md:144-153`.)
 8. Whether an arm64 D3DMetal will come (#21's first watch item).
@@ -406,6 +610,11 @@ Trash; the same stock source is in `<sm-workspace>/probe-d3d12/build/wine-11.16/
 10. Why the July sign-in was refused, and whether copies of one saved sign-in in several wrappers bring a
     refusal on (1.8).
 11. Whether clicks land on an 11.16 engine without the click helper (1.6).
+12. Whether Steam starts in offline mode with no network and no window, whether the game's Steam calls then
+    work, and whether the expansions then count as installed and a save loads (1.8; S0b).
+13. Whether Steam, the game and its graphics run in the box at all, on either engine, and what the box costs in
+    speed (1.6a; S0b, V1, V3).
+14. What an offline Steam writes in `connection_log.txt` and `cloud_log.txt` (1.6; S0b).
 
 ## 2. The two routes
 
@@ -487,120 +696,140 @@ because C83's wording and #21's public text rest on them whatever route 2 says.
 
 ## 3. Rules for every probe
 
-1. **On James's word, one probe at a time, on the Studio, with no other Steam of the account alive.**
-   - Before every start: every prefix under the two `1launcher` roots (`~/Library/Developer/1launcher` and
-     `~/Library/Application Support/1launcher`) and the three real wrappers in `~/Applications` is checked
-     for a Wine process, by open files against the prefix and never by command line (`agent-brief.md:31-33`):
-     for each process `pgrep` finds, `lsof -p <pid> | grep -q "<prefix>"`, as the launcher's `_owns` does
-     (`launch-relaunched.sh:344`) and `split-wrapper.sh`'s `held_by` (`:56`). A Steam that restarted itself
-     for a client update carries other arguments, so only this check finds it.
-     Not a named list: whatever holds a prefix there is checked.
-   - The MacBook cannot be checked from the Studio. James's word that its Steams are down is asked each day.
-   - Between the two scratch wrappers too: one Steam at a time.
-   - **Nothing else may start a Steam while a probe runs.** The two games' apps, 14unch3r and `S734M.app` are
-     not opened from the probe's first start to its last stop, and James is told so at the start of every
-     probe. The real wrapper's `.launcher.lock` is per prefix (`launch-relaunched.sh:223`) and does not see a
-     clone's Steam, so this rests on that word and, for an unattended run, on the watch script below.
-   - **An unattended probe runs only in hours James has named as hours he will not play (D11).** Its start
-     script checks every 30 s for a Wine process on any other prefix, and on finding one sends the scratch
-     Steam `-shutdown` and ends the run.
+1. **On James's word, one probe at a time, on the Studio, and nothing on a clone's prefix outside the box.**
+   - **Before every start on a clone its prefix is checked for a Wine process,** by open files against the prefix
+     and never by command line (`agent-brief.md:31-33`): for each process `pgrep` finds, `lsof -p <pid> | grep -q
+     "<prefix>"`, as the launcher's `_owns` does (`launch-relaunched.sh:344`) and `split-wrapper.sh`'s `held_by`
+     (`:56`). For a first start nothing may hold it. For a later one (the game beside Steam, a second command)
+     every holder must be boxed, by the kernel's answer for each process and by `box_check` through the live
+     wineserver. The scripts do this themselves and refuse otherwise (1.6a); it is not left to whoever runs them.
+   - **Until S0b has passed, every other Steam of the account is down, as before the rework.** Every prefix under
+     the two `1launcher` roots (`~/Library/Developer/1launcher` and `~/Library/Application Support/1launcher`)
+     and the three real wrappers in `~/Applications` is checked the same way: not a named list, whatever holds a
+     prefix there (a Steam that restarted itself for a client update carries other arguments, so only this check
+     finds it). The MacBook cannot be checked from the Studio: James's word that it is closed, and stays closed
+     until S0b's last reading. The reason is S0b's own: its reading of the cloud is only worth something if
+     nothing else could have uploaded.
+   - **After S0b has passed, the MacBook is no longer asked about** (D18): a boxed Steam reaches no server, so
+     it can replace no session there and send nothing over its saves. **On the Studio the other Steams stay down
+     while a clone runs,** checked as above, and the two games' apps, 14unch3r and `S734M.app` are not opened
+     from a probe's first start to its last stop; James is told so at the start of every probe. Three reasons,
+     none of them the old one: localhost is open in the box, and what two Steams on one Mac say to each other
+     there is not measured (1.6a); V3's numbers want a quiet Mac; and rule 7's reading of the cloud wants no
+     upload from the Studio between the gate and it. One clone's Steam at a time, for the same first reason.
+   - **An unattended probe runs only in hours James has named as hours he will not play on the Studio (D11),**
+     under `bin/steam.sh watch`, which reads `status` every 30 s and stops the clone's Steam at a finding.
 2. **The real wrappers are read, never written, and nothing is written to `~/Applications`.** A clone is
    made with `cp -Rc`, and the same-volume check of `split-wrapper.sh:129` follows.
 3. **Scratch lives in `<sm-workspace>/probe-d3d12/`**: the two scratch wrappers, the probe engines, `bin/`
    and the outputs. CLAUDE.md gets its line for that folder before it is made (D2). **The clones are never
    opened as apps** (no double-click, no `open`): they keep the real wrapper's bundle identifier (1.9).
    Everything in them is started by the probe's scripts, `bin/steam.sh` and `bin/game.sh` (1.6), and Steam is
-   stopped by `bin/steam.sh stop` (rule 8); they write each run into `runs/<probe>-<stamp>/`. A file a probe
-   replaces is kept beside its replacement as `<file name>.engine-own` (`dxgi.dll.engine-own`). The two moved
-   manifests are kept as `appmanifest_3215050.acf.from-w11` and
-   `.from-w10`; they hold the account's number, and no line of them is quoted or copied anywhere.
-4. **The saves, before the first clone and again at the start of every probe day** (James plays between probe
-   days, so each day's gate and backup are new), **and again on the same day whenever the real wrapper's Steam
-   has run since that day's first gate.** `split-wrapper.sh`'s gate, by hand, and run the same way each time:
-   the launcher's two verdicts are its functions `cloud_outcome` (`launch-relaunched.sh:355-364`) and
-   `signin_outcome` (`:367-377`), read out of the launcher as `split-wrapper.sh:95-96` reads the first, and the
-   saves are compared with that script's `rc_entries` and `unsynced` (`split-wrapper.sh:64-75`). Those two, and
-   `held_by` (`:56-62`), are read out of the script by line range, `eval "$(sed -n '56,75p'
-   tools/split-wrapper.sh)"`, and its `acf` (`:44`) the same way with `sed -n '44p'`, followed in bash by `type
-   -t` for each of the four (it must say `function`; checked 2026-12-05); the script itself is never sourced or
-   run (it has `set -eu`, `:23`, and starts its own gate at top level). With every Steam down (rule 1), on the
-   real wrapper, which is only read:
-   - the game's last exit upload was `ok` and the last sign-in `current` (with `SteamAppId=3215050` set:
-     `cloud_outcome` over the lines from the last `[AppID 3215050] Starting sync (up,AC Exit` line, as
-     `split-wrapper.sh:97-99` does, and `signin_outcome` over the lines from the last `Client version:` line, as
-     the launcher does, `launch-relaunched.sh:417`, `:420`; if that line is in `cloud_log.previous.txt` because
-     Steam rotated the log, the window starts there and runs on through `cloud_log.txt`). The windows are part
-     of the gate: once `signin_outcome` has read a conflict it skips every later line (`:371`), so over a whole
-     log one old conflict would be the verdict for ever;
-   - every file under the saves folder matches its entry in `remotecache.vdf`: `unsynced` prints nothing
-     (`split-wrapper.sh:104-112` is where that script uses it);
-   - **no game update is waiting:** the real wrapper's `appmanifest_3215050.acf` shows `StateFlags` 4, and
-     `TargetBuildID` equal to `buildid`, or 0 or absent (read at the first gate and written down which), and
-     `steamapps/downloading/3215050` is absent or empty (on 2026-12-05 the real wrapper's
-     `steamapps/downloading/` held no `3215050`: the builder lens's reading). The three fields are read with
-     `acf`. Otherwise James starts the game once through the app first, and the gate is run again: a Steam takes
-     a waiting update up by itself (1.8), a clone made now would carry it, and the real wrapper's next start
-     would run a long update James did not expect. The gate reads those three fields of the manifest and nothing
-     else in it: never `LastOwner` or any account field;
-   - **the game's build:** the `buildid` just read is written down at every gate, and in S0 step 2 as the build
-     the clones were made from. A gate that reads another `buildid` than the one noted at cloning means James
-     took a game update between probes: a clone's game files are then a build behind the saves the levelling
-     would give it. That is put to James before any clone is started;
-   - **the MacBook:** the first time, and again whenever James has played on the MacBook since the last gate,
-     his word that its last Surviving Mars session ended with "Steam Cloud: saves uploaded"
-     (`launch-relaunched.sh:600`) and showed no conflict alert. If he cannot say, a copy of its saves folder is
-     made there before S0, or before that day's first start;
-   - then a copy, by `cp -pR` (as `split-wrapper.sh:123`), of the saves folder and of `userdata/<id>/3215050`
-     into `<sm-state>/backup/d3d12-probe-<stamp>/`, with a listing (name, size, modification time, SHA-256)
-     beside it. **The listing is taken of the real wrapper's two folders, not of the copy;** S0 step 3 and the
-     levelling compare against it. The line count of the real wrapper's `cloud_log.txt` is noted with it: a
-     later look tells by it whether that Steam has run since;
-   - **a clone is brought level before it is started, whenever the real wrapper's Steam has run since a clone
-     was made or last brought level, on the same day too.** A clone keeps the saves and the `remotecache.vdf` of
-     the moment it was made or last brought level; after James has played, they are behind the cloud, and S0
-     measured nothing about such a clone. Whether that Steam has run: James is asked, and the real wrapper's
-     `cloud_log.txt` line count is compared with the one the last gate noted; his word that it ran, or a count
-     that differs either way, means it ran, and the gate and backup are run again first. Then, with every Steam
-     down: the clone's saves folder and its `userdata/<id>/3215050/` are listed (name, size, modification time,
-     SHA-256) into that day's run folder, and a clone whose `remotecache.vdf` differs from the listing it was
-     last level with is a finding, put to James before anything else: its Steam synced something. The two
-     folders then go to the Trash (`/usr/bin/trash`) and are replaced by `cp -Rc` copies of the real wrapper's
-     two folders, with the same-volume check of rule 2, and S0 step 3's comparison is repeated on the clone
-     against that gate's listing. **A clone that has fallen behind is never started as it is.**
-5. **Neither scratch wrapper's Steam holds the game as installed.** Each clone's
-   `steamapps/appmanifest_3215050.acf` is moved into the probe folder, so that Steam does not pull at sign-in
-   (1.8). The game is started by its path with `steam_appid.txt`. S0 measures that this also stops the
-   upload. If it does not, the probes stop and D4 is put to James again. **S0 showed on 2026-12-10 that it does not.**
-6. **No save is made, and no option is changed.**
-   - Before the first load of a day James reads the game's autosave option aloud, and it is written down.
-   - A save is loaded to look at it, sessions are kept short, and the game is quit from its menu.
-   - Before and after every run the clone's saves folder is listed (name, size, modification time, SHA-256).
-     **A new or changed save is a finding and stops the series.** `account.dat` and `account.dat.bak` may
-     change (the real wrapper's run of 2026-11-27 rewrote both, and its `cloud_log.txt` shows both uploaded:
-     two files per session on 2026-11-26 and 2026-11-27, nine on 2026-12-05, 1.8); that is noted.
-     **A file whose time changed with equal bytes is noted, and put to James before the next run:** Steam has
-     uploaded files whose bytes had not changed (1.8), and what it goes by is not known.
-     `steam_autocloud.vdf` in that folder is Steam's own file, not the game's: its time is noted and a change
-     to it is not a finding.
-7. **After each run** the scratch Steam's `logs/cloud_log.txt` is read from the line count taken before the
-   run (and `cloud_log.previous.txt` if Steam rotated the log meanwhile): any line with `[AppID 3215050]` is
-   a finding and stops the series. This reading comes after the fact: it finds an upload and prevents none.
-   What prevents one is rule 5, and rule 4's level clone. **After the last probe of a day, the real
-   wrapper's next start, which is James's, must sign in with no login asked and report `current`.** The same
-   start is checked before anything else on a day when a clone's Steam was refused, showed a sign-in window,
-   or did not sign in within the 60 s of section 4's opening. Two other outcomes, which are not alike:
-   - **A login is asked** (a sign-in window, or the launcher's sign-in wait running out). No save is at risk.
-     James signs in through the launcher's own start, as at NL1 (1.8). It is recorded as a finding about
-     copies of one sign-in, and the series stops until James has decided how to go on.
-   - **The sign-in does not report `current`** (a conflict, or any other word). Stop, do not play, and clear
-     it by the launcher's header (`:47-54`) from that day's backup of rule 4.
+   stopped by `bin/steam.sh stop` (rule 8); a single command such as a prefix update goes through `bin/boxed.sh`
+   (1.6a). They write each run into `runs/<probe>-<stamp>/`. A file a probe
+   replaces is kept beside its replacement as `<file name>.engine-own` (`dxgi.dll.engine-own`). The two manifests
+   moved out for S0 (`appmanifest_3215050.acf.from-w11` and `.from-w10`) hold the account's number: no line of
+   them is quoted or copied anywhere, and they go to the Trash with S0's clones (D19).
+4. **The saves: a gate and a backup before any clone is made, again at the start of every probe day, and again
+   whenever the real wrapper's Steam has run since the last gate.** With the box, the gate no longer keeps a clone
+   level with the cloud (below). It does three things: the backup is what is left if the box fails; clones are
+   made from a state known to be clean; and rule 7's reading of the cloud is made against what it noted.
+   `bin/gate.sh` does it, the same way each time (built 2026-12-05): it reads `held_by`, `rc_entries` and
+   `unsynced` (`split-wrapper.sh:56-75`) and `acf` (`:44`) out of that script by line range, and the launcher's
+   `cloud_outcome` and `signin_outcome` (`launch-relaunched.sh:355-377`) by name, checks with `type -t` that each
+   is a function, and never sources or runs either file (`split-wrapper.sh` has `set -eu` and starts its own gate
+   at top level). On the real wrapper, which is only read, with nothing holding its prefix:
+   - the game's last exit upload was `ok` and the last sign-in `current` (`cloud_outcome` over the lines from the
+     last `[AppID 3215050] Starting sync (up,AC Exit` line, `signin_outcome` over the lines from the last `Client
+     version:` line, `cloud_log.previous.txt` read first if Steam rotated the log). The windows are part of the
+     gate: once `signin_outcome` has read a conflict it skips every later line (`:371`), so over a whole log one
+     old conflict would be the verdict for ever;
+   - every file under the saves folder matches its entry in `remotecache.vdf` (`unsynced` prints nothing). This
+     test does not see a conflict (1.8); the two verdicts above do;
+   - **no game update is waiting:** the manifest shows `StateFlags` 4, and `TargetBuildID` equal to `buildid`, or
+     0 or absent, and `steamapps/downloading/3215050` is absent or empty. Otherwise James starts the game once
+     through the app first and the gate is run again: a clone made now would carry the waiting update, and its
+     manifest now stays in it. The gate reads those three fields of the manifest and nothing else in it: never
+     `LastOwner` or any account field;
+   - **the game's build** (`buildid`) is written down at every gate, and at cloning as the build the clones were
+     made from. A later gate that reads another build means the clones' game is a build behind the real one:
+     that is put to James, who says whether the clones are made again;
+   - **the cloud's change number here** (`ChangeNumber` in `remotecache.vdf`, a count and not an id) and the line
+     count of the real wrapper's `cloud_log.txt` are written down: rule 7 and S0b step 11 read against them;
+   - then a copy, by `cp -pR`, of the saves folder and of `userdata/<id>/3215050` into
+     `<sm-state>/backup/d3d12-probe-<stamp>/`, with a listing (name, size, modification time, SHA-256) beside
+     it, taken of the real wrapper's two folders and not of the copy. S0b step 3 compares new clones against it.
+   - **A clone is never brought level, and its age does not matter.** The levelling of the plan before the rework
+     existed because a clone that had fallen behind could send old bytes over newer ones. A boxed clone sends
+     nothing; its saves are those of the day it was made, and that is all they need to be. If a probe needs a
+     newer save or a newer build of the game, the clone is ended and made again after a new gate (rule 5).
+5. **A clone runs only in the box, with its Steam in offline mode and the game's manifest in place; and it
+   never leaves the box.** Before the rework this rule moved the manifest out, so that Steam would not hold the
+   game as installed. S0 showed on 2026-12-10 that this does not stop the upload, and that it makes the real save
+   unloadable ("S0's result"). Now:
+   - **The box is the guarantee** (1.6a): no process on a clone's prefix can connect to anything but localhost.
+     **Offline mode is not a guarantee;** it is what should let Steam start with no network and no sign-in, and
+     the manifest in place is what should let the expansions count as installed. Both are hypotheses until S0b.
+   - **A clone must never run outside the box, on any day, for any reason.** After its first game start it holds
+     changed account files and a cache older than the cloud's, and an offline Steam is expected to send what it
+     kept at its next sign-in (1.8). So a clone is never signed in, never "started once normally" to mend
+     something, and never brought level (rule 4).
+   - **That is held by the scripts and by how a clone is made, not by memory** (1.6a):
+     (a) every script that can start anything on a clone enters the box first, and `bin/env.sh`, which they all
+     read, refuses when a connect out is not refused by the kernel, and refuses a clone that `bin/clone.sh` did
+     not make for the box;
+     (b) a start is refused unless nothing holds the prefix, or every process that holds it is boxed by the
+     kernel's own answer and `box_check` holds through the live wineserver;
+     (c) `bin/steam.sh start` refuses unless offline mode is set in the clone's `loginusers.vdf`, and runs
+     `box_check` on that prefix before Steam;
+     (d) nothing else can start a clone: its `Contents/MacOS/wineskinlauncher` is renamed, so it cannot be opened
+     as an app; neither clone has an engine at `Contents/SharedSupport/wine`, so the launcher and
+     `load-probe.sh` find none by default (rule 12); its marker keys are removed and it is outside
+     `~/Applications`, so no script of the repository finds it (1.9).
+   - **What is still a person's care:** nobody types a `wine64` line on a clone's prefix by hand (`bin/boxed.sh`
+     is for that), and `load-probe.sh` is used on a clone with `--attach` only: without it, it runs the real
+     launcher (`tools/load-probe.sh:125`).
+   - **A clone ends in one way only: `bin/end-clone.sh`,** which refuses while anything holds the prefix,
+     renames the clone's `steam.exe` so that a copy fetched back starts no Steam by itself, and moves the clone
+     to the Trash. A clone is never taken out of the Trash. A new one is made by `bin/clone.sh` after a new gate.
+   - **Nothing is typed in a window of a clone's Steam.** In the box a sign-in cannot succeed anyway.
+6. **What a clone's game writes stays in the clone.**
+   - **Until S0b has passed, as before the rework:** no save is made, no option is changed, a save is loaded to
+     look at it, sessions are kept short, and the game is quit from its menu.
+   - **After S0b has passed (D18):** saves, autosaves and options in a clone are the clone's own. James may save
+     there, a colony may be begun there if a probe needs one, and a new or changed save is written down and is no
+     longer a stop. The game's own autosaves may delete the clone's copies of older autosaves (1.8); the real
+     ones are untouched.
+   - Before the first load in a clone James reads the game's autosave option aloud, and it is written down.
+   - Before and after every run the clone's saves folder is listed (name, size, modification time, SHA-256),
+     as a record. `account.dat` and `account.dat.bak` change at an ordinary start. `steam_autocloud.vdf` in that
+     folder is Steam's own file, not the game's.
+7. **After each run, three readings; two of them do not come from the clone's Steam.**
+   - **The clone's logs:** `bin/steam.sh status` (and `watch`, while the run lasts) reads `connection_log.txt` and
+     `cloud_log.txt` from the line counts taken before the start. A line that only a server's answer can bring (an
+     OK sign-in, a replaced session, `Access Denied`), or a sync or upload line for the game, is a finding. Other lines for the game are kept and counted (1.6a).
+   - **The kernel:** in the same `status`, every process on the prefix is boxed and none has a connection outside
+     localhost; and `box_check` held before the game started and after it left (`box-check.txt`,
+     `box-after.txt`).
+   - **The cloud itself:** after the last probe of a day, the real wrapper's next start, which is James's and an
+     ordinary one through the app, must sign in with no login asked and report `current`, and `bin/cloud-after.sh`
+     must say `CLOUD: UNCHANGED` against that day's last gate: the first change number the real Steam names is
+     the one the gate wrote down. If it says otherwise, James is asked whether the MacBook was played since the
+     gate. Yes: the reading is not attributable, and that is written down. No: a finding.
+   - **A finding in any of the three stops the series:** the clone's Steam is stopped (rule 8), both clones are
+     ended (rule 5), and nothing runs until James has decided. If the real wrapper's start does not report
+     `current`: stop, do not play, and clear it by the launcher's header (`launch-relaunched.sh:47-54`) from that
+     day's backup; and James starts the game on the MacBook only after the Studio's real wrapper has reported
+     `current`.
+   - **A login asked by the real wrapper** costs no save. James signs in through the launcher's own start, as at
+     NL1 (1.8). It is written down; a boxed clone cannot have brought it on by showing its copy of the sign-in.
 8. **Steam is stopped as the launcher's `stop_steam` does it (`launch-relaunched.sh:379-391`), by `bin/steam.sh
    stop <wrapper> <Steam's engine>`:** `steam.exe -shutdown` only if a `steam.exe` holds that prefix (with none
    up, the call itself becomes a Steam, #32); up to 60 s for the call to return and 20 s more for Steam to
    leave; then `wineserver -k` for that prefix only if a `steam.exe` still holds it or the call has not
    returned; a call still there, and anything of Steam's still holding the prefix, gets a plain TERM, never
-   `-9`; run from the engine that prefix's Steam ran on (`engine-1116-dxmt` for the Wine 11 clone, its own
-   engine for the Wine 10 clone), with the wrapper's library path set. Never `kill -9` (`agent-brief.md:38-39`).
+   `-9`; run from the engine that prefix's Steam ran on (`engine-1116-dxmt` for the Wine 11 clone, `wine.w10` for the
+   Wine 10 clone), with the wrapper's library path set, and in the box like every script (1.6a). Never `kill -9` (`agent-brief.md:38-39`).
    **Nothing is started on that prefix again until no process holds it** (rule 1's check, on that prefix): at
    NL1 the wineserver stayed about 30 s after `-shutdown` and then left by itself
    (`docs/plans/wrapper-opened-directly.md:307-308`).
@@ -611,39 +840,40 @@ because C83's wording and #21's public text rest on them whatever route 2 says.
     of the game's window only, and none is committed.
 11. **A locked screen prevents captures**, and the microphone question from macOS can hold an unattended
     Steam start (1.9). So **each clone's first Steam start is made with James at the Studio**, and so is the
-    first Steam start on `engine-1116-dxmt`, the only probe engine Steam runs on.
-12. **No engine older than the one that last updated a prefix is ever started on that prefix** (1.7). The
-    Wine 10 clone is started on its own Wine 10 engine only. The Wine 11 clone, once updated, is never
-    started on Wine 10 again. **To make that hold against a script's default, the Wine 11 clone's own
-    `Contents/SharedSupport/wine` is renamed `wine.w10-unused` at the end of S0:** `load-probe.sh:44` and the
-    launcher's `:92` both fall back to `$SS/wine`, and with the folder renamed they find no engine there.
-    So every start on the Wine 11 clone names its engine (`SM_ENGINE` for `load-probe.sh`). Both clones also
-    carry the real wrapper's `wine.d3dm21-BAK` (1.9): no start ever names it as an engine.
+    first Steam start on `engine-1116-dxmt`, the only probe engine Steam runs on. What window an offline Steam
+    shows at a first start, if any, is not known (1.10 item 12), which is one more reason.
+12. **No engine older than the one that last updated a prefix is ever started on that prefix** (1.7), **and no
+    clone has an engine where a default would find it.** `bin/clone.sh` renames each clone's own
+    `Contents/SharedSupport/wine` when it makes the clone (1.6a): to `wine.w10` in the Wine 10 clone, the only
+    engine ever started on it, and to `wine.w10-unused` in the Wine 11 clone, which is never started on Wine 10.
+    `load-probe.sh:44` and the launcher's `:92` both fall back to `$SS/wine`, and with the folder renamed they
+    find no engine there: so no default starts Wine on a clone, on the wrong engine or outside the box (rule 5).
+    Every start on a clone names its engine. Both clones also carry the real wrapper's `wine.d3dm21-BAK` (1.9):
+    no start ever names it as an engine.
 
 ## 4. Probes
 
-Order: M0a and M0 (reading, before S0, in either order), S0, then route 2 (V1 to V4), then route 1's crash probes (M1, M2) only as
+Order: M0a and M0 (reading, done), S0 (run 2026-12-10, failed, superseded), S0b, then route 2 (V1 to V4), then route 1's crash probes (M1, M2) only as
 section 2 says. Each "decides" is what the outcome is used for.
 
 **Every probe that starts Wine begins the same way,** whether its steps name it or not: rule 1's check, with
-James told that nothing else starts a Steam; rule 4's gate and backup, run again if the real wrapper's Steam has
-run since the day's first gate; and, for a clone made or last levelled before the real wrapper's Steam last ran,
-rule 4's levelling with S0 step 3's comparison. And every wait for a clone's Steam to sign in ends the same way
-if it does not: no OK sign-in in `connection_log.txt` within 60 s of the later of Steam's first process holding
-the clone's prefix (rule 1's check; a Steam not seen yet is waited for, as the launcher waits,
-`launch-relaunched.sh:144-153`, for at most the ten minutes that are the launcher's whole sign-in wait, `:154`,
-and with none by then the probe stops) and James's answer to the microphone question, a refusal, or a sign-in
-window: stop Steam (rule 8) and type nothing. A Steam that left while the microphone question was open (it gives
-up about three minutes in, `:149-150`) is neither: once no process holds the prefix it is started once more, and
-that is written down; one that leaves a second time ends the probe. James signs in inside a clone only on his
-own word, and before anything else that day the real wrapper's start is checked (rule 7).
+James told that nothing else starts a Steam on the Studio; rule 4's gate and backup, if it is the day's first
+probe or the real wrapper's Steam has run since the last gate; and every start through the probe's scripts, which
+put it in the box and check the box themselves (1.6a). **There is no sign-in to wait for:** in the box an OK
+sign-in is a finding (rule 7). What is waited for is a `steam.exe` holding the clone's prefix, for at most ten
+minutes (the launcher's whole wait, `launch-relaunched.sh:154`; the microphone question may hold it, `:144-153`).
+A Steam that left while that question was open (it gives up about three minutes in, `:149-150`) is started once
+more, once no process holds the prefix, and that is written down; one that leaves a second time ends the probe.
+**A window of the clone's Steam** (a sign-in window, a question about offline mode, an error) is read aloud by
+James and written down, and nothing is typed in it; what it means is in S0b's "Decides".
 
-**The pieces S0 and V1 make, used by every later probe:**
+**The pieces S0b and V1 make, used by every later probe:**
 
 | Name in `probe-d3d12/` | What it is | Used for |
 |---|---|---|
-| `scratch-w11.app` | a clone of the game's wrapper, manifest moved out, its own engine folder renamed after S0 | made in S0; first started in V1; V2, V3's vkd3d leg, V4, M1, M2 |
-| `scratch-w10.app` | a second clone of the game's wrapper, manifest moved out; only its own Wine 10 engine ever starts on it | S0, V3's D3DMetal leg |
+| `scratch-w11.app` | a clone of the game's wrapper made for the box (rule 5): manifest in place, offline mode set, `wineskinlauncher` renamed, its own engine folder renamed `wine.w10-unused` | made in S0b; first started in V1; V2, V3's vkd3d leg, V4, M1, M2 |
+| `scratch-w10.app` | a second such clone; its own engine folder is renamed `wine.w10`, and only that engine ever starts on it | S0b, V3's D3DMetal leg |
+| `box/` | `net.sb`, `nettest.c`, `nettest.exe` and `RESULT.md` (1.6a) | every start on a clone |
 | `engine-1116-dxmt` | a `cp -Rc` clone of the 11.16 engine, unchanged | Steam, on the Wine 11 clone |
 | `engine-1116-vkd3d` | a `cp -Rc` clone of the 11.16 engine with the rebuilt tree's `dxgi.dll` and `d3d11.dll` in place of DXMT's, and its `d3d10.dll` and `d3d12.dll` in place of the engine's own (V1 step 2) | `Mars.exe` only, in V1 to V3 |
 | `build/` | the Wine 11.16 trees rebuilt on 2026-12-05 (D14), 7.3 GB: `wine-11.16/` (the stock source), `wine-11.16-dxmt/` (patched in `dlls/winemac.drv` and `dlls/win32u` only), `wine-1116-build/` (compiled from the patched source) and `engine-1116/` (assembled, with DXMT's `dxgi.dll` and `d3d11.dll`) | `wine-1116-build/` is the source of V1 step 2's four DLLs, which are Wine's own; `wine-11.16/` is the stock source of 1.5, to read. `build/engine-1116/` is never V1's source |
@@ -724,106 +954,138 @@ a fault outside this library: M1's trace and M2 carry it. For M1, CrossOver's nt
 place of the side DLL, which D5 may revisit. C83's likely cause is withdrawn in the register (C92), and the
 correction was posted on #21 on James's word on 2026-12-01 (D12; https://github.com/macgameport/1launcher/issues/21#issuecomment-7299559361).
 
-### S0. The two scratch wrappers, and the proof that they leave the cloud alone
+### S0. The two scratch wrappers with the manifest moved out (RUN 2026-12-10, FAILED; superseded by S0b)
 
-**S0 is itself the exposure it measures.** If the manifest's absence does not stop the upload, the worst
-case is that Steam uploads the two account files and any number of the saves, among them saves whose bytes
-did not change (1.8: nine files on 2026-12-05, seven of them unchanged; the cause is not known). On the day
-the clone is made those bytes equal the cloud's, so only the account files would differ, as a session on a
-second Mac would send them. No conflict on the Studio is expected, and rule 4's backup holds what was there
-before. **Two things S0 does not measure:** a clone whose saves have fallen behind the cloud's (rule 4 brings
-it level before any start that follows a run of the real wrapper's Steam), and the MacBook's copy of the saves (rule 4's line for it, and
-"Decides" below).
+**Kept as the record of what was run; nothing here is to be followed.** Its full text, as checked on 2026-12-05,
+is this file at `21620cd`. Its result is "S0's result" below, and C95. In short, so that the result's step
+numbers can be read:
 
-- **Needs:** no download. James at the Studio for the Wine 10 clone's first Steam start and for the load, and
-  his word about the MacBook (rule 4). About 16 GB nominal for each clone, near nothing on disk at first.
+1. Rule 1's check of that time (every Steam of the account down), rule 4's gate and backup, `bin/winlist` built.
+2. Both clones made by `cp -Rc`, lock, `.crash` and marker keys removed, **`appmanifest_3215050.acf` moved out
+   of each into the probe folder**, the build written down.
+3. Each clone's saves folder and `userdata/<id>/3215050/` compared with the gate's listing (name, size, SHA-256,
+   time), and `unsynced` on the clone printing nothing.
+4. On `scratch-w10.app`: line counts noted, Steam started on its own Wine 10 engine, an OK sign-in waited for,
+   60 s more, `cloud_log.txt` read.
+5. The autosave option read aloud; `Mars.exe` started with the click helper; a save loaded, looked at, the game
+   quit from its menu.
+6. The positive control: at the exit at least one file differs from its `remotecache.vdf` entry (`account.dat`
+   and `account.dat.bak` expected).
+7. Steam's answer waited for as the launcher waits (30 s, 5 min once an upload starts), both logs read from the
+   noted counts, Steam stopped.
+8. A second Steam start and a second reading. 9. The saves compared with the listing again. 10. The Wine 11
+   clone's engine folder renamed.
+
+**Its pass** asked for no line with `[AppID 3215050]` after the noted count in either reading, under an OK
+sign-in. **Its "Decides" for what happened:** a line for the game is a stop and D4, and James starts the game on
+the MacBook only after the Studio's real wrapper has reported `current`; on any stop both clones stay,
+unstarted, until D4 is decided. It answered 1.10 item 5.
+
+### S0b. The two clones in the box, and the proof that they cannot reach the cloud
+
+**What S0b risks.** If the box holds for Steam as it was measured for a Wine program, nothing. If it does not,
+the worst case is what S0 did: the clone's two account files go up. On the day a clone is made its saves equal
+the cloud's, the backup of step 1 holds what was there before, and the watch of step 6 stops Steam within 30 s
+of the first sign of it. S0 is also S0b's control from the other side: **the same two files, in a clone made the
+same way but left on the network, went up at the game's exit (C95).**
+
+- **Needs:** this rework checked, and James's word for the run. The scripts of 1.6a typed in. D16 and D19
+  answered. No download and no compile (`box/nettest.exe` is built). James, at the Studio or over Screen Sharing
+  (as decided for S0 on 2026-12-05), for steps 6, 7 and 12, and his word that the MacBook is closed from step 1
+  until step 12 has been read.
 - **Steps:**
-  1. Rule 1's check, and James is told that nothing else starts a Steam until S0 has ended. Rule 4's gate
-     (the two verdicts, the saves against `remotecache.vdf`, no waiting update, the game's build, the
-     MacBook) and that day's backup, with its listing and the line count. Build `bin/winlist` (1.6).
-  2. `cp -Rc` the game's wrapper to `probe-d3d12/scratch-w11.app` and again to `probe-d3d12/scratch-w10.app`;
-     the same-volume check for each; in each, remove the copied `.launcher.lock` and Steam's `.crash`, remove
-     the marker keys `L1Role` and `L1SteamAppID` from `Info.plist`, and move `appmanifest_3215050.acf` into
-     the probe folder under a name that says which clone it came from (rules 3 and 5). Write down the
-     `buildid` the gate read as the build the clones were made from (rule 4).
-  3. Compare each clone's saves folder and its `userdata/<id>/3215050/` with rule 4's listing: every name, size,
-     SHA-256 and modification time equal (`cp -Rc` on one volume keeps a file's time, 1.7, and a test copy on
-     2026-12-05 kept it; a time that differs means a plain copy was made, and the clone is not started); and
-     `unsynced` over the clone's own `remotecache.vdf` and saves prints nothing (`split-wrapper.sh:67-75`).
-  4. **On `scratch-w10.app`** (the Wine 11 clone is not started in S0, so that V1's prefix update is its
-     first start). Note the line counts of its `cloud_log.txt` and `connection_log.txt`. Start its
-     Steam on its own Wine 10 engine with `bin/steam.sh`. James answers the microphone question if it
-     comes. Wait for a fresh OK sign-in line in `connection_log.txt`. **No sign-in within 60 s (counted as section 4's
-     opening says), a refusal, or a sign-in window: stop Steam (rule 8), type nothing;** James signs in inside a clone only on his own
-     word, and before anything else that day the real wrapper's start is checked (rule 7). After the
-     sign-in, wait 60 s and read `cloud_log.txt`.
-  5. James reads the autosave option aloud (rule 6). Start `Mars.exe` with `bin/game.sh` (Wine 10, the
-     D3DMetal variables), which starts the click helper beside it (1.6; `launch-relaunched.sh:574-578`;
-     S0 keeps the helper, because rule 6's "no option is changed" leans on clicks landing). At the menu James
-     loads a save, looks, and quits from the menu.
-  6. **The positive control.** At the game's exit, list the saves folder again (name, size, modification
-     time, SHA-256). At least one file must
-     differ from its `remotecache.vdf` entry: `account.dat` and `account.dat.bak` are expected to, after an
-     ordinary start. **The control shows there was something to send; it does not show which files Steam
-     would have chosen** (1.8). **If none differs, S0 has shown nothing, and that is put to James.** No option is
-     changed to force a difference: the options `load-probe.sh` knows are kept in `LocalStorage.lua`, outside
-     the cloud folder, so changing one may show nothing either.
-  7. Wait for Steam's answer as the launcher does: up to 30 s for an upload line, up to 5 min if one starts
-     (`launch-relaunched.sh:591-596`). Read `cloud_log.txt` from the noted line, and `connection_log.txt` from
-     its noted line: the OK sign-in of step 4, and after it no refusal and no replaced session up to this
-     reading, with a `steam.exe` holding the clone's prefix at the reading (1.6: no pattern for a logoff is
-     known, and this stands in for one). Stop Steam (rule 8), and wait until no process holds the clone's prefix.
-  8. **Second reading.** Note the two line counts again. Start the same clone's Steam once more, wait for the
-     OK sign-in (step 4's stop holds here too), wait 60 s, read `cloud_log.txt` and `connection_log.txt`
-     again as in step 7, stop Steam.
-  9. Compare the clone's saves with rule 4's listing: only `account.dat` and `account.dat.bak` may differ in
-     bytes; a file whose time changed with equal bytes is noted and put to James (rule 6); and
-     `steam_autocloud.vdf`'s time is noted (rule 6).
-  10. Rename the Wine 11 clone's own engine folder, `scratch-w11.app/Contents/SharedSupport/wine`, to
-      `wine.w10-unused` (rule 12).
-- **Read:** `cloud_log.txt` (and `cloud_log.previous.txt` if Steam rotated it), `connection_log.txt`, the
-  game's log, the saves listings, the process list by
-  prefix; whether the scratch Steam rewrote `steam_autocloud.vdf` at sign-in; whether it fetched anything
-  for the redistributables (the clones keep `appmanifest_228980.acf`, so a scratch Steam may fetch a small
-  update for them; that is noted, not a finding); **whether it created `steamapps/downloading/` or a new
-  manifest for 3215050 (a finding; stop)**; and whether it updated its own client (a Steam that restarted
-  itself carries other arguments, so only the check by prefix finds it).
-- **Pass:** the game reaches the menu and loads the save; the positive control held; no line with
-  `[AppID 3215050]` appears after the noted line in either reading; **and `connection_log.txt` shows an OK
-  sign-in after the noted line in each of the two Steam starts, with no refusal or replaced session between
-  the sign-in and the reading, and a `steam.exe` holding the clone's prefix at each reading (1.6).** Without that last part, "no line for the game" is also what a
-  refused, offline or replaced Steam writes (1.8).
+  1. Rule 1 in its strict form (every Steam of the account down; James told that nothing else starts one; the
+     MacBook closed). S0's two clones are ended with `bin/end-clone.sh` (D19). `bin/gate.sh`: the two verdicts,
+     the saves against the cache, no waiting update, the build, the backup with its listing, the line count, and
+     **the cloud's change number, N0** (194 on 2026-12-10, if nothing is played before).
+  2. `bin/clone.sh` makes both clones for the box: the manifest stays, offline mode is set (it prints counts
+     only), each clone's engine folder and `wineskinlauncher` are renamed, `BOXED-ONLY` is written (1.6a, item 6).
+  3. The comparison, which `bin/clone.sh` makes and prints: each clone's saves folder and its
+     `userdata/<id>/3215050/` against the gate's listing, every name, size, SHA-256 and modification time equal
+     (a time that differs means a plain copy was made, and the clone is not started), and `unsynced` on the clone
+     printing nothing. By hand: neither clone has a `Contents/SharedSupport/wine` or a `wineskinlauncher`, and the
+     manifest in each shows `StateFlags` 4 (read with `acf`; nothing else of it is read).
+  4. **The check is seen to go red before it is trusted** (no Steam, no clone's prefix; the Wine 10 clone's
+     `wine.w10` on a new throwaway prefix in `/tmp`, named in `THROWAWAY`):
+     - `L1_IN_BOX=1 bin/steam.sh check <clone> <engine>`, typed outside the box: `REFUSED: not in the box`;
+     - `bin/steam.sh check` with everything boxed: `BOX: HOLDS`;
+     - a wineserver started on that prefix by hand, outside the box (`wineserver -p`), then the same check:
+       `BOX: BROKEN (a process on the prefix is not boxed)`, and with `L1_SKIP_PID_GUARD=1` as well: `BOX: BROKEN
+       (nettest got out)`. That is the table's third row, seen through the scripts' own code;
+     - `wineserver -k`, and the throwaway prefix goes to the Trash.
+  5. **The box on the clone's own prefix, before any Steam:** `RUN=<run folder> bin/steam.sh check
+     scratch-w10.app <its wine.w10>` says `BOX: HOLDS`. Then nothing holds the prefix again.
+  6. `bin/steam.sh start` (it repeats step 5 by itself, notes the line counts and refuses without offline mode),
+     and `bin/steam.sh watch` beside it for as long as Steam is up. James answers the microphone question if it
+     comes. Section 4's opening holds for the wait and for a window. Once a `steam.exe` holds the prefix: three
+     minutes, the window list read every 30 s (`bin/winlist`), then `bin/steam.sh status`.
+  7. `bin/steam.sh check` once more: `BOX: HOLDS`, now through the wineserver Steam runs on. James reads the
+     autosave option aloud. `bin/game.sh` (Wine 10, the D3DMetal variables, the click helper). At the menu James
+     says whether the expansions show as his, loads the 1.2.0 colony he made on 2026-12-09, looks for two
+     minutes and quits from the menu.
+  8. **The positive control.** At the game's exit the saves folder is listed again, and `unsynced` on the clone
+     must name at least one file: `account.dat` and `account.dat.bak` are expected. That shows there is
+     something to send; that an unboxed Steam sends exactly these is S0's result.
+  9. **Five minutes with Steam still up** (the launcher's longest wait for an upload, `launch-relaunched.sh:591-596`),
+     the watch running. `bin/steam.sh status`; `box-after.txt` read. Stop Steam (rule 8); wait until no process
+     holds the prefix.
+  10. **A second start, of Steam alone,** which now holds changed files it could not send: `start`, `watch`, five
+      minutes, `status`, `stop`.
+  11. The clone's saves against the gate's listing: what changed is written down (the two account files; an
+      autosave, if the game made one). What the clone's Steam wrote into its two logs after the noted counts is
+      copied into the run folder, where it stays (it may hold ids, and no line of it is quoted); the kinds of
+      line an offline Steam writes are written down without ids, and `bin/steam.sh status` gets its patterns for
+      them (1.10 item 14).
+  12. **The cloud's own answer.** James starts the real game through its app, an ordinary start. Once its Steam
+      has signed in: `bin/cloud-after.sh <the gate's run folder>`. It must say `CLOUD: UNCHANGED`: the first
+      change number the real Steam names is N0. The launcher must have asked no login and reported `current`.
+      After that the MacBook may be used again.
+- **Read:** `box-check.txt`, `box-after.txt` and `watch.txt`; the window list; the game's log, and what it says
+  of Steam and of the expansions; the saves listings; the copies of the two logs; whether Steam made
+  `steamapps/downloading/` entries or changed the manifest (not expected in the box; a finding); how long Steam
+  took to hold the prefix; whether the picture and the clicks were as in S0 (graphics in the box, 1.10 item 13).
+- **Pass, all of:** the check went red when it should (step 4) and held on the clone, before Steam and through
+  the live wineserver, with the network up outside; Steam ran and the game started with nothing typed; the menu
+  was drawn; **the real save loaded, expansions and all**; the control held; no finding in `status` or `watch` in
+  either start (no line of a server's answer, no sync or upload line for the game, every process boxed, no connection outside
+  localhost); and step 12 read `CLOUD: UNCHANGED`, no login, `current`.
 - **Decides:**
-  - Pass: both scratch wrappers are taken as safe **for a clone whose saves and `remotecache.vdf` equal the
-    real wrapper's at the last gate** (they are clones of one state, made the same way). A clone that has
-    fallen behind is brought level first (rule 4) and is never started as it is. The Wine 11 clone's own
-    `cloud_log.txt` is still read after every run (rule 7).
-  - A reading without the OK sign-in, with a refusal or replaced session before it, or with no `steam.exe`
-    holding the clone's prefix at it: void, not a pass. It is repeated once the sign-in is settled (rule 7).
-  - A line for the game in either reading: stop; D4. And James starts the game on the MacBook only after
-    the Studio's real wrapper has reported `current`, and watches for the launcher's conflict alert there.
-  - The scratch Steam created `steamapps/downloading/` or a new manifest for 3215050: stop; D4.
-  - A file other than `account.dat`, `account.dat.bak` and Steam's `steam_autocloud.vdf` changed: stop; the
-    autosave option and rule 6 are looked at with James.
-  - The positive control did not hold: S0 has shown nothing; put to James, and nothing later runs.
-  - The game does not start without the manifest: stop; D4.
-  - **On any stop:** Steam is stopped (rule 8), no process holds either clone's prefix, and both clones stay,
-    unstarted, until James has decided D4; then they go to the Trash or their keeping is recorded
-    (criterion 9).
-- **Also answers:** 1.10 item 5.
+  - **Pass:** both clones are taken as safe **in the box and nowhere else** (rule 5). D18's lighter rules apply
+    from then on, if James has said so. V1 may run, and brings its own box checks for the 11.16 engine.
+  - **Step 4 or 5 does not say what it should:** nothing was started on a clone's prefix but `nettest.exe`. The
+    scripts are mended and the step repeated; `BOX: VOID` means the network was down outside, and the step waits.
+  - **Steam starts with no window and the game runs:** the hypotheses of 1.8 hold, for a first start and a second.
+  - **Steam shows a window that only asks about offline mode,** with a button and nothing to type: James may
+    click it, on his own word at the screen, and it is written down. If the rest passes, S0b passes with that
+    click, and every Steam start in a clone then needs him there (M1's unattended run with it).
+  - **Steam shows a sign-in window, says it must be online, or leaves:** offline mode is not to be had from a
+    copy in this way. Nothing is typed. Stop; D4 again. The one thing left to measure in the box would be the
+    game with no Steam at all (1.10 item 7), on James's word.
+  - **The game starts and the save is refused for missing content, or the expansions do not show:** the manifest
+    was not what S0 lacked, or an offline Steam does not vouch for them. V1 can still run (it needs a menu, not
+    a save). V2 and V3 need colonies: put to James, with the one way open in a clone, a colony begun there (rule
+    6, after D18), which is not his late colony.
+  - **The game does not start, or says Steam is not there:** stop; D4.
+  - **The picture or the clicks fail in the box where S0 had them:** a finding about the box, not about a
+    route; stop; D16 again.
+  - **A finding in `status` or `watch`, or step 12 not `UNCHANGED` with the MacBook closed:** the box did not
+    hold. Rule 7's stop: Steam stopped, both clones ended, the real wrapper's start checked before the MacBook
+    is used. D4 and D16 again.
+  - **The control did not hold:** S0b has shown nothing about an upload; put to James, and nothing later runs.
+  - **On any stop:** Steam is stopped (rule 8), no process holds either clone's prefix, and the clones are ended
+    or stay unstarted as James says.
+- **Also answers:** 1.10 items 12 and 14, and item 13 for the Wine 10 engine.
 
 ### V1. Route 2: does a device exist, and does a frame appear (11.16, vkd3d 2.0, MoltenVK 1.2.10)
 
-- **Needs:** S0 passed. The stock DLLs of step 2 come from the rebuild of 2026-12-05 in `probe-d3d12/build/`
+- **Needs:** S0b passed. The stock DLLs of step 2 come from the rebuild of 2026-12-05 in `probe-d3d12/build/`
   (D14: one download and one compile, both done); V1 itself fetches and compiles nothing. James at the
   Studio: the first start of Wine 11 on the
   clone asks the Wine Mono question, Steam's first start on `engine-1116-dxmt` may ask about the microphone, and
   what appears is judged by looking.
 - **Steps:**
-  0. As every probe begins (section 4's opening): rule 1's check, rule 4's gate and backup, and, when the real
-     wrapper's Steam has run since S0 made the clone (James is asked, and the real wrapper's `cloud_log.txt`
-     line count is compared with the one the gate noted), the levelling of `scratch-w11.app` with S0 step 3's
-     comparison.
+  0. As every probe begins (section 4's opening): rule 1's check, and rule 4's gate and backup. `scratch-w11.app`
+     is used as S0b made it; it is not brought level (rule 4).
   1. Make `engine-1116-dxmt`: `cp -Rc` of the 11.16 engine from the wrapper of Cities: Skylines II, unchanged.
   2. Make `engine-1116-vkd3d`: a second `cp -Rc` of the same engine. In its `lib/wine/x86_64-windows/`, replace
      four files with the rebuilt tree's
@@ -840,18 +1102,25 @@ it level before any start that follows a run of the real wrapper's Steam), and t
      the engine equals the one in the build tree. Also run the `IMTLDXGIAdapter` count on the engine's
      `d3d10core.dll` and `d3d10_1.dll`: 0 is expected; any other number is written down, and that file is
      replaced from the build tree too. Check that both engine clones' `wine.inf` times are equal.
-  3. One controlled `wineboot -u` of `scratch-w11.app`'s prefix on `engine-1116-dxmt`, typed by hand, its
-     text and output kept in `runs/V1-<stamp>/wineboot.txt`, after rule 1's check on that prefix, with James
-     answering Wine Mono's question as he chooses. Its environment: `WINEPREFIX` the clone's prefix,
+  2a. **The box on the 11.16 engine, which nothing has measured (1.6a):** S0b step 4 again with
+     `engine-1116-dxmt` and a new throwaway prefix in `/tmp`, for which the engine makes a prefix of its own
+     first: `BOX: HOLDS` with everything boxed, and the two `BROKEN` lines with a wineserver started outside.
+     Anything else: stop; V1 does not go on until the box is understood on this engine.
+  3. One controlled `wineboot -u` of `scratch-w11.app`'s prefix on `engine-1116-dxmt`, **in the box, through
+     `bin/boxed.sh scratch-w11.app engine-1116-dxmt wine64 wineboot -u`** (never typed as a bare `wine64` line:
+     rule 5), its text and output kept in `runs/V1-<stamp>/wineboot.txt`, with nothing holding that prefix, and
+     with James answering Wine Mono's question as he chooses. A prefix update in the box is not measured (1.6a);
+     if it asks for the network it does not get it, and that is written down. Its environment, which `env.sh`
+     sets: `WINEPREFIX` the clone's prefix,
      `DYLD_FALLBACK_LIBRARY_PATH` the clone's `Contents/Frameworks`, then the engine's `lib`, then
      `/usr/lib:/usr/local/lib`, and no sync variables. It has a bounded end, as the build script's own prefix
      update has (`cities-skylines-2/scripts/build-engine-1116.sh:208-222`): the update is finished when
      `wineboot` returns; then `wineserver -w` is given 30 s, and `wineserver -k` ends the session if it is
-     still up (`services.exe` never leaves by itself). Write down what it asked, and how long it took until
+     still up, both through `bin/boxed.sh` too (`services.exe` never leaves by itself). Write down what it asked, and how long it took until
      `wineboot` returned.
-  4. Start the clone's Steam **on `engine-1116-dxmt`**. Wait for a fresh OK sign-in in `connection_log.txt`;
-     if none comes within 60 s (counted as section 4's opening says), or a refusal or a sign-in window
-     comes: stop Steam and type nothing (section 4's opening).
+  4. `bin/steam.sh check` on the updated prefix (`BOX: HOLDS`), then start the clone's Steam **on
+     `engine-1116-dxmt`** with `bin/steam.sh start`, and `watch` beside it. Section 4's opening holds for the
+     wait and for a window; three minutes, the window list, `status`, as S0b step 6.
   5. Start `Mars.exe` **on `engine-1116-vkd3d`**, with no `D3DMETAL` and no sync variables, with
      `WINEDEBUG=+d3d12,+dxgi,+vkd3d,+loaddll,err+d3d,err+all`, with `VKD3D_DEBUG` not set (1.5), **and with the
      click helper not started (`bin/game.sh`'s `--no-helper`, 1.6), so that 1.10 item 11 is answered; if James's
@@ -861,8 +1130,8 @@ it level before any start that follows a run of the real wrapper's Steam), and t
      be gigabytes).
   6. Three minutes, or until the menu. James says what he sees. Quit from the menu, or close the window.
   7. At the game's exit: if the click helper ran, wait for it to leave, or end it with a plain `kill` after 8 s
-     (`launch-relaunched.sh:585-589`); list the clone's saves (rule 6); wait for Steam's answer as in S0 step 7
-     and read `cloud_log.txt` and `connection_log.txt` from the counts `bin/steam.sh` took (rule 7); stop Steam
+     (`launch-relaunched.sh:585-589`); list the clone's saves (rule 6); five minutes with Steam up and `bin/steam.sh status`, as S0b step 9
+     (rule 7); stop Steam
      (rule 8) and wait until no process holds the clone's prefix. A second run, for the caps override (Decides)
      or with the helper (step 5), repeats steps 4 to 7. The two engine clones and `scratch-w11.app` are kept for
      V2; the run's folder keeps the logs.
@@ -880,12 +1149,12 @@ it level before any start that follows a run of the real wrapper's Steam), and t
 - **Pass:** a device is made, the game's window appears, and the main menu is drawn.
 - **Decides:**
   - Pass: go to V2.
-  - **A refusal or a sign-in window:** not a verdict on route 2 or on the engine; section 4's opening and
-    rule 7.
-  - **Steam on `engine-1116-dxmt` does not sign in, with no refusal and no sign-in window in
-    `connection_log.txt`:** the prefix update is the suspect, since this engine runs Steam daily on its own
+  - **A finding in `status` or `watch`:** rule 7's stop. Not a verdict on route 2.
+  - **Steam on `engine-1116-dxmt` does not come up as it did on Wine 10 in S0b** (it leaves, or shows a window
+    S0b did not see): the prefix update is the suspect, since this engine runs Steam daily on its own
     prefix. Not a verdict on route 2. Make the scratch wrapper the other way
-    (D3, with its own conditions) and repeat.
+    (D3, with its own conditions) and repeat. That this engine runs Steam in the box at all is not measured
+    either (1.10 item 13): the same start outside the box is not the way to find out (rule 5).
   - **`+loaddll` shows DXMT's `d3d11.dll`, or `winemetal.dll`, loaded in one of the game's processes:**
     written down with the process and the module that asked for it. Not a verdict on route 2: the probe
     engine still held a DXMT piece on the game's path.
@@ -905,7 +1174,7 @@ it level before any start that follows a run of the real wrapper's Steam), and t
 ### V2. Route 2: is the picture right (James at the Studio, looking)
 
 - **Needs:** V1 passed. No download.
-- **Steps:** Steam on `engine-1116-dxmt`, the game on `engine-1116-vkd3d`, as V1. Load a save that holds a
+- **Steps:** Steam on `engine-1116-dxmt`, the game on `engine-1116-vkd3d`, both in the box, as V1. Load a save that holds a
   landscaping project (the case D3DMetal 2.1 failed), and a late colony. For each: look at the map, the
   domes, the user interface, the overview map and a dust storm if one comes; move the camera for two
   minutes; open the build menu. Capture the game's window only. Quit from the menu without saving.
@@ -921,14 +1190,15 @@ it level before any start that follows a run of the real wrapper's Steam), and t
 - **Steps:**
   1. **The vkd3d leg, on `scratch-w11.app`:** Steam on `engine-1116-dxmt`, the game on `engine-1116-vkd3d`,
      started with `MTL_HUD_ENABLED=1`. James loads the late colony of V2 and sets a view; camera still, five
-     minutes. `SM_WRAPPER=<probe-d3d12>/scratch-w11.app SM_ENGINE=<probe-d3d12>/engine-1116-vkd3d bash
-     tools/load-probe.sh --attach vkd3d`. Quit from
+     minutes. `SM_WRAPPER=<probe-d3d12>/scratch-w11.app bash tools/load-probe.sh --attach vkd3d`. Quit from
      the menu; stop Steam.
-  2. **The D3DMetal leg, on `scratch-w10.app`:** its Steam and the game on its own Wine 10 engine (rule 12),
+  2. **The D3DMetal leg, on `scratch-w10.app`:** its Steam and the game on its own engine, `wine.w10` (rule 12),
      the game started with `MTL_HUD_ENABLED=1`. The same save, the same view, five minutes.
      `SM_WRAPPER=<probe-d3d12>/scratch-w10.app bash tools/load-probe.sh --attach d3dmetal`. Quit; stop Steam.
-- **Why `SM_WRAPPER`:** `load-probe.sh` finds the wrapper through `wrappers.sh find` (`:41`), which takes
-  `SM_WRAPPER` as it is, and matches the game's process by that wrapper's `Mars.exe` path (`:76`). The
+- **Why `SM_WRAPPER`, and why `--attach` always:** `load-probe.sh` finds the wrapper through `wrappers.sh find`
+  (`:41`), which takes `SM_WRAPPER` as it is, and matches the game's process by that wrapper's `Mars.exe` path
+  (`:76`). With `--attach` it starts nothing and only samples; without it, it runs the real launcher (`:125`),
+  which is outside the box (rule 5). No engine is named: with `--attach` none is run. The
   counter is on screen only when the game was started with `MTL_HUD_ENABLED` (`:167`).
 - **Read:** the two summaries (the game's processor share, the graphics card's load); the counter's frame
   rate off the window captures. Whether Metal's HUD draws over MoltenVK's layer is not known (1.10 item 6):
@@ -936,7 +1206,8 @@ it level before any start that follows a run of the real wrapper's Steam), and t
 - **Pass:** not a gate. The two legs side by side, and James's word on whether route 2's is playable (D8).
 - **Decides:** which line of "What route 1 buys if route 2 works" applies.
 - **Note:** compare only the two legs of one session, with nothing in front of the window and no Screen
-  Sharing viewer (C89's caveat).
+  Sharing viewer (C89's caveat). Both legs run in the box, so what the box costs is in both; a number from
+  here is not compared with one of the real wrapper.
 
 ### V4. Route 2 on a newer MoltenVK (only if V1 crashed after its device, V2 showed a fault, or V3 is too slow)
 
@@ -952,7 +1223,7 @@ it level before any start that follows a run of the real wrapper's Steam), and t
      replaced by 1.4.2's.
   2. **Replace the clone's other copy too:** `scratch-w11.app/Contents/Frameworks/libMoltenVK.dylib`, kept
      beside itself under another name. That copy is the one the library path finds first (1.4).
-  3. Repeat V1's steps 4 to 6 with the game on the new engine and, if it passes, V2. When V4 was reached
+  3. Repeat V1's steps 4 to 7 with the game on the new engine and, if it passes, V2. When V4 was reached
      for speed, run V3's vkd3d leg again on the new engine, in one session with a fresh D3DMetal leg.
   4. Put the clone's `Contents/Frameworks` copy back afterwards, so that later probes run on 1.2.10 unless
      V4 chose otherwise.
@@ -967,7 +1238,8 @@ it level before any start that follows a run of the real wrapper's Steam), and t
   DLL (`d3dmu.c`, 41 lines, and a 4-line `.def`; Homebrew's `mingw-w64` is on the Studio). It is a small
   build and needs James's word as such (D5). No download: the D3DMetal pieces are the Wine 10 clone's own.
   No Steam starts on `engine-1116-d3dm30`. James for the `wineboot -u` of step 3; the run itself in hours
-  named under D11, ended by the script after a fixed time if nothing faults.
+  named under D11, under `bin/steam.sh watch`, ended by the script after a fixed time if nothing faults. If
+  S0b passed only with a click at Steam's start, James is there for that start too.
 - **Steps:**
   1. Build the side DLL with the line of `tools/archive/wine11/d3dmu.c:13-14`, the sources read from
      `tools/archive/wine11/`, the output written into `probe-d3d12/` and **never into the repository**. Then
@@ -977,12 +1249,12 @@ it level before any start that follows a run of the real wrapper's Steam), and t
      (`atidxx64.so`, `d3d11.so`, `d3d12.so`, `dxgi.so`) and `lib/external/`. For each of the four DLLs:
      `pe_patch.py rename-import <dll> ntdll.dll d3dmu.dll`. Put `d3dmu.dll` beside them. Check that its
      `wine.inf` time equals `engine-1116-dxmt`'s.
-  3. One controlled `wineboot -u` of `scratch-w11.app`'s prefix on `engine-1116-d3dm30`, so that Wine finds
-     the new builtin DLL (C83 (3)).
-  4. In that prefix, set `AeDebug`'s `Debugger` value to `winedbg --auto %ld %ld` (it is `false`, per C83's
+  3. One controlled `wineboot -u` of `scratch-w11.app`'s prefix on `engine-1116-d3dm30`, through `bin/boxed.sh`
+     as in V1 step 3, so that Wine finds the new builtin DLL (C83 (3)).
+  4. In that prefix, through `bin/boxed.sh`, set `AeDebug`'s `Debugger` value to `winedbg --auto %ld %ld` (it is `false`, per C83's
      log), so that the fault prints registers, a backtrace and the module map, with no permission asked of
      macOS.
-  5. Steam on `engine-1116-dxmt`; the game on `engine-1116-d3dm30` with `D3DMETAL=1 D3DMETAL_FORCE=1`, no
+  5. Steam on `engine-1116-dxmt`; the game on `engine-1116-d3dm30`, both in the box, with `D3DMETAL=1 D3DMETAL_FORCE=1`, no
      sync variables (it is an 11.16 engine), and
      `WINEDEBUG=+macdrv,+seh,+module,err+all`. The table's wrappers each print a line when called
      (the built `macdrv_main.c`, `:690`, `:726`, `:737` to `:767`, as read on 2026-11-30 in a tree that is
@@ -1006,8 +1278,9 @@ it level before any start that follows a run of the real wrapper's Steam), and t
 - **Needs:** M1, and M1's winedbg output not being enough. `lldb` is on the Studio. Developer mode is off
   there (`DevToolsSecurity -status`, 2026-11-30) and System Integrity Protection is on: **the first attach
   asks for an administrator's password at the screen, which James gives.**
-- **Steps:** start the game as in M1, either launched under `lldb` or caught with
-  `process attach --waitfor`. Wine raises faults of its own in normal work; those first-chance faults are
+- **Steps:** start the game as in M1, through `bin/game.sh`, and catch it with `lldb`'s `process attach
+  --waitfor`. **It is never launched under `lldb`:** a game started by the debugger would be outside the box
+  (rule 5). `lldb` itself runs outside and only attaches. Wine raises faults of its own in normal work; those first-chance faults are
   passed on, and the wanted one is the read of address 0. At it: the backtrace, the library that holds the
   address (`image lookup -a`), the registers, the instruction.
   `settings set platform.plugin.darwin.ignored-exceptions EXC_BAD_ACCESS` may be the way to pass Wine's own
@@ -1023,15 +1296,15 @@ it level before any start that follows a run of the real wrapper's Steam), and t
 |---|---|---|
 | M0a | no | reading five files |
 | M0 | no; his word for the download | reading |
-| S0 | yes | his word about the MacBook and that nothing else starts a Steam; the Wine 10 clone's first Steam start (the microphone question, and a sign-in window if one comes); the autosave option; a save is looked at |
-| V1 | yes | Wine Mono's question; Steam's first start on `engine-1116-dxmt`; the picture |
+| S0b | steps 1 to 5 and 8 to 11 need nobody; yes for steps 6, 7 and 12 | his word that the MacBook is closed and that nothing else starts a Steam; the Wine 10 clone's first Steam start (the microphone question, and whatever window an offline Steam shows); the autosave option; a save is loaded; the real game's start at the end |
+| V1 | yes | Wine Mono's question; Steam's first start on `engine-1116-dxmt`, in the box; the picture |
 | V2 | yes | judged by looking |
 | V3 | yes, for each first start and each load | he loads the colony and sets the view for both legs; the five minutes between need nobody |
 | V4 | yes | as V1 and V2 |
-| M1 | for the `wineboot -u` of step 3; the run itself in hours named under D11 | Wine may ask a question at the update; the rest is logs, and the script ends the run after a fixed time if nothing faults |
+| M1 | for the `wineboot -u` of step 3, and for Steam's start if S0b passed only with a click; the run itself in hours named under D11 | Wine may ask a question at the update; the rest is logs, and the script ends the run after a fixed time if nothing faults |
 | M2 | yes | an administrator's password at the screen, and a crash to watch |
 
-**Watching remotely counts for S0 and V1 (decided 2026-12-05).** Asked whether S0 and V1 could run with James watching the Studio over Screen Sharing, too laggy for play but enough for questions, menus and a look, he answered "sure". Neither needs play: S0 asks answers, the autosave option, a load and a quit; V1 asks whether a picture appears. V2 and V3 still need him in front of the Studio: a laggy share would mislead a judgement of the picture or of the frame rate. The same day, asked rule 4's MacBook question, he could not say without starting a session there, so its saves folder is copied on the MacBook before S0 (rule 4).
+**Watching remotely counts for S0, S0b and V1 (decided 2026-12-05 for S0 and V1; S0b asks the same of him).** Asked whether S0 and V1 could run with James watching the Studio over Screen Sharing, too laggy for play but enough for questions, menus and a look, he answered "sure". Neither needs play: S0 asks answers, the autosave option, a load and a quit; V1 asks whether a picture appears. V2 and V3 still need him in front of the Studio: a laggy share would mislead a judgement of the picture or of the frame rate. The same day, asked the MacBook question of the plan as it then was, he could not say without starting a session there, so its saves folder was to be copied on the MacBook before S0 (rule 4 as it then was); S0b asks only that the MacBook is closed while it runs (rule 1).
 
 **S0's result (2026-12-10, James over Screen Sharing): FAILED at step 7. The moved-out manifest does not stop the upload.**
 Run folder `probe-d3d12/runs/S0-20261210-002745/`, backup `d3d12-probe-20261210-002746`, build 26812332, the Wine 10 clone.
@@ -1102,23 +1375,28 @@ conflict is not cleared: that writes to the real wrapper, and waits for James.
 
 | # | Question | Recommendation |
 |---|---|---|
-| D1 | Which route is probed first | Route 2, after the two reading probes M0a and M0 and after S0: it needs no compile, and its answer decides whether route 1's crash probes are worth running |
+| D1 | Which route is probed first | Route 2, after the two reading probes M0a and M0 and after S0b (S0, when this was answered): it needs no compile, and its answer decides whether route 1's crash probes are worth running |
 | D2 | A probe folder with two scratch wrappers in the Surviving Mars workspace, `<sm-workspace>/probe-d3d12/`, and its line in CLAUDE.md | Yes. The workspace already holds `probe-*` folders; a wrapper there is new for this game, as Workers & Resources' is for its own |
-| D3 | The Wine 11 clone: a clone of the game's wrapper with its prefix updated to Wine 11, or, as the fallback V1 names, a clone of the wrapper of Cities: Skylines II with the game's folder cloned in (C83's way) | The game's wrapper first. **The fallback needs James's word of its own and its own conditions:** rule 4's gate and backup for 949230 as well, `appmanifest_949230.acf` moved out as well as 3215050's (otherwise that Steam pulls that game's cloud and may start an update of about 100 GB), both apps read in `cloud_log.txt`, and its own S0 before anything else runs in it |
-| D4 | How the scratch wrappers are kept away from Steam Cloud | Rule 5 (the manifest moved out), proven by S0. If S0 shows an upload, the next thing to measure is the scratch Steam in offline mode. Switching Steam Cloud off for the game in the scratch Steam is **not used** until it is shown where Steam keeps that switch and that it does not roam with the account (1.8) **S0 showed an upload on 2026-12-10, so this is open again; James has not decided.** To weigh with offline mode: with the manifest moved out, no save of the real game loads in a clone (its expansions count as not installed), and moving it out did not stop the upload, so it buys nothing at the exit; a clone that went offline with changed account files would send them if it ever signed in again |
+| D3 | The Wine 11 clone: a clone of the game's wrapper with its prefix updated to Wine 11, or, as the fallback V1 names, a clone of the wrapper of Cities: Skylines II with the game's folder cloned in (C83's way) | The game's wrapper first. **The fallback needs James's word of its own and its own conditions:** rule 4's gate and backup for 949230 as well, the clone made for the box like the others (rule 5; in the box that Steam can pull neither game's cloud nor an update), both apps read in `cloud_log.txt`, and its own S0b before anything else runs in it |
+| D4 | How the scratch wrappers are kept away from Steam Cloud | **Decided again 2026-12-10 (James: "Yes, rework it"):** Steam's offline mode, with the clone keeping the game's manifest so that the expansions and a colony may load; rule 5, proven by S0b. *The record:* answered on 2026-11-30 as rule 5 then was (the manifest moved out, proven by S0, offline mode next if S0 showed an upload); S0 showed an upload on 2026-12-10, and no save of the real game loaded with the manifest out. Switching Steam Cloud off for the game in the scratch Steam is still **not used**: where Steam keeps that switch, and whether it roams with the account, is not known (1.8). If S0b fails on offline mode, this is open once more |
 | D5 | The one compile among the probes, the side DLL of M1 | Allow it when M1 is reached, by the archived line. It is 41 lines and a 4-line `.def`, already written, and its output goes nowhere but the probe folder |
 | D6 | The CrossOver source archive (149 MB) for M0 | Fetch it first, independent of route 2. M0 starts nothing, and D9 and D12 wait on it |
 | D7 | MoltenVK 1.4.2 (60 MB) for V4 | Fetch it only if V4 is reached |
 | D8 | What "works" means for route 2 at V3 | James's word after seeing both legs. No threshold is proposed: nothing is measured yet |
 | D9 | C83's wording | After M0 (and M0a): a new register row that keeps C83's measurements and replaces its likely cause with what 1.3 and the archive say; M1 and M2 add to it later if they run. This plan changes no ledger by itself |
 | D10 | Is a shared wrapper for both games a goal of its own | Not decided here. Section 2 needs the answer only if route 2 is too slow |
-| D11 | The hours in which an unattended probe may run | James names hours in which he will not play on either Mac. Outside them nothing runs unattended |
+| D11 | The hours in which an unattended probe may run | James names hours in which he will not play on the Studio (before the rework: on either Mac; the MacBook no longer matters once S0b has passed, D18). Outside them nothing runs unattended |
 | D12 | #21's public text says "likely a winemac per-window layout mismatch" | Correct it after M0, with a comment that says what was read and from which file. Asked of James before it is posted |
 | D13 | If route 2 passes: build it now, or park it until the arm64 plan's P1 | Parked. A pass changes nothing for players before P1 (section 2), today's stack works, and the result is written into #16 as an input to the arm64 plan's D5. Build it now only if leaving Wine 10 is wanted for itself |
 | D14 | V1's stock 11.16 DLLs came from a tree that went to the Trash on 2026-12-03: restore it, or rebuild | **Decided 2026-12-05 (James: "No, rebuild"):** `build-1116-unify` is not in the Trash, so the stock tree was rebuilt into `<sm-workspace>/probe-d3d12/build/` the same day (`CS2_BUILD_ONLY=1`, one download of the pinned wine-11.16 tarball, one compile; no wrapper changed). So D1's "no compile" no longer describes route 2's probes, and D5's side DLL is no longer their only compile. The folder goes to the Trash when the investigation ends (exit criterion 9) |
 | D15 | **Decided 2026-12-05: both to the Trash (James: "Trash both"); done the same day, `m0/RESULT.md` and `m0/sha256.txt` stay.** M0's leftovers: `probe-d3d12/m0/dl` (the CodeWeavers archive, 142 MB) and `m0/x` (what was unpacked of it, 9.0 MB by `du -sh` on 2026-12-05) are kept with no reason recorded | `m0/dl` to the Trash now, on James's word: M0's result and the archive's SHA-256 are in `m0/RESULT.md` and `m0/sha256.txt`, and the archive can be fetched again from the address in M0. `m0/x` stays until M1 is decided, because M1 may read CrossOver's ntdll export from it (D5), and goes to the Trash then. **Both now is open to James too:** `m0/x`'s reason holds only if M1 goes CrossOver's ntdll way, which D5 as answered (the side DLL) does not take, and the archive it came from can be fetched again |
 
-**Answered 2026-11-30 (James: "They all make sense"): D1 to D13 as recommended. D11's hours are not named yet, so no probe that starts Wine runs unattended; M0a and M0 start nothing.** D14 and D15 were decided on 2026-12-05.
+| D16 | **Open.** The network box (1.6a) as what keeps a clone off the cloud, with offline mode as what makes Steam usable inside it. James said yes to a rework around offline mode; the box was not put to him in detail | Yes, both. Offline mode alone is a setting of Steam's that would have to be trusted, and one sign-in by mistake would send what the clone kept. The box is the kernel's and was measured on 2026-12-10 for a Wine program. Its costs: every start goes through the probe's scripts, a clone can never be mended by signing it in, and graphics and speed in the box are not measured yet |
+| D17 | **Open.** His word for S0b, once this rework has been checked | Asked then, not now. S0b needs the MacBook closed for its length and him at the screen for three of its steps |
+| D18 | **Open.** After S0b has passed: the rules that existed only because a clone's Steam was on the network are dropped or made lighter | Yes. Dropped: the MacBook's word and its saves copy (rule 1, rule 4), the levelling of a clone before a start (rule 4), the wait for a sign-in with its 60 s stop (section 4's opening), and the stop at a new or changed save in a clone (rule 6). Kept: nothing on a clone's prefix outside the box (rule 5); the other Steams on the Studio down while a clone runs (rule 1, for three reasons that are not the old one); the gate and backup each probe day (rule 4); the three readings after each run (rule 7). Until S0b has passed, the old strictness holds |
+| D19 | **Open.** S0's two clones and the two moved manifests in `probe-d3d12/`. The Wine 10 clone was started on the network and its Steam synced; the Wine 11 clone was never started; neither was made for the box | Both to the Trash through `bin/end-clone.sh`, at S0b step 1 or before, on his word: neither can be used again (rule 5), and the Wine 10 clone is the one copy on this Mac that would do harm if it were started. `runs/` keeps S0's outputs |
+
+**Answered 2026-11-30 (James: "They all make sense"): D1 to D13 as recommended. D11's hours are not named yet, so no probe that starts Wine runs unattended; M0a and M0 start nothing.** D14 and D15 were decided on 2026-12-05. **D4 was decided again on 2026-12-10; D16 to D19 are open.**
 
 ## 6. What a build would then be (outline only; its plan comes after the probes and is checked)
 
@@ -1154,8 +1432,9 @@ the real wrapper is touched.
 
 1. M0a and M0 are done: 1.3 is confirmed or corrected against the installed D3DMetal and against
    CodeWeavers' own archive.
-2. S0 has passed, with its positive control and with an OK sign-in shown in both of its Steam starts (a void
-   reading is not a pass), or D4 has been decided another way.
+2. S0b has passed: the check seen to go red, the box holding on the clone before Steam and through the live
+   wineserver, the real save loaded, the positive control, no finding in either start, and the cloud's change
+   number unchanged at the real wrapper's next start; or D4 has been decided another way.
 3. Route 2 has a verdict with its evidence: draws correctly or not (V1, V2, and V4 if reached), and two legs
    side by side (V3) if it draws. A finding that V1 calls "not a verdict on route 2" is not counted as one.
 4. James has said which line of "What route 1 buys if route 2 works" applies, and has answered D13.
@@ -1165,53 +1444,58 @@ the real wrapper is touched.
    section 2 says that costs.
 7. #21 has a comment with the outcome and the correction of D12, and #16 has a comment that gives the
    arm64 plan's D5 what route 2 showed (each asked of James first). C83's row is dealt with as D9 says.
-8. The real wrapper's first start after the last probe of every probe day signed in with no login and
-   reported `current`, and the backup of rule 4 is still in place. If a login was asked on any day, the
-   finding is recorded and James has decided (rule 7).
-9. Both scratch wrappers, every probe engine, the rebuilt tree `probe-d3d12/build/` (D14), M0's `m0/dl` and
-   `m0/x` (D15, done 2026-12-05), any other unpacked archive and the two moved manifests have gone to the Trash, or the
-   keeping of each is recorded with its reason. `probe-d3d12/` keeps the outputs.
-10. Every probe day's record shows that day's gate of rule 4, and each further gate of that day (the two
-    verdicts, the saves against `remotecache.vdf`, no waiting update, the game's build, James's word about
-    the MacBook when it was due) and, for each clone started after the real wrapper's Steam had run since it
-    was made or last levelled, the levelling and S0 step 3's comparison. No clone was started behind the real
-    wrapper.
+8. The real wrapper's first start after the last probe of every probe day signed in with no login, reported
+   `current`, and `bin/cloud-after.sh` said `CLOUD: UNCHANGED` or the change is put down to the MacBook on
+   James's word (rule 7); and the backup of rule 4 is still in place. If a login was asked on any day, it is
+   recorded.
+9. Both scratch wrappers have been ended by `bin/end-clone.sh`, S0's two as well (D19); **no clone is kept past
+   the investigation, since a clone is safe only in the box.** Every probe engine, the rebuilt tree
+   `probe-d3d12/build/` (D14), M0's `m0/dl` and `m0/x` (D15, done 2026-12-05), any throwaway prefix, any other
+   unpacked archive and the two moved manifests have gone to the Trash, or the keeping of each is recorded with
+   its reason. `probe-d3d12/` keeps the outputs, `box/` and `bin/`.
+10. Every probe day's record shows that day's gate of rule 4 (the two verdicts, the saves against
+    `remotecache.vdf`, no waiting update, the game's build, the change number) and, for every start on a clone,
+    `BOX: HOLDS` before it and no finding after it (rule 7). No process ever held a clone's prefix outside the
+    box.
 
 ## 8. Risks
 
 1. **The saves.** A scratch Steam that uploads the account files or any number of saves, changed or not
-   (1.8), or a conflict left for the real wrapper or for the MacBook. Held by rules 4 to 7, by S0 running
-   before any game start, and by S0's positive control. S0 itself carries the exposure it measures, and says
-   so. **The case S0 does not measure is the stale clone:** one started after James has played, on a later day or
-   the same one, with saves and a `remotecache.vdf` older than the cloud's could send old bytes over newer
-   ones, and rule 7 would read of it only afterwards. Held by rule 4's levelling before any start that
-   follows a run of the real wrapper's Steam, and by exit criterion 10.
-   **The MacBook's saves are outside every gate on the Studio:** held only by James's word in rule 4, by a
-   copy made there when he cannot give it, and by S0's order for the MacBook's next start after a finding.
+   (1.8), or a conflict left for the real wrapper or for the MacBook. It happened once, at S0, with the two
+   account files and no harm found. Held now by the box (rule 5), which S0b proves on Steam before any later
+   probe, with its check seen red first, its positive control, and the cloud's own change number as a reading
+   that does not come from the clone. Rule 4's backup is what is left if all of that fails.
+   **A stale clone is no longer a risk of its own while it is boxed; unboxed it is the worst one,** since it
+   would send old account files and what it kept. Held by rule 5: the scripts refuse outside the box, nothing
+   else can start a clone, and a clone ends only in the Trash.
+   **The box fails in a way the measurement did not cover** (Steam does something a Wine test program did not; a
+   macOS update changes `sandbox-exec`, which Apple calls deprecated). Held by `box_check` before every start
+   and through the live wineserver, by the kernel's answer for every process, by the watch, and by rule 7's
+   third reading.
+   **The MacBook's saves are outside every gate on the Studio.** In the box nothing a clone does can reach them;
+   S0b needs the MacBook closed only so that its own reading of the cloud means something.
 2. **A second Steam by mistake.** Two Steams on the account swap one session, and the replaced one skips its
-   upload. Held by rule 1: every prefix checked, James's word for the MacBook, named hours and a watching
-   script for unattended runs; and since the launcher's lock does not see a clone's Steam, James's word
-   that he opens no game app and no `S734M.app` while a probe runs. **Copies of one saved sign-in.** The two
-   clones are further holders of the sign-in made on 2026-12-03. The record on that is not reassuring: the
-   sign-in of July, shared by three wrappers, was refused by the server in all three on 2026-12-03, cause not
-   known (`wrapper-opened-directly.md`, NL1 to NL1d). Whether copies bring a refusal on is not known (1.10
-   item 10). A refusal costs no save: rule 7 keeps it apart from a conflict, James signs in again through
-   the launcher's own start, and the series stops until he has decided. A refused clone is stopped and
-   nothing is typed in it (section 4's opening).
-   **A waiting game update** carried into a clone, or taken up by the real wrapper's Steam at its next
-   start, is held by rule 4's manifest line and S0's reading of `steamapps/downloading/`.
+   upload. A boxed Steam cannot take a session. What rule 1 still keeps down on the Studio while a clone runs,
+   and why, is in that rule. **Copies of one saved sign-in.** The clones hold copies of the sign-in made on
+   2026-12-03, and the sign-in of July, shared by three wrappers, was refused in all three, cause not known
+   (`wrapper-opened-directly.md`, NL1 to NL1d; 1.10 item 10). A boxed clone never shows its copy to a server, so
+   it cannot bring a refusal on; S0's Wine 10 clone did show it, once, on 2026-12-10, and the real wrapper
+   signed in afterwards with no login. A refusal costs no save (rule 7).
+   **A waiting game update** carried into a clone cannot be taken up in the box; rule 4's manifest line keeps it
+   out all the same, so that a clone's game is a whole build.
 3. **A scratch wrapper taken for the real one, or opened as an app.** Held by its place outside
-   `~/Applications`, the marker keys removed in S0, and rule 3.
+   `~/Applications`, the marker keys removed, its `wineskinlauncher` and its engine folder renamed (rules 5 and
+   12), and rule 3.
 4. **A prefix taken back to an older Wine.** Held by rule 12 and the second clone.
 5. **A prefix update that hangs.** A `wineboot -u` that never finishes holds `wine.inf` open and blocks
-   Steam's sign-in (`cities-skylines-2/GOTCHAS.md:594`, `:1137`). It is in a clone; the clone is deleted and
-   made again.
+   Steam's start (`cities-skylines-2/GOTCHAS.md:594`, `:1137`). It is in a clone; the clone is ended and
+   made again. One in the box is not measured (1.6a).
 6. **A wrong verdict on route 2 from something that is not route 2.** Steam on the wrong engine, the prefix
    update, Wine's dxgi factory, or this winemac's untried Vulkan surface. V1 names each as its own branch.
 7. **A wrong verdict from old pieces.** vkd3d 2.0 stops at shader model 6.0. A failure for that reason is a
    verdict on 2.0, and only a Wine 11.23 build could differ.
-8. **A speed number that misleads.** Vsync, a window in front, a Screen Sharing viewer (C89), or a counter
-   that does not draw over MoltenVK. V3 names them.
+8. **A speed number that misleads.** Vsync, a window in front, a Screen Sharing viewer (C89), a counter
+   that does not draw over MoltenVK, or what the box costs. V3 names them.
 9. **1.3 rests on a mirror, and on 26.3.0,** until M0. M0a and M0 run before S0, in either order, for that
    reason.
 10. **A pass read as more than it is.** Route 2 passing under Rosetta is not an arm64 route yet (section 2).
@@ -1219,6 +1503,10 @@ the real wrapper is touched.
     shader caches do diverge. The rebuilt tree (D14) holds 7.3 GB. 199 GB were free on 2026-11-30, 209 GB on
     2026-12-05.
 12. **Time spent on route 1 for a stack that ends with Rosetta.** Held by the order in section 2.
+13. **Offline mode does not work from a copy, or the save still does not load.** Then the box has nothing
+    usable inside it. S0b's "Decides" names each case; none of them costs a save.
+14. **This rework is unchecked.** It was written in one pass on 2026-12-10, its scripts are specified and not
+    typed in, and its hypotheses about Steam are marked as such. Nothing runs from it before a check.
 
 ## Review corrections (triple-check 2026-11-30)
 
@@ -1448,8 +1736,29 @@ coordinator writes it.**
 | B13 | What holds on any stop of S0 | S0 "Decides" (a last line). D4 is the decision the stops name |
 
 
-## Review log
+### Rework of 2026-12-10 (after S0's failure; unchecked)
 
+One agent on Fable, on James's "Yes, rework it" of that day, against `21620cd`. It read `probe-d3d12/box/`
+(`RESULT.md`, `net.sb`, `nettest.c`), the five scripts in `probe-d3d12/bin/`, C95, the launcher's `:90-106`,
+`:344` and `:355-377`, `load-probe.sh:36-60`, `:125` and `:153-158`, and `common/wrappers.sh:95-112`. It started
+no Wine, Steam, game or clone. It measured four things natively, which 1.6a records: the connect refused in the
+box and made outside it, the kernel's answer per process, `pgrep`, `lsof` and a localhost listener in the box,
+and the script that runs itself again through `sandbox-exec`. From the real wrapper it read the key names of
+`loginusers.vdf` and the `ChangeNumber` line of `remotecache.vdf`, ids masked. **Everything about Steam in the
+box and in offline mode is a hypothesis here.** Its own additions to the brief it was given: the kernel's answer
+per process, `box_check` through the live wineserver, the renamed `wineskinlauncher` and engine folder in both
+clones, `bin/end-clone.sh`, and M2 never launching the game under `lldb`.
+
+| What changed | Where |
+|---|---|
+| The manifest stays in a clone; the box and offline mode replace its removal | The banner and status; "Words used"; section 0 row 5; 1.6 and the new 1.6a; 1.8; 1.9; 1.10 items 5 and 12 to 14; rules 3 and 5; the table of pieces; D4; risk 1 |
+| S0 is a record; S0b replaces it | Section 4's order and opening; S0 (shortened; its full text is this file at `21620cd`); S0b; "Who must be there"; exit criteria 2 and 10 |
+| A clone never leaves the box, and how the scripts hold that | 1.6a items 1 to 7; rules 1, 5 and 12; V1 steps 3 and 4; M1 steps 3 to 5; M2; V3 (`--attach` only); exit criterion 9; risks 1 and 3 |
+| Rules that existed only for a clone on the network: lighter after S0b, on James's word | Rule 1 (the MacBook), rule 4 (no levelling), rule 6 (saves in a clone), rule 7 (three readings), section 4's opening (no sign-in wait); D11, D18; risk 2 |
+| `status` refuses without `RUN`; the gate's third test does not see a conflict; the change number | 1.6; 1.6a items 3, 8 and 9; 1.8; rule 4; rule 7 |
+| Open for James | D16 to D19 |
+
+## Review log
 Key paths: `surviving-mars-relaunched/launch-relaunched.sh`, `surviving-mars-relaunched/tools/split-wrapper.sh`,
 `surviving-mars-relaunched/tools/load-probe.sh`, `surviving-mars-relaunched/tools/make-engine.sh`,
 `surviving-mars-relaunched/tools/fetch-d3dmetal.sh`, `surviving-mars-relaunched/tools/archive/wine11/`,
@@ -1464,7 +1773,8 @@ source, its build tree and `probe-logs/`), `<cs2-workspace>/dxmt-v080/`, `<sm-st
 wrappers' engines. Since 2026-12-03 the three `<cs2-workspace>` trees are in the Trash; the stock source and
 its build tree are in `<sm-workspace>/probe-d3d12/build/` since 2026-12-05. Added by pass 2:
 `docs/plans/long-game-updates.md` (8.3). Repo line numbers were read at `00b289d`, held at `9124ad1`, and were
-read again at `7aa8e2f`.
+read again at `7aa8e2f`. Added by the rework of 2026-12-10: `<sm-workspace>/probe-d3d12/box/` and `bin/` (outside
+the repo), and `cities-skylines-2/EXPERIMENTS.md` C95; the lines it cites were read at `21620cd`.
 
 | Date | Pass | Lenses | Method | Model | Verified against | Verdict |
 |---|---|---|---|---|---|---|
@@ -1473,3 +1783,4 @@ read again at `7aa8e2f`.
 | 2026-12-05 | 2, a fitted re-check before S0 (started) | inputs still there; builder simulation of S0 and V1; saves and Steam Cloud safety | the first two on Opus 5.5, because the account's Fable limit was reached the same day (it was to reset 2026-12-09); the safety lens and the fold were left for Fable (James, 2026-12-05: "Opus now, split"), and both ran on Fable the same day | Opus 5.5, then Fable | `1a1a486` | lenses A and C: S0 build-ready-with-fixes, V1 needs-rework; the safety lens, on Fable the same day: S0 build-ready-with-fixes, one blocker on its pass clause; all recorded in "Second-pass re-check" |
 | 2026-12-05 | 2, fold | the three lenses' findings into sections 1, 3, 4, 5, 7 and 8 | one Fable agent; every cite it wrote read again, and a two-sided audit of the fold | Fable | `7aa8e2f` | folded; its fitted re-check is the next row |
 | 2026-12-05 | 2, fitted re-check of the fold | the fold's edits against the code and the plan itself; S0 and V1 built on paper | reader + builder (Fable); the coordinator checked three points in the code | Fable | `7aa8e2f` | S0 and V1 build-ready-with-fixes, fixes folded |
+| 2026-12-10 | rework after S0's failure (C95); **not a check** | none | one agent rewrote rules 1, 4 to 8, 11 and 12, 1.6, 1.6a, 1.8 to 1.10, S0b, V1 to V4, M1, M2, D3, D4, D11, D16 to D19, sections 7 and 8; four native measurements for the scripts, no Wine started; a two-sided audit of its own edits | Fable | `21620cd` | **unchecked: no verdict.** A check of the rework comes before S0b |

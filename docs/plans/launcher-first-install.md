@@ -1,9 +1,8 @@
 # The launcher first: one pasted line installs 14unch3r, and its window installs the games
 
 > **🔧 As-built (2026-11-26): partial — every code step is built on the branch `launcher-first-install`: LF0 to
-> LF3, LF5a, LF4a, LF4b, LF5b and LF6, in section 4's order. LF7 is begun only by the merge: no live step has been run,
-> nothing is tagged, `release` has not moved, and the guides still lead with each game's own
-> line.** Tracking: #35. **Built on macOS 27 only** (3.2): no step met a compiler older than Swift 6.4. Each
+> LF3, LF5a, LF4a, LF4b, LF5b and LF6, in section 4's order; merged 2026-11-26, and in `release` since 2026-12-01
+> with `v0.4.0`. Of LF7, LFL2c and the change to the guides are left, and LFL6 comes with the third game.** Tracking: #35. **Built on macOS 27 only** (3.2): no step met a compiler older than Swift 6.4. Each
 > step has its own block below: its commits, what the build chose, its tests and its gates. The sweep of every
 > mutant on one frozen commit (LFT9, exit criterion 1) is the last block.
 >

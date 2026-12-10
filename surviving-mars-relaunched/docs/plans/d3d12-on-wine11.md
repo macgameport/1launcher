@@ -1056,6 +1056,14 @@ Run folder `probe-d3d12/runs/S0-20261210-002745/`, backup `d3d12-probe-20261210-
   read; by the source it holds options, the mod list, hints and finished mysteries, not colonies. So, as "Decides" says, **the Studio's
   real wrapper is started first and must report `current`, before the game is started on the MacBook;** and James looks there at his
   options and the mod. The files from before the test are in the backup.
+- *The real wrapper afterwards (01:53 to 03:11):* it signed in with no login, took change 193 with no conflict and reported `current`. James:
+  the mod is on, the options look good, "everything loads" (the colony too, with its expansions). He played on; the exit uploaded
+  (change 194, no conflict). So the MacBook may be used again.
+- *Found with it:* at that session's autosaves the game deleted nine autosaves of a 1.1.1 colony (Sol 161 to 201), here and, at the exit, in the
+  cloud. It is the game's own rotation: after each autosave it keeps the newest `AutosaveCount`, over all colonies together
+  (`CommonLua/Savegame.lua`, `Autosave`; default 2), and two are left. Nine had been kept before, so the option was higher then.
+  *Not known:* whether the clone's account file put it back to 2, or 1.2.0, or a person. The nine are whole in this
+  run's backup (SHA-256 equal to its listing), which is therefore kept; 1.2.0 does not load saves of 1.1.1.
 - *The clones* stay, not to be started, until D4 is decided. The Wine 11 clone has never been started; the Wine 10 clone has
   (`probe-d3d12/started-w10`).
 

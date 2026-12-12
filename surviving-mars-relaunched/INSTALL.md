@@ -68,7 +68,10 @@ Good to know:
   this project, or its Steam app), the installer stops before it starts its own and says which one: quit
   it, then open the installer again. Two Steams on one account push each other out, and the one pushed out
   skips its cloud upload. The installer can check this Mac only: it cannot see a Steam on another Mac, or
-  the Steam of macOS. Close those yourself. The same holds every time you play.
+  the Steam of macOS. Close those yourself. The same holds every time you play. If the game is still
+  running on your other Mac, Steam here is signed out a few seconds after the game starts: its sign-in
+  window comes up, and the game shows your Paradox account as not linked and cannot link it (mods already
+  downloaded still load). The next start may then report [a Steam Cloud conflict](#a-steam-cloud-conflict).
 - **On a VPN?** Steam's own first update (about 330 MB) is sometimes cut on a VPN's route. The installer
   says so if it happens: pause the VPN or change its server, open the installer again, and switch the
   VPN back on once Steam's sign-in window is up.

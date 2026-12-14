@@ -7,7 +7,7 @@
 > Code is cited by file and function name as it stands at `main` `d3f9708`. Facts are marked **[record]** (a file of
 > this repository, or a page of Apple's read on 2026-12-14), **[measured]** (a command run on the Studio on
 > 2026-12-14) and **[inferred, not measured]**. Decisions carry the prefix SA, probes SP, build steps SB, tests ST and
-> live steps SL.
+> live steps SL. **SA1 decided 2026-12-14: the organisation's team signs** (James: "Organization"); SA2 to SA10 open.
 
 This is the "signed-app plan" that three places wait for: LFD2 in `docs/plans/launcher-first-install.md` (14unch3r
 "compiled on the player's Mac until we are a registered developer"), the root `README.md`'s roadmap item "A
@@ -294,21 +294,21 @@ that plan still adds is an install that no one account owns (its AD1).
 
 | # | Question | Options | Recommended |
 |---|---|---|---|
-| SA1 | **Whose signature?** A Developer ID signature carries the name of the membership's holder, shown in macOS's dialogs and in the app's signature, and its team is in every copy for ever (3.8) | (a) the organisation's team, whose membership is granted; (b) an individual membership, which carries the legal name (declined once, K3 in `docs/plans/simple-install.md`); (c) none: stay compiled on the Mac | **James's call.** The plan is the same for (a) and (b). This project publishes under an identity kept apart from James's own on purpose, and (a) ties that identity to the organisation publicly. If the separation still matters, (c) until it no longer does; if it does not, (a) |
+| SA1 | **Whose signature?** A Developer ID signature carries the name of the membership's holder, shown in macOS's dialogs and in the app's signature, and its team is in every copy for ever (3.8) | (a) the organisation's team, whose membership is granted; (b) an individual membership, which carries the legal name (declined once, K3 in `docs/plans/simple-install.md`); (c) none: stay compiled on the Mac | **Decided 2026-12-14: (a)** (James: "Organization"), knowing that it ties this project's publishing identity to the organisation publicly. The organisation's name stays out of tracked files until the first signed release shows it |
 | SA2 | What is downloaded | (a) a disk image with an Applications link; (b) a ZIP; (c) an installer package | (a): a drag is what was asked for; a ZIP cannot be stapled **[record]**; a package is the all-accounts plan's |
 | SA3 | How the signed copy is updated | (a) it replaces itself (3.5), if SP3 allows; (b) the sheet sends the player to the release page to drag again; (c) the update driver replaces it | (a), with (b) as the fallback SP3 may force. (c) is what App Management blocks |
 | SA4 | The identifier | (a) keep `local.1launcher.window`; (b) a new one for signed builds | (a): one identifier for every script's test and the preference file. (b) would make two apps that both say 14unch3r in Spotlight with no rule between them |
 | SA5 | A compiled copy when a signed one is installed | (a) the signed window asks once to move it to the Trash, scripts never compile beside the signed one; (b) leave both | (a) (3.6) |
 | SA6 | The image's name, and how the newest is found | (a) always `14unch3r.dmg`, the guides link `releases/latest/download/14unch3r.dmg`, a release marked latest only when `release` moves to it; (b) a versioned name and the guides edited each release | (a) (3.8) |
 | SA7 | Which processors | (a) arm64 only; (b) universal | (a): nothing of the project has run on an Intel Mac (`install-launcher.sh` says so), and the pasted line keeps compiling for one |
-| SA8 | The Team ID in the repository | (a) yes, in `common/signed-app.sh`; (b) given at run time only | (a): the requirement of 3.6 needs it, and it is public in every signed copy anyway. It follows SA1: with (c) there SA8 does not arise |
+| SA8 | The Team ID in the repository | (a) yes, in `common/signed-app.sh`; (b) given at run time only | (a): the requirement of 3.6 needs it, and it is public in every signed copy anyway. With SA1 decided (a), it is written there at SB4, not before |
 | SA9 | Where signing runs | (a) the Studio, James's account, by hand, each run his yes; (b) a hosted runner | (a) (3.7) |
 | SA10 | When the first image ships | (a) with the next release after SP1 to SP4 pass and SB1 to SB8 are built; (b) as a release of its own | (a): a release that changes nothing else would still change `updates.sh` and the window, so it is an ordinary release |
 
 ## 6. Probes first
 
 Each runs on the Studio unless said, and is recorded at this plan's foot with what was seen. The ones marked
-"certificate" wait for SA1 to be (a) or (b), for the certificate and the profile, and for James's yes to each run.
+"certificate" wait (SA1 is decided: the organisation's team) for the certificate and the profile, and for James's yes to each run.
 
 | # | What | Needs | Pass |
 |---|---|---|---|
@@ -329,7 +329,7 @@ SB6 wait for the probes named.
 | SB1 | `launcher-window.swift`: the update folder and the tool of 3.2 (the fixed folder; the signed copy's own tool; `askUpdate` given the folder, not the tool's folder); the stamp call of 3.3 at start for a signed copy | Check |
 | SB2 | `make-launcher-app.sh --release <version> <commit>`: 3.1's bundle (the two keys, `updates.sh` copied in, no `L1UpdateDir`, `-target arm64-apple-macos14`); builds into `--dest` only, never `~/Applications` | SB1 |
 | SB3 | `updates.sh --launcher-stamp` (3.3) | Check |
-| SB4 | `common/signed-app.sh` (3.6's test, with the Team ID when SA8 is yes); `make-launcher-app.sh` exits 3 when a signed copy is found; both setups say so; `update-games.sh` leaves a signed copy alone and `launcher_app` looks in both folders | SA1, SA8 |
+| SB4 | `common/signed-app.sh` (3.6's test, with the Team ID, if SA8 is yes); `make-launcher-app.sh` exits 3 when a signed copy is found; both setups say so; `update-games.sh` leaves a signed copy alone and `launcher_app` looks in both folders | SA1, SA8 |
 | SB5 | `common/sign-launcher.sh` (3.7) | SB2, SB4; its real run is SP1 |
 | SB6 | The window's self-update (3.5), or the fallback sentence | SP3 |
 | SB7 | `install-launcher.sh`'s step for a signed copy (3.9) | SB4 |

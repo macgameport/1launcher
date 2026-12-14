@@ -19,6 +19,11 @@ lines are those of `main` at `b345d4f`.
    **2026-12-04: James has decided, and is applying** ("I am applying for Apple Developer for when we are ready
    to create the precompiled app"). Until the membership is granted this condition is not met; which form of
    membership, and so whose name a signature carries, is not recorded here.
+   **2026-12-14: the membership is granted** (James: "now that I am an apple developer"). It is an
+   organisation's, so a Developer ID signature would carry that organisation's name; whether this project signs
+   under it is James's decision, not yet taken. On the Studio that day `security find-identity -v -p codesigning`
+   listed two Apple Development identities and no Developer ID Application identity, which only the account
+   holder can make. [measured] The signed-app plan (item 2) is still not written.
 2. **A separate plan, not yet written, that ships a ready-built, Developer ID signed and notarized 14unch3r.**
    The root `README.md`'s roadmap names it as its last item (`README.md:102-103`). No file in `docs/plans/`
    plans it. [record]

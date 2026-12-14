@@ -100,8 +100,9 @@ says so.
   ([what was found](docs/plans/surviving-the-aftermath.md)).
 - **An install that runs inside the 14unch3r window** in place of a Terminal window, after the launcher-first
   install has run on players' Macs.
-- **A ready-built, signed 14unch3r**, once the project is a member of the Apple Developer Program. Until then the app is
-  compiled on your Mac from the source in this repository.
+- **A ready-built, signed 14unch3r**, downloaded, dragged into Applications and opened. Until then the app is
+  compiled on your Mac from the source in this repository. Plan:
+  [`docs/plans/signed-app.md`](docs/plans/signed-app.md), not checked, not built.
 - **14unch3r for every account of a Mac**, installed once in `/Applications` as an option, after the ready-built,
   signed 14unch3r. Games stay in each account. Plan:
   [`docs/plans/launcher-all-accounts.md`](docs/plans/launcher-all-accounts.md), not checked, not built.

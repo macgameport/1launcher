@@ -7,7 +7,7 @@
 > Code is cited by file and function name as it stands at `main` `d3f9708`. Facts are marked **[record]** (a file of
 > this repository, or a page of Apple's read on 2026-12-14), **[measured]** (a command run on the Studio on
 > 2026-12-14) and **[inferred, not measured]**. Decisions carry the prefix SA, probes SP, build steps SB, tests ST and
-> live steps SL. **SA1 decided 2026-12-14: the organisation's team signs** (James: "Organization"); SA2 to SA10 open.
+> live steps SL. **SA1 decided 2026-12-14: the organisation's team signs** (James: "Organization"); SA2 to SA10 open. The Developer ID Application certificate is in the Studio's keychain since 2026-12-14 (section 2).
 
 This is the "signed-app plan" that three places wait for: LFD2 in `docs/plans/launcher-first-install.md` (14unch3r
 "compiled on the player's Mac until we are a registered developer"), the root `README.md`'s roadmap item "A
@@ -68,7 +68,7 @@ the games is out of scope (section 11).
 | The launcher's stamp is `<data root>/_update/launcher`, the same form as a game's (line, version, commit, time), written by `l1u_stamp_launcher` after a build | `updates.sh`; `install-launcher.sh` step 7; both setups' `launcher_stamp` | A signed copy needs a stamp written without a build (3.3) |
 | An installer app for a release page exists as a builder, unsigned and never released | `common/make-installer-app.sh`; `installer-<n>` tags in the root `CLAUDE.md` | Its address rules (a tag never moved) are a precedent for 3.8. It is not replaced by this plan |
 | `release` moves only to a `v` tag's commit, after `common/check-release-move.sh` and on James's word; a `v` tag and an `installer-*` tag can be neither moved nor deleted (rulesets) | root `CLAUDE.md`, "Published addresses" and "Releases" | The image's address is a new published thing (3.8) |
-| The Studio has full Xcode (`xcode-select -p` is Xcode's folder), with `notarytool` and `stapler`; `security find-identity -v -p codesigning` lists two Apple Development identities and **no Developer ID Application identity** | the Studio, 2026-12-14 | [measured] The certificate is the first thing missing, and only the account holder can make it |
+| The Studio has full Xcode (`xcode-select -p` is Xcode's folder), with `notarytool` and `stapler`; `security find-identity -v -p codesigning` lists two Apple Development identities and **no Developer ID Application identity** | the Studio, 2026-12-14 | [measured] The certificate is the first thing missing, and only the account holder can make it. **Later the same day James added the certificates** ("certificates have been added to the keychains"): the same command then listed one valid Developer ID Application identity beside the two Apple Development ones [measured]; `security find-identity -v` listed no Developer ID Installer identity, which this plan does not need (SA2). The notary profile (3.7) cannot be seen without its name and is not checked here |
 
 ## 3. Design
 

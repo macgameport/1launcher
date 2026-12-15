@@ -1,14 +1,14 @@
 # A ready-built, signed 14unch3r: download, drag into Applications, open
 
 > **Status: check-it'd 2026-12-14 — build-ready-with-fixes (pass 2, its fixes folded; pass 1 had said needs-rework).**
-> Not started. Before SB1: James's answers to SA2 to SA12, and the Fable re-read. Drafted and reworked on 2026-12-14 on James's word
+> Not started. SA1 to SA12 are decided (section 5). Before SB1: the Fable re-read. Drafted and reworked on 2026-12-14 on James's word
 > ("Write the plan", then "Opus" after the Fable agent briefed for it stopped at its usage limit, then "Check it
 > now"); under his rule for plans a Fable re-read is owed, and the fold of pass 2 is part of what it reads. Tracking issue: none yet.
 > Code is cited by file and function name as it stands at `main` `c4de42b`. Facts are marked **[record]** (a file of
 > this repository, or a page of Apple's or GitHub's read on 2026-12-14), **[measured]** (run on the Studio on
 > 2026-12-14, macOS 27.2) and **[inferred, not measured]**. Decisions carry the prefix SA, probes SP, build steps SB,
 > tests ST, live steps SL.
-> **SA1 decided 2026-12-14: the organisation's team signs** (James: "Organization"); SA2 to SA12 open. The Developer ID
+> **SA1 decided 2026-12-14: the organisation's team signs** (James: "Organization"); **SA2 to SA12 the same day, all as recommended** (James: "Take as recommended"). The Developer ID
 > Application certificate and a working notary profile are on the Studio since 2026-12-14.
 
 This is the "signed-app plan" that three places wait for: LFD2 in `docs/plans/launcher-first-install.md` (14unch3r
@@ -388,7 +388,11 @@ stamp the state line passes over (3.3). And since every account can open a copy 
 record, the drag already gives one window for several accounts. Only the account that dragged it in can update it in
 place. That plan is reworked before its check.
 
-## 5. Decisions (SA1 decided; SA2 to SA12 open)
+## 5. Decisions (all decided 2026-12-14)
+
+SA1 by its own question (James: "Organization"); **SA2 to SA12 each as the last column recommends** (James: "Take as
+recommended"). Two of them leave something to settle later: SA3 is (a) or (b) by what SP3 finds, and SA12 needs the new
+standard account made on the family iMac, by its owner or by James, before SP2.
 
 | # | Question | Options | Recommended |
 |---|---|---|---|
@@ -425,12 +429,12 @@ SB7, and SP6 after SB6:** they try what those steps build.
 
 ## 7. Build steps, in order
 
-Each is committed to `main` with its tests. All of section 5 is answered before SB1;
-SA3's answer says what SP3 then settles.
+Each is committed to `main` with its tests. Section 5 is answered; SP3 settles which half
+of SA3 applies.
 
 | # | What | Waits on |
 |---|---|---|
-| SB1 | `updates.sh`: `launcher-signed`, `--signed-stamp`, `--signed-state`, the two lock options, the state and fetch rules of 3.3, `--notes --signed`, the default folder inside a bundle | Section 5 answered; the Fable re-read |
+| SB1 | `updates.sh`: `launcher-signed`, `--signed-stamp`, `--signed-state`, the two lock options, the state and fetch rules of 3.3, `--notes --signed`, the default folder inside a bundle | The Fable re-read |
 | SB2 | `launcher-window.swift`: the folder and tool pair, the child's environment, installed or not, the check of itself, the stamp before everything, `windowFolders`, 3.9's words; text modes that print the folder, the installed test and the stamp's answer | SB1 |
 | SB3 | `common/signed-app.sh` with the team unset; `make-launcher-app.sh --release` and the probe build of 3.1 with its `--probe-swap`; then SP0 | SB2 |
 | SB4 | What the scripts do (3.6's table): exit 4; both setups; `install-launcher.sh`; `update-games.sh`; `mac-inventory.sh`; `make-app.sh`; `L1_APPLICATIONS` in every suite that needs it | SB3 |
@@ -486,7 +490,7 @@ Apple's, and the yes of a real signature is SP1's and SP6's. Every mutant is app
 
 ## 10. Exit criteria
 
-1. SA2 to SA12 answered by James, with his words and the date.
+1. SA1 to SA12 answered by James, with his words and the date (done 2026-12-14), and SA3's half settled by SP3.
 2. SB1 to SB9 built, every mutant of section 8 seen red and then green, and every suite green **on the Studio with a signed
    copy installed**.
 3. SP0 to SP6 pass before the first image is released. SP6 above all: the code that updates signed copies ships in the

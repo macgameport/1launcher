@@ -23,11 +23,11 @@ lines are those of `main` at `b345d4f`.
    organisation's, so a Developer ID signature would carry that organisation's name; whether this project signs
    under it is James's decision, not yet taken. On the Studio that day `security find-identity -v -p codesigning`
    listed two Apple Development identities and no Developer ID Application identity, which only the account
-   holder can make. [measured] The signed-app plan (item 2) was drafted the same day, not checked:
+   holder can make. [measured] The signed-app plan (item 2) was drafted, checked and decided the same day:
    `docs/plans/signed-app.md`. It releases a disk image, not a package (its section 4, N6), so this plan is
    reworked before its check.
 2. **A separate plan that ships a ready-built, Developer ID signed and notarized 14unch3r**
-   (`docs/plans/signed-app.md`, drafted 2026-12-14, not checked).
+   (`docs/plans/signed-app.md`, drafted, checked and decided 2026-12-14, not built).
    The root `README.md`'s roadmap names it (`README.md:102-103` when this was drafted). Until 2026-12-14 no file
    in `docs/plans/` planned it. [record]
 

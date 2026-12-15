@@ -102,7 +102,7 @@ says so.
   install has run on players' Macs.
 - **A ready-built, signed 14unch3r**, downloaded, dragged into Applications and opened. Until then the app is
   compiled on your Mac from the source in this repository. Plan:
-  [`docs/plans/signed-app.md`](docs/plans/signed-app.md), not checked, not built.
+  [`docs/plans/signed-app.md`](docs/plans/signed-app.md), checked and decided on 2026-12-14, not built.
 - **14unch3r for every account of a Mac**, installed once in `/Applications` as an option, after the ready-built,
   signed 14unch3r. Games stay in each account. Plan:
   [`docs/plans/launcher-all-accounts.md`](docs/plans/launcher-all-accounts.md), not checked, not built.

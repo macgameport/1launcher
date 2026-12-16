@@ -9,6 +9,15 @@
 #   bash common/make-launcher-app.sh                    # ~/Applications/14unch3r.app
 #   bash common/make-launcher-app.sh --dest <folder>    # build somewhere else (testing)
 #   bash common/make-launcher-app.sh --name <name>      # another file and display name
+#   bash common/make-launcher-app.sh --release <version> <commit> --dest <folder>
+#                                                       # the app that is then signed (docs/plans/signed-app.md, 3.1)
+#
+# --release builds for every Mac and not for this one: for Apple silicon and macOS 14, with the update tool inside,
+# the version and the commit in its Info.plist, and no L1UpdateDir. It signs nothing. The two texts by which such a
+# copy knows a newer one come from common/signed-app.sh, with the team from L1_SIGN_TEAM or else the file's own;
+# with no team they are not written. L1_TEST_REQUIREMENT and L1_TEST_IMAGE_REQUIREMENT give other texts, for a suite.
+# A version v0.0.<n> is a probe: only its program has the text mode --probe-swap, and L1_PROBE_PORT is written as the
+# key L1ProbePort. In this form every failure is exit 1.
 #
 #   exit 0 = built; 1 = refused or not built, and said; 2 = a wrong option; 3 = skipped, and said: swiftc or
 #   the source is missing, or the compile failed. setup.sh counts none of these as a problem: the games' own
@@ -26,14 +35,17 @@ GAMES="$HERE/games.tsv"
 DEST="$HOME/Applications"
 NAME="14unch3r"
 ID="local.1launcher.window"
+RELEASE=""; COMMIT=""; NAMED=0
 
 need_value() {   # <option> [<value> ...]: an option that takes a value must be given a non-empty one
   if [ $# -lt 2 ] || [ -z "$2" ]; then echo "$1 needs a value"; exit 2; fi
 }
+DEST_GIVEN=0
 while [ $# -gt 0 ]; do
   case "$1" in
-    --dest) need_value "$@"; DEST="$2"; shift 2 ;;
-    --name) need_value "$@"; NAME="$2"; shift 2 ;;
+    --dest) need_value "$@"; DEST="$2"; DEST_GIVEN=1; shift 2 ;;
+    --name) need_value "$@"; NAME="$2"; NAMED=1; shift 2 ;;
+    --release) [ $# -ge 3 ] || { echo "--release needs a version and a commit"; exit 2; }; RELEASE="$2"; COMMIT="$3"; shift 3 ;;
     -h|--help) sed -n '2,/^set -u$/p' "$0" | sed '$d'; exit 0 ;;
     *) echo "unknown option: $1 (try --help)"; exit 2 ;;
   esac
@@ -42,6 +54,26 @@ case "$NAME" in   # it becomes a file name in --dest and the app's name, so it i
   ''|*/*|.*|-*|*[[:cntrl:]]*) echo "--name must not be empty, hold / or a control character, or start with . or -"; exit 2 ;;
 esac
 DEST="${DEST%/}"
+if [ -n "$RELEASE$COMMIT" ]; then
+  for f in updates.sh signed-app.sh games.tsv launcher-window.swift; do
+    [ -f "$HERE/$f" ] || { echo "ERROR: common/$f is missing from this checkout"; exit 1; }
+  done
+  . "$HERE/updates.sh"; . "$HERE/signed-app.sh"
+  { [[ "$RELEASE" =~ $_L1U_VER ]] && [[ "$COMMIT" =~ $_L1U_COMMIT ]]; } || { echo "--release needs a version like v0.5.0 and a commit of 40 digits"; exit 2; }
+  [ "$NAMED" = 0 ] || { echo "--release builds 14unch3r.app: --name does not go with it"; exit 2; }
+  [ "$DEST_GIVEN" = 1 ] || { echo "--release needs --dest: what it builds is to be signed, not used here"; exit 2; }
+  real="$(cd "$DEST" 2>/dev/null && pwd -P)"
+  for f in "$HOME/Applications" /Applications "${L1_APPLICATIONS:-/Applications}"; do
+    if [ "$DEST" = "$f" ] || { [ -n "$real" ] && [ "$real" = "$(cd "$f" 2>/dev/null && pwd -P)" ]; }; then
+      echo "--release does not build into $f: what it builds is to be signed, not used here"; exit 2
+    fi
+  done
+  SRC="$HERE/launcher-window.swift"
+  TEAM="${L1_SIGN_TEAM:-$L1S_TEAM}"; KEYS=""
+  if [ -n "$TEAM" ]; then KEYS="$(l1s_keys "$TEAM")" || { echo "ERROR: L1_SIGN_TEAM is not a team's identifier"; exit 1; }; fi
+  KEY_APP="${L1_TEST_REQUIREMENT:-$(printf '%s\n' "$KEYS" | sed -n 1p)}"
+  KEY_IMAGE="${L1_TEST_IMAGE_REQUIREMENT:-$(printf '%s\n' "$KEYS" | sed -n 2p)}"
+fi
 APP="$DEST/$NAME.app"
 
 own_app() {   # <target>: 0 when it is absent or this builder's own app
@@ -59,7 +91,8 @@ if ! own_app "$APP"; then
   echo "If it is a leftover of this script, move it to the Trash and run this again."
   exit 1
 fi
-skip() { echo "    window: skipped ($1); nothing was changed"; exit 3; }
+failed() { echo "ERROR: $1; nothing was changed"; exit 1; }
+skip() { [ -z "$RELEASE" ] || failed "$1"; echo "    window: skipped ($1); nothing was changed"; exit 3; }
 xcrun -f swiftc >/dev/null 2>&1 || skip "swiftc is missing: install the Xcode Command Line Tools"
 [ -f "$SRC" ] || skip "common/launcher-window.swift is missing from this checkout"
 
@@ -69,7 +102,12 @@ trap 'rm -rf "$B"' EXIT
 NEW="$B/$NAME.app"
 mkdir -p "$NEW/Contents/MacOS" "$NEW/Contents/Resources"
 EXE="$NEW/Contents/MacOS/launcher-window"
-if ! xcrun swiftc -O -o "$EXE" "$SRC" > "$B/compile.log" 2>&1; then
+set -- -O
+if [ -n "$RELEASE" ]; then
+  set -- -O -target arm64-apple-macos14.0
+  case "$RELEASE" in v0.0.*) set -- "$@" -D L1_PROBE ;; esac
+fi
+if ! xcrun swiftc "$@" -o "$EXE" "$SRC" > "$B/compile.log" 2>&1; then
   skip "the compile failed: $(grep -m1 'error:' "$B/compile.log" | sed 's/^.*error: //')"
 fi
 echo "    program:  compiled"
@@ -101,6 +139,8 @@ if "$EXE" --icon "$B/icon.png" > /dev/null 2>&1 && [ -f "$B/icon.png" ]; then
 fi
 if [ "$ICON_OK" = 1 ]; then echo "    icon:     drawn"; else echo "    icon:     skipped (drawing or packing it failed); the app keeps the generic icon"; fi
 
+[ "$ICON_OK" = 1 ] || [ -z "$RELEASE" ] || failed "the icon was not drawn"
+
 # The heredoc holds constants only; the name comes from --name, so plutil writes it and escapes it.
 PL="$NEW/Contents/Info.plist"
 not_built() { echo "ERROR: $PL is not a valid property list; the app was not built"; exit 1; }
@@ -130,7 +170,18 @@ if [ "$ICON_OK" = 1 ]; then plutil -replace CFBundleIconFile -string 14unch3r.ic
 # Where the update tool is (docs/plans/built-in-update.md, 3.3): common/paths.sh beside this script says which
 # folder (it keeps an L1_UPDATE_DIR already set), and the window is told only when updates.sh is a regular file
 # in it. With no such file, or no paths.sh here, the key is not written and the window has no update parts.
-if [ -f "$HERE/paths.sh" ]; then
+if [ -n "$RELEASE" ]; then
+  cp "$HERE/updates.sh" "$NEW/Contents/Resources/updates.sh" || failed "the update tool was not copied in"
+  set_key() { plutil -replace "$1" -string "$2" "$PL" > /dev/null 2>&1 || not_built; }
+  set_key CFBundleShortVersionString "${RELEASE#v}"
+  set_key CFBundleVersion "${RELEASE#v}"
+  set_key L1Commit "$COMMIT"
+  set_key NSDesktopFolderUsageDescription "14unch3r looks for its own shortcut on your Desktop, to make it open this copy."
+  [ -z "$KEY_APP" ] || set_key L1Requirement "$KEY_APP"
+  [ -z "$KEY_IMAGE" ] || set_key L1ImageRequirement "$KEY_IMAGE"
+  case "$RELEASE:${L1_PROBE_PORT:-}" in v0.0.*:[1-9]*) set_key L1ProbePort "$L1_PROBE_PORT" ;; esac
+  echo "    release:  $RELEASE, not signed"
+elif [ -f "$HERE/paths.sh" ]; then
   UPDATE_DIR="$( . "$HERE/paths.sh" 2>/dev/null; printf '%s' "$L1_UPDATE_DIR" )"
   if [ -n "$UPDATE_DIR" ] && [ -f "$UPDATE_DIR/updates.sh" ] && [ ! -L "$UPDATE_DIR/updates.sh" ]; then
     plutil -replace L1UpdateDir -string "$UPDATE_DIR" "$PL" > /dev/null 2>&1 || not_built
@@ -151,4 +202,4 @@ else
 fi
 touch "$APP"
 echo "=== done ==="
-echo "Open: $APP"
+if [ -n "$RELEASE" ]; then echo "Built: $APP"; else echo "Open: $APP"; fi

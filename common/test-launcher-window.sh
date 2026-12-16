@@ -280,7 +280,7 @@ case "${MUTANT:-0}" in
   77) drop "sheet = .question(a.window)   // the update's question" ;;
   78) swap 'no line in any other state' 'guard let s = s, s.word == "ready" || s.word == "current" else { return nil }' ;;
   79) swap 'guard f[1] == "-" || isVersion(f[1]), f[2] == "-" || isVersion(f[2]) else { return nil }' 'guard f[1] == "-" || isVersion(f[1]) else { return nil }' ;;
-  80) swap 'runChild("/bin/bash", [tool] + arguments, limit: limit,' 'runChild("/bin/bash", [tool] + arguments, limit: 86_400, adding: ["L1_UPDATE_DIR": (tool as NSString).deletingLastPathComponent])' ;;
+  80) swap 'runChild("/bin/bash", (Own.signed ? ["-p"] : []) + [tool.path] + arguments, limit: limit,' 'runChild("/bin/bash", (Own.signed ? ["-p"] : []) + [tool.path] + arguments, limit: 86_400,' ;;
   81) swap 'if fetch == "failed" || s.word != "current" {' 'if s.word != "current" { return .alert(Look.unreadMessage, Look.unreadText) }' ;;
   82) swap 'guard unblocked(), clicks == 1, onFootLine(p), footArmed else { return false }' 'guard unblocked(), clicks == 1, onFootLine(p) else { return false }' ;;
   83) drop 'onFoot()   // the press action is the click' ;;
@@ -304,7 +304,7 @@ case "${MUTANT:-0}" in
   100) swap 'case ("ask-install", "third"): return "guide"' 'case ("ask-install", "third"): return "open"' ;;
   101) swap 'guard let w = words("ask-install", r) else { return }' 'guard let w = words("ask-install", r) else { return }; self.install(r)' ;;
   102) swap 'guard let d = dir, more.count == 1, let id = lastID(more[0]) else { usage() }' 'guard let d = dir, more.count == 1, let id = Int(more[0]) else { usage() }' ;;
-  103) swap 'afterInstall(askUpdate(tool, ["--install", String(id)], limit: 10))' 'afterInstall(askUpdate(tool, ["--install", String(id)], limit: 86_400))' ;;
+  103) swap 'afterInstall(askUpdate(tool, ["--install", String(id)] + Call.signed, limit: 10))' 'afterInstall(askUpdate(tool, ["--install", String(id)] + Call.signed, limit: 86_400))' ;;
   104) drop 'guard tool else { return .guide }' ;;
   105) drop 'if let title = busy { return .tellQuitFirst(title) }' ;;
   106) drop 'if installing { return .tellInstalling }' ;;

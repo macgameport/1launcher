@@ -25,9 +25,21 @@
 #                  L1UpdateDir in the first window); must exit 1
 #   MUTANT=12 ...  the minimum macOS in the Info.plist left at 13.0; must exit 1
 #   MUTANT=13 ...  the table of games not copied into the bundle (LFT12's listing case, with LF5a); must exit 1
+# The app that is then signed (docs/plans/signed-app.md, 3.1; ST10 and ST5):
+#   MUTANT=14 ...  the probe's code in every version; must exit 1
+#   MUTANT=15 ...  the processor and the oldest macOS not given to the compiler; must exit 1
+#   MUTANT=16 ...  L1UpdateDir written into it too; must exit 1
+#   MUTANT=17 ...  its version not looked at; must exit 1
+#   MUTANT=18 ...  built into an Applications folder; must exit 1
+#   MUTANT=19 ...  built without its icon; must exit 1
+#   MUTANT=20 ...  the update tool not copied in; must exit 1
+#   MUTANT=21 ...  a failed compile skipped, exit 3; must exit 1
+#   MUTANT=22 ...  the program taken from another file; must exit 1
+#   MUTANT=23 ...  the swap: the new copy's signature not checked; must exit 1
+#   MUTANT=24 ...  the swap: an older version taken; must exit 1
 set -u
 HERE="$(cd "$(dirname "$0")" && pwd)"
-for f in make-launcher-app.sh launcher-window.swift games.tsv paths.sh install-launcher.sh updates.sh tools.sh; do
+for f in make-launcher-app.sh launcher-window.swift games.tsv paths.sh install-launcher.sh updates.sh tools.sh signed-app.sh; do
   [ -f "$HERE/$f" ] || { echo "REFUSED: common/$f not found"; exit 2; }
 done
 xcrun -f swiftc >/dev/null 2>&1 || { echo "REFUSED: swiftc is missing (install the Xcode Command Line Tools); nothing was tested"; exit 2; }
@@ -49,14 +61,14 @@ case "${MUTANT:-0}" in
   2) sed -i '' 's|^if \[ -e "\$APP" \]; then$|if false; then|' "$BUILDER"; grep -q '^if false; then$' "$BUILDER" || mutated ;;
   3) sed -i '' 's|; exit 3; }$|; exit 0; }|' "$BUILDER"; grep -q '^skip() { .*; exit 0; }$' "$BUILDER" || mutated ;;
   4) sed -i '' 's|^if ! own_app "\$APP"; then$|if false; then|' "$BUILDER"; grep -q '^if false; then$' "$BUILDER" || mutated ;;
-  5) sed -i '' 's|^    if let b = ownBundle() {|    if false, let b = ownBundle() {|' "$SRC"; grep -q '^    if false, let b = ownBundle() {' "$SRC" || mutated ;;
+  5) sed -i '' 's|^    if !Own.signed, let b = ownBundle() {|    if false, let b = ownBundle() {|' "$SRC"; grep -q '^    if false, let b = ownBundle() {' "$SRC" || mutated ;;
   6) drop "$BUILDER" 'echo "--name must not be empty' ;;
   7) sed -i '' 's|^if \[ "\$ICON_OK" = 1 \]; then plutil -replace CFBundleIconFile|if true; then plutil -replace CFBundleIconFile|' "$BUILDER"
      grep -q '^if true; then plutil -replace CFBundleIconFile' "$BUILDER" || mutated ;;
   8) drop "$BUILDER" '"$EXE" --icon "$B/icon-small.png" small' ;;
   9) sed -i '' 's|^  if \[ -n "\$UPDATE_DIR" \] && \[ -f "\$UPDATE_DIR/updates.sh" \] && \[ ! -L "\$UPDATE_DIR/updates.sh" \]; then$|  if [ -n "$UPDATE_DIR" ]; then|' "$BUILDER"
      grep -q '^  if \[ -n "\$UPDATE_DIR" \]; then$' "$BUILDER" || mutated ;;
-  10) sed -i '' 's|return text(d\["L1UpdateDir"\])$|return text(d["L1UpdateFolder"])|' "$SRC"; grep -q 'return text(d\["L1UpdateFolder"\])$' "$SRC" || mutated ;;
+  10) sed -i '' 's|text(\$0\["L1UpdateDir"\])|text($0["L1UpdateFolder"])|' "$SRC"; grep -q 'text(\$0\["L1UpdateFolder"\])' "$SRC" || mutated ;;
   11) python3 -I - "$INSTALLER" << 'PY' || mutated
 import sys
 p = sys.argv[1]; s = open(p).read()
@@ -69,6 +81,17 @@ PY
       bash -n "$INSTALLER" || mutated ;;
   12) sed -i '' 's|<string>14.0</string>$|<string>13.0</string>|' "$BUILDER"; grep -q '<key>LSMinimumSystemVersion</key>  <string>13.0</string>$' "$BUILDER" || mutated ;;
   13) drop "$BUILDER" 'cp "$GAMES" "$NEW/Contents/Resources/games.tsv"' ;;
+  14) sed -i '' 's|v0.0.\*) set -- "\$@" -D L1_PROBE|*) set -- "$@" -D L1_PROBE|' "$BUILDER"; grep -q ' \*) set -- "\$@" -D L1_PROBE' "$BUILDER" || mutated ;;
+  15) drop "$BUILDER" 'set -- -O -target arm64-apple-macos14.0' ;;
+  16) sed -i '' 's|^elif \[ -f "\$HERE/paths.sh" \]; then$|fi; if [ -f "$HERE/paths.sh" ]; then|' "$BUILDER"; grep -q '^fi; if \[ -f "\$HERE/paths.sh" \]; then$' "$BUILDER" || mutated ;;
+  17) drop "$BUILDER" '[[ "$RELEASE" =~ $_L1U_VER ]]' ;;
+  18) drop "$BUILDER" 'echo "--release does not build into $f' ; sed -i '' 's|^    if \[ "\$DEST" = "\$f" \].*|    if false; then :|' "$BUILDER"; bash -n "$BUILDER" || mutated ;;
+  19) drop "$BUILDER" 'failed "the icon was not drawn"' ;;
+  20) drop "$BUILDER" 'failed "the update tool was not copied in"' ;;
+  21) sed -i '' 's/^skip() { \[ -z "\$RELEASE" \] || failed "\$1"; /skip() { /' "$BUILDER"; grep -q '^skip() { echo' "$BUILDER" || mutated ;;
+  22) drop "$BUILDER" '  SRC="$HERE/launcher-window.swift"' ;;
+  23) drop "$SRC" 'guard fresh(app, satisfies: requirement) else { return "signature" }' ;;
+  24) sed -i '' 's|          parts(String(own.version.dropFirst())).lexicographicallyPrecedes(parts(v)) else|          !parts(v).isEmpty else|' "$SRC"; grep -q '          !parts(v).isEmpty else' "$SRC" || mutated ;;
   *) echo "REFUSED: no mutant ${MUTANT}"; exit 2 ;;
 esac
 
@@ -252,6 +275,83 @@ check "LFT12 ...and --grid gives each of those tiles a line that ends with its l
 check "LFT12 the built window, with its own table and its own record's folder: a click on the first tile gives ask-install, and its words say that a click installs" \
   "$(HOME="$JH" "$JW" --act start --games "$JT" --update-dir "$JU" - "$JH/Applications" 2>&1 | cut -f2):$(HOME="$JH" "$JW" --grid --games "$JT" --update-dir "$JU" - "$JH/Applications" 2>&1 | awk -F'\t' '$1 == "tile" { print $14 }' | sort -u)" \
   "ask-install:Not set up. Click to install."
+
+# --- ST10 (docs/plans/signed-app.md, 3.1): the app that is then signed, from a scratch common/ of its own. Nothing
+# here is signed with a certificate: an ad hoc signature needs none.
+R="$T/rel"; RB="$R/common/make-launcher-app.sh"; mkdir -p "$R/common" "$T/rhome/Applications" "$T/sysapps"; C40=0123456789abcdef0123456789abcdef01234567
+for f in games.tsv paths.sh updates.sh signed-app.sh; do cp "$HERE/$f" "$R/common/"; done; cp "$BUILDER" "$SRC" "$R/common/"
+mkr() { env -u L1_SIGN_TEAM -u L1_UPDATE_DIR HOME="$T/rhome" L1_APPLICATIONS="$T/sysapps" PATH="${XPATH:+$XPATH:}$PATH" "${RV[@]}" /bin/bash "$RB" "$@" > "$T/out" 2>&1; echo $?; }
+RV=(L1_PROBE_PORT=8123)
+UPR="$(env -u L1_DATA_ROOT -u L1_WORK_ROOT -u L1_UPDATE_DIR HOME="$T/rhome" bash "$HERE/paths.sh" | sed -n 's/^L1_UPDATE_DIR=//p')"
+case "$UPR" in "$T/rhome/"*) mkdir -p "$UPR"; cp "$HERE/updates.sh" "$UPR/" ;; *) echo "REFUSED: paths.sh gave no update folder under the scratch home"; exit 2 ;; esac
+rc=$(mkr --release v0.5.0 $C40 --dest "$T/rel5"); RA="$T/rel5/14unch3r.app"; RX="$RA/Contents/MacOS/launcher-window"
+check "ST10 --release: built, for Apple silicon alone and macOS 14.0" "$rc:$(lipo -archs "$RX"):$(vtool -show-build "$RX" | awk '$1 == "minos" { print $2 }')" "0:arm64:14.0"
+check "ST10 ...its version, without a v, its commit, and why it may ask about the Desktop" \
+  "$(px CFBundleShortVersionString "$RA"):$(px CFBundleVersion "$RA"):$(px L1Commit "$RA"):$(px NSDesktopFolderUsageDescription "$RA" | grep -c shortcut):$(px LSMinimumSystemVersion "$RA")" "0.5.0:0.5.0:$C40:1:14.0"
+check "ST10 ...the table, the icon and the update tool are in it, and nothing else" \
+  "$(cmp -s "$RA/Contents/Resources/games.tsv" "$HERE/games.tsv" && echo same):$(cmp -s "$RA/Contents/Resources/updates.sh" "$HERE/updates.sh" && echo same):$(ls -A "$RA/Contents/Resources" | tr '\n' ' ')" "same:same:14unch3r.icns games.tsv updates.sh "
+check "ST10 ...no L1UpdateDir, though the tool is deployed on this Mac; with no team no requirement; a release has no probe's port" \
+  "$(mkr --release v0.5.0 $C40 --dest "$T/rel5"):$(px L1UpdateDir "$RA"):$(px L1Requirement "$RA"):$(px L1ImageRequirement "$RA"):$(px L1ProbePort "$RA")" "0::::"
+check "ST10 ...a release's program has nothing of a probe: no local address, and --probe-swap is no mode of it" \
+  "$(grep -ac '127\.0\.0\.1' "$RX"):$("$RX" --probe-swap /a /b > /dev/null 2>&1; echo $?)" "0:2"
+RV=(L1_SIGN_TEAM=ABCDE12345); mkr --release v0.5.0 $C40 --dest "$T/relt" > /dev/null
+check "ST10 the team the signing tool names is in both requirements, the app's with notarized" \
+  "$(px L1Requirement "$T/relt/14unch3r.app" | grep -c 'identifier "local.1launcher.window" .*"ABCDE12345" and notarized$'):$(px L1ImageRequirement "$T/relt/14unch3r.app" | grep -c 'identifier "local.1launcher.window.dmg" .*"ABCDE12345"$')" "1:1"
+RV=(L1_SIGN_TEAM=no)
+check "ST10 a team that is none: exit 1" "$(mkr --release v0.5.0 $C40 --dest "$T/relx"):$([ -e "$T/relx" ] && echo made)" "1:"
+RV=(A=1); before="$(ls -A "$T/rhome/Applications" "$T/sysapps")"; ln -s "$T/rhome/Applications" "$T/rlink"
+for a in "0.5.0 $C40 --dest $T/relx" "v0.5 $C40 --dest $T/relx" "v0.5.0 abc --dest $T/relx" "v0.5.0 $C40" "v0.5.0" "v0.5.0 $C40 --dest $T/relx --name other" \
+         "v0.5.0 $C40 --dest $T/rhome/Applications" "v0.5.0 $C40 --dest $T/rlink" "v0.5.0 $C40 --dest $T/sysapps" "v0.5.0 $C40 --dest $T/sysapps/"; do
+  check "ST10 refused, exit 2, nothing written: --release ${a//$T/}" "$(mkr --release $a):$([ -e "$T/relx" ] && echo made)" "2:"
+done
+check "ST10 ...no Applications folder was touched" "$(ls -A "$T/rhome/Applications" "$T/sysapps")" "$before"
+check "ST10 no icon: exit 1, nothing left" "$(XPATH="$T/noicon" mkr --release v0.5.0 $C40 --dest "$T/reli"):$(said 'icon was not drawn'):$(ls -A "$T/reli")" "1:1:"
+echo 'this is not Swift' > "$R/common/launcher-window.swift"
+check "ST10 a compile that fails: exit 1, not a skip" "$(mkr --release v0.5.0 $C40 --dest "$T/reli"):$(said '^ERROR: the compile failed')" "1:1"
+cp "$SRC" "$R/common/"; RV=(L1_WINDOW_SRC="$T/bad.swift")
+check "ST10 the program comes from the same commit's file, whatever L1_WINDOW_SRC says" "$(mkr --release v0.5.0 $C40 --dest "$T/rel5")" 0
+
+# --- ST5: such an app, really signed ad hoc, in a home with nothing in it. Its own update tool stands behind a
+# recorder, which the bundle is signed again with: the tool's open is then a recorder too, and no Terminal opens.
+SH="$(cd "$T" && pwd -P)/shome"; SA="$SH/Applications/14unch3r.app"; SX="$SA/Contents/MacOS/launcher-window"; mkdir -p "$SH/Applications"; cp -R "$RA" "$SA"
+codesign --force --options runtime -s - "$SA" 2> /dev/null || { [ "$fails" = 0 ] || exit 1; echo "REFUSED: codesign could not sign a bundle ad hoc"; exit 2; }
+sx() { env HOME="$SH" "$SX" "$@" 2>&1; }
+SU="$(env -u L1_DATA_ROOT -u L1_WORK_ROOT -u L1_UPDATE_DIR HOME="$SH" bash "$HERE/paths.sh" | sed -n 's/^L1_UPDATE_DIR=//p')"
+check "ST5 the signed app, with the hardened runtime: its version, no notice, the fixed folder, its own tool" \
+  "$(codesign -dv "$SA" 2>&1 | grep -c 'flags=.*runtime'):$(sx --own)" "1:copy	signed	v0.5.0	-	$SU	$SA/Contents/Resources/updates.sh"
+[ -f "$SA/Contents/Resources/updates.sh" ] || { check "ST5 the tool is there to be put behind the recorder" absent there; }
+mv "$SA/Contents/Resources/updates.sh" "$SA/Contents/Resources/updates-real.sh" 2> /dev/null
+printf '#!/bin/bash\ncp "${@: -1}" "%s/opened.command" 2>/dev/null; echo "OPEN $*" >> "%s/opened"\n' "$T" "$T" > "$T/openrec"
+printf '#!/bin/bash\necho curl >> "%s/curled"; exit 7\n' "$T" > "$T/curlrec"; chmod +x "$T/openrec" "$T/curlrec"
+printf '#!/bin/bash\nexport L1_OPEN="%s/openrec" L1_CURL="%s/curlrec"\nexec /bin/bash -p "${0%%/*}/updates-real.sh" "$@"\n' "$T" "$T" > "$SA/Contents/Resources/updates.sh"
+codesign --force --options runtime -s - "$SA" 2> /dev/null
+check "ST5 the record is made ready" "$(sx --own-ready):$([ -d "$SU/installed" ] && echo there)" "ready:there"
+check "ST5 ...then a click on the first tile asks to install" "$(sx --act start --games "$SA/Contents/Resources/games.tsv" --update-dir "$SU" - "$SH/Applications" | cut -f2)" "ask-install"
+check "ST5 ...and a yes opens one thing, a file for Terminal that names that game" \
+  "$(sx --install-open --update-dir "$SU" 949230):$(wc -l < "$T/opened" | tr -d ' '):$(grep -q 949230 "$T/opened.command" && echo named)" "quit:1:named"
+check "ST5 ...and the bundle is as it was signed" "$(codesign --verify --strict "$SA" 2>&1; echo $?)" 0
+
+# --- the probe's own mode (3.5, steps 5 to 7), on ad hoc bundles and a text that names the identifier alone. The old
+# copy goes away with the hidden folder: nothing of this test reaches the Trash.
+RV=(L1_TEST_REQUIREMENT='identifier "local.1launcher.window"' L1_PROBE_PORT=8123); rc=$(mkr --release v0.0.2 $C40 --dest "$T/probe"); PA="$T/probe/14unch3r.app"
+check "ST10 a probe's version: built, with its port, the text it was given, and the mode" "$rc:$(px L1ProbePort "$PA"):$(px L1Requirement "$PA"):$("$PA/Contents/MacOS/launcher-window" --probe-swap /absent /absent 2>&1 | tr '\t' ' ')" '0:8123:identifier "local.1launcher.window":failed requirement'
+mkp() {   # <folder> <version>: that probe, as another version, signed ad hoc
+  rm -rf "${1:?}"; mkdir -p "$1"; cp -R "$PA" "$1/"; plutil -replace CFBundleShortVersionString -string "$2" "$1/14unch3r.app/Contents/Info.plist"; codesign --force -s - "$1/14unch3r.app" 2> /dev/null
+}
+swapit() { "$T/inst/14unch3r.app/Contents/MacOS/launcher-window" --probe-swap "$1/14unch3r.app" "$T/inst/14unch3r.app" 2>&1 | tr '\t' ' '; }
+ver() { px CFBundleShortVersionString "$T/inst/14unch3r.app"; }
+mkp "$T/inst" 0.0.2; mkp "$T/new" 0.0.3
+check "ST10 --probe-swap puts a newer copy in place of the running one, and leaves nothing beside it" "$(swapit "$T/new"):$(ver):$(ls -A "$T/inst" | tr '\n' ' ')" "swapped:0.0.3:14unch3r.app "
+mkp "$T/new" 0.0.3; same="$(swapit "$T/new")"; mkp "$T/new" 0.0.2
+check "ST10 ...the same version and an older one are refused" "$same:$(swapit "$T/new"):$(ver)" "failed version:failed version:0.0.3"
+mkp "$T/new" 0.0.10; echo >> "$T/new/14unch3r.app/Contents/Resources/games.tsv"
+check "ST10 ...so is one that was changed after it was signed" "$(swapit "$T/new"):$(ver):$(ls -A "$T/inst" | tr '\n' ' ')" "failed signature:0.0.3:14unch3r.app "
+mkp "$T/new" 0.0.10; plutil -replace LSMinimumSystemVersion -string 99.0 "$T/new/14unch3r.app/Contents/Info.plist"; codesign --force -s - "$T/new/14unch3r.app" 2> /dev/null
+check "ST10 ...and one for a macOS that is not out" "$(swapit "$T/new")" "failed macos"
+mkp "$T/new" 0.0.10; plutil -replace L1Commit -string no "$T/new/14unch3r.app/Contents/Info.plist"; codesign --force -s - "$T/new/14unch3r.app" 2> /dev/null
+check "ST10 ...and one with no commit" "$(swapit "$T/new")" "failed commit"
+rm -rf "$T/new"; mkdir -p "$T/new"; ln -s "$PA" "$T/new/14unch3r.app"
+check "ST10 ...and a link; 0.0.10 is newer than 0.0.3" "$(swapit "$T/new"):$(mkp "$T/new" 0.0.10; swapit "$T/new"):$(ver)" "failed new:swapped:0.0.10"
 
 echo "$fails failure(s)"
 [ "$fails" = 0 ]

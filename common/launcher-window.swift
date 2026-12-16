@@ -449,6 +449,55 @@ func copyNotice() -> CopyNotice? {
     }
 }
 
+#if L1_PROBE
+// Steps 5 to 7 of replacing an installed copy by a newer one (docs/plans/signed-app.md, 3.5), tried by a probe build
+// alone: macOS may refuse a program that changes an app, and what it allows is measured before anything relies on it.
+// A probe's signature is good for ever, so no release may hold a text mode that puts a bundle over an installed one.
+func parts(_ version: String) -> [Int] { version.split(separator: ".").compactMap { Int($0) } }
+func fresh(_ app: String, satisfies requirement: String) -> Bool {
+    var code: SecStaticCode?, req: SecRequirement?
+    guard SecStaticCodeCreateWithPath(URL(fileURLWithPath: app) as CFURL, SecCSFlags(rawValue: 0), &code) == errSecSuccess, let c = code,
+          SecRequirementCreateWithString(requirement as CFString, SecCSFlags(rawValue: 0), &req) == errSecSuccess, let r = req else { return false }
+    let strictly = SecCSFlags(rawValue: kSecCSStrictValidate | kSecCSRestrictSidebandData | kSecCSCheckNestedCode | kSecCSCheckAllArchitectures)
+    return SecStaticCodeCheckValidity(c, strictly, r) == errSecSuccess
+}
+// Why that copy may not take the installed one's place, or none.
+func refusal(_ app: String, own: OwnCopy, requirement: String) -> String? {
+    guard fresh(app, satisfies: requirement) else { return "signature" }
+    guard let d = ownPlist(app), let v = text(d["CFBundleShortVersionString"]), isVersion("v" + v), isVersion(own.version),
+          parts(String(own.version.dropFirst())).lexicographicallyPrecedes(parts(v)) else { return "version" }
+    guard let commit = text(d["L1Commit"]), commit.utf8.count == 40,
+          commit.utf8.allSatisfy({ ($0 >= 0x30 && $0 <= 0x39) || ($0 >= 0x61 && $0 <= 0x66) }) else { return "commit" }
+    let n = text(d["LSMinimumSystemVersion"]).map(parts) ?? []
+    guard let major = n.first, ProcessInfo.processInfo.isOperatingSystemAtLeast(OperatingSystemVersion(
+        majorVersion: major, minorVersion: n.count > 1 ? n[1] : 0, patchVersion: n.count > 2 ? n[2] : 0)) else { return "macos" }
+    return nil
+}
+// What happened, and for a step that failed its name and macOS's error number: swapped, or failed<TAB>step. The old
+// copy goes to the Trash when asked, else away with the hidden folder.
+func probeSwap(_ new: String, _ installed: String, trash: Bool) -> String {
+    guard let own = Own.copy, let requirement = ownPlist(own.app).flatMap({ text($0["L1Requirement"]) }) else { return "failed\trequirement" }
+    var st = stat()
+    guard lstat(new, &st) == 0, (st.st_mode & S_IFMT) == S_IFDIR else { return "failed\tnew" }
+    let hidden = (installed as NSString).deletingLastPathComponent + "/.14unch3r-update." + UUID().uuidString
+    let copy = hidden + "/14unch3r.app"
+    do {
+        try fm.createDirectory(atPath: hidden, withIntermediateDirectories: false, attributes: [.posixPermissions: 0o700])
+    } catch { return "failed\tfolder\t\((error as NSError).code)" }
+    defer { try? fm.removeItem(atPath: hidden) }
+    do { try fm.copyItem(atPath: new, toPath: copy) } catch { return "failed\tcopy\t\((error as NSError).code)" }
+    if let why = refusal(copy, own: own, requirement: requirement) { return "failed\t\(why)" }
+    guard renamex_np(copy, installed, UInt32(RENAME_SWAP)) == 0 else { return "failed\tswap\t\(errno)" }
+    guard fresh(installed, satisfies: requirement) else {
+        let back = renamex_np(copy, installed, UInt32(RENAME_SWAP)) == 0
+        return "failed\tinstalled\t\(back ? "the old one is back" : "errno \(errno)")"
+    }
+    guard trash else { return "swapped" }
+    do { try fm.trashItem(at: URL(fileURLWithPath: copy), resultingItemURL: nil) } catch { return "swapped\tnot in the Trash\t\((error as NSError).code)" }
+    return "swapped\tthe old one is in the Trash"
+}
+#endif
+
 // ------------------------------------------------------------------------------------------------ offers
 // --owned reads Steam's own cache of the account's packages, <prefix>/drive_c/Program Files (x86)/Steam/
 // appcache/packageinfo.vdf, in the layout section 1 of the plan measured. Every number little-endian and
@@ -2120,6 +2169,11 @@ if let mode = args.first, mode.hasPrefix("-"), mode != "--games", mode != "--upd
         guard more.isEmpty else { usage() }
         guard Own.signed, copyNotice() == nil, let pair = updatePair(dir) else { print("not-asked"); break }
         print(askReady(pair).map { "failed\t\($0)" } ?? "ready")
+    #if L1_PROBE
+    case "--probe-swap":
+        guard rest.count == 2 || rest.count == 3 && rest[2] == "trash", !rest.contains("") else { usage() }
+        print(probeSwap(absolute(rest[0]), absolute(rest[1]), trash: rest.count == 3))
+    #endif
     case "--place":
         guard rest.count == 3, !rest.contains("") else { usage() }
         print(place(of: absolute(rest[0]), home: absolute(rest[1]), applications: absolute(rest[2])).rawValue)

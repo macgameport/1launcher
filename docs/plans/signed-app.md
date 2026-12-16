@@ -22,9 +22,20 @@
 >   `--own-ready`, `--place` and `--copy-sheet`. The foot line for a misnamed copy is "This copy is not named 14unch3r. Click to
 >   see what to do.", because 3.2's sentence is wider than the narrowest window; its sheet says what to do. The window does not
 >   read `--signed-state` yet: SB6 adds it, for the foot line and "Check for Updates…" together, with the sheet that acts on it.
+> - **SB3** (`common/signed-app.sh`, `make-launcher-app.sh --release`; ST12 as mutants 1 to 11 of `common/test-signed-app.sh`,
+>   ST10 and ST5 as mutants 14 to 24 of `common/test-make-launcher-app.sh`). The requirement text was also tried on an installed
+>   app with a real Developer ID: its own team passed, another was refused. `--release` refuses `--name` and takes its program from
+>   the same commit whatever `L1_WINDOW_SRC` says. `--probe-swap <new> <installed> [trash]` names the step that failed and macOS's
+>   error number; the old copy goes to the Trash only with the third word, so that no test reaches the Trash. The probe's download
+>   address comes with the download, in SB6, and the function that adds `--check-notarization` in SB5, its first user.
+> - **SP0 passed 2026-12-16** on the Studio: a `--release` build of `v0.0.1`, ad hoc signed with the hardened runtime, in a scratch
+>   home. Its own version, the fixed folder and its own tool; the folders made by `--signed-ready`; both tiles ask to install; a
+>   real refresh gave `none`, the offer `v0.4.0` and `fetched`, and `--signed-state` said `behind`. Its files were unchanged
+>   afterwards and its signature held, strictly.
 >
 > **Verify against:** `common/updates.sh`, `common/test-updates.sh`, `common/launcher-window.swift`,
-> `common/test-launcher-window.sh`, `common/test-paths.sh`.
+> `common/test-launcher-window.sh`, `common/test-paths.sh`, `common/signed-app.sh`, `common/test-signed-app.sh`,
+> `common/make-launcher-app.sh`, `common/test-make-launcher-app.sh`.
 
 This is the "signed-app plan" that three places wait for: LFD2 in `docs/plans/launcher-first-install.md` (14unch3r
 "compiled on the player's Mac until we are a registered developer"), the root `README.md`'s roadmap, and

@@ -7,6 +7,8 @@
 #   l1s_keys <team>                  the two texts a signed copy carries, one per line: L1Requirement (the app's, and
 #                                    notarized) and L1ImageRequirement (the image's)
 #   l1s_check <app> <team> [--strict]   0 when that app is a 14unch3r the team signed and nothing in it has changed
+#   l1s_notarized <app> <team>       the same, strictly, and Apple has notarized it: it may ask Apple over the network
+#   l1s_check_image <image> <team>   0 when that disk image is the one the team signed for the app
 #   l1s_version <app>                its version with a v, TAB, its commit; only of an app that passed l1s_check
 #   l1s_find                         the path of this Mac's signed copy, and 0; or 1
 #
@@ -45,6 +47,20 @@ l1s_check() {   # <app> <team> [--strict]
   { [ ! -e "$1/Contents/SharedSupport" ] && [ ! -L "$1/Contents/SharedSupport" ]; } || return 1   # every Wine wrapper has one
   [ "$(plutil -extract CFBundleIdentifier raw "$1/Contents/Info.plist" 2>/dev/null)" = "$L1S_ID" ] || return 1
   "${L1_CODESIGN:-/usr/bin/codesign}" --verify $strict -R="$text" "$1" > /dev/null 2>&1
+}
+
+l1s_notarized() {   # <app> <team>
+  local text
+  l1s_check "$1" "${2:-}" --strict || return 1
+  text="$(l1s_keys "$2" | sed -n 1p)"
+  "${L1_CODESIGN:-/usr/bin/codesign}" --verify --strict --check-notarization -R="$text" "$1" > /dev/null 2>&1
+}
+
+l1s_check_image() {   # <image> <team>
+  local text
+  text="$(l1s_keys "${2:-}" | sed -n 2p)"
+  { [ -n "$text" ] && [ -f "$1" ] && [ ! -L "$1" ]; } || return 1
+  "${L1_CODESIGN:-/usr/bin/codesign}" --verify --strict -R="$text" "$1" > /dev/null 2>&1
 }
 
 l1s_version() {   # <app>

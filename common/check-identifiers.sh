@@ -1,8 +1,8 @@
 #!/bin/bash
-# check-identifiers.sh [--cached | --dir <folder>] [--message <file>]
+# check-identifiers.sh [--cached | --dir <folder> [--binaries]] [--message <file>]
 # Counts where the personal identifiers of THIS Mac appear in what is about to be public: by default
 # the tracked files of this repo as they are on disk, with --cached the staged tree, with --dir any
-# folder (a tree not yet in git). File names are scanned too, and with --message a commit message.
+# folder (a tree not yet in git); with --binaries the programs in that folder too, which are skipped otherwise. File names are scanned too, and with --message a commit message.
 # The identifiers are read from the machine at run time and never printed: the output is one count
 # per class. Nothing identifying lives in this file.
 #   exit 0 = the total equals ACCEPT (default 0)      ACCEPT=<n> = the repo's recorded residual
@@ -16,13 +16,14 @@
 # its team, allowed on the one line L1S_TEAM="<team>" of common/signed-app.sh and in an Info.plist's strings of the
 # keys L1Requirement and L1ImageRequirement, because every signed app carries it.
 set -u
-MODE=tracked; DIR=""; MSG=""
+MODE=tracked; DIR=""; MSG=""; KINDS=-I
 while [ $# -gt 0 ]; do
   case "$1" in
     --cached) MODE=cached; shift ;;
     --dir) MODE=dir; DIR="${2:-}"; shift 2 ;;
+    --binaries) KINDS=-a; shift ;;
     --message) MSG="${2:-}"; shift 2 ;;
-    *) echo "usage: check-identifiers.sh [--cached | --dir <folder>] [--message <file>]"; exit 64 ;;
+    *) echo "usage: check-identifiers.sh [--cached | --dir <folder> [--binaries]] [--message <file>]"; exit 64 ;;
   esac
 done
 REPO="$(cd "$(dirname "$0")/.." && pwd)"
@@ -74,7 +75,7 @@ count() {   # <fixed|regex> <value> -> number of matching lines in content + nam
              n=$((n + m + $(git -C "$REPO" ls-files | grep -i -c $flag -e "$2"))) ;;
     cached)  m=$(git -C "$REPO" grep --cached -I -i -c $flag -e "$2" -- . 2>/dev/null | awk -F: '{s+=$NF} END{print s+0}')
              n=$((n + m + $(git -C "$REPO" ls-files | grep -i -c $flag -e "$2"))) ;;
-    dir)     m=$(grep -rIi -c $flag -e "$2" "$DIR" 2>/dev/null | awk -F: '{s+=$NF} END{print s+0}')
+    dir)     m=$(grep -r $KINDS -i -c $flag -e "$2" "$DIR" 2>/dev/null | awk -F: '{s+=$NF} END{print s+0}')
              n=$((n + m + $(cd "$DIR" && find . -type f | grep -i -c $flag -e "$2"))) ;;
   esac
   [ -n "$MSG" ] && n=$((n + $(grep -i -c $flag -e "$2" "$MSG")))

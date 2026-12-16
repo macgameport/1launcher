@@ -39,13 +39,20 @@
 >   the driver leaves a signed copy alone, with the reason in its closing line and exit 3, when the record's folder cannot be made
 >   ready or the copy's version cannot be read; `--release` too is refused over a signed copy; the name is also looked for without
 >   its company form. On the Studio the two new classes count 0, and the accepted residual is still 9.
+> - **SB5, the tool** (`common/sign-launcher.sh`, with `l1s_notarized` and `l1s_check_image` in `common/signed-app.sh` and
+>   `--binaries` in `common/check-identifiers.sh`; ST16 as mutants 1 to 22 of `common/test-sign-launcher.sh`, 12 to 15 of
+>   `common/test-signed-app.sh` and 7 of `common/test-check-identifiers.sh`). Chosen while building: a version whose image is there
+>   already is refused; each notary wait ends after 45 minutes; a missing timestamp or any entitlement stops it; the image may hold
+>   the app and the link alone; what Apple's programs print is shown only when a step fails, its last 12 lines, with the name, the
+>   team, the hash, the profile and the home folder taken out; and the whole built app, its program included, goes through
+>   `check-identifiers.sh`, with `--binaries`.
 > - **Until the team is set (SA8) nothing of SB4 can be met on a player's Mac:** `l1s_find` says no everywhere, so every script
 >   does what it did.
 >
 > **Verify against:** `common/updates.sh`, `common/test-updates.sh`, `common/launcher-window.swift`,
 > `common/test-launcher-window.sh`, `common/test-paths.sh`, `common/signed-app.sh`, `common/test-signed-app.sh`,
 > `common/make-launcher-app.sh`, `common/test-make-launcher-app.sh`, `common/install-launcher.sh`, `common/update-games.sh`,
-> both `scripts/setup.sh`, `common/check-identifiers.sh`, and their suites.
+> both `scripts/setup.sh`, `common/check-identifiers.sh`, `common/sign-launcher.sh`, and their suites.
 
 This is the "signed-app plan" that three places wait for: LFD2 in `docs/plans/launcher-first-install.md` (14unch3r
 "compiled on the player's Mac until we are a registered developer"), the root `README.md`'s roadmap, and
@@ -358,8 +365,8 @@ from the certificate.
 
 1. `git archive` of the commit into a new folder; `make-launcher-app.sh --release` from that copy, with `L1_SIGN_TEAM` from
    the certificate.
-2. `common/check-identifiers.sh --dir` on the bundle (SB8 says what it allows there). It skips binary files, so the
-   program itself is searched for the same values with `grep -a`.
+2. `common/check-identifiers.sh --dir <folder> --binaries` on the bundle (SB4 built what it allows there). It skips binary files
+   otherwise, and with the second word it searches the program itself for the same values.
 3. Sign the app: `codesign --force --options runtime --timestamp`. Read the flags back.
 4. Notarize the app as a ZIP and staple **the app**, so that a dragged copy carries its own ticket. A ticket stapled
    only to the image does not travel with the app [record].

@@ -8,6 +8,7 @@
 #     1 the whole of common/signed-app.sh allowed       2 the key before the string not compared
 #     3 the certificate not read                        4 the name without its company form not looked for
 #     5 the file on disk read for the staged one        6 no allowance at all
+#     7 --binaries not heard
 set -u
 export L1_APPLICATIONS=/var/empty/Applications   # never this Mac's own signed 14unch3r (docs/plans/signed-app.md, 3.6; ST21)
 HERE="$(cd "$(dirname "$0")" && pwd)"
@@ -22,6 +23,7 @@ case "${MUTANT:-0}" in
   4) sed -i '' '/^       add signing-name "\$(printf/s|.*|       : ;;|' "$S" ;;
   5) sed -i '' 's|git -C "\$REPO" show :common/signed-app.sh 2>/dev/null|cat "$REPO/common/signed-app.sh"|' "$S" ;;
   6) sed -i '' 's|^  echo "\${n:-0}"$|  echo 0|' "$S" ;;
+  7) sed -i '' 's|--binaries) KINDS=-a; shift ;;|--binaries) shift ;;|' "$S" ;;
   *) echo "REFUSED: no mutant ${MUTANT}"; exit 2 ;;
 esac
 if [ "${MUTANT:-0}" != 0 ]; then
@@ -73,6 +75,8 @@ plutil -insert L1ImageRequirement -string "subject.OU = \"$TEAM\"" "$D/Info.plis
 check "a bundle's two requirements may hold the team" "$(run --dir "$T/dir")" "0:0:"
 plutil -insert L1Other -string "$TEAM" "$D/Info.plist"
 check "...another key of it may not" "$(run --dir "$T/dir")" "0:1:"
+printf 'a\0b%s\0' "$SHORT" > "$T/dir/program"
+check "a program in the folder is looked into with --binaries, and not without" "$(run --dir "$T/dir")$(run --dir "$T/dir" --binaries)" "0:1:1:1:"
 check "the name and the team are never printed" "$(grep -c -i -e "$TEAM" -e "$SHORT" "$T/all")" 0
 mv "$T/cert" "$T/cert.away"
 check "a Mac without the certificate: neither class is listed" "$(run)" "-:-:"

@@ -15,6 +15,10 @@
 #   MUTANT=9 ...   the identifier not looked at; must exit 1
 #   MUTANT=10 ...  a version of any form; must exit 1
 #   MUTANT=11 ...  a certificate's mark left out; must exit 1
+#   MUTANT=12 ...  the notarized test without the word notarized; must exit 1
+#   MUTANT=13 ...  Apple not asked about the notarization; must exit 1
+#   MUTANT=14 ...  the image held against the app's text; must exit 1
+#   MUTANT=15 ...  the notarized test without the rest of the test; must exit 1
 set -u
 export L1_APPLICATIONS=/var/empty/Applications   # never this Mac's own signed 14unch3r (docs/plans/signed-app.md, 3.6; ST21)
 HERE="$(cd "$(dirname "$0")" && pwd)"
@@ -29,7 +33,7 @@ sub() {   # <fixed text> <new text>: on the one line that holds it
 }
 case "${MUTANT:-0}" in
   0) ;;
-  1) sub ' -R="$text" ' ' ' ;;
+  1) sub '--verify $strict -R="$text" ' '--verify $strict ' ;;
   2) sub ' and certificate leaf[subject.OU] = "%s"\n'"'"' "$1" "$2"' '\n'"'"' "$1"' ;;
   3) sub 'for app in "${L1_APPLICATIONS:-/Applications}/14unch3r.app" "$HOME/Applications/14unch3r.app"; do' 'for app in "$HOME/Applications/14unch3r.app" "${L1_APPLICATIONS:-/Applications}/14unch3r.app"; do' ;;
   4) sub '[ -n "$L1S_TEAM" ] || return 1' 'L1S_TEAM="${L1S_TEAM:-ABCDE12345}"' ;;
@@ -40,6 +44,10 @@ case "${MUTANT:-0}" in
   9) sub '" = "$L1S_ID" ] || return 1' '" != "" ] || return 1' ;;
   10) sub '[[ "$v" =~ $_L1S_VER ]] && ' '' ;;
   11) sub 'certificate leaf[field.1.2.840.113635.100.6.1.13] exists and ' '' ;;
+  12) sub 'text="$(l1s_keys "$2" | sed -n 1p)"' 'text="$(l1s_requirement "$2")"' ;;
+  13) sub ' --check-notarization' '' ;;
+  14) sub 'text="$(l1s_keys "${2:-}" | sed -n 2p)"' 'text="$(l1s_keys "${2:-}" | sed -n 1p)"' ;;
+  15) sub 'l1s_check "$1" "${2:-}" --strict || return 1' ':' ;;
   *) echo "REFUSED: no mutant ${MUTANT}"; exit 2 ;;
 esac
 fails=0
@@ -92,6 +100,18 @@ check "...and --strict when it is asked for" "$(grep -c '^--strict$' "$T/args")"
 ln -s "$T/a/14unch3r.app" "$T/link.app"; app "$T/w/14unch3r.app"; mkdir -p "$T/w/14unch3r.app/Contents/SharedSupport"; app "$T/o/14unch3r.app" local.someone.else
 check "refused before codesign is asked: a link, a wrapper's shape, another identifier, nothing there" \
   "$(for a in "$T/link.app" "$T/w/14unch3r.app" "$T/o/14unch3r.app" "$T/none.app"; do YES yn in_file l1s_check "$a" $TEAM; done | tr '\n' ' ')" "no no no no "
+
+# notarized, and the image
+: > "$T/args"
+check "l1s_notarized asks for the project's text with notarized, strictly, and for Apple's word" \
+  "$(YES yn in_file l1s_notarized "$T/a/14unch3r.app" $TEAM):$(grep -cxF -- "-R=$REQ and notarized" "$T/args"):$(grep -c '^--check-notarization$' "$T/args"):$(grep -c '^--strict$' "$T/args")" "yes:1:1:2"
+check "...and refuses what l1s_check refuses: a wrapper's shape, and an ad hoc bundle by the real codesign" \
+  "$(YES yn in_file l1s_notarized "$T/w/14unch3r.app" $TEAM):$(yn in_file l1s_notarized "$T/a/14unch3r.app" $TEAM)" "no:no"
+echo image > "$T/i.dmg"; codesign --force -s - --identifier local.1launcher.window.dmg "$T/i.dmg" 2> /dev/null; ln -s "$T/i.dmg" "$T/il.dmg"; : > "$T/args"
+check "l1s_check_image asks for the image's own identifier and the team" \
+  "$(YES yn in_file l1s_check_image "$T/i.dmg" $TEAM):$(grep -c '^-R=identifier "local.1launcher.window.dmg" .*"ABCDE12345"$' "$T/args")" "yes:1"
+check "...and refuses a link, a folder, no team, and one signed ad hoc by the real codesign" \
+  "$(YES yn in_file l1s_check_image "$T/il.dmg" $TEAM):$(YES yn in_file l1s_check_image "$T/a" $TEAM):$(YES yn in_file l1s_check_image "$T/i.dmg" ""):$(yn in_file l1s_check_image "$T/i.dmg" $TEAM)" "no:no:no:no"
 
 # the version
 check "the version and the commit of a signed copy" "$(in_file l1s_version "$T/a/14unch3r.app")" "v0.5.0	$C40"

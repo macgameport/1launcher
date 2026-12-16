@@ -95,6 +95,7 @@ field() { sed -nE "s/^ *$1 *= //p" "$W/subject" | head -n 1; }
 NAME="$(field organizationName)"; TEAM="$(field organizationalUnitName)"
 case "$(field commonName)" in "Developer ID Application: "*) ;; *) stop "that certificate is not a Developer ID Application certificate" ;; esac
 KEYS="$(l1s_keys "$TEAM")" || stop "the certificate names no team"
+xcrun notarytool history --keychain-profile "$PROFILE" > /dev/null 2> "$W/log" || stop "notarytool could not sign in with the profile. The keychain may keep it back while the screen is locked" "$W/log"
 git archive "$C" | tar -x -C "$W/src" || stop "the commit could not be copied out"
 OURS="$( . "$W/src/common/signed-app.sh"; printf '%s' "$L1S_TEAM" )"
 if [ "$PROBE" = 0 ]; then [ "$OURS" = "$TEAM" ] || stop "the team in common/signed-app.sh at $VER does not match the certificate's"; fi

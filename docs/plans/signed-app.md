@@ -40,12 +40,14 @@
 >   ready or the copy's version cannot be read; `--release` too is refused over a signed copy; the name is also looked for without
 >   its company form. On the Studio the two new classes count 0, and the accepted residual is still 9.
 > - **SB5, the tool** (`common/sign-launcher.sh`, with `l1s_notarized` and `l1s_check_image` in `common/signed-app.sh` and
->   `--binaries` in `common/check-identifiers.sh`; ST16 as mutants 1 to 22 of `common/test-sign-launcher.sh`, 12 to 15 of
+>   `--binaries` in `common/check-identifiers.sh`; ST16 as mutants 1 to 23 of `common/test-sign-launcher.sh`, 12 to 15 of
 >   `common/test-signed-app.sh` and 7 of `common/test-check-identifiers.sh`). Chosen while building: a version whose image is there
 >   already is refused; each notary wait ends after 45 minutes; a missing timestamp or any entitlement stops it; the image may hold
 >   the app and the link alone; what Apple's programs print is shown only when a step fails, its last 12 lines, with the name, the
 >   team, the hash, the profile and the home folder taken out; and the whole built app, its program included, goes through
 >   `check-identifiers.sh`, with `--binaries`.
+> - **The screen must be unlocked for a signing run** [inferred]: on 2026-12-16, with the Studio's screen locked, `notarytool` found no
+>   item for the profile that had answered on 2026-12-14. The tool tries the profile before it signs anything, and says so.
 > - **Until the team is set (SA8) nothing of SB4 can be met on a player's Mac:** `l1s_find` says no everywhere, so every script
 >   does what it did.
 >

@@ -18,6 +18,7 @@
 #    17 what Apple's programs print quoted as it is   18 the app's two requirements not looked at
 #    19 the image not looked at by macOS           20 the version in the image not looked at
 #    21 a trial's image named like a release's     22 a missing timestamp taken
+#    23 the profile not tried before anything is signed
 set -u
 export L1_APPLICATIONS=/var/empty/Applications   # never this Mac's own signed 14unch3r (docs/plans/signed-app.md, 3.6; ST21)
 unset L1_SIGN_IDENTITY L1_NOTARY_PROFILE L1_SIGN_TEAM L1_PROBE_PORT L1_DATA_ROOT L1_WORK_ROOT CS2_WORK_DIR CS2_PATCH_DIR
@@ -59,6 +60,7 @@ exit $rc'
 stub xcrun 'case "$1 ${2:-}" in
   "-f swiftc") echo /stub/swiftc ;;
   "swiftc "*) while [ $# -gt 0 ]; do [ "$1" = -o ] && cp "'"$T"'/program" "$2"; shift; done; exit 0 ;;
+  "notarytool history") [ -z "${STUB_NO_PROFILE:-}" ] || { echo "Error: No Keychain password item found for profile: '"$PROFILE"'" >&2; exit 69; } ;;
   "notarytool submit") n=$(( $(cat "$ST/n" 2>/dev/null || echo 0) + 1 )); echo $n > "$ST/n"; echo "SUBMIT $(basename "$3")" >> "$CALLS"
      [ "${STUB_HANG:-}" = submit ] && { : > "$ST/hanging"; exec /bin/sleep 60; }
      [ -n "${STUB_NO_ANSWER:-}" ] && { echo "Error: no such profile '"$PROFILE"'" >&2; exit 69; }
@@ -113,6 +115,7 @@ case "${MUTANT:-0}" in
   20) swap '[ "$(l1s_version "$IN")" = "$VER"$'"'\\t'"'"$C" ] || stop' ': || stop' ;;
   21) swap 'DMG=14unch3r-probe.dmg' 'DMG=14unch3r.dmg' ;;
   22) swap "grep -q '^Timestamp=' \"\$W/log\" || stop" ': || stop' ;;
+  23) swap '2> "$W/log" || stop "notarytool could not sign in' '2> "$W/log" || : "notarytool could not sign in' ;;
   *) echo "REFUSED: no mutant ${MUTANT}"; exit 2 ;;
 esac
 bash -n "$S" || { echo "REFUSED: the mutant does not parse"; exit 2; }
@@ -184,6 +187,7 @@ no "another kind of certificate" 'not a Developer ID Application certificate' L1
 no "a hash the keychain does not have" 'no valid identity' L1_SIGN_IDENTITY=0000000000000000000000000000000000000000 -- --probe "$C" v0.0.3
 no "no hash" 'must be the certificate' L1_SIGN_IDENTITY= -- --probe "$C" v0.0.3
 no "no profile" 'L1_NOTARY_PROFILE is not set' L1_NOTARY_PROFILE= -- --probe "$C" v0.0.3
+no "a profile the keychain does not give" 'while the screen is locked' STUB_NO_PROFILE=1 -- --probe "$C" v0.0.3
 no "a requirement meant for tests in the environment" 'are for tests alone' L1_TEST_REQUIREMENT=x -- --probe "$C" v0.0.3
 no "...the image's too" 'are for tests alone' L1_TEST_IMAGE_REQUIREMENT=x -- --probe "$C" v0.0.3
 for v in v0.5.1 v0.1.0 v0.0.0 v0.0 0.0.3 v0.0.3x v1.0.3; do no "--probe $v: refused" 'STOPPED' -- --probe "$C" "$v"; done

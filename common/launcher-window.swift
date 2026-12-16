@@ -35,8 +35,21 @@
 //   launcher-window --install-sheet <name> --games <tsv> <app id> <folder>...   one of the install's sheets: message, text, buttons
 //   launcher-window --install-answer <name> <first|second|third|escape>   open, guide, start or nothing: what a button of that sheet does
 //   launcher-window --install-open --update-dir <dir> <app id>   runs the tool with --install: quit, or failure<TAB>sentence
+//   launcher-window --own [--update-dir <dir>]              which copy this is: copy, compiled or signed, its version, what is
+//                                                           wrong with it (damaged, elsewhere, misnamed), the record's
+//                                                           folder and the tool; tab-separated, - for none
+//   launcher-window --own-ready [--update-dir <dir>]        runs the tool with --signed-ready: ready, failed<TAB>sentence, or
+//                                                           not-asked for a copy that does not ask it
+//   launcher-window --place <app> <home> <applications>     installed, misnamed or elsewhere: where a signed copy lies
+//   launcher-window --copy-sheet <damaged|elsewhere|misnamed>   that sheet's message and text, and its foot line
 // Every mode but the window prints and returns before any window is made; --grid and --act build the window's
 // own grid, with no window. Any other use prints a usage line and exits 2. Tests: common/test-launcher-window.sh.
+//
+// A signed copy (docs/plans/signed-app.md, 3.1 to 3.3) is a bundle with both Contents/_CodeSignature and the key
+// L1Commit, which only make-launcher-app.sh --release writes. Everything that is different for it asks Own: it runs the
+// updates.sh sealed inside itself on the record's fixed folder, with an environment of its own making, it checks its
+// own seal first, and it installs and updates only from an Applications folder. A compiled copy, which is every copy a
+// setup builds, has none of that.
 //
 // The update tool is <dir>/updates.sh (common/updates.sh, deployed by each setup), where <dir> is L1UpdateDir of
 // this program's own Info.plist or --update-dir, which wins. Only the window and --update-tool read the key: every
@@ -46,6 +59,7 @@
 // The list is not a boundary of trust: whoever can put an app into ~/Applications can also edit the
 // unsigned shims already there, and a start goes through LaunchServices as a double-click does.
 import AppKit
+import Security
 
 enum Role: String { case game, steam, offer }
 // The last four are an offer's (docs/plans/launcher-first-install.md, 3.7): owned is "not set up, and a cache of
@@ -349,14 +363,90 @@ func ownBundle() -> String? {
     return app
 }
 
-func windowFolders() -> [String] {
+func homeFolder() -> String {
     let env = ProcessInfo.processInfo.environment["HOME"] ?? ""
     let home = absolute(env.isEmpty ? NSHomeDirectory() : env)
-    var all = [(home == "/" ? "" : home) + "/Applications"]
-    if let b = ownBundle() { all.append((b as NSString).deletingLastPathComponent) }
+    return home == "/" ? "" : home
+}
+
+// A signed copy reads ~/Applications alone: the folder it lies in is /Applications, which is everyone's.
+func windowFolders() -> [String] {
+    var all = [homeFolder() + "/Applications"]
+    if !Own.signed, let b = ownBundle() { all.append((b as NSString).deletingLastPathComponent) }
     var out: [String] = [], seen = Set<String>()
     for f in all where seen.insert(realPath(f) ?? f).inserted { out.append(f) }
     return out
+}
+
+// --------------------------------------------------------------------------------------------- which copy this is
+// docs/plans/signed-app.md, 3.1 and 3.2. This says what kind of build this program is, and is never used to judge
+// another bundle: anyone can write both marks.
+struct OwnCopy { let app: String; let version: String }   // the version as the tool writes one, or -
+enum Own {
+    static let copy: OwnCopy? = {
+        guard let app = ownBundle(), let d = ownPlist(app), text(d["L1Commit"]) != nil else { return nil }
+        var st = stat()
+        guard lstat(app + "/Contents/_CodeSignature", &st) == 0, (st.st_mode & S_IFMT) == S_IFDIR else { return nil }
+        let v = "v" + (text(d["CFBundleShortVersionString"]) ?? "")
+        return OwnCopy(app: app, version: isVersion(v) ? v : "-")
+    }()
+    static var signed: Bool { copy != nil }
+}
+
+func ownPlist(_ app: String) -> [String: Any]? {
+    guard let data = readPlainFile(app + "/Contents/Info.plist", limit: 1 << 20) else { return nil }   // a row's limit
+    return (try? PropertyListSerialization.propertyList(from: data, format: nil)) as? [String: Any]
+}
+
+// Whether the bundle is as it was signed, its resources included. macOS does not ask this at a start: a changed
+// updates.sh in the bundle does not stop the program. Not strict: a colour label of Finder's on the app fails that.
+func sealHolds(_ app: String) -> Bool {
+    var code: SecStaticCode?
+    guard SecStaticCodeCreateWithPath(URL(fileURLWithPath: app) as CFURL, SecCSFlags(rawValue: 0), &code) == errSecSuccess,
+          let c = code else { return false }
+    return SecStaticCodeCheckValidity(c, SecCSFlags(rawValue: 0), nil) == errSecSuccess
+}
+
+// Where a signed copy lies: installed is 14unch3r.app in /Applications or in the home's Applications, and misnamed is
+// another name there (Finder's Keep Both gives "14unch3r 2.app"). Elsewhere is every other place: the disk image,
+// Downloads, a path macOS made up. Apple gives no supported way to ask about the last, so the two good places are named.
+enum Place: String { case installed, misnamed, elsewhere }
+func place(of app: String, home: String, applications: String) -> Place {
+    let a = realPath(app) ?? app
+    let folders = [applications, home + "/Applications"].map { realPath($0) ?? $0 }
+    guard folders.contains((a as NSString).deletingLastPathComponent) else { return .elsewhere }
+    return (a as NSString).lastPathComponent == "14unch3r.app" ? .installed : .misnamed
+}
+
+// What keeps a signed copy from installing and updating. Games that are set up start all the same.
+enum CopyNotice: Equatable {
+    case damaged, elsewhere, misnamed
+    case notReady(String)   // the tool could not make the record ready: its sentence
+    var name: String {
+        switch self {
+        case .damaged: return "damaged"
+        case .elsewhere: return "elsewhere"
+        case .misnamed: return "misnamed"
+        case .notReady: return "not-ready"
+        }
+    }
+    var words: (message: String, text: String, foot: String?) {
+        switch self {
+        case .damaged: return (Look.copyDamaged, Look.copyDamagedText, Look.copyDamagedFoot)
+        case .elsewhere: return (Look.copyElsewhere, Look.copyElsewhereText, Look.copyElsewhere)
+        case .misnamed: return (Look.copyMisnamed, Look.copyMisnamedText, Look.copyMisnamedFoot)
+        case .notReady(let why): return (Look.copyNotReady, why, nil)
+        }
+    }
+}
+func copyNotice() -> CopyNotice? {
+    guard let own = Own.copy else { return nil }
+    guard sealHolds(own.app) else { return .damaged }
+    switch place(of: own.app, home: homeFolder(), applications: "/Applications") {
+    case .installed: return nil
+    case .misnamed: return .misnamed
+    case .elsewhere: return .elsewhere
+    }
 }
 
 // ------------------------------------------------------------------------------------------------ offers
@@ -447,8 +537,8 @@ func ownership(of id: Int, in files: [String]) -> String {
 
 // A child in its own process group, its output read as it comes: nil unless it exited 0 within `limit`
 // seconds. At the limit the whole group is killed, so a helper's own children go too, and nothing left
-// holding the pipe can hold up the caller. `adding` sets variables for the child over this program's own.
-func runChild(_ exe: String, _ argv: [String], limit: Double, adding: [String: String] = [:]) -> String? {
+// holding the pipe can hold up the caller. `adding` sets variables for the child over this program's own; `only` is its whole environment.
+func runChild(_ exe: String, _ argv: [String], limit: Double, adding: [String: String] = [:], only: [String: String]? = nil) -> String? {
     var fds: [Int32] = [-1, -1]
     guard pipe(&fds) == 0 else { return nil }
     var actions: posix_spawn_file_actions_t? = nil
@@ -462,7 +552,7 @@ func runChild(_ exe: String, _ argv: [String], limit: Double, adding: [String: S
     posix_spawnattr_setflags(&attr, Int16(POSIX_SPAWN_SETPGROUP | POSIX_SPAWN_CLOEXEC_DEFAULT))
     posix_spawnattr_setpgroup(&attr, 0)
     let cargs: [UnsafeMutablePointer<CChar>?] = ([exe] + argv).map { strdup($0) } + [nil]
-    let env = ProcessInfo.processInfo.environment.merging(adding) { _, new in new }
+    let env = only ?? ProcessInfo.processInfo.environment.merging(adding) { _, new in new }
     let cenv: [UnsafeMutablePointer<CChar>?] = env.map { strdup("\($0.key)=\($0.value)") } + [nil]
     defer { (cargs + cenv).forEach { free($0) } }
     var pid: pid_t = 0
@@ -496,7 +586,7 @@ func runChild(_ exe: String, _ argv: [String], limit: Double, adding: [String: S
 // named by L1_OWNED_HELPER or else itself, with --owned and a 5 s limit, so that no file can stop the window
 // or hold up its list. A child that crashes, runs out of time, fails or says anything else: unknown.
 func askOwned(_ id: Int, _ files: [String]) -> String {
-    let named = ProcessInfo.processInfo.environment["L1_OWNED_HELPER"] ?? ""
+    let named = Own.signed ? "" : ProcessInfo.processInfo.environment["L1_OWNED_HELPER"] ?? ""
     let helper = named.isEmpty ? (Bundle.main.executablePath ?? CommandLine.arguments[0]) : named
     guard let out = runChild(helper, ["--owned", String(id)] + files, limit: 5) else { return "unknown" }
     let word = out.split(separator: "\n").first.map(String.init) ?? ""
@@ -614,6 +704,10 @@ func usage() -> Never {
            launcher-window --install-sheet <name> --games <tsv> <app id> <folder>...
            launcher-window --install-answer <name> <first|second|third|escape>
            launcher-window --install-open --update-dir <dir> <app id>
+           launcher-window --own [--update-dir <dir>]
+           launcher-window --own-ready [--update-dir <dir>]
+           launcher-window --place <app> <home> <applications>
+           launcher-window --copy-sheet <damaged|elsewhere|misnamed>
 
     """.utf8))
     exit(2)
@@ -740,9 +834,11 @@ struct UpdateState {
 // fifth call, --open, is openUpdate's alone.
 enum Call {
     static let state: ([String], Double) = ([], 5)                             // touches no network
-    static let refresh: ([String], Double) = (["--refresh"], 15)               // at most one fetch a day
-    static let refreshNow: ([String], Double) = (["--refresh", "--now"], 15)   // the menu item
+    static var refresh: ([String], Double) { (["--refresh"] + signed, 15) }                  // at most one fetch a day
+    static var refreshNow: ([String], Double) { (["--refresh"] + signed + ["--now"], 15) }   // the menu item
     static let notes: ([String], Double) = (["--notes"], 5)
+    static let ready: ([String], Double) = (["--signed-ready"], 5)             // a signed copy's first call
+    static var signed: [String] { Own.signed ? ["--signed"] : [] }
 }
 
 // A version as the tool writes one (3.1): v, then three numbers of one to six digits with no leading zero.
@@ -820,19 +916,21 @@ func sheetAnswer(_ button: NSApplication.ModalResponse) -> String {
 
 // What a click on a tile does (docs/plans/launcher-first-install.md, 3.7): one pure function, as sheetAnswer is for
 // the update. --act prints its name, and the window does what it says. For a game that is not set up, the first
-// line that applies, in this order and no other: no tool, the guide, as an offer always did; no answer from the
+// line that applies, in this order and no other: what keeps a signed copy from installing (docs/plans/signed-app.md,
+// 3.2); no tool, the guide, as an offer always did; no answer from the
 // tool yet, a wait for its first (`answered`: a click that came before it was asked the question on the family
 // iMac, LFL7); the state manual; the state ready; an install running; a game in use; else the question. For a row
 // that has an app: today's question when a game is in use, then the question about a running install, whose Steam a
 // start would take offline; else the start. `busy` is the title of the game in use, if any: for an offer any game
 // in use, for an app the one blocker() names.
 enum Click: Equatable {
-    case start, guide, waitForState, tellManual, tellUpdateFirst, tellInstalling, tellQuitFirst(String), askInstall, askBusy(String), askInstallRunning
+    case start, guide, waitForState, tellCopy(CopyNotice), tellManual, tellUpdateFirst, tellInstalling, tellQuitFirst(String), askInstall, askBusy(String), askInstallRunning
     var name: String {
         switch self {
         case .start: return "start"
         case .guide: return "guide"
         case .waitForState: return "wait-state"
+        case .tellCopy: return "tell-copy"
         case .tellManual: return "tell-manual"
         case .tellUpdateFirst: return "tell-update-first"
         case .tellInstalling: return "tell-installing"
@@ -843,8 +941,9 @@ enum Click: Equatable {
         }
     }
 }
-func clickAnswer(_ r: Row, state: UpdateState?, answered: Bool, tool: Bool, busy: String?, installing: Bool) -> Click {
+func clickAnswer(_ r: Row, state: UpdateState?, answered: Bool, tool: Bool, busy: String?, installing: Bool, notice: CopyNotice? = nil) -> Click {
     if r.role == .offer {
+        if let n = notice { return .tellCopy(n) }
         guard tool else { return .guide }
         guard answered else { return .waitForState }
         if state?.word == "manual" { return .tellManual }
@@ -905,8 +1004,8 @@ func afterInstall(_ output: String?) -> AfterOpen {
 }
 // The install itself: the tool writes the file Terminal runs and hands it over. Called on two lines only: by
 // --install-open, and by the window after installAnswer said open. The id is a row's app id, a number.
-func openInstall(_ tool: String, _ id: Int) -> AfterOpen {
-    afterInstall(askUpdate(tool, ["--install", String(id)], limit: 10))
+func openInstall(_ tool: UpdateTool, _ id: Int) -> AfterOpen {
+    afterInstall(askUpdate(tool, ["--install", String(id)] + Call.signed, limit: 10))
 }
 
 // The tool in a folder, or none: the folder is an absolute path, and updates.sh in it is a regular file and not
@@ -920,28 +1019,59 @@ func updateTool(_ dir: String) -> String? {
 }
 
 // L1UpdateDir, as common/make-launcher-app.sh wrote it into this program's own app (3.3), or none.
-func updateKey() -> String? {
-    guard let app = ownBundle(), let data = readPlainFile(app + "/Contents/Info.plist", limit: 1 << 20),   // a row's limit
-          let d = (try? PropertyListSerialization.propertyList(from: data, format: nil)) as? [String: Any] else { return nil }
-    return text(d["L1UpdateDir"])
+func updateKey() -> String? { ownBundle().flatMap(ownPlist).flatMap { text($0["L1UpdateDir"]) } }
+
+// The record's folder and the tool that works on it (docs/plans/signed-app.md, 3.2). The window and every text mode
+// get both here. A compiled copy's folder is --update-dir, else the key, and the tool is the one in that folder. A
+// signed copy's folder is --update-dir, else the fixed one, and its tool is always its own; a copy whose seal does
+// not hold has none. The fixed folder is the third spelling of one rule: common/paths.sh and _l1u_default_dir in
+// common/updates.sh are the others, and a test holds the three equal.
+struct UpdateTool { let folder: String; let path: String }
+func recordFolder(_ given: String?) -> String? {
+    given ?? (Own.signed ? homeFolder() + "/Library/Application Support/1launcher/_update" : updateKey())
+}
+func updatePair(_ given: String?) -> UpdateTool? {
+    guard let folder = recordFolder(given) else { return nil }
+    guard let own = Own.copy else { return updateTool(folder).map { UpdateTool(folder: folder, path: $0) } }
+    guard folder.hasPrefix("/"), sealHolds(own.app) else { return nil }
+    return updateTool(own.app + "/Contents/Resources").map { UpdateTool(folder: folder, path: $0) }
+}
+
+// A signed copy makes its tool's environment itself, so that nothing from outside can name another curl or open, or
+// a file for bash to read first. What is passed on is what the Terminal it opens may need.
+func toolEnvironment(_ folder: String) -> [String: String] {
+    let mine = ProcessInfo.processInfo.environment
+    var env = ["HOME": homeFolder(), "PATH": "/usr/bin:/bin:/usr/sbin:/sbin", "L1_UPDATE_DIR": folder]
+    for k in ["TMPDIR", "LANG", "LC_ALL", "LC_CTYPE", "USER", "LOGNAME", "SHELL", "SSH_AUTH_SOCK"] { env[k] = mine[k] }
+    return env
 }
 
 // The one place the tool is run, by the window and by every text mode: /bin/bash <tool>, as a child with a time
 // limit, with L1_UPDATE_DIR set for it to the folder in use. None when it did not exit 0 within the limit.
-func askUpdate(_ tool: String, _ arguments: [String], limit: Double) -> String? {
-    runChild("/bin/bash", [tool] + arguments, limit: limit, adding: ["L1_UPDATE_DIR": (tool as NSString).deletingLastPathComponent])
+func askUpdate(_ tool: UpdateTool, _ arguments: [String], limit: Double) -> String? {
+    runChild("/bin/bash", (Own.signed ? ["-p"] : []) + [tool.path] + arguments, limit: limit,
+             adding: ["L1_UPDATE_DIR": tool.folder], only: Own.signed ? toolEnvironment(tool.folder) : nil)
+}
+
+// A signed copy's first call, before any other: the tool makes the record's folders and removes the stamp of a
+// compiled copy. None when it is ready, else a sentence.
+func askReady(_ tool: UpdateTool) -> String? {
+    let line = (askUpdate(tool, Call.ready.0, limit: Call.ready.1) ?? "").split(separator: "\n", omittingEmptySubsequences: false).first.map(String.init) ?? ""
+    let f = line.split(separator: "\t", omittingEmptySubsequences: false).map(String.init)
+    if f.first == "ready" { return nil }
+    return f.first == "failed" && f.count >= 2 && !f[1].isEmpty ? f[1] : Look.noAnswer
 }
 
 // One call's answer as a state, and for ready the notes with it, so that no child runs between a click on the
 // foot line and its sheet.
-func askState(_ tool: String, _ call: ([String], Double)) -> (UpdateState?, String?) {
+func askState(_ tool: UpdateTool, _ call: ([String], Double)) -> (UpdateState?, String?) {
     let state = askUpdate(tool, call.0, limit: call.1).flatMap(updateState)
     return (state, state?.word == "ready" ? askUpdate(tool, Call.notes.0, limit: Call.notes.1) : nil)
 }
 
 // The update itself: the tool writes the file Terminal runs and hands it over. Called on two lines only: by
 // --update-open, and by the window after sheetAnswer said open.
-func openUpdate(_ tool: String) -> AfterOpen {
+func openUpdate(_ tool: UpdateTool) -> AfterOpen {
     afterOpen(askUpdate(tool, ["--open"], limit: 10))
 }
 
@@ -990,10 +1120,11 @@ enum Look {
 
     // The install from a tile (docs/plans/launcher-first-install.md, 3.7): every sentence of its sheets is here.
     static func installAsk(_ title: String, begun: Bool) -> String { begun ? "Carry on installing \(title) now?" : "Install \(title) now?" }
-    static let installText = "Terminal opens and runs the game's installer, fetched now from GitHub; it may also bring a newer 14unch3r. It says first what the game needs, and may ask you a question there. It waits while you sign in to Steam and the game downloads. You can stop it at any time; open 14unch3r and click the game again to carry on."
+    static var installText: String { "Terminal opens and runs the game's installer, fetched now from GitHub\(Own.signed ? "" : "; it may also bring a newer 14unch3r"). It says first what the game needs, and may ask you a question there. It waits while you sign in to Steam and the game downloads. You can stop it at any time; open 14unch3r and click the game again to carry on." }
     static let install = "Install", carryOn = "Carry On", readGuide = "Read the Guide"
+    static var whose: String { Own.signed ? "A game here" : "14unch3r or a game here" }   // what a line that is not `release` can be about
     static func notFromHere(_ title: String) -> String { "\(title) is not installed from this window on this Mac." }
-    static func notFromHereText(_ folder: String) -> String { "14unch3r or a game here was set up from a checkout or a named version. From a checkout: bash \(folder)/scripts/install.sh. Otherwise paste the game's line from its guide." }
+    static func notFromHereText(_ folder: String) -> String { "\(Look.whose) was set up from a checkout or a named version. From a checkout: bash \(folder)/scripts/install.sh. Otherwise paste the game's line from its guide." }
     static let updateFirst = "Update 1launcher first."
     static let updateFirstText = "A newer version is out. Click the line at the foot of this window to update, then click the game again."
     static let installRunning = "An install is running in Terminal."
@@ -1016,7 +1147,7 @@ enum Look {
     static func footSpoken(_ version: String) -> String { "1launcher \(version) is out, shows what changed" }
     static func out(_ version: String) -> String { "1launcher \(version) is out." }
     static func has(_ version: String) -> String { "This Mac has \(version)." }
-    static let updateText = "Update opens Terminal and runs the installer again for 14unch3r and each game set up here. It may ask you a question there."
+    static var updateText: String { "Update opens Terminal and runs the installer again for \(Own.signed ? "" : "14unch3r and ")each game set up here. It may ask you a question there." }
     static let notNow = "Not Now", update = "Update", ok = "OK"
     static let notesLabel = "What changed"
     static let notesAddress = "What changed: https://github.com/macgameport/1launcher/blob/release/CHANGELOG.md"
@@ -1030,11 +1161,22 @@ enum Look {
     static let noneMessage = "This Mac is not yet set up for updates."
     static let noneText = "Paste each game's installer line once more. After that, 14unch3r says when a new version is out."
     static let manualMessage = "No update is offered on this Mac."
-    static let checkoutText = "14unch3r or a game here was set up from a checkout. Update with git pull, then run install.sh launcher and each game's setup."
-    static let namedText = "14unch3r or a game here was set up from a named version. Paste the installer line from the guide again to follow new versions."
+    static var checkoutText: String { "\(whose) was set up from a checkout. Update with git pull, then run \(Own.signed ? "" : "install.sh launcher and ")each game's setup." }
+    static var namedText: String { "\(whose) was set up from a named version. Paste the installer line from the guide again to follow new versions." }
     static let unreadMessage = "The list of versions could not be read from GitHub."
     static let unreadText = "Check the network and try again later."
     static func newest(_ version: String) -> String { "1launcher \(version) is the newest version." }
+    // What keeps a signed copy from installing and updating (docs/plans/signed-app.md, 3.1 to 3.3), and its foot line.
+    static let copyElsewhere = "Drag 14unch3r into Applications, then open it there."
+    static let copyElsewhereText = "It installs games and gets its updates only from there. Games that are already set up start from here too."
+    static let copyMisnamed = "This copy is not named 14unch3r."
+    static let copyMisnamedText = "If another 14unch3r is in Applications, move that one to the Trash. Then name this one 14unch3r and open it again. Until then it installs and updates nothing; games that are already set up start from here too."
+    static let copyMisnamedFoot = "This copy is not named 14unch3r. Click to see what to do."
+    static let copyDamaged = "This copy of 14unch3r was changed after it was signed."
+    static let copyDamagedText = "Download it again from https://github.com/macgameport/1launcher/releases and put it in place of this one. Until then it installs and updates nothing; games that are already set up start from here too."
+    static let copyDamagedFoot = "This copy of 14unch3r is damaged. Download it again."
+    static let copyNotReady = "14unch3r cannot install a game right now."
+
     static let newestText = "A game set up before updates were recorded is not counted until its line is pasted once."
 }
 
@@ -1415,6 +1557,7 @@ final class GridView: NSView {
     var tiles: [TileView] = []
     var selection: Int? = nil
     var armed: String? = nil   // the key of the tile a press armed
+    var footNotice: CopyNotice? = nil   // what keeps a signed copy from installing: its line stands at the foot before any other
     var footState: UpdateState? = nil   // what the foot line is drawn from at the next show: the caller sets it
     var installs = false                // the update tool is there, so an offer's words say that a click installs: the caller sets it
     var foot: FootView? = nil
@@ -1447,15 +1590,16 @@ final class GridView: NSView {
     // Fills the grid, at open and at every reload. The selection stays on the same app, else defaultRow's.
     func show(rows apps: [Row], offers: [Row], last: Int?) {
         let keep = chosen?.key
-        let line = footText(footState)
+        let notice = footNotice?.words.foot
+        let line = notice ?? footText(footState)
         let l = gridLayout(apps, offers, foot: line)
         tiles.forEach { $0.removeFromSuperview() }
         tiles = (apps + offers).enumerated().map { TileView($1, frame: l.frames[$0], cell: l.cells[$0], tool: installs) }
         for t in tiles { t.grid = self; addSubview(t) }
         foot?.removeFromSuperview()
         foot = nil
-        if let text = line, let r = l.foot, let s = footState {   // after the tiles, at every show
-            let f = FootView(text, spoken: Look.footSpoken(s.offered), frame: r.insetBy(dx: -Look.footGrowX, dy: -Look.footGrowY))
+        if let text = line, let r = l.foot, let says = notice ?? footState.map({ Look.footSpoken($0.offered) }) {   // after the tiles, at every show
+            let f = FootView(text, spoken: says, frame: r.insetBy(dx: -Look.footGrowX, dy: -Look.footGrowY))
             f.grid = self
             addSubview(f)
             foot = f
@@ -1729,10 +1873,13 @@ func white(_ alpha: CGFloat, over b: (CGFloat, CGFloat, CGFloat)) -> (CGFloat, C
     let offers = table.map { withOwnership(tableOffers($0, folders, found, installing: lock.game), offerRows($0, found)) } ?? []
     let last = lastID(more[0])
     let grid = makeGrid()
-    let hasTool = updateDir.flatMap(updateTool) != nil
-    grid.installs = hasTool
+    // as the window has them: a copy that cannot install has no tool here, and its notice is each grey tile's answer
+    var notice = copyNotice()
+    let pair = notice == nil && updateDir != nil ? updatePair(updateDir) : nil
+    grid.installs = pair != nil || notice != nil
+    grid.footNotice = notice
     // The foot line, as the window draws it from the tool's first answer: asked only when --update-dir is given.
-    grid.footState = updateDir.flatMap(updateTool).flatMap { askUpdate($0, Call.state.0, limit: Call.state.1) }.flatMap(updateState)
+    grid.footState = pair.flatMap { askUpdate($0, Call.state.0, limit: Call.state.1) }.flatMap(updateState)
     grid.show(rows: found, offers: offers, last: last)
     func out(_ f: [String]) { print(f.joined(separator: "\t")) }
     if mode == "--grid" {
@@ -1811,19 +1958,23 @@ func white(_ alpha: CGFloat, over b: (CGFloat, CGFloat, CGFloat)) -> (CGFloat, C
         } else if s == "unanswered" {   // as the window is before the tool's first answer has come
             answered = false
             word = selected()
+        } else if s == "unready" {   // as a signed copy's window is when the record could not be made ready
+            notice = .notReady("-")
+            word = selected()
         } else if s == "reload" {
             grid.show(rows: found, offers: offers, last: last)
             word = selected()
         } else { usage() }
         if let r = started {   // the name clickAnswer gives, as the window would act on it; a path, an address or a title after it
             let busy = r.role == .offer ? found.first(where: { $0.role == .game && $0.state == .busy }) : blocker(r, found)
-            let click = clickAnswer(r, state: grid.footState, answered: answered, tool: hasTool, busy: busy?.title, installing: lock.live)
+            let click = clickAnswer(r, state: grid.footState, answered: answered, tool: pair != nil, busy: busy?.title, installing: lock.live, notice: notice)
             switch click {
             case .start, .guide: word = [click.name, r.path]
             case .tellQuitFirst(let title), .askBusy(let title): word = [click.name, title]
+            case .tellCopy(let n): word = [click.name, n.name]
             default: word = [click.name]
             }
-        } else if quit { word = ["quit"] } else if footed { word = ["sheet", "update"] }
+        } else if quit { word = ["quit"] } else if footed { word = ["sheet", notice?.name ?? "update"] }
         let focus = grid.tiles.firstIndex { $0.isAccessibilityFocused() }.map { String($0 + 1) } ?? "-"
         out([s] + word + ["focus", focus, "offset", num(grid.offset)])
     }
@@ -1902,7 +2053,7 @@ if let mode = args.first, mode.hasPrefix("-"), mode != "--games", mode != "--upd
     case "--update-sheet":
         let (dir, folders) = updateOption(rest)
         guard let d = dir, !folders.isEmpty else { usage() }
-        let (state, notes) = updateTool(d).map { askState($0, Call.state) } ?? (nil, nil)
+        let (state, notes) = updatePair(d).map { askState($0, Call.state) } ?? (nil, nil)
         let inUse = rows(in: folders).first(where: { $0.role == .game && $0.state == .busy })
         guard let words = updateSheet(state, notes, inUse?.title) else { print("none"); break }
         print("message\t\(words.message)")
@@ -1912,7 +2063,7 @@ if let mode = args.first, mode.hasPrefix("-"), mode != "--games", mode != "--upd
     case "--update-menu":
         let (dir, more) = updateOption(rest)
         guard let d = dir, more.count == 1, ["fetched", "failed", "skipped", "-"].contains(more[0]) else { usage() }
-        let state = updateTool(d).flatMap { askUpdate($0, Call.state.0, limit: Call.state.1) }.flatMap(updateState)
+        let state = updatePair(d).flatMap { askUpdate($0, Call.state.0, limit: Call.state.1) }.flatMap(updateState)
         switch more[0] == "-" ? menuAnswer(nil, nil) : menuAnswer(state, more[0]) {   // -: no answer to the refresh
         case .sheet: print("sheet")
         case .alert(let message, let text): print("alert\t\(message)\t\(text.isEmpty ? "-" : text)")
@@ -1920,7 +2071,7 @@ if let mode = args.first, mode.hasPrefix("-"), mode != "--games", mode != "--upd
     case "--update-open":
         let (dir, more) = updateOption(rest)
         guard let d = dir, more.isEmpty else { usage() }
-        switch updateTool(d).map({ openUpdate($0) }) ?? afterOpen(nil) {
+        switch updatePair(d).map({ openUpdate($0) }) ?? afterOpen(nil) {
         case .quit: print("quit")
         case .failure(let why): print("failure\t\(Look.notOpened)\t\(why)")
         }
@@ -1951,14 +2102,31 @@ if let mode = args.first, mode.hasPrefix("-"), mode != "--games", mode != "--upd
     case "--install-open":
         let (dir, more) = updateOption(rest)
         guard let d = dir, more.count == 1, let id = lastID(more[0]) else { usage() }
-        switch updateTool(d).map({ openInstall($0, id) }) ?? afterInstall(nil) {
+        switch updatePair(d).map({ openInstall($0, id) }) ?? afterInstall(nil) {
         case .quit: print("quit")
         case .failure(let why): print("failure\t\(why)")
         }
     case "--update-tool":
         let (dir, more) = updateOption(rest)
         guard more.isEmpty else { usage() }
-        print((dir ?? updateKey()).flatMap(updateTool) ?? "-")
+        print(updatePair(dir)?.path ?? "-")
+    case "--own":
+        let (dir, more) = updateOption(rest)
+        guard more.isEmpty else { usage() }
+        print(["copy", Own.signed ? "signed" : "compiled", Own.copy?.version ?? "-", copyNotice()?.name ?? "-",
+               recordFolder(dir) ?? "-", updatePair(dir)?.path ?? "-"].joined(separator: "\t"))
+    case "--own-ready":
+        let (dir, more) = updateOption(rest)
+        guard more.isEmpty else { usage() }
+        guard Own.signed, copyNotice() == nil, let pair = updatePair(dir) else { print("not-asked"); break }
+        print(askReady(pair).map { "failed\t\($0)" } ?? "ready")
+    case "--place":
+        guard rest.count == 3, !rest.contains("") else { usage() }
+        print(place(of: absolute(rest[0]), home: absolute(rest[1]), applications: absolute(rest[2])).rawValue)
+    case "--copy-sheet":
+        let notices: [String: CopyNotice] = ["damaged": .damaged, "elsewhere": .elsewhere, "misnamed": .misnamed]
+        guard rest.count == 1, let w = notices[rest[0]]?.words else { usage() }
+        print("message\t\(w.message)\ntext\t\(w.text)\nfoot\t\(w.foot ?? "-")")
     default:
         usage()
     }
@@ -1971,7 +2139,7 @@ let (updateGiven, foldersGiven) = updateOption(afterGames)
 guard !foldersGiven.contains(where: { $0.hasPrefix("-") }) else { usage() }
 let readFrom = foldersGiven.isEmpty ? windowFolders() : foldersGiven
 let gamesTable = gamesGiven ?? ownBundle().map { $0 + "/Contents/Resources/games.tsv" }
-let updateFolder = updateGiven ?? updateKey()   // --update-dir wins over L1UpdateDir
+let updateFolder = recordFolder(updateGiven)   // for the install's lock
 
 final class LauncherWindow: NSWindow {
     override func cancelOperation(_ sender: Any?) { NSApp.terminate(nil) }
@@ -1987,7 +2155,11 @@ final class Launcher: NSObject, NSApplicationDelegate, NSWindowDelegate, NSMenuI
     var starting = false
     var opened = false
     // The update parts (docs/plans/built-in-update.md, 3.5). With no tool there are none: no foot line, no menu item.
-    let tool = updateFolder.flatMap(updateTool)
+    // A signed copy that is damaged or not in Applications has none either, and its notice says why.
+    var notice = copyNotice()
+    lazy var tool = notice == nil ? updatePair(updateGiven) : nil
+    var recordReady = !Own.signed             // a signed copy's first call (askReady) has come back
+    var early: [@MainActor () -> Void] = []   // what asked for the tool before that
     var held: UpdateState? = nil   // the tool's last usable answer: reload() draws the foot line from it and asks nothing
     var notes: String? = nil       // kept with a state of ready, so that no child runs between a click and the sheet
     var checking = false           // the menu item's question is out: the item is disabled until its answer
@@ -2107,7 +2279,8 @@ final class Launcher: NSObject, NSApplicationDelegate, NSWindowDelegate, NSMenuI
         installing = updateFolder.map(installLock) ?? (false, nil)
         let offers = gamesTable.map { withOwnership(tableOffers($0, readFrom, appRows, installing: installing.game), owned) } ?? []
         grid.footState = held
-        grid.installs = tool != nil
+        grid.footNotice = notice
+        grid.installs = tool != nil || notice != nil
         grid.show(rows: appRows, offers: offers, last: appID(UserDefaults.standard.object(forKey: "lastAppID")))
         empty.isHidden = !grid.tiles.isEmpty
         scroll.isHidden = grid.tiles.isEmpty
@@ -2145,8 +2318,9 @@ final class Launcher: NSObject, NSApplicationDelegate, NSWindowDelegate, NSMenuI
         reload()   // the states and the install's lock, read again at the click
         guard let r = grid.tiles.first(where: { $0.row.key == key })?.row else { NSSound.beep(); return }
         let busy = r.role == .offer ? appRows.first(where: { $0.role == .game && $0.state == .busy }) : blocker(r, appRows)
-        let click = clickAnswer(r, state: held, answered: answered, tool: tool != nil, busy: busy?.title, installing: installing.live)
+        let click = clickAnswer(r, state: held, answered: answered, tool: tool != nil, busy: busy?.title, installing: installing.live, notice: notice)
         switch click {
+        case .tellCopy(let n): tellGuide(n.words.message, n.words.text, r)
         case .start: launch(r, new: r.state == .busy)
         case .guide: launch(r, new: false)
         case .waitForState:
@@ -2291,9 +2465,12 @@ final class Launcher: NSObject, NSApplicationDelegate, NSWindowDelegate, NSMenuI
 
     // ---- the update parts (docs/plans/built-in-update.md, 3.5)
     // The one way to the tool from here: asked off the main thread, the answer handed back on it. The window
-    // never waits for it, and reload() never comes here.
+    // never waits for it, and reload() never comes here. For a signed copy nothing is asked before the record is
+    // ready: an early question waits, and is answered with nothing when the record could not be made ready.
     func ask(_ call: ([String], Double), then: @escaping @MainActor (UpdateState?, String?) -> Void) {
         guard let tool = tool else { return }
+        guard recordReady else { early.append { self.ask(call, then: then) }; return }
+        guard notice == nil else { then(nil, nil); return }
         DispatchQueue.global(qos: .utility).async {
             let (state, notes) = askState(tool, call)
             DispatchQueue.main.async { then(state, notes) }
@@ -2301,11 +2478,26 @@ final class Launcher: NSObject, NSApplicationDelegate, NSWindowDelegate, NSMenuI
     }
 
     // At open, with the offers: the state, which touches no network; then, chained once after its answer, the
-    // refresh, which fetches at most once a day.
+    // refresh, which fetches at most once a day. A signed copy has its record made ready before that.
     func askUpdates() {
+        makeReady()
         ask(Call.state) { state, notes in
             self.take(state, notes)
             self.ask(Call.refresh) { state, notes in self.take(state, notes) }
+        }
+    }
+
+    func makeReady() {
+        guard !recordReady, let tool = tool else { return }
+        DispatchQueue.global(qos: .userInitiated).async {
+            let why = askReady(tool)
+            DispatchQueue.main.async {
+                self.recordReady = true
+                self.notice = why.map { .notReady($0) }
+                let waited = self.early
+                self.early = []
+                waited.forEach { $0() }
+            }
         }
     }
 
@@ -2324,7 +2516,9 @@ final class Launcher: NSObject, NSApplicationDelegate, NSWindowDelegate, NSMenuI
     // The foot line's click and the menu item both come here, with the state and the notes that are held. A game
     // in use, read now, gives the other sheet instead: an update leaves a running game as it is.
     func showUpdate() {
-        guard !starting, !sheetUp, let tool = tool else { return }
+        guard !starting, !sheetUp else { return }
+        if let n = notice { tell(n.words.message, n.words.text); return }   // the foot line was the notice's
+        guard let tool = tool else { return }
         reload()
         let inUse = appRows.first(where: { $0.role == .game && $0.state == .busy })
         guard let words = updateSheet(held, notes, inUse?.title) else { return }
@@ -2402,7 +2596,7 @@ final class Launcher: NSObject, NSApplicationDelegate, NSWindowDelegate, NSMenuI
     // Only the second button, "Update", runs anything: the tool writes the update's file and hands it to
     // Terminal, asked off the main thread with `starting` set as for a start. Opened: the window quits, as after
     // a start. Else `starting` is cleared and a sheet says why.
-    func answered(_ answer: NSApplication.ModalResponse, _ tool: String) {
+    func answered(_ answer: NSApplication.ModalResponse, _ tool: UpdateTool) {
         guard sheetAnswer(answer) == "open" else { return }
         starting = true
         DispatchQueue.global(qos: .userInitiated).async {
@@ -2434,6 +2628,7 @@ final class Launcher: NSObject, NSApplicationDelegate, NSWindowDelegate, NSMenuI
     // shown; one that arrives under a sheet or a start is dropped.
     @objc func checkForUpdates(_ sender: Any?) {
         guard !starting, !sheetUp, !checking else { return }
+        if let n = notice { tell(n.words.message, n.words.text); return }
         if held?.word == "ready" { showUpdate(); return }
         checking = true
         ask(Call.refreshNow) { state, notes in

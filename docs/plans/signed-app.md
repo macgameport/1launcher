@@ -16,8 +16,15 @@
 >   takes `--signed` as a second word, for 3.9's sentence in `manual` and one of its own when the record is not at its place;
 >   `--signed-ready` looks at all three folders, the data root among them, before it makes or removes anything; a version that
 >   is none gives `unknown` and no notes.
+> - **SB2** (the window; ST1 to ST4 and ST6 as mutants 115 to 134 of `common/test-launcher-window.sh`). `Own` says once which
+>   copy this is, and `CopyNotice` what keeps a signed one from installing (damaged, elsewhere, misnamed, record not ready): one
+>   notice feeds the foot line, its sheet, every grey tile and the menu item, ahead of all else. Text modes `--own`,
+>   `--own-ready`, `--place` and `--copy-sheet`. The foot line for a misnamed copy is "This copy is not named 14unch3r. Click to
+>   see what to do.", because 3.2's sentence is wider than the narrowest window; its sheet says what to do. The window does not
+>   read `--signed-state` yet: SB6 adds it, for the foot line and "Check for Updates…" together, with the sheet that acts on it.
 >
-> **Verify against:** `common/updates.sh`, `common/test-updates.sh`.
+> **Verify against:** `common/updates.sh`, `common/test-updates.sh`, `common/launcher-window.swift`,
+> `common/test-launcher-window.sh`, `common/test-paths.sh`.
 
 This is the "signed-app plan" that three places wait for: LFD2 in `docs/plans/launcher-first-install.md` (14unch3r
 "compiled on the player's Mac until we are a registered developer"), the root `README.md`'s roadmap, and

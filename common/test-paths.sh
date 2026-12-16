@@ -96,6 +96,7 @@ if git -C "$REPO" rev-parse --git-dir >/dev/null 2>&1; then
   files="$(printf '%s\n' "$spelled" | sed 's/:[0-9][0-9]*:.*//' | sort -u)"
   cat > "$T/want" <<LIST
 cities-skylines-2/launchers/Cities Skylines II (DXMT Wine 11).command
+common/launcher-window.swift
 common/mac-inventory.sh
 common/paths.sh
 common/test-paths.sh
@@ -112,7 +113,7 @@ surviving-mars-relaunched/tools/split-wrapper.sh
 surviving-mars-relaunched/tools/steam-judge.sh
 surviving-mars-relaunched/tools/test-mod-notes.sh
 LIST
-  check "the files that spell a root are the listed sixteen" "$files" "$(cat "$T/want")"
+  check "the files that spell a root are the listed seventeen" "$files" "$(cat "$T/want")"
   [ "$files" = "$(cat "$T/want")" ] || printf '%s\n' "$spelled" | cut -c1-160
 
   # --- LT15: the two folders are not swapped. In tracked shell and Python files, a name joined to $CS2_DATA is

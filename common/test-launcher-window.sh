@@ -140,6 +140,27 @@
 #   MUTANT=113 ...  a wrapper's lock read as installing; must exit 1
 # A click before the tool's first answer (LFL7's finding, 2026-12-01):
 #   MUTANT=114 ...  the wait for the first answer dropped; must exit 1
+# A signed copy (docs/plans/signed-app.md, 3.1 to 3.3; ST1 to ST4 and ST6):
+#   MUTANT=115 ...  the fixed folder misspelled; must exit 1
+#   MUTANT=116 ...  the fixed folder used by a compiled copy; must exit 1
+#   MUTANT=117 ...  the key alone makes a signed copy; must exit 1
+#   MUTANT=118 ...  the signature's folder alone makes a signed copy; must exit 1
+#   MUTANT=119 ...  the tool taken from the record's folder; must exit 1
+#   MUTANT=120 ...  the tool's own folder given to it as the record's; must exit 1
+#   MUTANT=121 ...  the tool given this program's environment; must exit 1
+#   MUTANT=122 ...  the seal not checked; must exit 1
+#   MUTANT=123 ...  the seal checked with the strict flag; must exit 1
+#   MUTANT=124 ...  every place taken as installed; must exit 1
+#   MUTANT=125 ...  the name in Applications not looked at; must exit 1
+#   MUTANT=126 ...  the folder the app lies in read for games; must exit 1
+#   MUTANT=127 ...  the notice not asked first at a click; must exit 1
+#   MUTANT=128 ...  the notice's line not at the foot; must exit 1
+#   MUTANT=129 ...  another program asked who owns a game; must exit 1
+#   MUTANT=130 ...  the compiled copy's words used; must exit 1
+#   MUTANT=131 ...  --signed not given to the tool; must exit 1
+#   MUTANT=132 ...  the record not made ready at open; must exit 1
+#   MUTANT=133 ...  a question to the tool not held back until the record is ready; must exit 1
+#   MUTANT=134 ...  the tool counted as answered before it was asked; must exit 1
 set -u
 HERE="$(cd "$(dirname "$0")" && pwd)"
 SRC="$HERE/launcher-window.swift"
@@ -295,6 +316,26 @@ case "${MUTANT:-0}" in
   112) drop 'if let start = lastStart(), st.st_mtimespec.tv_sec < start { return (false, nil) }' ;;
   114) drop 'guard answered else { return .waitForState }' ;;
   113) swap 'prefix: nil, state: g.id == installing ? .installing : wrappers.count == 1 ? .begun : .notSetUp))' 'prefix: nil, state: (g.id == installing || wrappers.contains { lockHeldByLiveProcess($0 + "/Contents/SharedSupport/prefix") }) ? .installing : wrappers.count == 1 ? .begun : .notSetUp))' ;;
+  115) swap '/_update" : updateKey())' 'given ?? (Own.signed ? homeFolder() + "/Library/_update" : updateKey())' ;;
+  116) swap '/_update" : updateKey())' 'given ?? homeFolder() + "/Library/_update"' ;;
+  117) drop 'guard lstat(app + "/Contents/_CodeSignature", &st) == 0' ;;
+  118) swap 'guard let app = ownBundle(), let d = ownPlist(app), text(d["L1Commit"]) != nil' 'guard let app = ownBundle(), let d = ownPlist(app) else { return nil }' ;;
+  119) swap 'return updateTool(own.app + "/Contents/Resources")' 'return updateTool(folder).map { UpdateTool(folder: folder, path: $0) }' ;;
+  120) swap 'return updateTool(own.app + "/Contents/Resources")' 'return updateTool(own.app + "/Contents/Resources").map { UpdateTool(folder: own.app + "/Contents/Resources", path: $0) }' ;;
+  121) swap 'only: Own.signed ? toolEnvironment(tool.folder) : nil)' 'adding: ["L1_UPDATE_DIR": tool.folder], only: nil)' ;;
+  122) swap 'return SecStaticCodeCheckValidity(' 'return SecStaticCodeCheckValidity(c, SecCSFlags(rawValue: kSecCSBasicValidateOnly), nil) == errSecSuccess' ;;
+  123) swap 'return SecStaticCodeCheckValidity(' 'return SecStaticCodeCheckValidity(c, SecCSFlags(rawValue: kSecCSStrictValidate | kSecCSRestrictSidebandData), nil) == errSecSuccess' ;;
+  124) swap 'guard folders.contains((a as NSString).deletingLastPathComponent) else { return .elsewhere }' 'if !folders.contains((a as NSString).deletingLastPathComponent) { return .installed }' ;;
+  125) swap 'lastPathComponent == "14unch3r.app" ? .installed : .misnamed' 'return .installed' ;;
+  126) swap 'if !Own.signed, let b = ownBundle() { all' 'if let b = ownBundle() { all.append((b as NSString).deletingLastPathComponent) }' ;;
+  127) drop 'if let n = notice { return .tellCopy(n) }' ;;
+  128) swap 'let notice = footNotice?.words.foot' 'let notice: String? = nil' ;;
+  129) swap 'let named = Own.signed ? "" :' 'let named = ProcessInfo.processInfo.environment["L1_OWNED_HELPER"] ?? ""' ;;
+  130) swap 'static var whose: String {' 'static var whose: String { "14unch3r or a game here" }' ;;
+  131) swap 'static var signed: [String] {' 'static var signed: [String] { [] }' ;;
+  132) drop '        makeReady()' ;;
+  133) drop 'guard recordReady else { early.append' ;;
+  134) swap 'guard !recordReady, let tool = tool else { return }' 'guard !recordReady, let tool = tool else { return }; answered = true' ;;
   *) echo "REFUSED: no mutant ${MUTANT}"; exit 2 ;;
 esac
 P="$T/launcher-window"
@@ -1120,8 +1161,8 @@ check "UT8 source gate 1: each of the 8 lines that show a sheet (5 of the update
   "$(awk '/beginSheetModal\(/ { n++; if (prev ~ /sheet = \.(question|failure)\(/) ok++ } { prev = $0 } END { print n + 0 ":" ok + 0 }' "$WS")" "8:8"
 check "UT8 source gate 2: \"--open\" occurs once, in openUpdate, which is called on two lines: in --update-open, and in the window after a test of sheetAnswer for open" \
   "$(grep -c '"--open"' "$WS"):$(awk '/^func openUpdate\(/ { p = 1 } p && /"--open"/ { n++ } p && /^}/ { p = 0 } END { print n + 0 }' "$WS"):$(code < "$WS" | grep 'openUpdate(' | grep -vc '^func openUpdate('):$(awk '/^    case "/ { p = /"--update-open"/ } p && /openUpdate\(/ { n++ } END { print n + 0 }' "$WS"):$(below | code | awk '/^    (@objc )?func / { g = 0 } /guard sheetAnswer\(answer\) == "open" else \{ return \}/ { g = 1 } /openUpdate\(/ { n++; if (g) ok++ } END { print n + 0 ":" ok + 0 }')" "1:1:2:1:1:1"
-check "UT8 source gate 3: /bin/bash is run once, in askUpdate; the window reaches the tool on 3 lines (the third is the install's), each in a block sent off the main thread" \
-  "$(grep -c '"/bin/bash"' "$WS"):$(awk '/^func askUpdate\(/ { p = 1 } p && /"\/bin\/bash"/ { n++ } p && /^}/ { p = 0 } END { print n + 0 }' "$WS"):$(below | code | awk '/^    (@objc )?func / { off = 0 } /DispatchQueue\.global\(/ { off = 1 } /ask(Update|State)\(|open(Update|Install)\(/ { n++; if (off) ok++ } /DispatchQueue\.main\.async/ { off = 0 } END { print n + 0 ":" ok + 0 }')" "1:1:3:3"
+check "UT8 source gate 3: /bin/bash is run once, in askUpdate; the window reaches the tool on 4 lines (the third is the install's, the fourth a signed copy's first call), each in a block sent off the main thread" \
+  "$(grep -c '"/bin/bash"' "$WS"):$(awk '/^func askUpdate\(/ { p = 1 } p && /"\/bin\/bash"/ { n++ } p && /^}/ { p = 0 } END { print n + 0 }' "$WS"):$(below | code | awk '/^    (@objc )?func / { off = 0 } /DispatchQueue\.global\(/ { off = 1 } /ask(Update|State|Ready)\(|open(Update|Install)\(/ { n++; if (off) ok++ } /DispatchQueue\.main\.async/ { off = 0 } END { print n + 0 ":" ok + 0 }')" "1:1:4:4"
 SENT='is out|Not Now|"Update"|What changed|Quit .* first\.|leaves a running game|update did not open|did not answer|Check for Updates|switched off|not yet set up|No update is offered|could not be read|newest version|opens Terminal'
 check "UT8 the fourth count: the update's sentences are constants of Look (19 lines: the 18 of the update, and the install's sheet that says a newer version is out), and no other code holds one, below the window's marker or above it" \
   "$(awk '/^enum Look \{/ { p = 1 } p { print } p && /^}/ { exit }' "$WS" | code | grep -cE "$SENT"):$(awk '/^enum Look \{/ { p = 1 } !p { print } p && /^}/ { p = 0 }' "$WS" | code | grep -cE "$SENT"):$(below | code | grep -cE "$SENT")" "19:0:0"
@@ -1273,6 +1314,119 @@ check "LFT6 source gate: \"--install\" occurs once, in openInstall, which is cal
   "$(grep -c '"--install"' "$WS"):$(awk '/^func openInstall\(/ { p = 1 } p && /"--install"/ { n++ } p && /^}/ { p = 0 } END { print n + 0 }' "$WS"):$(code < "$WS" | grep 'openInstall(' | grep -vc '^func openInstall('):$(awk '/^    case "/ { p = /"--install-open"/ } p && /openInstall\(/ { n++ } END { print n + 0 }' "$WS"):$(below | code | awk '/^    func install\(/ { p = 1 } p && /DispatchQueue\.global\(/ { off = 1 } p && /openInstall\(/ && off { n++ } p && /^    }/ { p = 0 } END { print n + 0 }')" "1:1:2:1:1"
 check "LFT6 source gate: the window's install() is called on one line, under the answer open of the sheet that asks" \
   "$(below | code | grep -c 'install(r)'):$(below | code | grep 'install(r)' | grep -c 'case "open": self.install(r)')" "1:1"
+
+# --- ST1 to ST4 and ST6 (docs/plans/signed-app.md, 3.1 to 3.3): a signed copy. The program under test is put in a
+# bundle made here and signed ad hoc, which needs no certificate, in the Applications folder of a scratch home. Its tool
+# is the real common/updates.sh, or a stub that writes its arguments and its environment to a file outside the bundle.
+SH="$(cd "$T" && pwd -P)/sh"; SA="$SH/Applications/14unch3r.app"; SLOG="$T/signed.log"; HEX40=0123456789abcdef0123456789abcdef01234567
+SREC="$(env -u L1_UPDATE_DIR -u L1_DATA_ROOT HOME="$SH" bash "$HERE/paths.sh" | sed -n 's/^L1_UPDATE_DIR=//p')"
+case "$SREC" in "$SH"/?*) ;; *) echo "REFUSED: common/paths.sh gave no record folder in the scratch home"; exit 2 ;; esac
+cat > "$T/recorder.sh" <<STUB
+#!/bin/bash
+{ printf '[%s] %s\\n' "\$*" "\${L1_UPDATE_DIR:-unset}"; env | sed 's/=.*//' | sort | tr '\\n' ' '; echo; } >> "$SLOG"
+case "\${1:-}" in
+  '') printf '%s\\n' "\$(cat "$T/signed.state")" ;;
+  --signed-ready) printf '%s\\n' "\$(cat "$T/signed.ready")" ;;
+  --install) echo opened ;;
+esac
+STUB
+printf 'current\tv0.5.0\tv0.5.0\t-\n' > "$T/signed.state"; echo ready > "$T/signed.ready"
+sapp() {   # <app> <tool> [unsigned|nokey]: a bundle of this program with that tool in it
+  local key; key="$(k L1Commit "$(s "$HEX40")")"; [ "${3:-}" = nokey ] && key=""
+  rm -rf "${1:?}"; mkdir -p "$1/Contents/MacOS" "$1/Contents/Resources"
+  plist "$1" "$(k CFBundleIdentifier "$(s local.1launcher.window)")$(k CFBundleExecutable "$(s launcher-window)")$(k CFBundlePackageType "$(s APPL)")$(k CFBundleShortVersionString "$(s 0.5.0)")$key"
+  cp "$P" "$1/Contents/MacOS/launcher-window"; cp "$2" "$1/Contents/Resources/updates.sh"; cp "$L/three.tsv" "$1/Contents/Resources/games.tsv"
+  [ "${3:-}" = unsigned ] || codesign --force -s - "$1" 2> /dev/null || { echo "REFUSED: codesign could not sign a bundle ad hoc"; exit 2; }
+}
+sw() { env HOME="$SH" "${SW:-$SA}/Contents/MacOS/launcher-window" "$@" 2>&1; }
+seal() { (cd "$1" && find . -type f -exec shasum {} + | LC_ALL=C sort | shasum | cut -c1-12; codesign --verify --strict "$1" 2> /dev/null && echo strict); }
+mkdir -p "$SH/Applications"; sapp "$SA" "$HERE/updates.sh"
+own() { printf 'copy\t%s\t%s\t%s\t%s\t%s' "$@"; }
+check "ST1 a signed copy: its version, no notice, the fixed folder, its own tool" "$(sw --own)" "$(own signed v0.5.0 - "$SREC" "$SA/Contents/Resources/updates.sh")"
+check "ST1 ...that folder, which is common/paths.sh's, is the tool's own default too" "$(HOME="$SH"; . "$HERE/updates.sh"; _l1u_default_dir)" "$SREC"
+check "ST1 ...--update-dir wins, and the tool is still its own" "$(sw --own --update-dir "$RDY")|$(sw --update-tool --update-dir "$RDY")" "$(own signed v0.5.0 - "$RDY" "$SA/Contents/Resources/updates.sh")|$SA/Contents/Resources/updates.sh"
+mkdir -p "$SREC"; cp "$HERE/updates.sh" "$SREC/updates.sh"
+sapp "$T/one/14unch3r.app" "$HERE/updates.sh" unsigned; sapp "$T/two/14unch3r.app" "$HERE/updates.sh" nokey
+check "ST1 only one of the two marks is a compiled copy: no folder, no tool, in a home where the tool is deployed" \
+  "$(SW="$T/one/14unch3r.app" sw --own)|$(SW="$T/two/14unch3r.app" sw --own)|$(env HOME="$SH" "$P" --own)" "$(own compiled - - - -)|$(own compiled - - - -)|$(own compiled - - - -)"
+check "ST1 a compiled copy is asked nothing about its record" "$(SW="$T/one/14unch3r.app" sw --own-ready)" "not-asked"
+rm -rf "${SREC:?}"
+
+# ST3, with the real tool
+was="$(seal "$SA")"
+check "ST3 --own-ready: ready, and the record's folders are made in the home" "$(sw --own-ready):$([ -d "$SREC/installed" ] && echo there)" "ready:there"
+sw --grid --update-dir "$SREC" - "$SH/Applications" > /dev/null; sw --act start --update-dir "$SREC" - "$SH/Applications" > /dev/null; sw --update-menu --update-dir "$SREC" skipped > /dev/null; sw --folders > /dev/null; sw --list --update-dir "$SREC" "$SH/Applications" > /dev/null; sw --update-sheet --update-dir "$SREC" "$SH/Applications" > /dev/null
+check "ST3 after those modes every file of the bundle is as it was, and its signature still holds, strictly" "$(seal "$SA"):$(ls -A "$SA/Contents/Resources" | tr '\n' ' ')" "$was:games.tsv updates.sh "
+xattr -wx com.apple.FinderInfo 0000000000000000000C00000000000000000000000000000000000000000000 "$SA"
+check "ST3 a colour label of Finder's on the app, which fails a strict check: it works" "$(codesign --verify --strict "$SA" 2> /dev/null || echo strict-fails):$(sw --own | cut -f4,6)" "strict-fails:-$TAB$SA/Contents/Resources/updates.sh"
+xattr -d com.apple.FinderInfo "$SA"
+echo "# changed" >> "$SA/Contents/Resources/updates.sh"
+check "ST3 its tool changed after the signing: damaged, no tool, nothing asked" "$(sw --own | cut -f4,6)|$(sw --own-ready)" "damaged$TAB-|not-asked"
+check "ST3 ...the foot line says so, every grey tile's answer says so, and an app that is set up still starts" \
+  "$(sw --grid --games "$L/three.tsv" --update-dir "$SREC" - "$L/mixed" | awk -F'\t' '$1 == "foot" { print $6 "|" $8 }')|$(sw --act right,right,start,foot --games "$L/three.tsv" --update-dir "$SREC" - "$L/mixed" | awk -F'\t' '{ print $2 " " $3 }' | tail -2 | tr '\n' ':')|$(sw --act start --games "$L/three.tsv" --update-dir "$SREC" - "$L/mixed" | cut -f2,3)" \
+  "This copy of 14unch3r is damaged. Download it again.|This copy of 14unch3r is damaged. Download it again.|tell-copy damaged:sheet damaged:|start$TAB$L/mixed/cs2.app"
+
+# ST2, with the recorder
+sapp "$SA" "$T/recorder.sh"; DECOY=$(tool decoy "ready${TAB}v0.3.0${TAB}v0.4.0${TAB}-")
+printf 'echo ran >> "%s/bash-env"\n' "$T" > "$T/evil.sh"; : > "$SLOG"
+BASH_ENV="$T/evil.sh" L1_OPEN=/tmp/x L1_CURL=/tmp/x L1_SYSCTL=/tmp/x LANG=en_US.UTF-8 sw --grid --games "$L/three.tsv" --update-dir "$DECOY" - "$L/none" > /dev/null
+check "ST2 a signed copy runs its own tool with the folder in use, though that folder holds another" "$(sed -n 1p "$SLOG"):$([ -e "$DECOY/args.log" ] && echo asked || echo none)" "[] $DECOY:none"
+check "ST2 ...and nothing of the outside reaches it but what the plan lists" \
+  "$(sed -n 2p "$SLOG" | tr ' ' '\n' | grep . | grep -vxE 'HOME|TMPDIR|PATH|LANG|LC_ALL|LC_CTYPE|USER|LOGNAME|SHELL|SSH_AUTH_SOCK|L1_UPDATE_DIR|PWD|SHLVL|_' | tr '\n' ' '):$(sed -n 2p "$SLOG" | grep -c 'LANG .*PATH'):$([ -e "$T/bash-env" ] && echo ran || echo none)" ":1:none"
+: > "$SLOG"; sw --own-ready > /dev/null; sw --install-open --update-dir "$SREC" 949230 > /dev/null
+check "ST2 with no folder given, the fixed one; and an install is asked with --signed" "$(grep '^\[' "$SLOG" | tr '\n' '|')" "[--signed-ready] $SREC|[--install 949230 --signed] $SREC|"
+printf 'failed\tA sentence.\n' > "$T/signed.ready"; a="$(sw --own-ready)"; : > "$T/signed.ready"
+check "ST2 --own-ready hands on the tool's sentence, and says so when it did not answer" "$a|$(sw --own-ready)" "failed${TAB}A sentence.|failed${TAB}The update tool did not answer."
+echo ready > "$T/signed.ready"
+check "ST2 another program is not asked who owns a game" "$(L1_OWNED_HELPER=/usr/bin/false sw --list --games "$T/games.tsv" "$O/main" | cut -f3 | grep -c owned):$(list --games "$T/games.tsv" "$O/main" | cut -f3 | grep -c owned)" "1:1"
+printf 'manual\tv0.4.0\t-\tcheckout\n' > "$T/signed.state"
+words3="$(sw --install-sheet ask-install --games "$L/three.tsv" 949230 "$L/none"; sw --install-sheet tell-manual --games "$L/three.tsv" 949230 "$L/none"; sw --update-menu --update-dir "$SREC" skipped)"
+printf 'manual\tv0.4.0\t-\tv0.4.0\n' > "$T/signed.state"; words3="$words3 $(sw --update-menu --update-dir "$SREC" skipped)"
+printf 'ready\tv0.4.0\tv0.5.0\t-\n' > "$T/signed.state"; words3="$words3 $(sw --update-sheet --update-dir "$SREC" "$L/none")"
+check "ST2 the words of a signed copy speak of the games alone: no sentence says a setup or an update brings 14unch3r" \
+  "$(printf '%s' "$words3" | grep -cE '14unch3r or a game|newer 14unch3r|for 14unch3r|install\.sh launcher'):$(printf '%s' "$words3" | grep -oE 'A game here was set up|again for each game set up here|then run each game' | sort | uniq -c | awk '{ printf "%s ", $1 }')" "0:3 1 1 "
+printf 'current\tv0.5.0\tv0.5.0\t-\n' > "$T/signed.state"
+
+# ST4: where it lies
+pl() { "$P" --place "$@" 2>&1; }
+mkdir -p "$T/apps/14unch3r.app" "$T/apps/14unch3r 2.app" "$T/apps/sub/14unch3r.app" "$T/lh"; ln -s "$T/apps" "$T/lh/Applications"
+check "ST4 installed: 14unch3r.app in the one folder or the other, also when the home's is a link" \
+  "$(pl "$T/apps/14unch3r.app" "$SH" "$T/apps"):$(pl "$SA" "$SH" "$T/apps"):$(pl "$T/apps/14unch3r.app" "$T/lh" /nowhere)" "installed:installed:installed"
+check "ST4 misnamed: another name there" "$(pl "$T/apps/14unch3r 2.app" "$SH" "$T/apps")" misnamed
+check "ST4 elsewhere: the image, Downloads, a path macOS made up, a folder inside Applications" \
+  "$(pl "/Volumes/14unch3r/14unch3r.app" "$SH" "$T/apps"):$(pl "$SH/Downloads/14unch3r.app" "$SH" "$T/apps"):$(pl "/private/var/folders/ab/T/AppTranslocation/0A-1B/d/14unch3r.app" "$SH" "$T/apps"):$(pl "$T/apps/sub/14unch3r.app" "$SH" "$T/apps")" "elsewhere:elsewhere:elsewhere:elsewhere"
+DL="$SH/Downloads/14unch3r.app"; sapp "$DL" "$T/recorder.sh"; : > "$SLOG"; printf 'ready\tv0.4.0\tv0.5.0\t-\n' > "$T/signed.state"
+rm -rf "${SREC:?}"
+check "ST4 opened from Downloads: the notice, at the foot before the update's line, and as every grey tile's answer before every other" \
+  "$(SW="$DL" sw --own | cut -f4)|$(SW="$DL" sw --grid --games "$L/three.tsv" --update-dir "$SREC" - "$L/none" | awk -F'\t' '$1 == "foot" { print $6 "|" $8 }')|$(SW="$DL" sw --act unanswered,start,foot --games "$L/three.tsv" --update-dir "$SREC" - "$L/busy" | awk -F'\t' '{ print $2 " " $3 }' | tail -1)|$(SW="$DL" sw --act unanswered,start --games "$L/three.tsv" --update-dir "$SREC" - "$L/none" | cut -f2,3 | tail -1)" \
+  "elsewhere|Drag 14unch3r into Applications, then open it there.|Drag 14unch3r into Applications, then open it there.|sheet elsewhere|tell-copy${TAB}elsewhere"
+check "ST4 ...its tool is asked nothing, the record is not made, and a game that is set up still starts" \
+  "$(SW="$DL" sw --own-ready):$(wc -c < "$SLOG" | tr -d ' '):$([ -e "$SREC" ] && echo made || echo none):$(SW="$DL" sw --act start --games "$L/three.tsv" --update-dir "$SREC" - "$L/mixed" | cut -f2,3)" "not-asked:0:none:start$TAB$L/mixed/cs2.app"
+TWO="$SH/Applications/14unch3r 2.app"; sapp "$TWO" "$T/recorder.sh"
+check "ST4 in Applications under another name: its own sentence" "$(SW="$TWO" sw --own | cut -f4)|$(SW="$TWO" sw --grid --games "$L/three.tsv" - "$L/none" | awk -F'\t' '$1 == "foot" { print $6 }')" "misnamed|This copy is not named 14unch3r. Click to see what to do."
+check "ST4 each notice has a sheet: a message, a text that says what to do, and a foot line" \
+  "$(for n in damaged elsewhere misnamed; do "$P" --copy-sheet "$n" | cut -f1 | tr '\n' ' '; done)$("$P" --copy-sheet damaged | grep -c 'https://github.com/macgameport/1launcher/releases'):$("$P" --copy-sheet misnamed | grep -c 'name this one 14unch3r')" \
+  "message text foot message text foot message text foot 1:1"
+check "ST4 ...and the foot line is no wider than the narrowest window" \
+  "$(head -1 "$L/three.tsv" > "$L/one.tsv"; for d in "$DL" "$TWO"; do SW="$d" sw --grid --games "$L/one.tsv" - "$L/none" | awk -F'\t' '$1 == "size" { w = $2 } $1 == "foot" { print (w == 444 && $2 >= 24) ? "fits" : "wide " w " " $2 }'; done | tr '\n' ' ')" "fits fits "
+rm -rf "${TWO:?}"
+sapp "$T/apps2/14unch3r.app" "$T/recorder.sh"; game "$T/apps2/other.app" "Another" 777
+check "ST4 a signed copy reads the home's Applications alone, not the folder it lies in; a compiled one reads both" \
+  "$(SW="$T/apps2/14unch3r.app" sw --folders)|$(SW="$T/one/14unch3r.app" sw --folders | wc -l | tr -d ' ')" "$SH/Applications|2"
+check "ST4 a record that could not be made ready: a grey tile tells it, a set-up game starts" \
+  "$(sw --act unready,start --games "$L/three.tsv" --update-dir "$SREC" - "$L/none" | cut -f2,3 | tail -1)|$(sw --act unready,start --games "$L/three.tsv" --update-dir "$SREC" - "$L/mixed" | cut -f2 | tail -1)" "tell-copy${TAB}not-ready|start"
+usage "--own with a folder that is no option's" --own "$T"
+usage "--place with two words" --place "$T" "$T"
+usage "--copy-sheet with no notice of that name" --copy-sheet other
+
+# ST6, source gates: the order in the window, which no text mode opens
+check "ST6 the window's first act at open is to make the record ready, before the first question" \
+  "$(below | code | awk '/^    func askUpdates\(/ { p = 1; next } p && NF { print; if (++n == 2) exit }' | sed 's/^ *//' | tr '\n' '|')" "makeReady()|ask(Call.state) { state, notes in|"
+check "ST6 every question goes through ask(), which holds it back until the record is ready: the guard stands before the only askState of the window" \
+  "$(below | code | grep -c 'askState('):$(below | code | awk '/^    func ask\(_ call/ { p = 1 } p && /guard recordReady else \{ early\.append/ { g = NR } p && /askState\(/ { print (g && g < NR) ? "held" : "not held"; exit }')" "1:held"
+check "ST6 the tool is counted as answered in take() alone, and the record as ready only after askReady" \
+  "$(below | code | grep -c 'answered = true'):$(below | code | awk '/^    func take\(/ { p = 1 } p && /answered = true/ { print "take"; exit } p && /^    }/ { exit }'):$(below | code | awk '/^    func makeReady\(/ { p = 1 } p && /askReady\(/ { a = NR } p && /recordReady = true/ { print (a && a < NR) ? "after" : "before"; exit }')" "1:take:after"
+check "ST6 the two refreshes are a signed copy's too" "$(code < "$WS" | grep -c '\["--refresh"\] + signed')" 2
 
 echo "$fails failure(s)"
 [ "$fails" = 0 ]

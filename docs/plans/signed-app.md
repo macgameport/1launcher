@@ -1,7 +1,7 @@
 # A ready-built, signed 14unch3r: download, drag into Applications, open
 
 > **Status: check-it'd 2026-12-14 — build-ready-with-fixes (pass 3, 2026-12-16, on Fable; its fixes folded).**
-> Pass 1 had said needs-rework. Not started. SA1 to SA12 are decided (section 5). SB1 waits for James's word. Drafted and reworked on 2026-12-14 on James's word
+> Pass 1 had said needs-rework. SA1 to SA12 are decided (section 5). Being built since 2026-12-16 (James: "Start building"); the as-built note below says how far. Drafted and reworked on 2026-12-14 on James's word
 > ("Write the plan", then "Opus" after the Fable agent briefed for it stopped at its usage limit, then "Check it
 > now"); pass 3 is the Fable re-read his rule for plans asks for. Tracking issue: none yet.
 > Code is cited by file and function name as it stands at `main` `c4de42b`. Facts are marked **[record]** (a file of
@@ -10,6 +10,14 @@
 > tests ST, live steps SL.
 > **SA1 decided 2026-12-14: the organisation's team signs** (James: "Organization"); **SA2 to SA12 the same day, all as recommended** (James: "Take as recommended"). The Developer ID
 > Application certificate and a working notary profile are on the Studio since 2026-12-14.
+
+> **🔧 As-built (2026-12-16):** partial, on `main`, nothing signed or released.
+> - **SB1** (`updates.sh`, ST7 to ST9 as mutants 37 to 50 of `common/test-updates.sh`). Chosen while building: `--install <ID>`
+>   takes `--signed` as a second word, for 3.9's sentence in `manual` and one of its own when the record is not at its place;
+>   `--signed-ready` looks at all three folders, the data root among them, before it makes or removes anything; a version that
+>   is none gives `unknown` and no notes.
+>
+> **Verify against:** `common/updates.sh`, `common/test-updates.sh`.
 
 This is the "signed-app plan" that three places wait for: LFD2 in `docs/plans/launcher-first-install.md` (14unch3r
 "compiled on the player's Mac until we are a registered developer"), the root `README.md`'s roadmap, and

@@ -25,13 +25,24 @@
 #   bash updates.sh --install <ID>     opened, after it wrote one game's install file and handed it to Terminal;
 #                                      or failed TAB <one sentence> (docs/plans/launcher-first-install.md, 3.8)
 #   bash updates.sh --version-of <f>   that file's version, or nothing
+# For a signed 14unch3r (docs/plans/signed-app.md, 3.3 and 3.5), which carries its version in its own sealed bundle
+# and keeps no stamp here, so that it never counts in the state line:
+#   bash updates.sh --signed-ready     ready, after it made the record's folders where they are absent and removed
+#                                      the file `launcher`; or failed TAB <one sentence>
+#   bash updates.sh --signed-state <v> behind, current or unknown TAB <v> TAB <offered>, for a copy at that version
+#   bash updates.sh --refresh --signed [--now]   as --refresh, and it fetches in the states none and manual too
+#   bash updates.sh --notes --signed <v>         the notes of every version newer than <v>
+#   bash updates.sh --install <ID> --signed      as --install, with the sentences that are true of a signed copy
+#   bash updates.sh --signed-lock <pid>      locked, after it took `updating` for that process, which must be the
+#                                            one that runs this tool; or failed TAB <one sentence>
+#   bash updates.sh --signed-unlock <pid>    unlocked: that process does not hold `updating` any more
 # Sourced, the functions a caller uses: l1u_own, l1u_stamp <app ID> <tree root>, l1u_stamp_of <app ID>,
 # l1u_stamp_launcher <tree root>, l1u_stamp_of_launcher,
 # l1u_state, l1u_version_of <file>, l1u_newer <x> <y>, l1u_refresh [--now], l1u_notes, l1u_noted, l1u_open,
-# l1u_install <Steam app ID>, and the one rule for the two locks: l1u_lock_live <name>, l1u_lock_take <name>,
-# l1u_lock_release <name>, for the names installing and updating.
+# l1u_install <Steam app ID>, l1u_signed_ready, and the one rule for the two locks: l1u_lock_live <name>,
+# l1u_lock_take <name>, l1u_lock_release <name>, for the names installing and updating.
 # Run, it uses L1_UPDATE_DIR if set and otherwise the folder it lies in, which for the deployed copy is the
-# folder itself. Every call exits 0 when it could answer and says the outcome in its output. The options and
+# folder itself. The copy inside a signed 14unch3r uses the default place: nothing is written into the app. Every call exits 0 when it could answer and says the outcome in its output. The options and
 # the output lines are a contract between versions on one Mac: a later version may add an option or a field
 # at the end of a line, and never changes or removes one.
 #
@@ -254,27 +265,29 @@ l1u_lock_live() {
 # holder only the one whose number the link holds goes on (the read narrows that gap and does not close it).
 # A take of `installing` removes installing-game, whoever left it: a file left by a holder that was killed must
 # not name its game under the next holder's lock.
+# A second argument names another holder than this process: a window that runs this tool as a child holds the lock
+# itself, since the child is gone as soon as it has answered.
 l1u_lock_take() {
-  local PATH=/usr/bin:/bin:/usr/sbin:/sbin f="$L1_UPDATE_DIR/$1" h
-  [[ "$1" =~ $_L1U_LOCK ]] || return 1
-  if ! ln -s "$$" "$f" 2>/dev/null; then
+  local PATH=/usr/bin:/bin:/usr/sbin:/sbin f="$L1_UPDATE_DIR/$1" who="${2:-$$}" h
+  [[ "$1" =~ $_L1U_LOCK ]] && [[ "$who" =~ $_L1U_ID ]] || return 1
+  if ! ln -s "$who" "$f" 2>/dev/null; then
     l1u_lock_live "$1" && return 1
     h="$(readlink "$f" 2>/dev/null)"
     [ "$(readlink "$f" 2>/dev/null)" = "$h" ] && rm -f "$f" 2>/dev/null
-    ln -s "$$" "$f" 2>/dev/null || return 1
+    ln -s "$who" "$f" 2>/dev/null || return 1
   fi
-  if [ ! -L "$f" ] || [ "$(readlink "$f" 2>/dev/null)" != "$$" ]; then
-    [ -d "$f" ] && [ ! -L "$f" ] && rm -f "$f/$$" 2>/dev/null   # the link a planted folder took
+  if [ ! -L "$f" ] || [ "$(readlink "$f" 2>/dev/null)" != "$who" ]; then
+    [ -d "$f" ] && [ ! -L "$f" ] && rm -f "$f/$who" 2>/dev/null   # the link a planted folder took
     return 1
   fi
   [ "$1" = installing ] && rm -f "$L1_UPDATE_DIR/installing-game" 2>/dev/null
   return 0
 }
-# <name>: lets the lock go when this process holds it; with `installing`, the file that names the game first
+# <name> [holder]: lets the lock go when this process, or the holder named, holds it; with `installing`, the file that names the game first
 l1u_lock_release() {
-  local PATH=/usr/bin:/bin:/usr/sbin:/sbin f="$L1_UPDATE_DIR/$1"
+  local PATH=/usr/bin:/bin:/usr/sbin:/sbin f="$L1_UPDATE_DIR/$1" who="${2:-$$}"
   [[ "$1" =~ $_L1U_LOCK ]] || return 0
-  [ -L "$f" ] && [ "$(readlink "$f" 2>/dev/null)" = "$$" ] || return 0
+  [ -L "$f" ] && [ "$(readlink "$f" 2>/dev/null)" = "$who" ] || return 0
   [ "$1" = installing ] && rm -f "$L1_UPDATE_DIR/installing-game" 2>/dev/null
   rm -f "$f" 2>/dev/null
   return 0
@@ -311,14 +324,17 @@ l1u_state() {
   printf '%s\t%s\t%s\t%s\n' "$L1U_WORD" "$L1U_INSTALLED" "$L1U_OFFERED" "$L1U_DETAIL"
 }
 
-# [--now]: asks GitHub which version `release` holds, at most once a day. Sets L1U_FETCH to fetched, failed
-# or skipped. In the states off, none and manual nothing is ever fetched. No rule reads curl's exit code for
+# [--signed] [--now]: asks GitHub which version `release` holds, at most once a day. Sets L1U_FETCH to fetched,
+# failed or skipped. In the states off, none and manual nothing is fetched; with --signed only `off` stops it, since
+# the window itself can be behind on a Mac with no game, or with one set up from a checkout. No rule reads curl's exit code for
 # more than zero or not.
 l1u_refresh() {
-  local PATH=/usr/bin:/bin:/usr/sbin:/sbin force="${1:-}" now t tmp code rc size ver have curl="${L1_CURL:-/usr/bin/curl}"
+  local PATH=/usr/bin:/bin:/usr/sbin:/sbin signed="" force now t tmp code rc size ver have curl="${L1_CURL:-/usr/bin/curl}"
+  if [ "${1:-}" = --signed ]; then signed=1; shift; fi
+  force="${1:-}"
   L1U_FETCH=skipped
   _l1u_state
-  case "$L1U_WORD" in off|none|manual) return 0 ;; esac
+  case "$L1U_WORD" in off) return 0 ;; none|manual) [ -n "$signed" ] || return 0 ;; esac
   now="$(_l1u_now)"; [[ "$now" =~ $_L1U_TIME ]] || { L1U_FETCH=failed; return 0; }
   if [ "$force" != --now ] && _l1u_read "$L1_UPDATE_DIR/tried" 1 && [[ "$_l1u_a" =~ $_L1U_TIME ]]; then
     t="$((10#$_l1u_a))"
@@ -346,7 +362,7 @@ l1u_refresh() {
   return 0
 }
 
-# The fetched notes of every version newer than the lowest installed one, newest first, cleaned so that a
+# [version]: the fetched notes of every version newer than that one, or than the lowest installed one, newest first, cleaned so that a
 # window can show them as they come: a version heading loses its "## "; the lines of a paragraph are joined
 # with one space (a list item's indented lines join their item); fence lines are dropped and the lines between
 # them kept as they are; ** and backticks are removed; control characters but newline and tab are removed.
@@ -354,7 +370,7 @@ l1u_refresh() {
 l1u_notes() {
   local PATH=/usr/bin:/bin:/usr/sbin:/sbin low a=-1 b=0 c=0 f="$L1_UPDATE_DIR/notes.md"
   [ -f "$f" ] && [ ! -L "$f" ] || return 0
-  _l1u_state; low="$L1U_INSTALLED"
+  _l1u_state; low="${1:-$L1U_INSTALLED}"
   if [[ "$low" =~ $_L1U_VER ]]; then low="${low#v}"; a="${low%%.*}"; low="${low#*.}"; b="${low%%.*}"; c="${low#*.}"; fi
   head -c 1048576 "$f" | LC_ALL=C tr -d '\000-\010\013-\037\177' | LC_ALL=C awk -v a0="$a" -v b0="$b" -v c0="$c" -v more="$_L1U_MORE" '
     function emit(s) {
@@ -461,7 +477,54 @@ EOS
 # spelling equal to the two lines of common/paths.sh that give it (the data root's default, and /_update in it).
 _l1u_default_dir() { printf '%s\n' "$HOME/Library/Application Support/1launcher/_update"; }
 
-# <Steam app ID>: one game's install, started from 14unch3r (docs/plans/launcher-first-install.md, 3.8). Prints
+# --- for a signed 14unch3r (docs/plans/signed-app.md, 3.3 and 3.5)
+# Makes the record's folders where they are absent, by the launcher's installer's rules, and removes the stamp
+# `launcher`: a signed copy keeps none, and one left by a compiled copy would go on counting as the lowest version,
+# hold the state on ready and so refuse every install. Prints ready, or failed TAB one sentence, and returns 0. A
+# folder that is not the player's own is refused before anything is made or removed.
+l1u_signed_ready() {
+  local PATH=/usr/bin:/bin:/usr/sbin:/sbin d
+  for d in "$(dirname "$L1_UPDATE_DIR")" "$L1_UPDATE_DIR" "$L1_UPDATE_DIR/installed"; do
+    if { [ -e "$d" ] || [ -L "$d" ]; } && ! _l1u_own1 "$d"; then
+      printf 'failed\t%s\n' "$d is not a folder of your own that only you can write to. In Terminal: chmod go-w \"$d\", then open 14unch3r again."; return 0
+    fi
+  done
+  for d in "$(dirname "$L1_UPDATE_DIR")" "$L1_UPDATE_DIR" "$L1_UPDATE_DIR/installed"; do
+    if [ ! -d "$d" ] && ! { mkdir -p "$d" && chmod go-w "$d"; } 2>/dev/null; then printf 'failed\t%s\n' "$d could not be made."; return 0; fi
+  done
+  rm -f "$L1_UPDATE_DIR/launcher" 2>/dev/null
+  if _l1u_stamp_ok "$L1_UPDATE_DIR/launcher"; then printf 'failed\t%s\n' "$L1_UPDATE_DIR/launcher could not be removed."; return 0; fi
+  echo ready
+}
+# <version>: how a signed copy at that version stands to the offer. unknown with no offer, with a version that is
+# none, and while the daily check is switched off.
+l1u_signed_state() {
+  local w=unknown v="${1:-}"
+  [[ "$v" =~ $_L1U_VER ]] || v=-
+  _l1u_state
+  if [ "$v" != - ] && [ "$L1U_WORD" != off ] && [ "$L1U_OFFERED" != - ]; then
+    if l1u_newer "$L1U_OFFERED" "$v"; then w=behind; else w=current; fi
+  fi
+  printf '%s\t%s\t%s\n' "$w" "$v" "$L1U_OFFERED"
+}
+# <process number>: takes `updating` for the window that runs this tool, which is this process's parent and no
+# other. As in the update's driver, the lock is taken first and `installing` looked at after it.
+l1u_signed_lock() {
+  if [ "${1:-}" != "$PPID" ]; then printf 'failed\t%s\n' "The lock is taken for the program that asks for it, and for no other."; return 0; fi
+  if ! l1u_own; then printf 'failed\t%s\n' "This Mac's record of versions is not a folder of your own that only you can write to."; return 0; fi
+  if ! l1u_lock_take updating "$1"; then printf 'failed\t%s\n' "An update is running. Wait for it to finish, then try again."; return 0; fi
+  if l1u_lock_live installing; then
+    l1u_lock_release updating "$1"
+    printf 'failed\t%s\n' "An install is running in Terminal. Wait for it to finish, then update."; return 0
+  fi
+  echo locked
+}
+l1u_signed_unlock() {
+  if [ "${1:-}" != "$PPID" ]; then printf 'failed\t%s\n' "The lock is let go for the program that took it, and for no other."; return 0; fi
+  l1u_lock_release updating "$1"; echo unlocked
+}
+
+# <Steam app ID> [--signed]: one game's install, started from 14unch3r (docs/plans/launcher-first-install.md, 3.8). Prints
 # `opened` after it wrote "Install with 1launcher.command" into a new temporary folder and handed it to Terminal,
 # or `failed` TAB one sentence, with nothing written and Terminal not opened. It refuses, in this order: an ID
 # that is not a whole number; the state manual; the state off with a stamp on a line that is not `release`
@@ -471,7 +534,12 @@ _l1u_default_dir() { printf '%s\n' "$HOME/Library/Application Support/1launcher/
 # `installing`; a record folder that is not the player's own. The states none, unknown, current and off open.
 l1u_install() {
   local PATH=/usr/bin:/bin:/usr/sbin:/sbin id="${1:-}" d f curl=/usr/bin/curl row line rest here there
-  local manual="14unch3r or a game here was set up from a checkout or a named version. From a checkout, run the game's scripts/install.sh; otherwise paste the game's line from its guide."
+  local manual="14unch3r or a game here was set up from a checkout or a named version. From a checkout, run the game's scripts/install.sh; otherwise paste the game's line from its guide." place
+  place="$manual"
+  if [ "${2:-}" = --signed ]; then   # a signed copy is set up from nothing: its version is its own
+    manual="A game ${manual#14unch3r or a game }"
+    place="This Mac's record of versions is not where 14unch3r keeps it. Quit 14unch3r, then open it again."
+  fi
   if ! [[ "$id" =~ $_L1U_ID ]]; then printf 'failed\t%s\n' "That is not a game's Steam app ID."; return 0; fi
   _l1u_state
   if [ "$L1U_WORD" = manual ]; then printf 'failed\t%s\n' "$manual"; return 0; fi
@@ -484,9 +552,9 @@ $(_l1u_stamps)
 EOF
   fi
   here="$(cd "$L1_UPDATE_DIR" 2>/dev/null && pwd -P)"; there="$(cd "$(_l1u_default_dir)" 2>/dev/null && pwd -P)"
-  if [ -z "$here" ] || [ "$here" != "$there" ]; then printf 'failed\t%s\n' "$manual"; return 0; fi
+  if [ -z "$here" ] || [ "$here" != "$there" ]; then printf 'failed\t%s\n' "$place"; return 0; fi
   if [ "$L1U_WORD" = ready ]; then printf 'failed\t%s\n' "A newer 1launcher is out. Update first, then click the game again."; return 0; fi
-  if l1u_lock_live updating; then printf 'failed\t%s\n' "An update is running in Terminal. Wait for it to finish, then click the game again."; return 0; fi
+  if l1u_lock_live updating; then printf 'failed\t%s\n' "An update is running. Wait for it to finish, then click the game again."; return 0; fi
   if l1u_lock_live installing; then printf 'failed\t%s\n' "An install is running in Terminal. Its Terminal window shows how far it is."; return 0; fi
   if ! l1u_own; then
     printf 'failed\t%s\n' "This Mac's record of versions is not a folder of your own that only you can write to. In Terminal: chmod go-w \"$L1_UPDATE_DIR\", then try again."; return 0
@@ -536,18 +604,27 @@ EOS
 }
 
 if [ "${BASH_SOURCE[0]:-$0}" = "$0" ]; then
-  if [ -z "${L1_UPDATE_DIR:-}" ]; then L1_UPDATE_DIR="$(cd "$(/usr/bin/dirname "$0")" && pwd)"; fi
+  if [ -z "${L1_UPDATE_DIR:-}" ]; then
+    L1_UPDATE_DIR="$(cd "$(/usr/bin/dirname "$0")" && pwd)"
+    case "$L1_UPDATE_DIR" in *.app/Contents/Resources) L1_UPDATE_DIR="$(_l1u_default_dir)" ;; esac
+  fi
   case "${1:-}" in
     '') l1u_state ;;
     --refresh)
-      l1u_refresh "${2:-}"; _l1u_state
+      l1u_refresh "${2:-}" "${3:-}"; _l1u_state
       printf '%s\t%s\t%s\t%s\t%s\n' "$L1U_WORD" "$L1U_INSTALLED" "$L1U_OFFERED" "$L1U_DETAIL" "$L1U_FETCH" ;;
-    --notes) l1u_notes ;;
+    --notes)
+      if [ "${2:-}" != --signed ]; then l1u_notes
+      elif [[ "${3:-}" =~ $_L1U_VER ]]; then l1u_notes "$3"; fi ;;
     --noted) l1u_noted ;;
     --version-of) l1u_version_of "${2:-}" || true ;;
     --open) l1u_open ;;
-    --install) l1u_install "${2:-}" ;;
-    *) echo "usage: updates.sh [--refresh [--now] | --notes | --noted | --open | --install <Steam app ID> | --version-of <file>]" >&2; exit 2 ;;
+    --install) l1u_install "${2:-}" "${3:-}" ;;
+    --signed-ready) l1u_signed_ready ;;
+    --signed-state) l1u_signed_state "${2:-}" ;;
+    --signed-lock) l1u_signed_lock "${2:-}" ;;
+    --signed-unlock) l1u_signed_unlock "${2:-}" ;;
+    *) echo "usage: updates.sh [--refresh [--signed] [--now] | --notes [--signed <version>] | --noted | --open | --install <Steam app ID> [--signed] | --version-of <file> | --signed-ready | --signed-state <version> | --signed-lock <pid> | --signed-unlock <pid>]" >&2; exit 2 ;;
   esac
   exit 0
 fi

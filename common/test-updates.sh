@@ -45,6 +45,21 @@
 #   MUTANT=34 ..  the refusal in the state ready dropped; must exit 1
 #   MUTANT=35 ..  the refusal while an update runs dropped; must exit 1
 #   MUTANT=36 ..  the refusal while an install runs dropped; must exit 1
+# (37 to 50: docs/plans/signed-app.md, 3.3 and 3.5; ST7, ST8 and ST9, what a signed 14unch3r asks.)
+#   MUTANT=37 ..  --signed-ready leaves the file `launcher`; must exit 1
+#   MUTANT=38 ..  --signed-ready does not ask whose the folders are; must exit 1
+#   MUTANT=39 ..  --signed-ready removes `launcher` before it has looked at the folders; must exit 1
+#   MUTANT=40 ..  --refresh --signed does not fetch in the state none; must exit 1
+#   MUTANT=41 ..  --refresh --signed does not fetch in the state manual; must exit 1
+#   MUTANT=42 ..  every refresh taken as a signed copy's; must exit 1
+#   MUTANT=43 ..  the file `off` not read by a signed copy's refresh; must exit 1
+#   MUTANT=44 ..  the file `off` not read by --signed-state; must exit 1
+#   MUTANT=45 ..  inside an app, the folder the tool lies in used for the record; must exit 1
+#   MUTANT=46 ..  the lock taken for the tool's own process; must exit 1
+#   MUTANT=47 ..  a lock let go whoever holds it; must exit 1
+#   MUTANT=48 ..  the lock taken and let go for a process that is not the parent; must exit 1
+#   MUTANT=49 ..  `installing` not looked at after the lock is taken; must exit 1
+#   MUTANT=50 ..  --notes --signed without its version; must exit 1
 set -u
 HERE="$(cd "$(dirname "$0")" && pwd)"
 T="$(mktemp -d /tmp/updates-test.XXXX)"
@@ -65,11 +80,11 @@ case "${MUTANT:-0}" in
   7) mutate 's#^  _l1u_put "\$L1_UPDATE_DIR/tried" "\$now" || return 0$#  :#' '^  :$' ;;
   8) mutate 's#^  if \[ "\$rc" = 0 \] && \[ "\$code" = 200 \] && \[\[ "\$size" =~ \$_L1U_SIZE \]\] && \[ "\$size" -le 1048576 \] \\$#  if [ "$rc" = 0 ] \&\& [ "$code" = 200 ] \\#' '^  if \[ "\$rc" = 0 \] && \[ "\$code" = 200 \] \\$' ;;
   9) mutate 's#^    if \[ "\$t" -le "\$now" \] && \[ "\$((now - t))" -lt 86400 \]; then return 0; fi$#    if [ "$((now - t))" -lt 86400 ]; then return 0; fi#' '^    if \[ "\$((now - t))" -lt 86400 \]; then return 0; fi$' ;;
-  10) mutate 's#^  case "\$L1U_WORD" in off|none|manual) return 0 ;; esac$#  :#' '^  :$' ;;
+  10) mutate 's#^  case "\$L1U_WORD" in off) return 0 ;; none|manual) .* ;; esac$#  :#' '^  :$' ;;
   11) mutate 's#^  _l1u_own1 "\$L1_UPDATE_DIR" && _l1u_own1 "\$L1_UPDATE_DIR/installed"$#  _l1u_own1 "$L1_UPDATE_DIR"#' '^  _l1u_own1 "\$L1_UPDATE_DIR"$' ;;
   12) mutate 's#^  tmp="\$(mktemp "\$L1_UPDATE_DIR/.fetch.XXXXXX" 2>/dev/null)" || return 0$#  tmp="$L1_UPDATE_DIR/.fetch.one"#' '^  tmp="\$L1_UPDATE_DIR/.fetch.one"$' ;;
   13) mutate 's#^  _l1u_put "\$L1_UPDATE_DIR/noted" .*#  :#' '^  :$' ;;
-  14) mutate 's#^      l1u_refresh "\${2:-}"; _l1u_state$#      l1u_refresh "${2:-}"; [ "$L1U_FETCH" = failed ] \&\& exit 1; _l1u_state#' 'L1U_FETCH" = failed \] && exit 1; _l1u_state$' ;;
+  14) mutate 's#^      l1u_refresh "\${2:-}" "\${3:-}"; _l1u_state$#      l1u_refresh "${2:-}" "${3:-}"; [ "$L1U_FETCH" = failed ] \&\& exit 1; _l1u_state#' 'L1U_FETCH" = failed \] && exit 1; _l1u_state$' ;;
   15) mutate 's#"\$curl" -q --proto#"$curl" --proto#' '"\$curl" --proto' ;;
   16) mutate 's#1launcher/refs/heads/release/CHANGELOG.md#1launcher/release/CHANGELOG.md#' "1launcher/release/CHANGELOG.md'" ;;
   17) sed -i '' 's#local PATH=/usr/bin:/bin:/usr/sbin:/sbin#local _unused=#' "$S"; grep -q 'local PATH=' "$S" && { echo "REFUSED: mutant did not apply"; exit 2; } ;;
@@ -82,7 +97,7 @@ case "${MUTANT:-0}" in
   24) mutate 's#^  if _l1u_stamp_ok "\$L1_UPDATE_DIR/launcher"; then printf .*#  :#' '^  :$' ;;
   25) mutate 's#^  if _l1u_stamp_ok "\$L1_UPDATE_DIR/launcher"; then printf #  if _l1u_read "$L1_UPDATE_DIR/launcher" 4; then printf #' '^  if _l1u_read "\$L1_UPDATE_DIR/launcher" 4; then printf ' ;;
   26) mutate 's#^    \[ "\$((10\#\$t))" -ge "\$boot" \] || return 1$#    :#' '^    :$' ;;
-  27) mutate 's#^  if \[ ! -L "\$f" \] || \[ "\$(readlink "\$f" 2>/dev/null)" != "\$\$" \]; then$#  if false; then#' '^  if false; then$' ;;
+  27) mutate 's#^  if \[ ! -L "\$f" \] || \[ "\$(readlink "\$f" 2>/dev/null)" != "\$who" \]; then$#  if false; then#' '^  if false; then$' ;;
   28) mutate 's#^  \[ "\$1" = installing \] \&\& rm -f "\$L1_UPDATE_DIR/installing-game" 2>/dev/null$#  : not removed#' '^  : not removed$'
       grep -c '^  : not removed$' "$S" | grep -qx 2 || { echo "REFUSED: mutant did not apply"; exit 2; }
       perl -0pi -e 's/(l1u_lock_release\(\) \{.*?)  : not removed\n/$1  [ "\$1" = installing ] \&\& rm -f "\$L1_UPDATE_DIR\/installing-game" 2>\/dev\/null\n/s' "$S"
@@ -93,8 +108,22 @@ case "${MUTANT:-0}" in
   32) mutate 's#^      if \[ "\$line" != release \]; then printf .failed.t%s.n. "\$manual"; return 0; fi$#      :#' '^      :$' ;;
   33) mutate 's#^  if \[ -z "\$here" \] || \[ "\$here" != "\$there" \]; then printf .*#  : any place#' '^  : any place$' ;;
   34) mutate 's#^  if \[ "\$L1U_WORD" = ready \]; then printf .failed.t%s.n. "A newer 1launcher is out\. .*#  : not refused in ready#' '^  : not refused in ready$' ;;
-  35) mutate 's#^  if l1u_lock_live updating; then printf .failed.t%s.n. "An update is running in Terminal\. .*#  : no look at updating#' '^  : no look at updating$' ;;
+  35) mutate 's#^  if l1u_lock_live updating; then printf .failed.t%s.n. "An update is running\. .*click the game again\.".*#  : no look at updating#' '^  : no look at updating$' ;;
   36) mutate 's#^  if l1u_lock_live installing; then printf .failed.t%s.n. "An install is running in Terminal\. Its .*#  : no look at installing#' '^  : no look at installing$' ;;
+  37) mutate 's#^  rm -f "\$L1_UPDATE_DIR/launcher" 2>/dev/null$#  : kept; echo ready; return 0#' '^  : kept; echo ready; return 0$' ;;
+  38) mutate 's#^    if { \[ -e "\$d" \] || \[ -L "\$d" \]; } && ! _l1u_own1 "\$d"; then$#    if false; then#' '^    if false; then$' ;;
+  39) mutate 's#^l1u_signed_ready() {$#l1u_signed_ready() { /bin/rm -f "$L1_UPDATE_DIR/launcher"#' '^l1u_signed_ready() { /bin/rm ' ;;
+  40) mutate 's#in off) return 0 ;; none|manual) \[#in off|none) return 0 ;; manual) [#' 'in off|none) return 0 ;; manual) \[' ;;
+  41) mutate 's#in off) return 0 ;; none|manual) \[#in off|manual) return 0 ;; none) [#' 'in off|manual) return 0 ;; none) \[' ;;
+  42) mutate 's#:/sbin signed="" force now#:/sbin signed=1 force now#' 'signed=1 force now' ;;
+  43) mutate 's#in off) return 0 ;; none|manual) \[#in off|none|manual) [#' 'in off|none|manual) \[' ;;
+  44) mutate 's#^  if \[ "\$v" != - \] && \[ "\$L1U_WORD" != off \] &&#  if [ "$v" != - ] \&\&#' '^  if \[ "\$v" != - \] && \[ "\$L1U_OFFERED"' ;;
+  45) mutate 's#^    case "\$L1_UPDATE_DIR" in \*\.app/Contents/Resources) .*#    :#' '^    :$' ;;
+  46) mutate 's#if ! l1u_lock_take updating "\$1"; then#if ! l1u_lock_take updating; then#' 'if ! l1u_lock_take updating; then' ;;
+  47) mutate 's#^  \[ -L "\$f" \] && \[ "\$(readlink "\$f" 2>/dev/null)" = "\$who" \] || return 0$#  :#' '^  :$' ;;
+  48) mutate 's#if \[ "\${1:-}" != "\$PPID" \]; then#if false; then#' '^  if false; then' ;;
+  49) mutate '/^l1u_signed_lock/,/^}/s#^  if l1u_lock_live installing; then$#  if false; then#' '^  if false; then$' ;;
+  50) mutate 's#then l1u_notes "\$3"; fi ;;#then l1u_notes; fi ;;#' 'then l1u_notes; fi ;;' ;;
   *) echo "REFUSED: no mutant ${MUTANT}"; exit 2 ;;
 esac
 bash -n "$S" || { echo "REFUSED: the mutant does not parse"; exit 2; }
@@ -518,7 +547,7 @@ refused "from a record at a scratch folder that is not the default place" "$MANU
 ifresh; lstamp release v0.2.0; offer v0.3.0
 refused "in the state ready" "A newer 1launcher is out. Update first, then click the game again." -- 949230
 ifresh; lstamp release v0.3.0; offer v0.3.0; ln -s "$LIVE" "$U/updating"
-refused "while an update runs" "An update is running in Terminal. Wait for it to finish, then click the game again." -- 949230
+refused "while an update runs" "An update is running. Wait for it to finish, then click the game again." -- 949230
 ifresh; lstamp release v0.3.0; offer v0.3.0; ln -s "$LIVE" "$U/installing"
 refused "while an install runs" "An install is running in Terminal. Its Terminal window shows how far it is." -- 949230
 ifresh; lstamp release v0.3.0; offer v0.3.0; chmod 777 "$U"
@@ -561,6 +590,100 @@ check "LFT3 a source gate: the tool's spelling of the default place equals the t
 check "LFT3 ...and common/paths.sh, asked with that home, gives the folder these cases used" "$(env -u L1_UPDATE_DIR -u L1_DATA_ROOT HOME="$IH" bash "$HERE/paths.sh" | sed -n 's/^L1_UPDATE_DIR=//p')" "$IU"
 check "LFT3 --install is in the usage line, and the header no longer says that off means nothing is ever fetched" \
   "$(bash "$S" --nope 2>&1 | grep -c -- '--install <Steam app ID>'):$(grep -c 'if it exists, nothing is ever fetched' "$S")" "1:0"
+U="$UKEEP"
+
+# --- ST7 (docs/plans/signed-app.md, 3.3): --signed-ready, for a 14unch3r that keeps no stamp
+SU="$IH/Library/Application Support/1launcher/_update"
+sready() { env -u L1_UPDATE_DIR HOME="$IH" L1_UPDATE_DIR="$SU" bash "$S" --signed-ready; echo "rc=$?"; }
+modes() { local d; for d in "$(dirname "$SU")" "$SU" "$SU/installed"; do stat -f '%Lp%HT' "$d" 2>/dev/null; done | tr '\n' ' '; }
+rm -rf "$IH"; mkdir -p "$IH"
+check "ST7 a home with nothing: ready, and the three folders are there, the player's alone to write" "$( (umask 002; sready) | tr '\n' ':')$(modes)" "ready:rc=0:755Directory 755Directory 755Directory "
+check "ST7 ...again: ready, nothing in them" "$(sready | tr '\n' ':')$(find "$SU" -type f | wc -l | tr -d ' ')" "ready:rc=0:0"
+ifresh; lstamp release v0.1.0; stamp 949230 release v0.3.0; offer v0.3.0; was="$(sum "$U/installed/949230"):$(sum "$U/offer")"
+check "ST7 an old launcher stamp goes, the game's stamp and the offer stay, and the state is then the game's" \
+  "$(tool | cut -f1):$(sready | tr '\n' ':')$([ -e "$U/launcher" ] && echo there || echo gone):$([ "$(sum "$U/installed/949230"):$(sum "$U/offer")" = "$was" ] && echo same):$(tool | cut -f1)" "ready:ready:rc=0:gone:same:current"
+notown() {   # <name> <folder the sentence names>: failed and its sentence, exit 0, and nothing is removed or made
+  local before; before="$(cd "$IH" && find . | LC_ALL=C sort)"
+  check "ST7 $1: failed, exit 0, nothing removed or made" "$(sready | tr '\n' ':')$([ "$(cd "$IH" && find . | LC_ALL=C sort)" = "$before" ] && echo same)" \
+    "failed${TAB}$2 is not a folder of your own that only you can write to. In Terminal: chmod go-w \"$2\", then open 14unch3r again.:rc=0:same"
+}
+ifresh; lstamp release v0.1.0; chmod 775 "$SU"; notown "a record folder the group can write" "$SU"; chmod 700 "$SU"
+ifresh; lstamp release v0.1.0; chmod 777 "$SU/installed"; notown "an installed/ anyone can write" "$SU/installed"
+ifresh; lstamp release v0.1.0; chmod 775 "$(dirname "$SU")"; notown "a data root the group can write" "$(dirname "$SU")"
+ifresh; mv "$SU" "$IH/elsewhere"; ln -s "$IH/elsewhere" "$SU"; printf 'release\tv0.1.0\t-\t100\n' > "$IH/elsewhere/launcher"; notown "a record folder that is a link" "$SU"
+rm -rf "$IH"; mkdir -p "$IH/Library/Application Support"; chmod 500 "$IH/Library/Application Support"
+check "ST7 a folder that cannot be made: failed, exit 0" "$(sready | tr '\n' ':')" "failed${TAB}$(dirname "$SU") could not be made.:rc=0:"
+chmod 700 "$IH/Library/Application Support"
+ifresh; lstamp release v0.1.0; chflags uchg "$SU/launcher"
+check "ST7 a stamp that cannot be removed: failed, for it would go on counting" "$(sready | tr '\n' ':')" "failed${TAB}$SU/launcher could not be removed.:rc=0:"
+chflags nouchg "$SU/launcher"
+check "ST7 sourced, it is l1u_signed_ready, and works under set -eu" "$( set -eu; L1_UPDATE_DIR="$SU"; . "$S"; l1u_signed_ready )" ready
+
+# --- ST8 (3.3): the games' state, the window's own, and the fetch, each by itself. The offer comes from the fetch: v0.3.0.
+st() { tool "$@" | cut -f1; }
+for g in none current behind checkout off offcheckout; do for w in v0.3.0 v0.2.0; do for old in no old; do
+  ifresh; rm -rf "$U"
+  case "$g" in none) : ;; *) mkdir -p "$U/installed"; chmod 700 "$U" "$U/installed" ;; esac
+  case "$g" in current|off) stamp 3215050 release v0.3.0 ;; behind) stamp 3215050 release v0.2.0 ;; checkout|offcheckout) stamp 3215050 checkout v0.3.0 ;; esac
+  case "$g" in off*) : > "$U/off"; offer v0.3.0 ;; esac
+  [ "$old" = old ] && { mkdir -p "$U/installed"; chmod 700 "$U" "$U/installed"; lstamp release v0.1.0; }
+  # the state after the refresh, how often it fetched, the window's own state, whether an install opens, how many versions the notes hold
+  case "$g" in
+    none) want="none:1" ins=opened ;; current) want="current:1" ins=opened ;; behind) want="ready:1" ins=failed ;;
+    checkout) want="manual:1" ins=failed ;; off) want="off:0" ins=opened ;; offcheckout) want="off:0" ins=failed ;;
+  esac
+  case "$g:$w" in off*) want="$want:unknown:$ins:0" ;; *:v0.3.0) want="$want:current:$ins:0" ;; *) want="$want:behind:$ins:1" ;; esac
+  sready > /dev/null
+  got="$(st --refresh --signed):$(calls):$(st --signed-state "$w")"
+  got="$got:$(ins -- 949230 | sed -n 1p | cut -f1):$(tool --notes --signed "$w" | grep -c '^v[0-9]')"
+  check "ST8 games $g, window $w, old launcher stamp: $old: state, fetches, the window's own state, an install, its notes" "$got" "$want"
+done; done; done
+ifresh; offer v0.3.0
+check "ST8 --signed-state's line: the word, the version, the offer" "$(tool --signed-state v0.2.0)" "behind${TAB}v0.2.0${TAB}v0.3.0"
+check "ST8 ...newer than the offer: current" "$(tool --signed-state v0.4.0)" "current${TAB}v0.4.0${TAB}v0.3.0"
+check "ST8 ...with no version, or one that is none: unknown" "$(tool --signed-state):$(tool --signed-state 0.2.0):$(tool --signed-state -)" "unknown$TAB-${TAB}v0.3.0:unknown$TAB-${TAB}v0.3.0:unknown$TAB-${TAB}v0.3.0"
+ifresh; check "ST8 ...with no offer: unknown" "$(tool --signed-state v0.2.0)" "unknown${TAB}v0.2.0$TAB-"
+ifresh; offer v0.3.0; cp "$T/body.md" "$U/notes.md"
+check "ST8 --notes --signed with no version prints nothing, and not every version" "$(tool --notes --signed | wc -c | tr -d ' ')" 0
+ifresh; check "ST8 without --signed, none fetches nothing, --now or not" "$(tool --refresh | cut -f1,5):$(tool --refresh --now | cut -f5):$(calls)" "none${TAB}skipped:skipped:0"
+ifresh; stamp 3215050 checkout v0.3.0; check "ST8 ...nor manual" "$(tool --refresh | cut -f1,5):$(tool --refresh --now | cut -f5):$(calls)" "manual${TAB}skipped:skipped:0"
+ifresh; check "ST8 --refresh --signed asks once a day, --now again" "$(tool --refresh --signed | cut -f5):$(tool --refresh --signed | cut -f5):$(tool --refresh --signed --now | cut -f5):$(calls)" "fetched:skipped:fetched:2"
+SMANUAL="A game here was set up from a checkout or a named version. From a checkout, run the game's scripts/install.sh; otherwise paste the game's line from its guide."
+ifresh; stamp 3215050 checkout v0.3.0
+refused "for a signed copy, in the state manual: the sentence speaks of the game alone" "$SMANUAL" -- 949230 --signed
+ifresh; U="$UKEEP"; fresh
+refused "for a signed copy, with the record somewhere else" "This Mac's record of versions is not where 14unch3r keeps it. Quit 14unch3r, then open it again." -- 949230 --signed
+ifresh; check "ST8 --install <ID> --signed opens, and the file holds the ID alone" "$(ins -- 949230 --signed | sed -n 1p):$(sed -n 3p "$(sed -n 's/^OPEN|-a|Terminal|//p' "$CALLS")")" "opened:ID='949230'"
+APPR="$T/14unch3r.app/Contents/Resources"; mkdir -p "$APPR"; cp "$S" "$APPR/updates.sh"; rm -rf "$IH"; mkdir -p "$IH"
+check "ST8 inside an app, with no folder given, the tool keeps its record at the default place and writes nothing beside itself" \
+  "$(env -u L1_UPDATE_DIR HOME="$IH" bash "$APPR/updates.sh" --signed-ready):$([ -d "$SU/installed" ] && echo there):$(ls -A "$APPR" | tr '\n' ' '):$(ls -A "$T/14unch3r.app/Contents" | tr '\n' ' ')" "ready:there:updates.sh :Resources "
+
+# --- ST9 (3.5): the lock `updating`, held by the window that runs the tool
+ifresh
+lockby() {   # <commands, with $S the tool>: run by a bash that is the tool's parent
+  env HOME="$IH" L1_UPDATE_DIR="$U" L1_SYSCTL="$T/bin/sysctl" S="$S" /bin/bash -c "$1"$'\n:' lock-window
+}
+L='$(readlink "$L1_UPDATE_DIR/updating")'
+check "ST9 the link holds the parent's number, and the lock is live after the tool has gone" \
+  "$(lockby 'bash "$S" --signed-lock $$; [ "'"$L"'" = $$ ] && echo mine; . "$S"; l1u_lock_live updating && [ "$L1U_HOLDER" = $$ ] && echo live' | tr '\n' ':')" "locked:mine:live:"
+rm -f "$U/updating"
+check "ST9 let go by its holder" "$(lockby 'bash "$S" --signed-lock $$; bash "$S" --signed-unlock $$; [ -L "$L1_UPDATE_DIR/updating" ] && echo there || echo gone' | tr '\n' ':')" "locked:unlocked:gone:"
+check "ST9 a lock left by a window that is gone is taken over" "$(lockby 'bash "$S" --signed-lock $$'):$(lockby 'bash "$S" --signed-lock $$; bash "$S" --signed-unlock $$' | tr '\n' ':')" "locked:locked:unlocked:"
+ln -s "$LIVE" "$U/updating"
+check "ST9 an update that runs: failed and its sentence, and the lock is still the other's, also after an unlock" \
+  "$(lockby 'bash "$S" --signed-lock $$; bash "$S" --signed-unlock $$' | tr '\n' ':')$([ "$(readlink "$U/updating")" = "$LIVE" ] && echo theirs)" "failed${TAB}An update is running. Wait for it to finish, then try again.:unlocked:theirs"
+rm -f "$U/updating"
+check "ST9 a number that is not the parent's is refused, for the take and for the release" \
+  "$(lockby 'bash "$S" --signed-lock '"$LIVE"'; [ -L "$L1_UPDATE_DIR/updating" ] && echo there || echo none; ln -s '"$LIVE"' "$L1_UPDATE_DIR/updating"; bash "$S" --signed-unlock '"$LIVE"'; echo "'"$L"'"' | cut -f1 | tr '\n' ':')" "failed:none:failed:$LIVE:"
+rm -f "$U/updating"
+check "ST9 ...and no number at all" "$(lockby 'bash "$S" --signed-lock; [ -L "$L1_UPDATE_DIR/updating" ] && echo there || echo none' | cut -f1 | tr '\n' ':')" "failed:none:"
+ln -s "$LIVE" "$U/installing"
+check "ST9 an install that runs: failed and its sentence, \`updating\` is let go again and \`installing\` is untouched" \
+  "$(lockby 'bash "$S" --signed-lock $$' | tr '\n' ':')$([ -L "$U/updating" ] && echo there || echo none):$([ "$(readlink "$U/installing")" = "$LIVE" ] && echo theirs)" "failed${TAB}An install is running in Terminal. Wait for it to finish, then update.:none:theirs"
+rm -f "$U/installing"; chmod 775 "$U"
+check "ST9 a record folder others can write: failed, no lock" "$(lockby 'bash "$S" --signed-lock $$' | cut -f1 | tr '\n' ':')$([ -L "$U/updating" ] && echo there || echo none)" "failed:none"
+chmod 700 "$U"
+check "ST7 to ST9: each new option is in the usage line" "$(for o in --signed-ready --signed-state --signed-lock --signed-unlock '\[--signed\] \[--now\]' '--notes \[--signed'; do bash "$S" --nope 2>&1 | grep -c -- "$o"; done | tr '\n' ' ')" "1 1 1 1 1 1 "
 U="$UKEEP"
 
 # --- UT4: --version-of, and values that would run a command

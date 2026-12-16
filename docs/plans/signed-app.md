@@ -1,9 +1,9 @@
 # A ready-built, signed 14unch3r: download, drag into Applications, open
 
-> **Status: check-it'd 2026-12-14 — build-ready-with-fixes (pass 2, its fixes folded; pass 1 had said needs-rework).**
-> Not started. SA1 to SA12 are decided (section 5). Before SB1: the Fable re-read. Drafted and reworked on 2026-12-14 on James's word
+> **Status: check-it'd 2026-12-14 — build-ready-with-fixes (pass 3, 2026-12-16, on Fable; its fixes folded).**
+> Pass 1 had said needs-rework. Not started. SA1 to SA12 are decided (section 5). SB1 waits for James's word. Drafted and reworked on 2026-12-14 on James's word
 > ("Write the plan", then "Opus" after the Fable agent briefed for it stopped at its usage limit, then "Check it
-> now"); under his rule for plans a Fable re-read is owed, and the fold of pass 2 is part of what it reads. Tracking issue: none yet.
+> now"); pass 3 is the Fable re-read his rule for plans asks for. Tracking issue: none yet.
 > Code is cited by file and function name as it stands at `main` `c4de42b`. Facts are marked **[record]** (a file of
 > this repository, or a page of Apple's or GitHub's read on 2026-12-14), **[measured]** (run on the Studio on
 > 2026-12-14, macOS 27.2) and **[inferred, not measured]**. Decisions carry the prefix SA, probes SP, build steps SB,
@@ -81,18 +81,22 @@ Built from a clean copy of a commit (3.7), never from a working tree:
 |---|---|---|
 | `Contents/MacOS/launcher-window` | `common/launcher-window.swift`, `-target arm64-apple-macos14` | The only code. Hardened runtime, secure timestamp, no entitlement |
 | `Contents/Resources/games.tsv`, `updates.sh`, `14unch3r.icns` | `common/`; the icon drawn as today | `updates.sh` is new here (N5). A `--release` build fails when the icon fails |
-| `Contents/Info.plist` | the builder's heredoc | As today, plus: `CFBundleShortVersionString` and `CFBundleVersion` (the version without its `v`), `L1Commit` (40 hex digits), `L1Requirement` (3.6's requirement text) and `NSDesktopFolderUsageDescription` (3.6's alias). Never `L1UpdateDir` |
+| `Contents/Info.plist` | the builder's heredoc | As today, plus: `CFBundleShortVersionString` and `CFBundleVersion` (the version without its `v`), `L1Commit` (40 hex digits), `L1Requirement` (3.6's requirement text for the app, `and notarized` in it), `L1ImageRequirement` (the same for the image's identifier, without `notarized`) and `NSDesktopFolderUsageDescription` (3.6's alias). Never `L1UpdateDir` |
 
 The builder's new form is `make-launcher-app.sh --release <version> <commit> --dest <folder>`. It refuses a version or
 commit that does not match `_L1U_VER` or `_L1U_COMMIT`, refuses without `--dest`, and refuses `~/Applications` and
 `/Applications` as the destination. A compile that fails is exit 1 here, not 3.
 
-**The team in `L1Requirement`** comes from `L1_SIGN_TEAM` when `sign-launcher.sh` sets it, else from `signed-app.sh` (3.6).
-With neither, the key is not written, and such a copy never replaces itself and never asks about a compiled one.
+**The team in the two requirement keys** comes from `L1_SIGN_TEAM` when `sign-launcher.sh` sets it, else from
+`signed-app.sh` (3.6). With neither, they are not written, and such a copy never replaces itself and never asks about a
+compiled one. **The window holds no test path:** what a copy must satisfy is sealed data, and only the builder varies it.
+For suites `L1_TEST_REQUIREMENT` and `L1_TEST_IMAGE_REQUIREMENT` give the two texts. `sign-launcher.sh` refuses to run with
+either set, and 3.7 step 7 and the gate compare both keys of the finished app, as text, with what `l1s_keys` gives (3.6).
 
 **A probe build** is one of version `v0.0.<n>`, compiled with `-D L1_PROBE`. Only it holds (a) the text mode `--probe-swap
-<new app> <installed app>`, which does 3.5's copy and renames and nothing else, and (b) the download address
-`http://127.0.0.1:<port>/14unch3r.dmg`, the port read from its `Info.plist`, in place of GitHub's, fetched with `--proto '=http'`. A build of any other
+<new app> <installed app>`, which does 3.5's steps 5 to 7 with every check of step 6 but "is the offer" (a probe is valid for
+ever, so it must not be a tool that puts any bundle over an installed one), and (b) the download address
+`http://127.0.0.1:<port>/14unch3r.dmg`, the port in its key `L1ProbePort`, which the builder writes from `L1_PROBE_PORT`, in place of GitHub's, fetched with `--proto '=http'`. A build of any other
 version has neither in it (ST10).
 
 **The identifier stays `local.1launcher.window`** (SA4), so the scripts keep one test and the preference file carries
@@ -101,8 +105,9 @@ compiled copy does not carry to the signed one. [record]
 
 **"A signed copy", asked by the window about itself,** is a bundle that has both `Contents/_CodeSignature` and the key
 `L1Commit`. It says which kind of build this is and is never used to judge another bundle. At start a signed copy
-checks its own bundle strictly, resources included, with the Security framework. If that fails it has no tool, and
-says to download 14unch3r again. (Changing a sealed `updates.sh` does not stop the program from starting [measured], so
+checks its own bundle, resources included, with the Security framework and **without the strict flag**: a Finder colour
+label on the app fails the strict check and passes this one, and a changed `updates.sh` fails both [measured]. If the check
+fails it has no tool, and says to download 14unch3r again. (Changing a sealed `updates.sh` does not stop the program from starting [measured], so
 macOS does not do this for us.)
 
 ### 3.2 The folder and the tool
@@ -124,56 +129,54 @@ callers take the pair instead of a path.
   the folder [measured]. The rest is for a Terminal that `open` starts, which may inherit it [inferred, not measured;
   SP4].) **Tests get their recorders in by changing the built bundle and signing it ad hoc again:** its own
   `Resources/updates.sh` is moved to `updates-real.sh`, the case failing if it is not there, and a small `updates.sh` takes
-  its place that sets `L1_OPEN` and `L1_CURL` and runs the moved one.
+  its place that sets `L1_OPEN` and `L1_CURL` and `exec`s the moved one (as a child, the tool's parent would not be the
+  window, which the lock's options ask).
 - `updates.sh`, run with no `L1_UPDATE_DIR` from a folder ending in `.app/Contents/Resources`, uses the default folder.
 - **Installed or not.** A signed copy counts as installed when the real path of its bundle is
   `/Applications/14unch3r.app` or `$HOME/Applications/14unch3r.app`. Anywhere else (the mounted image, Downloads, a path
   macOS made up for it) it shows "Drag 14unch3r into Applications, then open it there" in the foot line and as the
   answer to a grey tile, ahead of every other answer and of the update's line. It then makes no call to the tool that
-  writes or fetches: no stamp, no `--refresh`. It asks nothing about another copy, and does not update itself. Games that
+  writes or fetches: no `--signed-ready`, no `--refresh`. It asks nothing about another copy, and does not update itself. Games that
   are set up still start. Apple gives no supported way to ask whether an app was moved to a made-up path [record], so
-  the rule names the two good places and no bad ones. The test is a pure function of the bundle's path, the home and the
+  the rule names the two good places and no bad ones. A third answer: in one of the two folders under another name (Finder's
+  "Keep Both" gives `14unch3r 2.app`), it says "This copy is not named 14unch3r. Put it in place of the other one in
+  Applications", and is otherwise as not installed. `$HOME` here and in the fixed folder is what `windowFolders` reads: the
+  environment's `HOME`, else the account's home. The test is a pure function of the bundle's path, the home and the
   applications folder, each resolved to its real path first; a text mode gives it all three, so a test can reach it.
 - A copy in `/Applications` lists the account's `~/Applications` only, and not `/Applications` itself.
 
-### 3.3 The signed copy's stamp, kept apart from the games
+### 3.3 The signed copy keeps no stamp
 
-**The signed copy has a file of its own, `launcher-signed`,** in a stamp's form (line `release`, version, commit, time).
-Older tools on the same Mac do not know it and pass over it. `updates.sh` gains these options,
-which its contract allows (3.5 adds the two of the lock):
+**A signed copy's version is in its own sealed bundle and nowhere else.** The window knows its own, and the scripts read it
+with `l1s_version` (3.6). The record holds the games' stamps and, for a compiled copy only, `launcher`. So the state line is
+today's, unchanged, and speaks for the games. `updates.sh` gains, which its contract allows (3.5 adds the lock's two):
 
-- `--signed-stamp <version> <commit>`: makes the record's folders if they are absent and checks them, by the same test
-  as `install-launcher.sh`; writes `launcher-signed`; **removes `launcher`,** the compiled copy's stamp. Answers `stamped`,
-  `same` or `failed` TAB a sentence. A value that does not match writes nothing. `l1u_stamp_launcher` likewise removes
-  `launcher-signed`, so one of the two exists at a time.
-- `--signed-state`: `behind`, `current` or `unknown`, TAB the signed copy's version, TAB the offer.
-- `--notes --signed`: the notes of every version newer than the signed copy.
+| Call | What it does |
+|---|---|
+| `--signed-ready` | Makes the record's folders if they are absent, by the rules of `install-launcher.sh`, checks them (`l1u_own`), and removes `launcher`. Answers `ready`, or `failed` TAB a sentence. Sourced, it is `l1u_signed_ready` |
+| `--signed-state <version>` | `behind`, `current` or `unknown`, TAB that version, TAB the offer. `unknown` with no offer, or while the file `off` is there |
+| `--refresh --signed [--now]` | As `--refresh`, but it fetches in `none` and `manual` too. `off` still fetches nothing |
+| `--notes --signed <version>` | The notes of every version newer than that one |
 
-**The state line then speaks for the games:**
+**Why `launcher` is removed:** left from a compiled copy it would count in the lowest version, and an old one would hold the
+state on `ready` and refuse every install. A signed copy that is behind never does that, since nothing in the record says so.
 
-- `launcher-signed` is never in the lowest version and never makes the word `manual`. So a signed copy that is behind
-  never makes the state `ready`, and never blocks an install.
-- With no game's stamp, `launcher-signed` alone gives the word `unknown` before the first fetch and `current` after it,
-  never `none` or `ready`: there is no game to be behind.
-- `--refresh` also fetches in `manual` when `launcher-signed` is there. The word stays `manual` and installs stay refused
-  as today, but the signed copy learns of its own update. `off` still fetches nothing.
+**Run on 2026-12-16** in a scratch copy of the tool with these four added: games {none, current, behind, from a checkout, off,
+off and from a checkout}, window {current, behind}, with and without an old `launcher`, 24 cases. Installs opened for none,
+current and off, and were refused for behind ("update first"), from a checkout, and off with a checkout, as today. The fetch
+came once in every case but `off`. `--signed-state` and the notes were right in all. `test-updates.sh` passed unchanged.
 
-**When it is called.** At open the window checks itself (3.1), then runs `--signed-stamp` off the main thread, **before
-any other call to the tool.** `answered` stays false for every caller, `applicationDidBecomeActive` among them, until it
-returns: a click waits. On `failed` the tiles of installed games work, a grey tile answers with the tool's sentence,
-and there are no update parts.
-
-**What else they say.** With `launcher-signed` alone, the state line's version is the signed copy's. `--signed-state` is
-`unknown` while the file `off` is there. The menu item "Check for Updates…" asks `--signed-state` first: `behind` gives the
-signed copy's sheet whatever the games' word is, `manual` included. `--notes --signed` lists what is newer than the signed
-copy; counted from the games the list is empty when they are current, and holds every version when there is none
-[measured]. The file may outlive the app; then the daily question to GitHub goes on in `manual` until a setup or an update
-removes it (3.5), and both guides' lines on what that question sends say so.
+**When they are called.** At open the window checks itself (3.1), then runs `--signed-ready` off the main thread, **before any
+other call to the tool.** `answered` stays false for every caller, `applicationDidBecomeActive` among them, until it returns:
+a click waits. On `failed` the tiles of installed games work, a grey tile answers with the tool's sentence, and there are no
+update parts. Then `--refresh --signed`, and `--signed-state` beside every reading of the state line. The menu item "Check for
+Updates…" asks `--signed-state` first: `behind` gives the signed copy's sheet whatever the games' word is. `current` with the
+word `none` says that this version is the newest, with the signed copy's own number.
 
 ### 3.4 First open
 
 1. macOS's question for a downloaded app. SP2 records its words and whether it comes once.
-2. The window, its check of itself, the stamp. On a Mac with nothing set up every tile is grey; a click asks the
+2. The window, its check of itself, the record's folders (3.3). On a Mac with nothing set up every tile is grey; a click asks the
    install's question, and a yes hands the published line to Terminal.
 3. If a compiled copy is there, the question of 3.6.
 
@@ -201,9 +204,8 @@ release page is offered, and the games' update with it when the games are `ready
 each time would hold the games' update back for good.
 
 **How it replaces itself.** Each step that fails stops the update, shows one sentence, and leaves the installed copy as
-it was. Every way out detaches the image, removes the folders it made and lets the lock go. A button cancels the download.
-Otherwise the window does not quit and Escape does nothing until step 8 is over: quitting between the two renames would
-leave no app.
+it was. Every way out, quitting among them, detaches the image, removes the folders it made and lets the lock go. A button
+cancels the download, and `hdiutil` and the copy each have 120 seconds, so that nothing that hangs can hold the window.
 
 1. Take the lock `updating` for the window's own process: `--signed-lock <pid>`, `--signed-unlock <pid>`. `l1u_lock_take`
    and `l1u_lock_release` gain an optional second argument, the holder, which is `$$` when absent: run as a child they
@@ -215,16 +217,20 @@ leave no app.
    --tlsv1.2 -sSL --max-redirs 5 --connect-timeout 10 --max-time 600 --max-filesize 52428800 -o <file> -w '%{http_code}'`.
    `-L` is needed: GitHub answers a release's address with a 302 [measured]. The code is the last answer's, only 200 will
    do, and the file's size is checked again.
-3. Check **the image's** signature against the team and the image's identifier, before it is attached.
+3. Check **the image's** signature against `L1ImageRequirement` from the window's own sealed `Info.plist`, before it is
+   attached.
 4. `hdiutil attach -nobrowse -readonly -noautoopen -mountrandom <that folder> -plist`. (macOS 27 prints that this verb
    is giving way to `diskutil image attach` [measured]; `hdiutil` is kept while macOS 14 is supported.)
 5. Take only an item named `14unch3r.app` that is a real folder and not a link. Copy it with `FileManager`, in the
    window's own process, into a new hidden folder beside the installed bundle.
 6. Check **that copy**, with the Security framework, strictly, nested code and resources included, against
-   `L1Requirement` from the window's own sealed `Info.plist`, joined with `notarized`. Its version must be the offer
-   **and newer than the running copy's own sealed version**; its `L1Commit` must be 40 hex digits.
-7. Swap by two renames in the window's own process, the old one back if the second fails. Check once more at the final
-   path. Then the old bundle goes to the Trash.
+   `L1Requirement` from the window's own sealed `Info.plist`. Its version must be the offer **and newer than the running
+   copy's own sealed version**; its `L1Commit` must be 40 hex digits; its `LSMinimumSystemVersion` must not be above this
+   macOS, or the sentence names the macOS it needs and the release page.
+7. Exchange the two bundles with one `renamex_np(…, RENAME_SWAP)` in the window's own process, so that there is no moment
+   without an app (it exchanges two folders in one call [measured]; whether macOS allows it for a notarized app is SP3's).
+   Two renames, the old one back if the second fails, only if SP3 finds the exchange refused. Check at the final path; if
+   that fails, exchange them back and say so. Then the old bundle goes to the Trash.
 8. Let the lock go, and open the new copy in the way SP3 finds to work while the old one is still running.
 
 **The requirement is evaluated, never compared as text.** `codesign -d -r-` prints whatever text the signer wrote: an
@@ -237,17 +243,15 @@ No `NSUpdateSecurityPolicy` is ever added to admit `/bin/bash` or another genera
 the app. If only a child process is allowed to make the change, the release page is the answer.
 
 **The driver of the games' update** (`update-games.sh`, `the_launcher`), with a signed copy on the Mac: it builds
-nothing. **It reads the version from the bundle `l1s_find` verified, never from the record,** which is each account's own and
-may be older than a copy another account updated, or absent when the app was dragged in and not yet opened. It writes
-`launcher-signed` from that version, so that an old `launcher` goes: left there, it would hold the state on `ready` and
-refuse every install, and no update could clear it (seen in the re-check's build).
+nothing. It reads the version from the bundle `l1s_find` verified and calls `l1u_signed_ready`, so that an old `launcher` goes
+even when the app was dragged in and never opened (seen in pass 2: left there, it refused every install and no update could
+clear it).
 
 | The signed copy's own version | Closing line | Last line | Exit |
 |---|---|---|---|
 | the fetched one | none; counts as up to date | as today | as today |
 | older | "14unch3r is at vX. Open it: it offers its own update." | With a game set up and nothing failed: "The games are up to date: 1launcher vY." With no game: "No game is set up on this Mac." Otherwise as today | by the games; 0 with none |
 | newer | "14unch3r is at vX, newer than what GitHub sent (vY)." | as today | as today |
-| no signed copy, but `launcher-signed` is there | the file is removed; a compiled copy in `~/Applications` is rebuilt as today | as today | as today |
 
 **A player who drags the signed copy to the Trash** has no window until a game's next setup or update, which compiles
 one, as it does today for anyone who removes theirs.
@@ -256,17 +260,19 @@ one, as it does today for anyone who removes theirs.
 
 **The scripts' test** is in a new `common/signed-app.sh`, sourced: `l1s_find` prints the first signed copy of the
 project's and returns 0, or returns 1. It looks at `${L1_APPLICATIONS:-/Applications}/14unch3r.app`, then at
-`$HOME/Applications/14unch3r.app`: a real folder, no `SharedSupport`, the identifier, and `codesign --verify --strict
--R="<requirement>"`. The requirement is the Developer ID form [record; its shape measured on installed apps]: the
+`$HOME/Applications/14unch3r.app`: a real folder, no `SharedSupport`, the identifier, and `codesign --verify
+-R="<requirement>"`, not strict, for a Finder label's sake (3.1). The requirement is the Developer ID form [record; its shape measured on installed apps]: the
 identifier, `anchor apple generic`, the two Developer ID certificate markers, and the team. The file holds the text
-and the team once, and `--release` builds copy it into `L1Requirement`. A second function adds `notarized` with
+and the team once, and `--release` builds take 3.1's two keys from it. A second function adds `notarized` with
 `--check-notarization`, which asks Apple, and is used only by 3.7 and 3.8. The parts have names: `l1s_requirement <team>` the
-text, `l1s_check <app> <team>` the test of one app, `l1s_version <app>` the version and commit of one that passed, and
+text, `l1s_keys <team>` the two texts of 3.1 made from it (`and notarized` added; the image's identifier in place of the app's), `l1s_check <app> <team> [--strict]` the test of one app, strict in 3.7 and 3.8, where the copy is fresh, `l1s_version <app>` the version and commit of one that passed, and
 `l1s_find` the search, with the file's own team.
 
 - **`L1_APPLICATIONS` is a test variable.** `/Applications` does not move with a scratch `HOME`, so without it the suites
   on the Studio go red as soon as a signed copy is installed there (33, 13 and 52 failures in three of them, measured by
   the check's build). Every suite that runs the builder, the launcher's installer, the driver or a real setup sets it.
+- **`L1_CODESIGN`** (default `/usr/bin/codesign`) is the other, so that a suite can have a yes. `sign-launcher.sh` and
+  `check-release-move.sh` unset both first.
 - **The team stays unset until the first image is released** (SA8). Unset, `l1s_find` always says no.
 
 **What the scripts do when it finds one:**
@@ -274,7 +280,7 @@ text, `l1s_check <app> <team>` the test of one app, `l1s_version <app>` the vers
 | Script | Today | With a signed copy |
 |---|---|---|
 | `make-launcher-app.sh` | builds | For the default destination, however it was named (the real paths are compared): exit **4**, "the signed 14unch3r is at <place>; nothing was built". With another `--dest` it does not look for a signed copy elsewhere, or the Studio could not build its next release, but it never replaces one: a target that passes `l1s_check` is refused, exit 4 |
-| both `scripts/setup.sh` | `launcher_stamp`, or `launcher_stays` | Exit 4 has its own line, "14unch3r: the signed copy at <place> is used; it updates itself". Not `launcher_stays`, no `launcher` stamp; `launcher-signed` is written from the bundle, as the driver does (not with `SM_APP` set). Cities: Skylines II then uses that place for `--desktop` and its last line |
+| both `scripts/setup.sh` | `launcher_stamp`, or `launcher_stays` | Exit 4 has its own line, "14unch3r: the signed copy at <place> is used". Not `launcher_stays`, no stamp; `l1u_signed_ready` removes an old `launcher`, as in the driver (not with `SM_APP` set). Cities: Skylines II then uses that place for `--desktop` and its last line |
 | `install-launcher.sh` (N9, SA7) | asks for the tools, builds | After its refusals and the look at the locks, before Apple's tools: says where it is, opens it (not under `L1_UPDATE=1`), exit 0. The same ending when the builder answers 4, for a copy dragged in during the wait for the tools |
 | `update-games.sh` | `launcher_app`, rebuild | 3.5's table |
 | `common/mac-inventory.sh`, `surviving-mars-relaunched/make-app.sh` | look in `~/Applications` | Look in both places |
@@ -282,7 +288,7 @@ text, `l1s_check <app> <team>` the test of one app, `l1s_version <app>` the vers
 **The question about a compiled copy.** An installed signed copy that finds `~/Applications/14unch3r.app` as a real
 folder with the identifier, no `SharedSupport`, and not passing `L1Requirement`, asks: "An older 14unch3r, built on this
 Mac, is in your Applications folder. Move it to the Trash?" Only the button that says so moves it; the other button and
-Escape do not. A no is remembered for this version in the window's preferences file. On a yes, in this order:
+Escape do not. The test is run again at the yes, before anything moves. A no is remembered for this version in the window's preferences file. On a yes, in this order:
 
 1. Only now is the Desktop looked at, so that macOS's question about it, if it comes, follows the player's own click.
    The alias counts as the project's only when it **resolves to that compiled copy** (`aliasState`'s `have`).
@@ -292,7 +298,8 @@ Escape do not. A no is remembered for this version in the window's preferences f
    that name is left alone, and where there was none, none is made.
 
 **A limit.** Code published before this plan does not know a signed copy. A `v0.4.0` setup, run between the upload and
-the move of `release` or by a pasted line that names `v0.4.0`, compiles one into `~/Applications`. 3.8 keeps upload, move
+the move of `release` or by a pasted line that names `v0.4.0`, compiles one into `~/Applications`, and where the signed copy lies there it compiles over it (run on a scratch bundle; whether
+macOS blocks that for a notarized one is SP4's to see). 3.8 keeps upload, move
 and "latest" in one sitting.
 
 ### 3.7 Signing a release
@@ -360,7 +367,9 @@ name the release page.
   image, no answer, or an unreadable one is a failure.
 
 **Published for ever** from the first image: the asset's name and the form of its address, the identifier, the team, and
-the new options and the file `launcher-signed` of `updates.sh`. They join the root `CLAUDE.md`'s "Published addresses".
+the new options of `updates.sh`. And what the first shipped copy asks of every later image: its signing identifier, a size
+under 50 MB, the app at its top level as a real folder named `14unch3r.app`, and the forms of `CFBundleShortVersionString`,
+`L1Commit` and `LSMinimumSystemVersion`. They join the root `CLAUDE.md`'s "Published addresses".
 
 ### 3.9 Words that change
 
@@ -383,8 +392,8 @@ sentences, and are raised in the commit that changes them.
 | N8 Not sandboxed | Met; SP4 checks the hardened runtime |
 | N9 `install.sh launcher` | Met: 3.6 |
 
-That plan's 3.4 gives a shared copy no stamp and lets the games alone decide the state. The result here is the same, by a
-stamp the state line passes over (3.3). And since every account can open a copy in `/Applications` and keeps its own
+That plan's 3.4 gives a shared copy no stamp and lets the games alone decide the state. The result here is the same, because a
+signed copy keeps no stamp at all (3.3). And since every account can open a copy in `/Applications` and keeps its own
 record, the drag already gives one window for several accounts. Only the account that dragged it in can update it in
 place. That plan is reworked before its check.
 
@@ -413,41 +422,44 @@ standard account made on the family iMac, by its owner or by James, before SP2.
 
 They run between the build steps (section 7). Except for SP0, each uses `--probe` builds and needs James's yes. Those on
 the Studio run with a scratch `HOME` where that is possible. Otherwise the record's folder is copied first and put back
-after, because a probe build writes its stamp. Records at this plan's foot say `<team>` and `<organisation>`, never the
+after, because a probe build removes `launcher`. A probe number is used once and never again. A probe that refreshes sees the real
+offer and shows itself as behind, which is right. Records at this plan's foot say `<team>` and `<organisation>`, never the
 values. Every probe image and copy goes to the Trash when its result is written. **SP4 runs after
 SB7, and SP6 after SB6:** they try what those steps build.
 
 | # | What | Pass |
 |---|---|---|
-| SP0 | An **ad hoc** signed `--release` build with the hardened runtime: text modes, the stamp, a grey tile, a refresh, in a scratch `HOME`. The check's build did most of this on 2026-12-14 and it passed | The answers of 3.2 and 3.3; the bundle's files unchanged and its signature still valid |
+| SP0 | An **ad hoc** signed `--release` build with the hardened runtime: text modes, `--signed-ready`, a grey tile, a refresh, in a scratch `HOME`. The check's build did most of this on 2026-12-14 and it passed | The answers of 3.2 and 3.3; the bundle's files unchanged and its signature still valid |
 | SP1 | `sign-launcher.sh --probe`, whole | Both submissions accepted with an empty issue list; every check of 3.7 step 7 passes; `codesign -d -r-` of the build shows the same clauses as 3.6's text. Recorded: the exit code and form of `notarytool`'s answer. An app notarized by another team is refused by `l1s_check` with this certificate's team, and SP1's own app passes the same call |
-| SP2 | SP1's image, served from a folder that holds nothing else to a clean Mac on the home network, the server stopped in the same step: downloaded in Safari, dragged, opened | One question at first open, its words recorded; a second open asks nothing; after a drag, an eject and **with the network off** it still opens. Opened from the image without a drag: 3.2's sentence, no stamp. A standard account: what Finder asks at the drag |
-| SP3 | Replacing itself. Two probe builds, `v0.0.1` installed and opened once, `v0.0.2` the new one: the copy and both renames of 3.5 (a) by the window's own process, started with `open -n <app> --args --probe-swap …` so that macOS judges 14unch3r and not Terminal, (b) by a `/bin/bash` child, (c) by bash in Terminal, in both folders. **First record which apps hold App Management or Full Disk Access;** run it in an account where none that takes part does. Then three ways to open the new copy: `open`, `open -n`, after the old one quits | **Decides SA3:** (a) only if the window's own process does it in both folders with no question from macOS. The new copy opens with no new question. Also recorded: an account that did not drag the app in |
-| SP4 | The notarized window doing everything: a game starts, Terminal opens for an install, a refresh, the Trash for a compiled copy made by a real setup, an alias made by Terminal replaced | No entitlement needed. Every question from macOS listed with its words, and what happens after Don't Allow. The `.command` file carries no quarantine mark. What a Terminal that 14unch3r started has in its environment. If an entitlement is needed, it is James's decision, and never one that loosens library validation, executable memory or debugging |
+| SP2 | SP1's image, served from a folder that holds nothing else to a clean Mac on the home network, the server stopped in the same step: downloaded in Safari, dragged, opened | One question at first open, its words recorded; a second open asks nothing; after a drag, an eject and **with the network off** it still opens. Opened from the image without a drag: 3.2's sentence, nothing written. A standard account: what Finder asks at the drag |
+| SP3 | Replacing itself. Two probe builds, the older installed and opened once, the newer the new one: the copy and the exchange of 3.5, then the two renames if the exchange is refused, (a) by the window's own process, started with `open -n <app> --args --probe-swap …` so that macOS judges 14unch3r and not Terminal, (b) by a `/bin/bash` child, (c) by bash in Terminal, in both folders. **First record which apps hold App Management or Full Disk Access;** run it in an account where none that takes part does (the Studio if that holds there, else the iMac). Then three ways to open the new copy: `open`, `open -n`, after the old one quits | **Decides SA3:** (a) only if the window's own process does it in both folders with no question from macOS. The new copy opens with no new question. Also recorded: an account that did not drag the app in |
+| SP4 | The notarized window doing everything: a game starts, Terminal opens for an install, a refresh, the Trash for a compiled copy made by a real setup, an alias made by Terminal replaced. And `v0.4.0`'s builder run at a signed copy in `~/Applications` | No entitlement needed. Every question from macOS listed with its words, and what happens after Don't Allow. The `.command` file carries no quarantine mark. What a Terminal that 14unch3r started has in its environment. If an entitlement is needed, it is James's decision, and never one that loosens library validation, executable memory or debugging |
 | SP5 | Both copies present, then the compiled one in the Trash | After the Trash, Spotlight and `open -b` both give the signed copy |
-| SP6 | **The rehearsal of an update, before anything is released:** on the Studio, `v0.0.1` installed, a server on 127.0.0.1 that answers with a redirect first, as GitHub does, and a scratch record with `offer` at `v0.0.2` and `tried` at the present time (or the first refresh brings the real offer). The window's own button. Then again with the download cut off | The new copy opens with no new question, the stamp says it, the foot line is gone, nothing is left mounted, hidden or locked. Cut off: the old copy is whole and opens |
+| SP6 | **The rehearsal of an update, before anything is released:** on the Studio, an older probe installed, a server on 127.0.0.1 that answers with a redirect first, as GitHub does, and a scratch record with `offer` at the newer probe's version and `tried` at the present time (or the first refresh brings the real offer). The window's own button. Then again with the download cut off | The new copy opens with no new question and says the new version, the foot line is gone, nothing is left mounted, hidden or locked. Cut off: the old copy is whole and opens |
 
 ## 7. Build steps, in order
 
 Each is committed to `main` with its tests. Section 5 is answered; SP3 settles which half
 of SA3 applies.
 
-| # | What | Waits on |
-|---|---|---|
-| SB1 | `updates.sh`: `launcher-signed`, `--signed-stamp`, `--signed-state`, the two lock options, the state and fetch rules of 3.3, `--notes --signed`, the default folder inside a bundle | The Fable re-read |
-| SB2 | `launcher-window.swift`: the folder and tool pair, the child's environment, installed or not, the check of itself, the stamp before everything, `windowFolders`, 3.9's words; text modes that print the folder, the installed test and the stamp's answer | SB1 |
-| SB3 | `common/signed-app.sh` with the team unset; `make-launcher-app.sh --release` and the probe build of 3.1 with its `--probe-swap`; then SP0 | SB2 |
-| SB4 | What the scripts do (3.6's table): exit 4; both setups; `install-launcher.sh`; `update-games.sh`; `mac-inventory.sh`; `make-app.sh`; `L1_APPLICATIONS` in every suite that needs it | SB3 |
-| SB5 | `common/sign-launcher.sh`; then SP1, then SP2, SP3, and SP5 with the compiled copy moved by hand | SB4 |
-| SB6 | Updating (3.5): the release-page form, and replacing itself if SP3 allows; then SP6 | SB5, SP3 |
-| SB7 | The question about a compiled copy and the alias (3.6); then SP4 | SB5, SP5 |
-| SB8 | The gate's sixth question; the root `CLAUDE.md` (releases, published addresses, SA11's line, the preferences file's description); `check-identifiers.sh` gains the organisation's name and the team as classes, read at run time and counted, never printed, where the team is allowed in two places only, the line of `common/signed-app.sh` that sets it and the key `L1Requirement` of a built `Info.plist`, and the name in none; the uninstall lines of both guides | SB5 |
-| SB9 | With the release: the team set in `signed-app.sh`, the changelog. The guides' download link comes after section 10's steps | SB6, SB7, SB8, SA1 to SA12 |
+| # | What | Tests | Waits on |
+|---|---|---|---|
+| SB1 | `updates.sh`: 3.3's four calls, `l1u_signed_ready`, the two lock options, the default folder inside a bundle, 3.5's words for a live `updating`, 3.9's for `manual` | ST7 to ST9 | James's word |
+| SB2 | `launcher-window.swift`: the folder and tool pair, the child's environment, the installed test, the check of itself, `--signed-ready` before everything, `windowFolders`, 3.9's words; text modes that print the folder, the installed test and that call's answer. Its tests make a signed bundle by hand | ST1 to ST4, ST6, `test-paths.sh` at seventeen | SB1 |
+| SB3 | `common/signed-app.sh` with the team unset; `make-launcher-app.sh --release`, every key of 3.1, and the probe build with its `--probe-swap`; then SP0 | ST5, ST10, ST12 | SB2 |
+| SB4 | What the scripts do (3.6's table): exit 4; both setups; `install-launcher.sh`; `update-games.sh`; `mac-inventory.sh`; `make-app.sh`; `L1_APPLICATIONS` in every suite that needs it. And `check-identifiers.sh`, which SP1 runs: the organisation's name and the team as classes, read at run time from the Developer ID certificate in the keychain (none on a Mac without one), counted, never printed. The team is allowed in the line of `common/signed-app.sh` that sets it and in the keys `L1Requirement` and `L1ImageRequirement` of a built `Info.plist`; the name nowhere | ST11, ST13 to ST15, ST21, ST22 | SB3 |
+| SB5 | `common/sign-launcher.sh`; then SP1, then SP2, SP3, and SP5 with the compiled copy moved by hand | ST16 | SB4 |
+| SB6 | Updating (3.5): the release-page form, and replacing itself if SP3 allows; then SP6 | ST17, ST18 | SB5, SP3 |
+| SB7 | The question about a compiled copy and the alias (3.6); then SP4 | ST19 | SB5, SP5 |
+| SB8 | The gate's sixth question; the root `CLAUDE.md` (releases, published addresses, SA11's line, the preferences file's description; the team only as "the team in `common/signed-app.sh`"); the uninstall lines of both guides | ST20 | SB5 |
+| SB9 | With the release: the team set in `signed-app.sh`, the changelog. Then every suite again (exit criterion 2). The guides' download link comes after section 10's steps | all | SB6, SB7, SB8 |
 
 ## 8. Tests
 
 **Method.** Scratch `HOME`, `L1_APPLICATIONS` in a scratch folder, recorders for `curl` and `open`, a made-up team. No test
-signs with a real identity, reaches the network or opens a window. Tests may sign **ad hoc**, which needs no certificate.
+signs with a real identity, reaches a host other than 127.0.0.1 or opens a window. ST17 and ST18 run an ad hoc probe build
+whose two requirement keys ask for the identifier only, against a server the test starts: with the real text every ad hoc
+copy is refused at step 3, and nothing behind it could be tested [measured]. Tests may sign **ad hoc**, which needs no certificate.
 A stub that says yes proves nothing about `codesign`, so refusals run the real program on ad hoc bundles and on an app of
 Apple's, and the yes of a real signature is SP1's and SP6's. Every mutant is applied to the real source and seen red.
 
@@ -455,26 +467,26 @@ Apple's, and the yes of a real signature is SP1's and SP6's. Every mutant is app
 |---|---|---|---|
 | ST1 | `test-launcher-window.sh` | Signed: the folder equals `paths.sh`'s and `_l1u_default_dir`'s. Compiled with no key: none, in a home where the tool is deployed. `--update-dir` wins. Only one of the two marks: compiled | the path misspelled; the rule applied to a compiled copy; the AND made an OR |
 | ST2 | same | A signed copy runs its own tool with the fixed folder, though the folder holds another; `BASH_ENV` and `L1_OPEN` from outside do not reach it | the folder's tool used; the tool's own folder passed; the environment inherited |
-| ST3 | same | A really ad hoc signed bundle: its files and its strict verification unchanged after every text mode and the stamp. With `updates.sh` changed, it has no tool and says so | the stamp written into the bundle; the self-check dropped |
-| ST4 | same | Not installed (under `/Volumes`, Downloads, a made-up path): no stamp, no question, no update, the sentence. In `/Applications`, another app with the marker there is no tile. The sentence comes before every other answer to a click | the installed test dropped; `/Applications` listed |
-| ST5 | same, joined, as LFT12 | A real `--release` build, its own tool moved behind the recorder as 3.2 says, a home with nothing in it: stamp, then the first tile asks to install, then the recorded `.command` holds the ID. No real Terminal opens | the stamp dropped; `updates.sh` not copied in |
-| ST6 | same, a source gate | The stamp call comes before every other call to the tool, and `answered` is set only after it | the order swapped |
-| ST7 | `test-updates.sh` | `--signed-stamp`: the form, the removal of `launcher`, `same`, every bad value, a link and a group-writable folder, `failed` with exit 0; `l1u_stamp_launcher` removes the other file | each match dropped; the removal dropped; the ownership test dropped |
-| ST8 | same | **The signed copy behind and the games current: the word is `current` and `--install` opens.** Signed alone: `unknown`, then `current`, and it fetches. Signed beside a checkout game: `manual`, and it fetches. `off`: nothing. `--signed-state` in all three words, `unknown` under `off`; `--notes --signed` with the games current and with none; run from `.app/Contents/Resources` with no folder given, it uses the default one | the file counted in the lowest version; the fetch in `manual` dropped |
+| ST3 | same | A really ad hoc signed bundle: its files and its strict verification unchanged after every text mode and `--signed-ready`. With `updates.sh` changed, it has no tool and says so; with a Finder label on the app it works | a file written into the bundle; the self-check dropped; the strict flag put back |
+| ST4 | same | Not installed (under `/Volumes`, Downloads, a made-up path): nothing written, no question, no update, the sentence. In `/Applications`, another app with the marker there is no tile. The sentence comes before every other answer to a click. Under another name in Applications: its own sentence | the installed test dropped; `/Applications` listed |
+| ST5 | same, joined, as LFT12 | A real `--release` build, its own tool moved behind the recorder as 3.2 says, a home with nothing in it: `--signed-ready`, then the first tile asks to install, then the recorded `.command` holds the ID. No real Terminal opens | that call dropped; `updates.sh` not copied in |
+| ST6 | same, a source gate | `--signed-ready` comes before every other call to the tool, and `answered` is set only after it | the order swapped |
+| ST7 | `test-updates.sh` | `--signed-ready`: the folders made, `launcher` gone, the games' stamps untouched; a link, a group-writable folder and one that cannot be made give `failed` with exit 0, and nothing is removed | the removal dropped; the ownership test dropped; the removal before the test |
+| ST8 | same | 3.3's 24 cases, each with its word, fetch, `--install`, `--signed-state` and notes. **An old `launcher` beside a signed copy that is behind: `--install` opens.** Without `--signed`, `none` and `manual` fetch nothing. Run from `.app/Contents/Resources` with no folder given, the tool uses the default one | the fetch in `none` or in `manual` dropped; `--signed` assumed; `off` not read |
 | ST9 | same | The lock options: the link holds the parent's number and stays live after the tool ends; refused when another is live and for a number that is not the parent's; let go only by its holder | the tool's own number written; the holder not compared; the parent not compared |
 | ST10 | `test-make-launcher-app.sh` | `--release`: arm64, macOS 14.0 by `vtool`, the keys, the table, the icon, the tool, no `L1UpdateDir`; its refusals; with no team, no `L1Requirement`. A release version's program holds no `127.0.0.1` and refuses `--probe-swap` | the probe flag set for every version; `-target` dropped; `L1UpdateDir` written; a refusal dropped |
 | ST11 | same | With a signed copy: the default destination exits 4 and changes nothing, also when it is named by `--dest`; **`--release` and another `--dest` still build**, but not over a signed copy | the exemption dropped; exit 3 for 4; the target not looked at |
-| ST12 | `test-signed-app.sh` | The requirement compiles with `csreq`. Refused by the real `codesign`: an ad hoc bundle with the identifier, **one that carries the project's requirement as its own text**, a tampered one, an app of Apple's. A stub that reads the `-R` text finds identifier, team and both markers. Order of the two places. Team unset: no | `-R` dropped; the team dropped; the two places swapped |
-| ST13 | both `test-setup.sh` | Exit 4: its line once, `launcher-signed` from the bundle and `launcher` gone, not `launcher_stays`; a failed compile keeps today's line; Cities: Skylines II's `--desktop` points at the signed copy | the stamp written; the old sentence kept |
-| ST14 | `test-update-games.sh` | Every row of 3.5's driver table, and a launcher-only Mac. **A signed copy never opened, beside an old `launcher`: afterwards the state is not `ready`** | "Everything is up to date" for an older signed copy; the version taken from the record; the stamp not written |
+| ST12 | `test-signed-app.sh` | The requirement compiles with `csreq`. Refused by the real `codesign`: an ad hoc bundle with the identifier, **one that carries the project's requirement as its own text**, a tampered one, an app of Apple's. A stub that reads the `-R` text finds identifier, team and both markers. Order of the two places. Team unset: no. With an identifier-only text: a Finder label passes, and fails with `--strict` | `-R` dropped; the team dropped; the two places swapped |
+| ST13 | both `test-setup.sh` | Exit 4: its line once, `launcher` gone and nothing written for it, not `launcher_stays`; a failed compile keeps today's line; Cities: Skylines II's `--desktop` points at the signed copy | the stamp written; the old sentence kept |
+| ST14 | `test-update-games.sh` | Every row of 3.5's driver table, and a launcher-only Mac. **A signed copy never opened, beside an old `launcher`: afterwards the state is not `ready`** | "Everything is up to date" for an older signed copy; `l1u_signed_ready` not called |
 | ST15 | `test-install-launcher.sh` | A signed copy in either place: opened, no ask for tools, no build; not opened under an update; a live lock still refuses; the builder's 4 has the same ending | the step after the tools; the fixed path opened |
 | ST16 | `test-sign-launcher.sh` | Each refusal of 3.7, local and remote tag apart among them; `--probe` refuses any version but `v0.0.<n>`; an uncommitted edit is not in the bundle; a notary that exits 0 with `Invalid` stops it; a real ad hoc signature shows the runtime flag; a real small image holds the app and the link; nothing is left after Control-C; no output holds the identity, the team or a home path; no `gh` | each refusal dropped; the exit code trusted; the working tree copied; the trap dropped |
 | ST17 | `test-launcher-window.sh` | The five rows of 3.5's first table, words included; the conditions asked before a download; after a failure with the games `ready`, the games' Update is offered | the failure not remembered; a launcher-only update opening Terminal; the ownership condition dropped |
-| ST18 | same | 3.5's steps. A redirect is followed; the window does not quit between the steps. Every failure: no network, a 404 page, a cut-off image, an image refused before it is attached, no app, a link for an app, a full disk, a second rename that fails, a candidate with a forged text, an older one than the running copy, one that is not the offer. After each: the installed copy byte for byte the same, nothing mounted, hidden or locked, one sentence | `-L` dropped; the quit not held back; the HTTP code not read; the image's check dropped; the text compared; the newer test dropped; the undo dropped; the detach dropped |
+| ST18 | same | 3.5's steps. A redirect is followed; the exchange leaves both bundles whole. Every failure: no network, a 404 page, a cut-off image, an image refused before it is attached, no app, a link for an app, a full disk, an exchange that fails, a check at the final path that fails, an `hdiutil` that hangs, the window quit during the download, one that needs a newer macOS, a candidate with a forged text, an older one than the running copy, one that is not the offer. After each: the installed copy byte for byte the same, nothing mounted, hidden or locked, one sentence | `-L` dropped; the time limit dropped; the macOS test dropped; the HTTP code not read; the image's check dropped; the text compared; the newer test dropped; the exchange back dropped; the detach dropped |
 | ST19 | same | 3.6's question: found and not found; only the one button; the no remembered; a failed move; the alias replaced only when it resolved to the compiled copy, read before the move, anything else byte for byte the same | Escape moves it; the no not stored; the alias judged by its name; read after the move |
 | ST20 | `test-check-release-move.sh` | The sixth question: no image, no answer, a wrong app, version or commit each fail; not asked before the first image; asked for the first one | the trigger reads another file; each comparison dropped; no answer read as no image |
-| ST21 | `test-paths.sh`, `test-mac-inventory.sh`, `test-make-app.sh` | Seventeen files; both places | (their own) |
-| ST22 | a new `test-check-identifiers.sh`, with made-up values given to it | The team allowed on its one line and in its one key, counted anywhere else; the name counted everywhere; neither printed | the allowance made a whole file; the key's name not compared |
+| ST21 | `test-paths.sh`, `test-mac-inventory.sh`, `test-make-app.sh` | Seventeen files; both places; a source gate: every suite that runs the builder, the launcher's installer, the driver or a setup sets `L1_APPLICATIONS` | (their own); the setting taken out of one suite |
+| ST22 | a new `test-check-identifiers.sh`, with made-up values given to it | The team allowed on its one line and in its two keys, counted anywhere else; the name counted everywhere; neither printed | the allowance made a whole file; the key's name not compared |
 
 ## 9. Live steps
 
@@ -485,14 +497,15 @@ Apple's, and the yes of a real signature is SP1's and SP6's. Every mutant is app
 | SL2a | A clean account (SA12), someone who is not James | **The ease check:** the release page, the drag, the open, a grey tile, Terminal opens | Nothing typed; the dialogs are SP2's |
 | SL2b | The same, on a Mac without Apple's tools | The install to the game's first start | Apple's box comes in the install and the install goes on; only Steam's sign-in and the installer's own questions are typed |
 | SL3 | Studio | The signed copy over the compiled one: first no, then yes; the old one put back from the Trash and moved again; both games' pasted lines run again | Both games start; one 14unch3r in Spotlight; the setups build none and say so |
-| SL4 | A second account on SL3's Mac | It opens the copy in `/Applications` | Its own record and its own games; a grey tile works; an update offers the release page |
+| SL4 | The family iMac, SA12's standard account (no new account is made on the Studio, LFD15) | It opens the copy its owner dragged into `/Applications` in SL2a | Its own record and its own games; a grey tile works. At SL5's release: it is offered the release page |
 | SL5 | Studio, both games on `release` | The next release: the first real update of a signed copy | 3.5, as SP6 showed it |
 
 ## 10. Exit criteria
 
 1. SA1 to SA12 answered by James, with his words and the date (done 2026-12-14), and SA3's half settled by SP3.
-2. SB1 to SB9 built, every mutant of section 8 seen red and then green, and every suite green **on the Studio with a signed
-   copy installed**.
+2. SB1 to SB9 built, every mutant of section 8 seen red and then green, and every suite green **on the Studio with a
+   notarized copy installed, the last run after SB9's commit** (before the team is set `l1s_find` says no, and the run proves
+   nothing).
 3. SP0 to SP6 pass before the first image is released. SP6 above all: the code that updates signed copies ships in the
    first one, and a fault in it strands every copy.
 4. SL1 to SL4 pass before the guides link the image; SL5 passes at the release after.
@@ -521,7 +534,7 @@ games, and installs are never blocked by it (3.3).
 **Documents:** the root `CLAUDE.md` and `README.md`, `cities-skylines-2/CLAUDE.md`, both `INSTALL.md` (the download, the
 uninstall and what the daily question sends), `CHANGELOG.md`, `launcher-all-accounts.md`, `launcher-first-install.md` (LFD2).
 **Outside the repository:** the certificate and the notary profile in James's keychain; images in `<workspace>/signed/`;
-`/Applications/14unch3r.app` on players' Macs (SA11); `launcher-signed` in the record's folder.
+`/Applications/14unch3r.app` on players' Macs (SA11).
 
 ## 13. Review corrections (check-it pass 1, 2026-12-14)
 
@@ -561,12 +574,27 @@ offer: every word, fetch and install answered as 3.3 says. Seven blockers, all i
 And its should-fix points: the builder never replaces a signed copy, the lock's holder, no quitting during a replacement,
 the answers for `off` and `manual`, a probe before each tag.
 
+### Third pass, on Fable (2026-12-16)
+
+One reader with a scratch build; its measurements run again by the session before the fold. The order of steps holds, apart
+from tests and one rule that stood at the wrong step. One blocker: no case behind the signature check could be reached by a
+test, so half of ST18's mutants could never go red (3.1's sealed requirements, section 8's method).
+
+Folded besides: the strict check, which a Finder colour label fails; one exchange in place of two renames, and no window that
+cannot be quit; a probe that checks what it installs; the needed macOS; what is fixed for ever; SL4's Mac; a tests column in
+section 7; nine small points.
+
+**Simplified on its advice: the file `launcher-signed` is gone.** Pass 1's rework had added it to keep a signed copy from
+blocking installs. The bundle already holds the version, so 3.3 now passes it as an argument, and the rules that kept the
+file true went with it. The two tables above name it as it then was. Built and run before the fold: 3.3's 24 cases.
+
 ## Review log
 
 | Date | Pass | Lenses | Method | Model | Verified against | Verdict |
 |---|---|---|---|---|---|---|
 | 2026-12-14 | 1 | architecture, correctness, security, Apple platform facts, build simulation, test plan | six agents; the blockers read or reproduced by the session | Opus 5.5 | `c4de42b` | needs-rework; reworked the same day |
 | 2026-12-14 | 2 | fitted re-check of the rework, with a scratch build | one agent; redirect, lock, identifier check and setup call read or measured by the session | Opus 5.5 | `388f470` | build-ready-with-fixes, folded |
+| 2026-12-16 | 3 | whole plan: order, the fold of pass 2, judgment, security, prose | one reader with a scratch build; the session measured its claims again and built 3.3 | Fable (reader), Opus 5.5 (fold) | `8c61d5b`, code as at `c4de42b` | build-ready-with-fixes, folded |
 
 Key paths: `common/launcher-window.swift`, `common/make-launcher-app.sh`, `common/updates.sh`, `common/update-games.sh`,
 `common/install-launcher.sh`, `common/paths.sh`, `common/check-release-move.sh`, both games' `scripts/setup.sh` and

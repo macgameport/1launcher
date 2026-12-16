@@ -178,7 +178,7 @@ for d in "$STATE" "$STATE/tools"; do
     own_folder "$d" || { echo "  !! $(tilde "$d") is not a folder of your own that only you can write to; setup will not put the launcher there."; exit 1; }
   fi
 done
-for f in "$GAME_ROOT/launch-relaunched.sh" "$GAME_ROOT/tools/frame-fix.exe" "$GAME_ROOT/make-app.sh" "$REPO/common/make-launcher-app.sh"; do
+for f in "$GAME_ROOT/launch-relaunched.sh" "$GAME_ROOT/tools/frame-fix.exe" "$GAME_ROOT/make-app.sh" "$REPO/common/make-launcher-app.sh" "$REPO/common/signed-app.sh"; do
   [ -f "$f" ] || { echo "  !! setup's own files are missing ($(tilde "$f")). Open the installer again, or run setup from a whole checkout."; exit 1; }
 done
 if [ "$CHECK" = 1 ]; then
@@ -213,6 +213,16 @@ launcher_stays() {
   old="${old#*$'\t'}"; tree="$(l1u_version_of "$REPO/CHANGELOG.md")" || tree=-
   [ "$old" != - ] && l1u_newer "$tree" "$old" || return 0
   echo "      14unch3r stays at $old. It will go on offering this update until it can be built: the line above says why."
+  return 0
+}
+# the signed 14unch3r is on this Mac (docs/plans/signed-app.md, 3.6): the builder built nothing, and no stamp is
+# written. One left by a copy built here is removed, or it would go on offering an update that nothing clears.
+signed_window() {   # <its path>
+  local ready
+  say "14unch3r" "the signed copy at $(tilde "$1") is used"
+  [ -z "${SM_APP:-}" ] || return 0
+  ready="$(l1u_signed_ready)"
+  [ "$ready" = ready ] || echo "  !! ${ready#*$'\t'}"
   return 0
 }
 for d in "$(dirname "$L1_UPDATE_DIR")" "$L1_UPDATE_DIR" "$L1_UPDATE_DIR/installed"; do
@@ -272,8 +282,11 @@ grep -v '^14unch3r: ' "$OUT" | sed "s#$HOME#~#g; s/^/  /"
 # --- 14unch3r, beside the game's app. Not building it is not a problem: the game's own app does not need it
 if [ -n "${SM_APP:-}" ]; then bash "$REPO/common/make-launcher-app.sh" --dest "$(dirname "$APP")" > "$OUT" 2>&1; rc=$?
 else bash "$REPO/common/make-launcher-app.sh" > "$OUT" 2>&1; rc=$?; fi
+SIGNED_APP=""
+if [ "$rc" = 4 ]; then SIGNED_APP="$( . "$REPO/common/signed-app.sh"; l1s_find )" || SIGNED_APP="$(dirname "$APP")/14unch3r.app"; fi
 case "$rc" in
   0) say "14unch3r" "built: one window that lists every game"; launcher_stamp ;;
+  4) signed_window "$SIGNED_APP" ;;
   *) say "14unch3r" "not built (the game's own app does not need it):"; sed "s#$HOME#~#g; s/^/      /" "$OUT"; launcher_stays ;;
 esac
 rm -f "$OUT"

@@ -46,6 +46,7 @@
 #   MUTANT=33 ...  ended before userdef.reg is there; must exit 1
 #   MUTANT=34 ...  the marking removed (WT10, docs/plans/wrapper-names.md); must exit 1
 set -u
+export L1_APPLICATIONS=/var/empty/Applications   # never this Mac's own signed 14unch3r (docs/plans/signed-app.md, 3.6; ST21)
 HERE="$(cd "$(dirname "$0")" && pwd)"
 REAL="$HERE/make-wrapper.sh"
 LAUNCHER="$HERE/../cities-skylines-2/launchers/launch-cs2-dxmt11.sh"

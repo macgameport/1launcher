@@ -95,6 +95,7 @@
 #                                                 refused under a mutant and from a run with a failure
 # The transcript is compared under mutants 26, 27, 28 and 58 only: every other one must be caught by its own case.
 set -u
+export L1_APPLICATIONS=/var/empty/Applications   # never this Mac's own signed 14unch3r (docs/plans/signed-app.md, 3.6; ST21)
 unset L1_UPDATE_DIR L1_UPDATE L1_UPDATE_NOW L1_FETCHED_COMMIT   # the record of versions is the cases' own
 HERE="$(cd "$(dirname "$0")" && pwd)"
 REPO="$(cd "$HERE/../.." && pwd)"
@@ -108,7 +109,7 @@ C="$R/common/install-core.sh"; cp "$REPO/common/install-core.sh" "$C"   # the sh
 : > "$R/cities-skylines-2/repatch.sh"; : > "$R/common/make-launcher-app.sh"
 cp "$REPO/common/paths.sh" "$R/common/paths.sh"; : > "$R/cities-skylines-2/scripts/move-install.sh"   # setup's own files (docs/plans/local-files-layout.md, 3.4); paths.sh is real: the core reads the record's folder from it (LFT13)
 cp "$REPO/common/wrappers.sh" "$R/common/wrappers.sh"; : > "$R/common/move-wrappers.sh"   # the resolver, real; the mover, setup's (docs/plans/wrapper-names.md)
-cp "$REPO/common/updates.sh" "$R/common/updates.sh"; : > "$R/common/games.tsv"   # setup's record of versions (docs/plans/built-in-update.md, 3.3); updates.sh is real: the core reads the lock's rule from it (LFT13)
+cp "$REPO/common/updates.sh" "$R/common/updates.sh"; : > "$R/common/games.tsv"; : > "$R/common/signed-app.sh"   # setup's record of versions (docs/plans/built-in-update.md, 3.3); updates.sh is real: the core reads the lock's rule from it (LFT13)
 TL="$R/common/tools.sh"; cp "$REPO/common/tools.sh" "$TL"   # the ask and the wait for Apple's tools, real: the core reads it (LFT11)
 tmutate() {  # <sed expression> <grep that proves it applied>: a mutant of the tree's copy of common/tools.sh
   sed -i '' "$1" "$TL"; grep -q -- "$2" "$TL" || { echo "REFUSED: mutant did not apply"; exit 2; }
@@ -195,7 +196,7 @@ case "${MUTANT:-0}" in
   71) mutate 's#^if prefix_known; then case "\$(game_state)" in installed|update) return 0 ;; esac; fi$#if prefix_known; then case "$(game_state)" in installed) return 0 ;; esac; fi#' '^if prefix_known; then case "\$(game_state)" in installed) return 0 ;; esac; fi$' ;;
   72) mutate 's#^if prefix_known; then case "\$(game_state)" in installed|update) return 0 ;; esac; fi$#if prefix_known; then case "$(game_state)" in installed|update|partial) return 0 ;; esac; fi#' '^if prefix_known; then case "\$(game_state)" in installed|update|partial) return 0' ;;
   73) mutate 's#^if prefix_known; then case "\$(game_state)" in installed|update) return 0 ;; esac; fi$#case "$(game_state)" in installed|update) return 0 ;; esac#' '^case "\$(game_state)" in installed|update) return 0 ;; esac$' ;;
-  74) mutate 's#^for f in "\$GAME_ROOT/../common/updates.sh" "\$GAME_ROOT/../common/games.tsv"; do .*#for f in; do#' '^for f in; do$' ;;
+  74) mutate 's#^for f in "\$GAME_ROOT/../common/updates.sh" "\$GAME_ROOT/../common/games.tsv" .*; do .*#for f in; do#' '^for f in; do$' ;;
   77) tmutate 's#^    \[ "\$j" -gt "\$TOOLS_PART_POLLS" \] \&\& return 2$#    return 2#' '^    return 2$' ;;
   78) mutate 's#^\[ -f "\$CORE_DIR/tools.sh" \] || { echo .*#: no test of tools.sh#' '^: no test of tools.sh$' ;;
   80) mutate 's#^\[ "\$CHECK" = 0 \] \&\& install_lock .*#: no lock#' '^: no lock$' ;;
@@ -830,7 +831,7 @@ newh; done_all; mv "$R/common/paths.sh" "$T/paths.away"
 check "common/paths.sh gone: exit 4, setup not run, and no Rosetta offer made of it" "$(run):$(grep -c '^SETUP  via' "$CALLS"):$(said 'softwareupdate --install-rosetta'):$(calls SOFTWAREUPDATE):$(said "The installer's own files are gone")" "4:0:0:0:1"
 mv "$T/paths.away" "$R/common/paths.sh"
 # UT5, also (docs/plans/built-in-update.md, 3.3): the files of setup's record of versions are the installer's own too
-for gone in updates.sh games.tsv; do
+for gone in updates.sh games.tsv signed-app.sh; do
   newh; done_all; mv "$R/common/$gone" "$T/$gone.away"
   check "common/$gone gone: exit 4 in the own-files words, setup not run" "$(run):$(grep -c '^SETUP  via' "$CALLS"):$(said "The installer's own files are gone")" "4:0:1"
   mv "$T/$gone.away" "$R/common/$gone"
@@ -886,7 +887,7 @@ cp -R "$REPO/cities-skylines-2/scripts" "$REPO/cities-skylines-2/launchers" "$RE
 for f in "$REPO"/cities-skylines-2/patches/patch_*.py; do : > "$G2/patches/$(basename "$f")"; done
 cp "$S" "$G2/scripts/install.sh"; cp "$C" "$R2/common/install-core.sh"   # the copies under test: a mutant of either applies here too
 cp "$REPO/common/paths.sh" "$REPO/common/wrappers.sh" "$REPO/common/move-wrappers.sh" "$R/common/make-wrapper.sh" "$R2/common/"
-cp "$REPO/common/updates.sh" "$REPO/common/games.tsv" "$R2/common/"   # the real setup keeps its record of versions (docs/plans/built-in-update.md, 3.3)
+cp "$REPO/common/updates.sh" "$REPO/common/games.tsv" "$REPO/common/signed-app.sh" "$R2/common/"   # the real setup keeps its record of versions (docs/plans/built-in-update.md, 3.3)
 cp "$TL" "$R2/common/tools.sh"   # the copy under test: a mutant of it applies here too
 printf '#!/bin/bash\nexit 0\n' > "$R2/common/make-launcher-app.sh"; printf '#!/bin/bash\nexit 1\n' > "$T/wt11bin/xcrun"
 printf '#!/bin/bash\n[ -n "${STUB_WHOLDERS:-}" ] && echo "$STUB_WHOLDERS"\nexit 0\n' > "$T/wt11bin/wprobe"

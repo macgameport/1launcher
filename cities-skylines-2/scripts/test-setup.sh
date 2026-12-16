@@ -77,8 +77,14 @@
 #   MUTANT=64 ...  the launcher's stamp written for another destination (--dest); must exit 1
 #   MUTANT=65 ...  the "14unch3r stays at" line said with no older stamp; must exit 1
 #   MUTANT=66 ...  the "14unch3r stays at" line said for a stamp at this tree's own version; must exit 1
+# (67 to 70: a signed 14unch3r on this Mac, docs/plans/signed-app.md, 3.6; ST13.)
+#   MUTANT=67 ...  the launcher's stamp written for it; must exit 1
+#   MUTANT=68 ...  it is taken for a window that was not built; must exit 1
+#   MUTANT=69 ...  an old stamp of 14unch3r's left beside it; must exit 1
+#   MUTANT=70 ...  --desktop points at the usual place; must exit 1
 # The window builder is a recording stub beside the scratch repo, at $T/common, where setup.sh looks for it.
 set -u
+export L1_APPLICATIONS=/var/empty/Applications   # never this Mac's own signed 14unch3r (docs/plans/signed-app.md, 3.6; ST21)
 REPO="$(cd "$(dirname "$0")/.." && pwd)"
 T="$(mktemp -d /tmp/setup-test.XXXX)"
 trap 'rm -rf "$T"' EXIT
@@ -94,8 +100,8 @@ case "${MUTANT:-0}" in
   3) mutate 's#^if \[ "\$problems" -gt 0 \]; then$#if false; then#' '^if false; then$' ;;
   4) mutate 's#^    --dest) .*#    --dest)    DEST="${2:-}"; shift 2 ;;#' '^    --dest)    DEST="${2:-}"; shift 2 ;;$' ;;
   5) mutate 's#^  26|27) say #  15|26|27) say #' '^  15|26|27) say ' ;;
-  6) mutate 's#^  elif bash "\$WINDOW_BUILDER"; then$#  elif true; then#' '^  elif true; then$' ;;
-  7) mutate 's#^    echo "  window: not built (see the line above)"$#    problems=$((problems+1)); echo "  window: not built (see the line above)"#' '^    problems=\$((problems+1)); echo "  window: not built' ;;
+  6) mutate 's#^    _rc=0; bash "\$WINDOW_BUILDER" || _rc=\$?$#    _rc=0#' '^    _rc=0$' ;;
+  7) mutate 's#^      echo "  window: not built (see the line above)"$#      problems=$((problems+1)); echo "  window: not built (see the line above)"#' '^      problems=\$((problems+1)); echo "  window: not built' ;;
   9) mutate 's#^      case "\$_a" in y|Y) _want=1 ;; esac$#      case "$_a" in y|Y|"") _want=1 ;; esac#' 'y|Y|"")' ;;
   10) mutate 's#^  if \[ "\$DESKTOP" = 1 \]; then _look=1$#  if [ "$DESKTOP" = 1 ] || [ "$ASSUME_YES" = 1 ]; then _look=1; DESKTOP=1#' 'then _look=1; DESKTOP=1$' ;;
   11) mutate 's#^  elif \[ "\$ASSUME_YES" = 0 \] \&\& \[ -t 0 \]; then _look=1; _ask=1$#  elif [ "$ASSUME_YES" = 0 ]; then _look=1; _ask=1#' '^  elif \[ "\$ASSUME_YES" = 0 \]; then _look=1' ;;
@@ -159,11 +165,15 @@ case "${MUTANT:-0}" in
   61) mutate 's#^  put "\$UPDATES" "\$L1_UPDATE_DIR/updates.sh"$#  : deployed later#' '^  : deployed later$'
       mutate 's|^\# S734M.app, the Windows Steam, names its wrapper.s path: rebuilt when it is there, .*|[ "$RECORD" = 1 ] \&\& put "$UPDATES" "$L1_UPDATE_DIR/updates.sh"|' '^\[ "\$RECORD" = 1 \] && put "\$UPDATES" "\$L1_UPDATE_DIR/updates.sh"$' ;;
   62) mutate 's#^unrecorded_games$#: no closing words#' '^: no closing words$' ;;
-  63) mutate 's#^    echo "  window: not built (see the line above)"$#    launcher_stamp; echo "  window: not built (see the line above)"#' '^    launcher_stamp; echo "  window: not built (see the line above)"$' ;;
+  63) mutate 's#^      echo "  window: not built (see the line above)"$#      launcher_stamp; echo "  window: not built (see the line above)"#' '^      launcher_stamp; echo "  window: not built (see the line above)"$' ;;
   64) perl -0pi -e 's/\nlauncher_stamp\(\) \{\n  \[ "\$RECORD" = 1 \] \|\| return 0\n/\nlauncher_stamp() {\n  [ "\$RECORD" = 1 ] || . "\$UPDATES"\n/' "$S"
       grep -q '^  \[ "\$RECORD" = 1 \] || \. "\$UPDATES"$' "$S" || { echo "REFUSED: mutant did not apply"; exit 2; } ;;
   65) mutate 's#^  old="\$(l1u_stamp_of_launcher)" || return 0$#  old="$(l1u_stamp_of_launcher)" || old=v0.0.0#' '^  old="\$(l1u_stamp_of_launcher)" || old=v0\.0\.0$' ;;
   66) mutate 's#^  \[ "\$old" != - \] \&\& l1u_newer "\$tree" "\$old" || return 0$#  [ "$old" != - ] || return 0#' '^  \[ "\$old" != - \] || return 0$' ;;
+  67) mutate 's#^      signed_window$#      launcher_stamp; signed_window; launcher_stamp#' '^      launcher_stamp; signed_window; launcher_stamp$' ;;
+  68) mutate 's#^    elif \[ "\$_rc" = 4 \] .*#    elif false; then#' '^    elif false; then$' ;;
+  69) mutate 's#^  ready="\$(l1u_signed_ready)"$#  ready=ready#' '^  ready=ready$' ;;
+  70) mutate 's#^  WINDOW_APP="\${SIGNED_APP:-.*#  WINDOW_APP="$HOME/Applications/14unch3r.app"#' '^  WINDOW_APP="\$HOME/Applications/14unch3r.app"$' ;;
   43) perl -0pi -e 's/\nclose_modes\(\) \{[^\n]*\n/\nclose_modes() { chmod go-w "\$DATA" 2>\/dev\/null; [ -d "\$DATA\/patches" ] \&\& chmod go-w "\$DATA\/patches"; return 0; }\n/' "$R/scripts/move-install.sh"
       grep -q '^close_modes() { chmod go-w "\$DATA" 2' "$R/scripts/move-install.sh" || { echo "REFUSED: mutant did not apply"; exit 2; } ;;
 esac
@@ -185,6 +195,17 @@ mkdir -p "$T/common"; cp "$REPO/../common/paths.sh" "$REPO/../common/wrappers.sh
 # the record of versions (docs/plans/built-in-update.md, 3.3): its tool and the table of games are setup's own files
 # too, and the scratch tree, whose root is $T, has a changelog whose first version heading is the tree's version
 cp "$REPO/../common/updates.sh" "$REPO/../common/games.tsv" "$T/common/"
+# a signed 14unch3r (docs/plans/signed-app.md, 3.6): the tree's signed-app.sh names a made-up team, and codesign is a stub
+# that says yes to a bundle with a signature folder. Whether a real signature is told from a false one is
+# common/test-signed-app.sh's
+sed 's/^L1S_TEAM=.*/L1S_TEAM="ABCDE12345"/' "$REPO/../common/signed-app.sh" > "$T/common/signed-app.sh"
+printf '#!/bin/bash\nfor l; do :; done\n[ -d "$l/Contents/_CodeSignature" ]\n' > "$T/bin/l1codesign"; chmod +x "$T/bin/l1codesign"
+export L1_CODESIGN="$T/bin/l1codesign"
+mksigned() {   # <folder> <version without v>: a signed 14unch3r.app in it
+  local c="$1/14unch3r.app/Contents"
+  mkdir -p "$c/_CodeSignature" "$c/MacOS"
+  printf '%s\n' '<?xml version="1.0" encoding="UTF-8"?>' "<plist version=\"1.0\"><dict><key>CFBundleIdentifier</key><string>local.1launcher.window</string><key>CFBundleShortVersionString</key><string>$2</string><key>L1Commit</key><string>0123456789abcdef0123456789abcdef01234567</string></dict></plist>" > "$c/Info.plist"
+}
 printf '%s\n' '# Changelog' '' '## Unreleased' '' '## v0.4.2 (2026-11-24)' '' 'Words.' '' '## v0.4.1 (2026-11-20)' > "$T/CHANGELOG.md"
 if [ "${U_MUT:-0}" = 1 ]; then   # MUTANT=55, in the tree's copy of the tool
   perl -pi -e 's/^  if printf \x27%s\\n\x27 "\$2" > "\$t" 2>\/dev\/null && mv -f "\$t" "\$1" 2>\/dev\/null; then return 0; fi$/  if printf \x27%s\\n\x27 "\$2" > "\$1" 2>\/dev\/null; then : > "\$t"; return 0; fi/' "$T/common/updates.sh"
@@ -831,6 +852,20 @@ check "LFT5 a build that worked replaces an older stamp, and says nothing of sta
 H="$T/l7"; home "$H"
 check "LFT5 a launcher's stamp that cannot be written (a fetched ref that is no line): said once, no stamp, and setup's exit code is kept" \
   "$(L1_FETCHED_REF='a b' run "$H"):$(said "$H" "$NOLSTAMP"):$(has "$H/$LSTAMP"):$(said "$H" '^=== setup complete ===$')" "0:1:no:1"
+
+# --- ST13 (docs/plans/signed-app.md, 3.6): the signed 14unch3r is on this Mac, so the window's builder answers 4
+H="$T/s1"; home "$H"; mkdir -p "$H/Desktop" "$H/sys"; mksigned "$H/sys" 0.5.0; older "$H" v0.0.9
+printf '#!/bin/bash\necho "SIGNED $*" >> "$ALIAS_CALLS"\n[ "${4:-}" = make ] && { echo made; exit 0; }\necho none\n' > "$H/sys/14unch3r.app/Contents/MacOS/launcher-window"; chmod +x "$H/sys/14unch3r.app/Contents/MacOS/launcher-window"
+: > "$ALIAS_CALLS"
+check "ST13 the builder exits 4: exit 0, its one line, the old stamp of 14unch3r's gone and none written, the game's own stamp written" \
+  "$(L1_FETCHED_REF=release RUN_ENV="L1_UPDATE_NOW=$NOW STUB_WINDOW_RC=4 L1_APPLICATIONS=$H/sys" run "$H" --desktop):$(said "$H" '^  14unch3r: the signed copy at ~/sys/14unch3r.app is used$'):$(has "$H/$LSTAMP"):$(stampof "$H" | cut -f1,2,4)" "0:1:no:release${TAB}$VER${TAB}$NOW"
+check "ST13 ...nothing is said of a window not built or of one that stays, and the closing lines name 14unch3r" \
+  "$(said "$H" 'window: not built'):$(said "$H" 'stays at'):$(said "$H" '^=== setup complete ===$'):$(said "$H" 'or open 14unch3r')" "0:0:1:1"
+check "ST13 ...--desktop asks the signed copy's own program, for a shortcut to itself" \
+  "$(grep -c "^SIGNED --alias $H/sys/14unch3r.app $H/Desktop/14unch3r make\$" "$ALIAS_CALLS"):$(grep -c '^ALIAS' "$ALIAS_CALLS"):$(said "$H" '^Desktop:   14unch3r shortcut added$')" "1:0:1"
+H="$T/s2"; home "$H"; mkdir -p "$H/sys"; mksigned "$H/sys" 0.5.0; older "$H" v0.0.9; old="$(lsum "$H")"
+check "ST13 with --dest, a trial: the same line, and the record is not touched" \
+  "$(RUN_ENV="STUB_WINDOW_RC=4 L1_APPLICATIONS=$H/sys" run "$H" --dest "$H/other"):$(said "$H" '^  14unch3r: the signed copy at ~/sys/14unch3r.app is used$'):$([ "$(lsum "$H")" = "$old" ] && echo same)" "0:1:same"
 
 echo "$fails failure(s)"
 [ "$fails" = 0 ]

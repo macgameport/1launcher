@@ -7,6 +7,7 @@
 #   MUTANT=1 ...   one old line put back in the launcher; must exit 1
 #   MUTANT=2 ...   one old line put back in make-app.sh; must exit 1
 set -u
+export L1_APPLICATIONS=/var/empty/Applications   # never this Mac's own signed 14unch3r (docs/plans/signed-app.md, 3.6; ST21)
 HERE="$(cd "$(dirname "$0")/.." && pwd)"
 T="$(mktemp -d /tmp/sm-words-test.XXXX)"
 trap 'rm -rf "$T"' EXIT

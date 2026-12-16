@@ -27,6 +27,7 @@
 #     23 files are looked for at the top level only  24 the copy only when the cloud says "up to date"
 #     25 a line of the launcher reads account.dat
 set -u
+export L1_APPLICATIONS=/var/empty/Applications   # never this Mac's own signed 14unch3r (docs/plans/signed-app.md, 3.6; ST21)
 REPO="$(cd "$(dirname "$0")/.." && pwd)"
 LAUNCHER="${1:-$REPO/launch-relaunched.sh}"
 FIX="$REPO/tools/fixtures/mod-notes"

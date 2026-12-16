@@ -188,7 +188,7 @@ if [ -z "$PANEL_WHY" ]; then echo "progress: Swift panel built (the start-up pro
 # 14unch3r lists every game set up on this Mac in one window. Each game's scripts/setup.sh builds it and this
 # builder does not (docs/plans/launcher-window.md, 2.3), so say how when it is not beside this app.
 WHERE="$(dirname "$APP")"
-if [ ! -d "$WHERE/14unch3r.app" ]; then
+if [ ! -d "$WHERE/14unch3r.app" ] && [ ! -d "${L1_APPLICATIONS:-/Applications}/14unch3r.app" ]; then
   if [ "$WHERE" = "$HOME/Applications" ]; then DEST_ARG=""; else DEST_ARG=" --dest \"$WHERE\""; fi
   echo "14unch3r: not in $WHERE. It lists every game in one window; scripts/setup.sh builds it, and so does:  bash common/make-launcher-app.sh$DEST_ARG"
 fi

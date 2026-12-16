@@ -15,6 +15,8 @@
 # (the link `installing` in the record's folder: common/updates.sh, 3.8 of the plan) from the moment the record's
 # folders are there until just before the window is opened, and lets it go at every other exit too; it writes
 # no file that names a game. Under an update, whose driver holds `updating`, it takes no lock.
+# On a Mac with the signed 14unch3r (common/signed-app.sh) there is nothing to build: after the refusals it says where
+# that one is, opens it and stops, and Apple's tools are not asked for (docs/plans/signed-app.md, 3.6).
 #
 # Read from the environment: L1_FETCHED_REF and L1_FETCHED_COMMIT, set by the root install.sh after a fetch (the
 # stamp records them); L1_UPDATE=1, set by an update: 14unch3r is then not opened, and the closing line is the
@@ -45,12 +47,13 @@ trap 'on_signal 129' HUP
 
 # --- 1. refusals, before anything is asked or made
 [ "$(id -u)" = 0 ] && { echo "Do not run the installer as root (with sudo): it would leave files only root can change in your home folder."; exit 1; }
-for f in paths.sh updates.sh tools.sh make-launcher-app.sh launcher-window.swift games.tsv; do
+for f in paths.sh updates.sh tools.sh make-launcher-app.sh launcher-window.swift games.tsv signed-app.sh; do
   [ -f "$HERE/$f" ] || { echo "The installer's own files are gone (macOS clears old temporary files)."; exit 4; }
 done
 . "$HERE/paths.sh"     # L1_UPDATE_DIR, the record's folder
 . "$HERE/updates.sh"   # the l1u_* functions
 . "$HERE/tools.sh"     # tools_ask and tools_wait
+. "$HERE/signed-app.sh"   # l1s_find
 
 # this Mac (LFD12): only a macOS below 14 stops it, where no game of the project runs; each game's own check
 # decides for that game
@@ -96,6 +99,16 @@ busy() {   # says which is running and stops, exit 3; returns when neither is
   fi
 }
 [ "$UNDER_UPDATE" = 1 ] || busy
+
+# the signed 14unch3r is here, or came while this ran: that one is used. Its window makes the record ready itself.
+let_go() { [ "$HELD" = 1 ] && { l1u_lock_release installing; HELD=0; }; return 0; }
+use_signed() {   # <its path>
+  let_go
+  if [ "${L1_UPDATE:-}" = 1 ]; then say "Done. The signed 14unch3r is at $1."
+  else say "Done. The signed 14unch3r is at $1: choose a game in it. You can close this window."; open "$1"; fi
+  exit 0
+}
+SIGNED="$(l1s_find)" && use_signed "$SIGNED"
 
 # --- 2. Apple's Command Line Tools: judged, and asked for when absent (LFD14). "Present" means "runs": the
 #     compiler is found, its SDK is a folder that exists, and it answers. A folder that is there with a swiftc
@@ -159,7 +172,9 @@ fi
 # --- 6. the build. The builder's exit 3 (it skipped: swiftc or the source is missing, or the compile failed) is
 #     a failure here: for a game's setup the window is an extra, here it is the whole point.
 say "Building 14unch3r. This can take a minute; nothing is printed meanwhile."
-if ! bash "$HERE/make-launcher-app.sh"; then
+_rc=0; bash "$HERE/make-launcher-app.sh" || _rc=$?
+[ "$_rc" = 4 ] && SIGNED="$(l1s_find)" && use_signed "$SIGNED"
+if [ "$_rc" != 0 ]; then
   say "14unch3r could not be built on this Mac. Each game can still be installed by its own line: the guide lists them, at $FRONT"
   exit 1
 fi
@@ -169,7 +184,7 @@ l1u_stamp_launcher "$HERE/.." || say "  !! 14unch3r's version could not be recor
 
 # --- 8. the close. The lock is let go first: a window that opened under a live lock would answer every click
 #     on a game with "An install is running".
-[ "$HELD" = 1 ] && { l1u_lock_release installing; HELD=0; }
+let_go
 if [ "${L1_UPDATE:-}" = 1 ]; then
   say "Done. 14unch3r is rebuilt."
 else

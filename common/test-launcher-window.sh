@@ -162,6 +162,7 @@
 #   MUTANT=133 ...  a question to the tool not held back until the record is ready; must exit 1
 #   MUTANT=134 ...  the tool counted as answered before it was asked; must exit 1
 set -u
+export L1_APPLICATIONS=/var/empty/Applications   # never this Mac's own signed 14unch3r (docs/plans/signed-app.md, 3.6; ST21)
 HERE="$(cd "$(dirname "$0")" && pwd)"
 SRC="$HERE/launcher-window.swift"
 LAUNCHER="$HERE/../cities-skylines-2/launchers/launch-cs2-dxmt11.sh"

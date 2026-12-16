@@ -6,6 +6,7 @@
 #   MUTANT=1 bash tools/test-game-running.sh   old substring test swapped in; must exit 1
 # Refuses while the real game is running, since that would make every negative case true.
 set -u
+export L1_APPLICATIONS=/var/empty/Applications   # never this Mac's own signed 14unch3r (docs/plans/signed-app.md, 3.6; ST21)
 HERE="$(cd "$(dirname "$0")/.." && pwd)"
 SHIM="$HOME/Applications/Surviving Mars Relaunched.app/Contents/MacOS/launch"
 APP="$(bash "$HERE/../common/wrappers.sh" find game 3215050)"   # as the launcher finds it (docs/plans/wrapper-names.md)

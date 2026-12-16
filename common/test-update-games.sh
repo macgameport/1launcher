@@ -43,10 +43,16 @@
 # (Mutants 12 and 16 change the same lines in both written files, the update's and the install's.)
 # (Mutant 18 drops the match of a lock's target in the driver's take and, since LF4a, in the one rule of
 # common/updates.sh too: the line that removes a stale `updating` asks that rule first.)
+# A signed 14unch3r on this Mac (docs/plans/signed-app.md, 3.5; ST14); each must exit 1:
+#   MUTANT=33 ..  an old stamp of 14unch3r's left beside it
+#   MUTANT=34 ..  an older signed copy counted as up to date
+#   MUTANT=35 ..  exit 3 for a Mac that has it and no game
+#   MUTANT=36 ..  one newer than the fetch counted as up to date
 # The file `updates.sh --open` writes; each must exit 1:
 #   MUTANT=12 ..  `release` made `main` in the address it fetches
 #   MUTANT=16 ..  the fetched file run whatever the answer's code
 set -u
+export L1_APPLICATIONS=/var/empty/Applications   # never this Mac's own signed 14unch3r (docs/plans/signed-app.md, 3.6; ST21)
 unset L1_UPDATE_DIR L1_UPDATE L1_UPDATE_NOW L1_FETCHED_REF L1_FETCHED_COMMIT L1_DATA_ROOT L1_CURL L1_OPEN CS2_WRAPPER SM_WRAPPER
 HERE="$(cd "$(dirname "$0")" && pwd)"
 T="$(mktemp -d /tmp/update-games-test.XXXX)"
@@ -56,6 +62,17 @@ TREE="$T/tree"; mkdir -p "$TREE/common" "$T/bin" "$T/tmp" "$T/exits"
 D="$TREE/common/update-games.sh"; U="$TREE/common/updates.sh"
 cp "$HERE/update-games.sh" "$D"; cp "$HERE/updates.sh" "$U"
 cp "$HERE/paths.sh" "$HERE/wrappers.sh" "$TREE/common/"
+# a signed 14unch3r (docs/plans/signed-app.md, 3.6): the tree's signed-app.sh names a made-up team, and codesign is a stub
+# that says yes to a bundle with a signature folder. Whether a real signature is told from a false one is
+# common/test-signed-app.sh's
+sed 's/^L1S_TEAM=.*/L1S_TEAM="ABCDE12345"/' "$HERE/signed-app.sh" > "$TREE/common/signed-app.sh"
+printf '#!/bin/bash\nfor l; do :; done\n[ -d "$l/Contents/_CodeSignature" ]\n' > "$T/bin/l1codesign"; chmod +x "$T/bin/l1codesign"
+export L1_CODESIGN="$T/bin/l1codesign"
+mksigned() {   # <folder> <version without v>: a signed 14unch3r.app in it
+  local c="$1/14unch3r.app/Contents"
+  mkdir -p "$c/_CodeSignature" "$c/MacOS"
+  printf '%s\n' '<?xml version="1.0" encoding="UTF-8"?>' "<plist version=\"1.0\"><dict><key>CFBundleIdentifier</key><string>local.1launcher.window</string><key>CFBundleShortVersionString</key><string>$2</string><key>L1Commit</key><string>0123456789abcdef0123456789abcdef01234567</string></dict></plist>" > "$c/Info.plist"
+}
 mutate() {  # <sed expression> <grep that proves it applied>: in the driver or in updates.sh
   sed -i '' "$1" "$D" "$U"; cat "$D" "$U" | grep -q -- "$2" || { echo "REFUSED: mutant did not apply"; exit 2; }
 }
@@ -113,6 +130,10 @@ PY
   30) inst '1launcher/refs/heads/release/install.sh)"; rc=$?' '1launcher/refs/heads/main/install.sh)"; rc=$?' ;;
   31) inst '/bin/bash -c "$S" 1launcher-install "$ID"; rc=$?' '/bin/bash -c "$S" 1launcher-install "$ID" release; rc=$?' ;;
   32) inst 'if [ "$rc" = 0 ] && [ "$code" = 200 ]; then' 'if true; then' ;;
+  33) mutate 's#^  ready="\$(l1u_signed_ready)" .*#  ready=ready#' '^  ready=ready$' ;;
+  34) mutate 's#it offers its own update\."; BEHIND=1$#it offers its own update."; SETUP=$((SETUP + 1)); CURRENT=1#' 'own update\."; SETUP=\$((SETUP + 1)); CURRENT=1$' ;;
+  35) sed -i '' '/^\[ "\$LEFT\$SETUP\$BEHIND" = 001 \]/d' "$D"; grep -q 'BEHIND" = 001' "$D" && { echo "REFUSED: mutant did not apply"; exit 2; } ;;
+  36) mutate 's#^  elif l1u_newer "\$ver" "\$T"; then$#  elif false; then#' '^  elif false; then$' ;;
   *) echo "REFUSED: no mutant ${MUTANT}"; exit 2 ;;
 esac
 bash -n "$D" && bash -n "$U" || { echo "REFUSED: the mutant does not parse"; exit 2; }
@@ -499,6 +520,37 @@ check "LFT3 ...and runs: the installer got the ID, the closing line is said, the
   "$rc:$(grep -c '^BOOT zero=1launcher-install one=949230 argc=1$' "$CALLS"):$(csaid "$CLOSE0"):$(gone):$(ls -A "$ODD/tmp" | wc -l | tr -d ' '):$([ -e "$T/ranX" ] && echo ran || echo none)" "0:1:1:gone:0:none"
 mkdir -p "$T/desk2"; echo precious > "$T/desk2/other.txt"; asked; cp "$CMD" "$T/desk2/x.command"; CMD="$T/desk2/x.command"; rc="$(cmd)"
 check "LFT3 copied beside another file and run: only itself is removed" "$rc:$(cat "$T/desk2/other.txt" 2>/dev/null):$(gone)" "0:precious:gone"
+
+# --- ST14 (docs/plans/signed-app.md, 3.5): the signed 14unch3r on this Mac, at each version, with and without a game
+sdrv() { drv L1_APPLICATIONS="$H/sa"; }
+OLD='^14unch3r is at v0\.2\.0\. Open it: it offers its own update\.$'
+NEW='^14unch3r is at v0\.4\.0, newer than what GitHub sent (v0\.3\.0)\.$'
+GAMES='^The games are up to date: 1launcher v0\.3\.0\.$'
+lruns() { grep -c '^LAUNCHER' "$CALLS"; }
+newh; first; stamp 949230; mksigned "$H/sa" 0.3.0
+check "ST14 at the fetched version, a game to update: no line of its own, everything up to date, exit 0, its installer not run" \
+  "$(sdrv):$(said '^14unch3r'):$(said "$UPTODATE"):$(ran):$(lruns)" "0:0:1:first-game :0"
+newh; mksigned "$H/sa" 0.3.0
+check "ST14 ...with no game: everything up to date, exit 0" "$(sdrv):$(said '^14unch3r'):$(said "$UPTODATE"):$(said "$NOGAME")" "0:0:1:0"
+newh; first; stamp 949230; mksigned "$H/sa" 0.2.0; printf 'release\tv0.1.0\t-\t100\n' > "$UD/launcher"; offer v0.3.0
+check "ST14 an older one, beside a stamp that a copy built here left: the game updated, its line, the games' last line, exit 0" \
+  "$(sdrv):$(said "$OLD"):$(said "$GAMES"):$(said "$UPTODATE"):$(ran):$(lruns)" "0:1:1:0:first-game :0"
+stamp 949230 release v0.3.0   # as the game's own setup writes it
+check "ST14 ...and that stamp is gone, so the state is not ready and the next install is not refused" \
+  "$([ -e "$UD/launcher" ] && echo there):$(L1_UPDATE_DIR="$UD" bash "$U" | cut -f1)" ":current"
+newh; mksigned "$H/sa" 0.2.0
+check "ST14 an older one and no game: its line, no game is set up, exit 0" "$(sdrv):$(said "$OLD"):$(said "$NOGAME"):$(said "$NOTALL")" "0:1:1:0"
+newh; first; stamp 949230; exits first-game=1; mksigned "$H/sa" 0.2.0
+check "ST14 an older one and a game that failed: not everything, exit 1" "$(sdrv):$(said "$OLD"):$(said "$GAMES"):$(said "$NOTALL")" "1:1:0:1"
+newh; first; stamp 949230 main; mksigned "$H/sa" 0.2.0
+check "ST14 an older one and a game on another line: not everything, exit 3" "$(sdrv):$(said "$OLD"):$(said "$GAMES"):$(said "$NOTALL")" "3:1:0:1"
+newh; first; stamp 949230; mksigned "$H/sa" 0.4.0
+check "ST14 a newer one: the game updated, its line, not everything, exit 3" "$(sdrv):$(said "$NEW"):$(said "$NOTALL"):$(ran):$(lruns)" "3:1:1:first-game :0"
+newh; mksigned "$H/sa" 0.2.0; chmod g+w "$UD/installed"
+check "ST14 a folder of the record that others can write: refused before it, as ever" "$(sdrv):$(said "$OLD")" "3:0"
+chmod g-w "$UD/installed"
+newh; mksigned "$H/Applications" 0.3.0; printf 'release\tv0.1.0\t-\t100\n' > "$UD/launcher"
+check "ST14 in ~/Applications, beside a compiled copy's stamp: it is not rebuilt, exit 0" "$(sdrv):$(lruns):$([ -e "$UD/launcher" ] && echo there)" "0:0:"
 
 echo "$fails failure(s)"
 [ "$fails" = 0 ]

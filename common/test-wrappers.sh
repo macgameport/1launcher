@@ -34,6 +34,7 @@
 #   MUTANT=29 the line of an allow-list entry gone from a guide           OT15 (b)
 # Each must exit 1.
 set -u
+export L1_APPLICATIONS=/var/empty/Applications   # never this Mac's own signed 14unch3r (docs/plans/signed-app.md, 3.6; ST21)
 REPO="$(CDPATH= cd -- "$(dirname -- "$0")/.." && pwd)"
 T="$(mktemp -d /tmp/test-wrappers.XXXXXX)"; trap 'rm -rf "$T"' EXIT
 W="$T/wrappers.sh"; cp "$REPO/common/wrappers.sh" "$W"

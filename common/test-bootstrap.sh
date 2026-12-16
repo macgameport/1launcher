@@ -42,6 +42,7 @@
 # output. STUB_CURL_CODE is that code (200 when unset; 000 = no answer, nothing written) and STUB_CURL_EXIT
 # curl's exit (0 when unset): for a 404 the real one exits 0 without -f, 22 or 56 with it (built-in-update 1.5).
 set -u
+export L1_APPLICATIONS=/var/empty/Applications   # never this Mac's own signed 14unch3r (docs/plans/signed-app.md, 3.6; ST21)
 REPO="$(cd "$(dirname "$0")/.." && pwd)"
 REAL="$REPO/install.sh"
 T="$(mktemp -d /tmp/bootstrap-test.XXXX)"

@@ -20,8 +20,10 @@
 # key L1ProbePort. In this form every failure is exit 1.
 #
 #   exit 0 = built; 1 = refused or not built, and said; 2 = a wrong option; 3 = skipped, and said: swiftc or
-#   the source is missing, or the compile failed. setup.sh counts none of these as a problem: the games' own
-#   apps do not need the window.
+#   the source is missing, or the compile failed; 4 = a signed 14unch3r is on this Mac, and nothing was built
+#   (docs/plans/signed-app.md, 3.6): asked for the usual place, ~/Applications, however it is named. Another --dest
+#   is built, so that the next release can be, but a signed copy is never replaced. setup.sh counts none of these as a
+#   problem: the games' own apps do not need the window.
 #
 # It replaces only its own app. The target must be absent, or a folder that is not a symlink, has no
 # Contents/SharedSupport (every Wine wrapper has one) and carries this app's identifier. It builds in a
@@ -84,6 +86,15 @@ own_app() {   # <target>: 0 when it is absent or this builder's own app
   id=$(plutil -extract CFBundleIdentifier raw "$t/Contents/Info.plist" 2>/dev/null) || return 1
   [ "$id" = "$ID" ]
 }
+
+signed() { echo "The signed 14unch3r is at $1; nothing was built"; exit 4; }
+if [ -f "$HERE/signed-app.sh" ]; then
+  . "$HERE/signed-app.sh"
+  [ -z "$L1S_TEAM" ] || ! l1s_check "$APP" "$L1S_TEAM" || signed "$APP"
+  if [ "$DEST" = "$HOME/Applications" ] || { [ -d "$DEST" ] && [ "$(cd "$DEST" && pwd -P)" = "$(cd "$HOME/Applications" 2>/dev/null && pwd -P)" ]; }; then
+    THERE="$(l1s_find)" && signed "$THERE"
+  fi
+fi
 
 echo "=== building $APP ==="
 if ! own_app "$APP"; then

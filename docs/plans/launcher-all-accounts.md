@@ -27,7 +27,8 @@ lines are those of `main` at `b345d4f`.
    `docs/plans/signed-app.md`. It releases a disk image, not a package (its section 4, N6), so this plan is
    reworked before its check.
 2. **A separate plan that ships a ready-built, Developer ID signed and notarized 14unch3r**
-   (`docs/plans/signed-app.md`, drafted, checked and decided 2026-12-14, not built).
+   (`docs/plans/signed-app.md`, drafted, checked and decided 2026-12-14; its steps SB1 to SB4 built 2026-12-16, nothing signed or
+   released).
    The root `README.md`'s roadmap names it (`README.md:102-103` when this was drafted). Until 2026-12-14 no file
    in `docs/plans/` planned it. [record]
 

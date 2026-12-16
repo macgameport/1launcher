@@ -12,6 +12,7 @@
 #   MUTANT=1 ...   a game's line is missing from games.tsv; must exit 1
 #   MUTANT=2 ...   make-app.sh writes L1Role under another name; must exit 1
 set -u
+export L1_APPLICATIONS=/var/empty/Applications   # never this Mac's own signed 14unch3r (docs/plans/signed-app.md, 3.6; ST21)
 TOP="$(cd "$(dirname "$0")/.." && pwd)"
 for f in common/launcher-window.swift common/games.tsv cities-skylines-2/scripts/make-shortcut.sh \
          cities-skylines-2/scripts/make-steam-shortcut.sh surviving-mars-relaunched/make-app.sh; do

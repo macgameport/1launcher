@@ -135,6 +135,7 @@ for a in "Cities Skylines II" "S734M" "CS2 Steam Store" "Surviving Mars Relaunch
 done
 # the 14unch3r window has no shim to read, so it has a line of its own
 echo "14unch3r.app: $([ -d "$HOME/Applications/14unch3r.app" ] && echo present || echo absent)"
+echo "14unch3r.app in the system's Applications folder: $([ -d "${L1_APPLICATIONS:-/Applications}/14unch3r.app" ] && echo present || echo absent)"
 # A wrapper is known by the marker in its Info.plist (docs/plans/wrapper-names.md, 3.1), not by its name: each bundle
 # with a prefix is reported by its name, its marker or "unmarked", and the games inside it.
 key() { plutil -extract "$2" raw -o - "$1/Contents/Info.plist" 2>/dev/null; }

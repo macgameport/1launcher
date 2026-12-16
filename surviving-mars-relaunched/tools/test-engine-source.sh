@@ -19,6 +19,7 @@
 #   MUTANT=5 ...   an empty CX_GPTK is taken as not set; must exit 1
 #   MUTANT=6 ...   the install test takes a wrapper that reads 2.1 as its source of pieces; must exit 1
 set -u
+export L1_APPLICATIONS=/var/empty/Applications   # never this Mac's own signed 14unch3r (docs/plans/signed-app.md, 3.6; ST21)
 HERE="$(cd "$(dirname "$0")/.." && pwd)"
 T="$(mktemp -d /tmp/engine-source-test.XXXX)"
 trap 'rm -rf "$T"' EXIT

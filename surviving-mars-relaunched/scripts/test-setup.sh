@@ -30,7 +30,13 @@
 #    29 the launcher's stamp written for another destination (SM_APP set)
 #    30 the "14unch3r stays at" line said with no older stamp
 #    31 the "14unch3r stays at" line said for a stamp at this tree's own version
+# A signed 14unch3r on this Mac (docs/plans/signed-app.md, 3.6; ST13):
+#    32 the launcher's stamp written for it
+#    33 it is taken for a window that was not built
+#    34 an old stamp of 14unch3r's left beside it
+#    35 the record touched with SM_APP set
 set -u
+export L1_APPLICATIONS=/var/empty/Applications   # never this Mac's own signed 14unch3r (docs/plans/signed-app.md, 3.6; ST21)
 unset L1_UPDATE_DIR L1_UPDATE_NOW L1_FETCHED_REF L1_FETCHED_COMMIT L1_DATA_ROOT CS2_WRAPPER   # the record's variables are the cases' own
 HERE="$(cd "$(dirname "$0")/.." && pwd)"
 REPO="$(cd "$HERE/.." && pwd)"
@@ -52,6 +58,17 @@ cp "$REPO/common/wrappers.sh" "$REPO/common/move-wrappers.sh" "$T/repo/common/" 
 # the record of versions (docs/plans/built-in-update.md, 3.3): where it is, its tool and the table of games are
 # setup's own files too, and the scratch tree has a changelog whose first version heading is the tree's version
 cp "$REPO/common/paths.sh" "$REPO/common/updates.sh" "$REPO/common/games.tsv" "$T/repo/common/"
+# a signed 14unch3r (docs/plans/signed-app.md, 3.6): the tree's signed-app.sh names a made-up team, and codesign is a stub
+# that says yes to a bundle with a signature folder. Whether a real signature is told from a false one is
+# common/test-signed-app.sh's
+sed 's/^L1S_TEAM=.*/L1S_TEAM="ABCDE12345"/' "$REPO/common/signed-app.sh" > "$T/repo/common/signed-app.sh"
+printf '#!/bin/bash\nfor l; do :; done\n[ -d "$l/Contents/_CodeSignature" ]\n' > "$T/bin/l1codesign"; chmod +x "$T/bin/l1codesign"
+export L1_CODESIGN="$T/bin/l1codesign"
+mksigned() {   # <folder> <version without v>: a signed 14unch3r.app in it
+  local c="$1/14unch3r.app/Contents"
+  mkdir -p "$c/_CodeSignature" "$c/MacOS"
+  printf '%s\n' '<?xml version="1.0" encoding="UTF-8"?>' "<plist version=\"1.0\"><dict><key>CFBundleIdentifier</key><string>local.1launcher.window</string><key>CFBundleShortVersionString</key><string>$2</string><key>L1Commit</key><string>0123456789abcdef0123456789abcdef01234567</string></dict></plist>" > "$c/Info.plist"
+}
 printf '%s\n' '# Changelog' '' '## Unreleased' '' '## v0.4.2 (2026-11-24)' '' 'Words.' '' '## v0.4.1 (2026-11-20)' > "$T/repo/CHANGELOG.md"
 # the stand-in for the 14unch3r builder also records whether the record's tool was deployed when it was called
 printf '#!/bin/bash\necho "make-launcher-app $*" >> "%s/calls"\n( . "$(dirname "$0")/paths.sh"; [ -f "$L1_UPDATE_DIR/updates.sh" ] && echo there || echo missing ) > "%s/calls.tool"\nexit "${WINDOW_RC:-0}"\n' "$T" "$T" > "$T/repo/common/make-launcher-app.sh"
@@ -138,6 +155,18 @@ PY
      ;;
   30) sed -i '' 's|^  old="\$(l1u_stamp_of_launcher)" \|\| return 0$|  old="$(l1u_stamp_of_launcher)" \|\| old=v0.0.0|' "$S" ;;
   31) sed -i '' 's|^  \[ "\$old" != - \] \&\& l1u_newer "\$tree" "\$old" \|\| return 0$|  [ "$old" != - ] \|\| return 0|' "$S" ;;
+  32) sed -i '' 's|^  4) signed_window "\$SIGNED_APP" ;;$|  4) signed_window "$SIGNED_APP"; launcher_stamp ;;|' "$S" ;;
+  33) sed -i '' '/^  4) signed_window /d' "$S" ;;
+  34) sed -i '' 's|^  ready="\$(l1u_signed_ready)"$|  ready=ready|' "$S" ;;
+  35) py "$S" << 'PY'
+import sys
+p = sys.argv[1]; s = open(p).read()
+a = ' is used"\n  [ -z "${SM_APP:-}" ] || return 0\n'
+assert s.count(a) == 1
+s = s.replace(a, ' is used"\n')
+open(p, "w").write(s)
+PY
+     ;;
   *) echo "REFUSED: no mutant $M"; exit 2 ;;
 esac
 if [ "$M" != 0 ]; then
@@ -394,7 +423,7 @@ check "UT5 installed/ cannot be written to: the sentence, with the home folder a
 chmod 755 "$UPD/installed"
 # setup's own files: where the record is, its tool and the table of games
 mk3 u7
-for gone in paths.sh updates.sh games.tsv; do
+for gone in paths.sh updates.sh games.tsv signed-app.sh; do
   mv "$T/repo/common/$gone" "$T/$gone.aside"
   check "UT5 common/$gone missing from the tree: exit 1 in the own-files words, and nothing copied" \
     "$(run):$(o "^  !! setup's own files are missing (.*common/$gone). Open the installer again, or run setup from a whole checkout\.\$"):$(grep -cE 'command not found|No such file' "$T/out"):$(copies):$(has "$UPD")" "1:1:0:0:no"
@@ -469,6 +498,16 @@ check "LFT5 a build that worked replaces an older stamp, and says nothing of sta
 mk3 l7
 check "LFT5 a launcher's stamp that cannot be written (a fetched ref that is no line): said once, no stamp, and setup's exit code is kept" \
   "$(L1_FETCHED_REF='a b' runh):$(o "^  !! 14unch3r's version could not be recorded ($UPDT/launcher)\. It may go on offering an update it already has\.\$"):$(has "$UPD/launcher"):$(o '^=== setup complete ===$')" "0:1:no:1"
+
+# --- ST13 (docs/plans/signed-app.md, 3.6): the signed 14unch3r is on this Mac, so the window's builder answers 4
+mk3 s1; mkdir -p "$H/sys"; mksigned "$H/sys" 0.5.0; older v0.0.9
+check "ST13 the builder exits 4: exit 0, its one line, the old stamp of 14unch3r's gone and none written, the game's own stamp written" \
+  "$(L1_FETCHED_REF=release L1_UPDATE_NOW=$NOW WINDOW_RC=4 L1_APPLICATIONS="$H/sys" runh):$(o '14unch3r  *the signed copy at ~/sys/14unch3r.app is used$'):$(has "$UPD/launcher"):$(stampof | cut -f1,2,4)" "0:1:no:release${TAB}$VER${TAB}$NOW"
+check "ST13 ...nothing is said of a window not built or of one that stays, and setup completes" \
+  "$(o '14unch3r  *not built'):$(o 'stays at'):$(o '^=== setup complete ===$')" "0:0:1"
+mk3 s2; mkdir -p "$H/sys"; mksigned "$H/sys" 0.5.0; older v0.0.9; old="$(lsum)"
+check "ST13 with SM_APP set: the same line, and 14unch3r's old stamp is not touched" \
+  "$(WINDOW_RC=4 L1_APPLICATIONS="$H/sys" run):$(o '14unch3r  *the signed copy at ~/sys/14unch3r.app is used$'):$([ "$(lsum)" = "$old" ] && echo same)" "0:1:same"
 H="$H1"; APP="$A1"; STATE="$T/state"
 
 echo "$fails failure(s)"

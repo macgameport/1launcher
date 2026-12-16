@@ -37,7 +37,13 @@
 #   MUTANT=22 ...  the program taken from another file; must exit 1
 #   MUTANT=23 ...  the swap: the new copy's signature not checked; must exit 1
 #   MUTANT=24 ...  the swap: an older version taken; must exit 1
+# A signed 14unch3r on this Mac (docs/plans/signed-app.md, 3.6; ST11):
+#   MUTANT=25 ...  it stops every build, also the next release's; must exit 1
+#   MUTANT=26 ...  exit 3, a skip, for exit 4; must exit 1
+#   MUTANT=27 ...  a signed copy at another --dest built over; must exit 1
+#   MUTANT=28 ...  the usual place known by its spelling alone; must exit 1
 set -u
+export L1_APPLICATIONS=/var/empty/Applications   # never this Mac's own signed 14unch3r (docs/plans/signed-app.md, 3.6; ST21)
 HERE="$(cd "$(dirname "$0")" && pwd)"
 for f in make-launcher-app.sh launcher-window.swift games.tsv paths.sh install-launcher.sh updates.sh tools.sh signed-app.sh; do
   [ -f "$HERE/$f" ] || { echo "REFUSED: common/$f not found"; exit 2; }
@@ -92,6 +98,10 @@ PY
   22) drop "$BUILDER" '  SRC="$HERE/launcher-window.swift"' ;;
   23) drop "$SRC" 'guard fresh(app, satisfies: requirement) else { return "signature" }' ;;
   24) sed -i '' 's|          parts(String(own.version.dropFirst())).lexicographicallyPrecedes(parts(v)) else|          !parts(v).isEmpty else|' "$SRC"; grep -q '          !parts(v).isEmpty else' "$SRC" || mutated ;;
+  25) sed -i '' 's/^  if \[ "\$DEST" = "\$HOME\/Applications" \] || .*/  if true; then/' "$BUILDER"; grep -q '^  if true; then$' "$BUILDER" || mutated ;;
+  26) sed -i '' 's|nothing was built"; exit 4; }$|nothing was built"; exit 3; }|' "$BUILDER"; grep -q 'nothing was built"; exit 3; }$' "$BUILDER" || mutated ;;
+  27) drop "$BUILDER" '! l1s_check "$APP" "$L1S_TEAM" || signed "$APP"' ;;
+  28) sed -i '' 's/^  if \[ "\$DEST" = "\$HOME\/Applications" \] || .*/  if [ "$DEST" = "$HOME\/Applications" ]; then/' "$BUILDER"; grep -q '^  if \[ "\$DEST" = "\$HOME/Applications" \]; then$' "$BUILDER" || mutated ;;
   *) echo "REFUSED: no mutant ${MUTANT}"; exit 2 ;;
 esac
 
@@ -247,7 +257,7 @@ check "no paths.sh beside the builder, as in every build further up: no key, and
 # compiler is this Mac's. Run with L1_FETCHED_REF=release, so that the Mac is not manual. Without this case a
 # window that was installed from nothing and cannot find its tool would pass every other test.
 J="$T/join"; JH="$T/jhome"; mkdir -p "$J/common" "$JH" "$T/jbin"
-cp "$BUILDER" "$SRC" "$HERE/games.tsv" "$HERE/paths.sh" "$HERE/updates.sh" "$HERE/tools.sh" "$J/common/"
+cp "$BUILDER" "$SRC" "$HERE/games.tsv" "$HERE/paths.sh" "$HERE/updates.sh" "$HERE/tools.sh" "$HERE/signed-app.sh" "$J/common/"
 cp "$INSTALLER" "$J/common/install-launcher.sh"
 printf '%s\n' '# Changelog' '' '## Unreleased' '' '## v0.4.2 (2026-11-24)' '' 'Words.' > "$J/CHANGELOG.md"
 printf '#!/bin/bash\ncase "$1" in -p) echo /Library/Developer/CommandLineTools ;; *) echo "XS $*" >> "%s/jcalls"; exit 1 ;; esac\n' "$T" > "$T/jbin/xcode-select"
@@ -352,6 +362,34 @@ mkp "$T/new" 0.0.10; plutil -replace L1Commit -string no "$T/new/14unch3r.app/Co
 check "ST10 ...and one with no commit" "$(swapit "$T/new")" "failed commit"
 rm -rf "$T/new"; mkdir -p "$T/new"; ln -s "$PA" "$T/new/14unch3r.app"
 check "ST10 ...and a link; 0.0.10 is newer than 0.0.3" "$(swapit "$T/new"):$(mkp "$T/new" 0.0.10; swapit "$T/new"):$(ver)" "failed new:swapped:0.0.10"
+
+# --- ST11 (docs/plans/signed-app.md, 3.6): this Mac has the signed 14unch3r. The tree names a made-up team, and codesign
+# is a stub that says yes to a bundle with a signature folder; common/test-signed-app.sh has the real program
+sed 's/^L1S_TEAM=.*/L1S_TEAM="ABCDE12345"/' "$HERE/signed-app.sh" > "$R/common/signed-app.sh"; mkdir -p "$T/csbin"
+printf '#!/bin/bash\nfor l; do :; done\n[ -d "$l/Contents/_CodeSignature" ]\n' > "$T/csbin/codesign"; chmod +x "$T/csbin/codesign"
+RV=(L1_CODESIGN="$T/csbin/codesign")
+mksigned() {   # <folder> <version without v>: a signed 14unch3r.app in it
+  local c="$1/14unch3r.app/Contents"
+  mkdir -p "$c/_CodeSignature" "$c/MacOS"
+  printf '%s\n' '<?xml version="1.0" encoding="UTF-8"?>' "<plist version=\"1.0\"><dict><key>CFBundleIdentifier</key><string>local.1launcher.window</string><key>CFBundleShortVersionString</key><string>$2</string><key>L1Commit</key><string>0123456789abcdef0123456789abcdef01234567</string></dict></plist>" > "$c/Info.plist"
+}
+
+rm -rf "$T/rhome/Applications"; mksigned "$T/sysapps" 0.5.0; was="$(snap "$T/sysapps")"
+check "ST11 the signed copy in /Applications, no ~/Applications: exit 4, its place said, nothing made" \
+  "$(mkr):$(said "^The signed 14unch3r is at $T/sysapps/14unch3r.app; nothing was built\$"):$([ -e "$T/rhome/Applications" ] && echo made):$(snap "$T/sysapps")" "4:1::$was"
+mkdir -p "$T/rhome/Applications"
+check "ST11 ...the usual place named by --dest, by its path, with a slash and through a link: the same, nothing made" \
+  "$(mkr --dest "$T/rhome/Applications"):$(mkr --dest "$T/rhome/Applications/"):$(mkr --dest "$T/rlink"):$(ls -A "$T/rhome/Applications")" "4:4:4:"
+check "ST11 ...another folder is built into, and so is a release: the next one can be made on a Mac that has one" \
+  "$(mkr --dest "$T/d6"):$([ -x "$T/d6/14unch3r.app/Contents/MacOS/launcher-window" ] && echo built):$(mkr --release v0.5.1 $C40 --dest "$T/rel6"):$(px CFBundleShortVersionString "$T/rel6/14unch3r.app")" "0:built:0:0.5.1"
+mksigned "$T/d7" 0.5.0; was="$(snap "$T/d7")"
+check "ST11 ...but never over a signed copy, also not a release: exit 4, its place said, not a byte of it changed" \
+  "$(mkr --dest "$T/d7"):$(said "^The signed 14unch3r is at $T/d7/14unch3r.app; nothing was built\$"):$(mkr --release v0.5.1 $C40 --dest "$T/d7"):$(snap "$T/d7")" "4:1:4:$was"
+rm -rf "$T/sysapps/14unch3r.app"; mksigned "$T/rhome/Applications" 0.5.0; was="$(snap "$T/rhome/Applications")"
+check "ST11 the signed copy in ~/Applications: exit 4, its place said, not a byte of it changed" \
+  "$(mkr):$(said "^The signed 14unch3r is at $T/rhome/Applications/14unch3r.app; nothing was built\$"):$(snap "$T/rhome/Applications")" "4:1:$was"
+rm -rf "$T/rhome/Applications/14unch3r.app/Contents/_CodeSignature"
+check "ST11 one there that does not pass the test: built, as today" "$(mkr):$([ -x "$T/rhome/Applications/14unch3r.app/Contents/MacOS/launcher-window" ] && echo built)" "0:built"
 
 echo "$fails failure(s)"
 [ "$fails" = 0 ]

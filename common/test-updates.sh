@@ -61,6 +61,7 @@
 #   MUTANT=49 ..  `installing` not looked at after the lock is taken; must exit 1
 #   MUTANT=50 ..  --notes --signed without its version; must exit 1
 set -u
+export L1_APPLICATIONS=/var/empty/Applications   # never this Mac's own signed 14unch3r (docs/plans/signed-app.md, 3.6; ST21)
 HERE="$(cd "$(dirname "$0")" && pwd)"
 T="$(mktemp -d /tmp/updates-test.XXXX)"
 trap 'rm -rf "$T"' EXIT

@@ -41,6 +41,7 @@
 #    44 the written file made to run update      45 the lock left behind (in the fetched tree's core)
 #    46 the setup's launcher stamp dropped
 set -u
+export L1_APPLICATIONS=/var/empty/Applications   # never this Mac's own signed 14unch3r (docs/plans/signed-app.md, 3.6; ST21)
 HERE="$(cd "$(dirname "$0")/.." && pwd)"
 REPO="$(cd "$HERE/.." && pwd)"
 LAUNCHER="$HERE/launch-relaunched.sh"
@@ -60,7 +61,7 @@ cp "$HERE/scripts/install.sh" "$S"; cp "$REPO/common/install-core.sh" "$CORE"
 : > "$G/launch-relaunched.sh"; : > "$G/make-app.sh"; : > "$G/tools/frame-fix.exe"; : > "$R/common/make-launcher-app.sh"
 cp "$REPO/common/wrappers.sh" "$R/common/wrappers.sh"; : > "$R/common/move-wrappers.sh"   # the resolver, real; the mover, setup's
 cp "$REPO/common/tools.sh" "$R/common/tools.sh"   # the ask and the wait for Apple's tools, real: the core reads it (docs/plans/launcher-first-install.md, 3.2)
-cp "$REPO/common/paths.sh" "$REPO/common/updates.sh" "$R/common/"; : > "$R/common/games.tsv"   # setup's record of versions (docs/plans/built-in-update.md, 3.3); the two are real: the core reads the record's folder and the lock's rule from them (docs/plans/launcher-first-install.md, 3.8)
+cp "$REPO/common/paths.sh" "$REPO/common/updates.sh" "$R/common/"; : > "$R/common/games.tsv"; : > "$R/common/signed-app.sh"   # setup's record of versions (docs/plans/built-in-update.md, 3.3); the two are real: the core reads the record's folder and the lock's rule from them (docs/plans/launcher-first-install.md, 3.8)
 
 py() { python3 -I - "$@"; }
 case "$M" in
@@ -397,12 +398,12 @@ rm "$G/tools/frame-fix.exe"
 check "the installer's own files gone: exit 4" "$(run --):$(c '^SETUP')" "4:0"
 : > "$G/tools/frame-fix.exe"
 # UT5, also (docs/plans/built-in-update.md, 3.3): the files of setup's record of versions are the installer's own too
-for gone in paths.sh updates.sh games.tsv; do
+for gone in paths.sh updates.sh games.tsv signed-app.sh; do
   mv "$R/common/$gone" "$T/$gone.aside"
   check "common/$gone gone: exit 4 in the own-files words, before setup runs" "$(run --):$(o "The installer's own files are gone"):$(c '^SETUP')" "4:1:0"
   mv "$T/$gone.aside" "$R/common/$gone"
 done
-check "  ...with all three back: setup runs" "$(run --):$(c '^SETUP')" "0:1"
+check "  ...with all four back: setup runs" "$(run --):$(c '^SETUP')" "0:1"
 rc=$(run STUB_MAC_RC=3 STUB_MAC_WORDS="!! This Mac has an Intel processor." --)
 check "a Mac check that exits 3 stops the install, setup's words above the core's" "$rc:$(grep -n -E 'Intel processor|the check of this Mac failed \(exit 3\)' "$T/out" | cut -d: -f2 | cut -c1-14 | tr '\n' '|')" "1:  !! This Mac |  !! the check|"
 # the core's closing line sends the player to the installer again, which cannot help on such a Mac
@@ -476,7 +477,7 @@ cp "$S" "$G2/scripts/install.sh"; cp "$CORE" "$R2/common/install-core.sh"   # th
 cp "$HERE/scripts/setup.sh" "$G2/scripts/"; cp "$HERE/launch-relaunched.sh" "$HERE/make-app.sh" "$G2/"; cp "$HERE/tools/frame-fix.exe" "$G2/tools/"
 cp "$G/tools/fetch-d3dmetal.sh" "$G/tools/make-engine.sh" "$G2/tools/"
 cp "$REPO/common/wrappers.sh" "$REPO/common/move-wrappers.sh" "$R/common/make-wrapper.sh" "$R/common/tools.sh" "$R2/common/"
-cp "$REPO/common/paths.sh" "$REPO/common/updates.sh" "$REPO/common/games.tsv" "$R2/common/"   # the real setup keeps its record of versions
+cp "$REPO/common/paths.sh" "$REPO/common/updates.sh" "$REPO/common/games.tsv" "$REPO/common/signed-app.sh" "$R2/common/"   # the real setup keeps its record of versions
 printf '#!/bin/bash\nexit 0\n' > "$R2/common/make-launcher-app.sh"
 S2="$G2/scripts/setup.sh"
 case "$M" in

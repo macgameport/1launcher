@@ -11,6 +11,10 @@
 # git config), the home folder's user name as /Users/<name> or users\<name>, the Mac's names (scutil)
 # and ssh HostName values. Plus two patterns that need no source: any SteamID64, and any [U:1:<n>] with
 # five or more digits ([U:1:0] is Steam's logged-off id and appears in quoted logs).
+# And two classes from the certificate that signs 14unch3r (docs/plans/signed-app.md, 3.8), on a Mac whose keychain
+# holds one: signing-name, the organisation's name, also without its company form, allowed nowhere; and signing-team,
+# its team, allowed on the one line L1S_TEAM="<team>" of common/signed-app.sh and in an Info.plist's strings of the
+# keys L1Requirement and L1ImageRequirement, because every signed app carries it.
 set -u
 MODE=tracked; DIR=""; MSG=""
 while [ $# -gt 0 ]; do
@@ -47,6 +51,19 @@ done
 if [ -f "$HOME/.ssh/config" ]; then
   for v in $(awk 'tolower($1)=="hostname"{print $2}' "$HOME/.ssh/config"); do add ssh-hostname "$v" 6; done
 fi
+while IFS=$'\t' read -r k v; do
+  case "$k" in
+    O) add signing-name "$v"
+       add signing-name "$(printf '%s' "$v" | sed -E 's/,? +(LLC|L\.L\.C\.|Inc\.?|Ltd\.?|Limited|Corp\.?|Corporation|GmbH|PLLC|LP|LLP)$//')" ;;
+    OU) add signing-team "$v" ;;
+  esac
+done << EOF
+$(security find-certificate -a -c "Developer ID Application" -p 2>/dev/null | awk '
+    /BEGIN CERTIFICATE/ { pem = "" }
+    { pem = pem $0 "\n" }
+    /END CERTIFICATE/ { c = "openssl x509 -noout -subject -nameopt multiline,utf8,-esc_msb 2>/dev/null"; printf "%s", pem | c; close(c) }' |
+  sed -nE -e 's/^ *organizationName *= /O	/p' -e 's/^ *organizationalUnitName *= /OU	/p')
+EOF
 sort -u "$K" -o "$K"
 
 count() {   # <fixed|regex> <value> -> number of matching lines in content + names + message
@@ -64,10 +81,24 @@ count() {   # <fixed|regex> <value> -> number of matching lines in content + nam
   echo "$n"
 }
 
+allowed() {   # <team>: the lines that may hold it, of those count() found
+  local team="$1" n
+  case "$MODE" in
+    tracked) n=$(git -C "$REPO" ls-files --error-unmatch common/signed-app.sh > /dev/null 2>&1 && cat "$REPO/common/signed-app.sh" | grep -c -x -F "L1S_TEAM=\"$team\"") ;;
+    cached)  n=$(git -C "$REPO" show :common/signed-app.sh 2>/dev/null | grep -c -x -F "L1S_TEAM=\"$team\"") ;;
+    dir)     n=$(cat "$DIR/common/signed-app.sh" 2>/dev/null | grep -c -x -F "L1S_TEAM=\"$team\"")
+             n=$((n + $(find "$DIR" -type f -name Info.plist -exec awk -v t="$team" '
+               key && /<string>/ && index($0, t) { n++ }
+               { key = /<key>(L1Requirement|L1ImageRequirement)<\/key>/ }
+               END { print n + 0 }' {} \; | awk '{ s += $1 } END { print s + 0 }'))) ;;
+  esac
+  echo "${n:-0}"
+}
+
 total=0
 for class in $(cut -f1 "$K" | sort -u); do
   c=0
-  while IFS=$'\t' read -r k v; do [ "$k" = "$class" ] && c=$((c + $(count fixed "$v"))); done < "$K"
+  while IFS=$'\t' read -r k v; do [ "$k" = "$class" ] && c=$((c + $(count fixed "$v"))) && [ "$k" = signing-team ] && c=$((c - $(allowed "$v"))); done < "$K"
   printf '%5d  %s\n' "$c" "$class"; total=$((total + c))
 done
 for pat in 'any-steam-id64:7656119[0-9]{10}' 'any-u1-id:\[U:1:[0-9]{5,}\]'; do

@@ -28,7 +28,9 @@
 #   MUTANT=14 ...  a failed plutil is ignored; must exit 1
 #   MUTANT=15 ...  a trailing slash is left on SM_APP (rm -rf of link.app/ empties the bundle it points at); must exit 1
 #   MUTANT=16 ...  the hint to build 14unch3r is printed even when 14unch3r.app is beside the app; must exit 1
+#   MUTANT=17 ...  ...and when it is in the system's Applications folder; must exit 1
 set -u
+export L1_APPLICATIONS=/var/empty/Applications   # never this Mac's own signed 14unch3r (docs/plans/signed-app.md, 3.6; ST21)
 HERE="$(cd "$(dirname "$0")/.." && pwd)"
 TOP="$(cd "$HERE/.." && pwd)"
 MAKE="$HERE/make-app.sh"
@@ -43,7 +45,7 @@ cleanup() {   # stop what the stub panels left, and only those: a recorded PID m
 trap cleanup EXIT
 M="${MUTANT:-0}"
 mutated() { echo "REFUSED: mutant did not apply"; exit 2; }
-case "$M" in 0|1|2|3|4|5|6|7|8|9|10|11|12|13|14|15|16) ;; *) echo "REFUSED: no mutant $M"; exit 2 ;; esac
+case "$M" in 0|1|2|3|4|5|6|7|8|9|10|11|12|13|14|15|16|17) ;; *) echo "REFUSED: no mutant $M"; exit 2 ;; esac
 fails=0
 check() {  # <name> <got> <want>
   if [ "$2" = "$3" ]; then echo "PASS  $1"; else echo "FAIL  $1 (got '$2', want '$3')"; fails=$((fails + 1)); fi
@@ -107,17 +109,18 @@ scratch_builder() {   # <dir> [nocommon]
   mkdir -p "$1/surviving-mars-relaunched"; cp "$HERE/make-app.sh" "$1/surviving-mars-relaunched/"
   [ "${2:-}" = nocommon ] || { mkdir -p "$1/common"; cp "$TOP/common/launch-progress.swift" "$1/common/"; }
 }
-case "$M" in 7|10|11|12|13|14|15|16) scratch_builder "$T/mut"; MAKE="$T/mut/surviving-mars-relaunched/make-app.sh" ;; esac
+case "$M" in 7|1[0-9]) scratch_builder "$T/mut"; MAKE="$T/mut/surviving-mars-relaunched/make-app.sh" ;; esac
 case "$M" in
   7) sed -i '' 's/^elif ! xcrun swiftc \(.*\); then PANEL_WHY="the compile failed".*$/else xcrun swiftc \1/' "$MAKE"
      grep -q '^else xcrun swiftc -O -o "\$PANEL_OUT" "\$PANEL_SRC" >/dev/null 2>&1$' "$MAKE" || mutated ;;
   10) sed -i '' 's|<integer>3215050</integer>|<integer>949230</integer>|' "$MAKE"; grep -q '<integer>949230</integer>' "$MAKE" || mutated ;;
   11) sed -i '' '/<key>L1Role<\/key>/d' "$MAKE"; grep -q '<key>L1Role</key>' "$MAKE" && mutated ;;
   12) sed -i '' 's/^  \[ -e "\$t" \] || \[ -L "\$t" \] || return 0$/  return 0/' "$MAKE"; grep -q '|| return 0$' "$MAKE" && mutated ;;
-  13) sed -i '' 's|^GAME_EXE="\${SM_GAME_EXE:-\(.*\)}"$|GAME_EXE="\1"|' "$MAKE"; grep -q 'SM_GAME_EXE:-' "$MAKE" && mutated ;;
+  13) sed -i '' 's|^if \[ -n "\${SM_GAME_EXE:-}" \]; then GAME_EXE=.*|if false; then :|' "$MAKE"; grep -q '^if false; then :$' "$MAKE" || mutated ;;
   14) sed -i '' 's/^not_built() { .*/not_built() { return 0; }/' "$MAKE"; grep -q '^not_built() { return 0; }$' "$MAKE" || mutated ;;
   15) sed -i '' '/# tested as the bundle it names$/d' "$MAKE"; grep -q 'APP="\${APP%/}"' "$MAKE" && mutated ;;
-  16) sed -i '' 's|^if \[ ! -d "\$WHERE/14unch3r.app" \]; then$|if true; then|' "$MAKE"; grep -q '^if true; then$' "$MAKE" || mutated ;;
+  16) sed -i '' 's|^if \[ ! -d "\$WHERE/14unch3r.app" \] \&\& .*; then$|if true; then|' "$MAKE"; grep -q '^if true; then$' "$MAKE" || mutated ;;
+  17) sed -i '' 's|^if \[ ! -d "\$WHERE/14unch3r.app" \] \&\& .*; then$|if [ ! -d "$WHERE/14unch3r.app" ]; then|' "$MAKE"; grep -q '^if \[ ! -d "\$WHERE/14unch3r.app" \]; then$' "$MAKE" || mutated ;;
 esac
 
 # --- the builder
@@ -291,6 +294,8 @@ mkdir -p "$T/w11"
 build "$T/w11/Hint.app" "$T/launch-relaunched.sh"
 check "no 14unch3r.app beside the app: the last line says how to build it, with --dest for this folder" \
   "$(tail -1 "$T/w11/Hint.app.make" | grep -c "^14unch3r: not in $T/w11\. .*bash common/make-launcher-app.sh --dest \"$T/w11\"$")" 1
+mkdir -p "$T/sysapps/14unch3r.app"; L1_APPLICATIONS="$T/sysapps" build "$T/w11/Hint.app" "$T/launch-relaunched.sh"
+check "14unch3r.app in the system's Applications folder: no such line" "$(grep -c 'make-launcher-app' "$T/w11/Hint.app.make")" 0
 mkdir -p "$T/w11/14unch3r.app"
 build "$T/w11/Hint.app" "$T/launch-relaunched.sh"
 check "14unch3r.app beside the app: no such line" "$(grep -c 'make-launcher-app' "$T/w11/Hint.app.make")" 0

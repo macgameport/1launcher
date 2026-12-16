@@ -19,6 +19,7 @@
 # in the installer, the core and the setup, -t 0 stands on its own line or on one of the ten lines above it, and
 # the number of them in each file is the number in its header line `# Terminal questions: <n>`.
 set -u
+export L1_APPLICATIONS=/var/empty/Applications   # never this Mac's own signed 14unch3r (docs/plans/signed-app.md, 3.6; ST21)
 HERE="$(cd "$(dirname "$0")" && pwd)"
 TREE="${1:-$(cd "$HERE/.." && pwd)}"
 M="${MUTANT:-0}"

@@ -17,6 +17,7 @@
 #   MUTANT=11 ... the closing chmod on the runtime folder and patches/ only, not on the files; must exit 1
 #   MUTANT=12 ... the folders' own-folder test dropped on a finishing run; must exit 1
 set -u
+export L1_APPLICATIONS=/var/empty/Applications   # never this Mac's own signed 14unch3r (docs/plans/signed-app.md, 3.6; ST21)
 REPO="$(cd "$(dirname "$0")/.." && pwd)"
 T="$(mktemp -d /tmp/move-test.XXXX)"; T="$(cd "$T" && pwd -P)"
 trap 'kill $(cat "$T"/*.pid 2>/dev/null) 2>/dev/null; chmod -R u+w "$T" 2>/dev/null; rm -rf "$T"' EXIT

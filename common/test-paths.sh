@@ -10,6 +10,7 @@
 # LT14's two mutants and LT15's change a tracked file (one inline spelling; a root spelled in one more script;
 # one script's evidence folder joined to $CS2_DATA), so they are applied by hand and not here.
 set -u
+export L1_APPLICATIONS=/var/empty/Applications   # never this Mac's own signed 14unch3r (docs/plans/signed-app.md, 3.6; ST21)
 REPO="$(CDPATH= cd -- "$(dirname -- "$0")/.." && pwd)"
 T="$(mktemp -d /tmp/test-paths.XXXXXX)"; trap 'rm -rf "$T"' EXIT
 # the two files under test, as scratch copies, so that a mutant never touches the checkout
@@ -115,6 +116,22 @@ surviving-mars-relaunched/tools/test-mod-notes.sh
 LIST
   check "the files that spell a root are the listed seventeen" "$files" "$(cat "$T/want")"
   [ "$files" = "$(cat "$T/want")" ] || printf '%s\n' "$spelled" | cut -c1-160
+
+  # --- ST21 (docs/plans/signed-app.md, 3.6): every suite that names a script which looks for the signed 14unch3r
+  # points it away from this Mac's own Applications folder, or it would find the real one and test nothing
+  bare="$(git -C "$REPO" ls-files -co --exclude-standard | grep -E '(^|/)test-[^/]*\.sh$' | while IFS= read -r f; do
+      grep -Ev '^[[:space:]]*#' "$REPO/$f" | grep -qE '(make-launcher-app|install-launcher|update-games|setup|install|signed-app|mac-inventory|make-app)\.sh' || continue
+      grep -q '^export L1_APPLICATIONS=/var/empty/' "$REPO/$f" || echo "$f"
+    done)"
+  check "every suite that runs a script which looks in /Applications points it elsewhere" "$bare" ""
+
+  # --- ST21 (docs/plans/signed-app.md, 3.6): every suite that names a script which looks for the signed 14unch3r
+  # points it away from this Mac's own Applications folder, or it would find the real one and test nothing
+  bare="$(git -C "$REPO" ls-files -co --exclude-standard | grep -E '(^|/)test-[^/]*\.sh$' | while IFS= read -r f; do
+      grep -Ev '^[[:space:]]*#' "$REPO/$f" | grep -qE '(make-launcher-app|install-launcher|update-games|setup|install|signed-app|mac-inventory|make-app)\.sh' || continue
+      grep -q '^export L1_APPLICATIONS=/var/empty/' "$REPO/$f" || echo "$f"
+    done)"
+  check "every suite that runs a script which looks in /Applications points it elsewhere" "$bare" ""
 
   # --- LT15: the two folders are not swapped. In tracked shell and Python files, a name joined to $CS2_DATA is
   # a runtime name (the plan's section 2), and a name joined to $CS2_WORK is not. Shell spellings only.

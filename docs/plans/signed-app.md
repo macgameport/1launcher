@@ -32,10 +32,20 @@
 >   home. Its own version, the fixed folder and its own tool; the folders made by `--signed-ready`; both tiles ask to install; a
 >   real refresh gave `none`, the offer `v0.4.0` and `fetched`, and `--signed-state` said `behind`. Its files were unchanged
 >   afterwards and its signature held, strictly.
+> - **SB4** (3.6's table; `check-identifiers.sh`). ST11 as mutants 25 to 28 of `common/test-make-launcher-app.sh`, ST13 as 67 to
+>   70 and 32 to 35 of the two `test-setup.sh`, ST14 as 33 to 36 of `common/test-update-games.sh`, ST15 as 17 to 21 of
+>   `common/test-install-launcher.sh`, ST22 as 1 to 6 of `common/test-check-identifiers.sh`, and ST21 a case of
+>   `common/test-paths.sh`: every suite that names such a script points `L1_APPLICATIONS` at `/var/empty`. Chosen while building:
+>   the driver leaves a signed copy alone, with the reason in its closing line and exit 3, when the record's folder cannot be made
+>   ready or the copy's version cannot be read; `--release` too is refused over a signed copy; the name is also looked for without
+>   its company form. On the Studio the two new classes count 0, and the accepted residual is still 9.
+> - **Until the team is set (SA8) nothing of SB4 can be met on a player's Mac:** `l1s_find` says no everywhere, so every script
+>   does what it did.
 >
 > **Verify against:** `common/updates.sh`, `common/test-updates.sh`, `common/launcher-window.swift`,
 > `common/test-launcher-window.sh`, `common/test-paths.sh`, `common/signed-app.sh`, `common/test-signed-app.sh`,
-> `common/make-launcher-app.sh`, `common/test-make-launcher-app.sh`.
+> `common/make-launcher-app.sh`, `common/test-make-launcher-app.sh`, `common/install-launcher.sh`, `common/update-games.sh`,
+> both `scripts/setup.sh`, `common/check-identifiers.sh`, and their suites.
 
 This is the "signed-app plan" that three places wait for: LFD2 in `docs/plans/launcher-first-install.md` (14unch3r
 "compiled on the player's Mac until we are a registered developer"), the root `README.md`'s roadmap, and

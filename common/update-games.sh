@@ -15,6 +15,8 @@
 # argument, and counted like a game's installer. A stamp already at the fetched version (a game's setup wrote
 # it in this run, or nothing is newer) means the window is that version's: nothing is run, and it counts as up
 # to date. A stamp with neither the app nor a game set up is removed, as a game's is.
+# A signed 14unch3r (common/signed-app.sh) is never built here and has no stamp: it updates itself. Its version is read
+# from its bundle, an old stamp is removed, and the closing lines say where it stands (docs/plans/signed-app.md, 3.5).
 #   exit 0 = every game set up here was updated
 #        1 = something failed: an installer (any exit but 0, 3 and 5; the launcher's: any but 0 and 3), a game
 #            with two wrappers marked alike, or a game this version has no installer for
@@ -37,12 +39,13 @@ if [ -z "${L1_FETCHED_REF:-}" ] || [ $# -gt 0 ]; then
   echo "update-games.sh is run by the root install.sh, with no argument: install.sh update"
   exit 2
 fi
-for f in paths.sh updates.sh wrappers.sh games.tsv; do
+for f in paths.sh updates.sh wrappers.sh games.tsv signed-app.sh; do
   [ -f "$HERE/$f" ] || { echo "The update's own files are gone (macOS clears old temporary files). Try the update again."; exit 1; }
 done
 L1_UPDATE_DIR="$( . "$HERE/paths.sh" 2>/dev/null; printf '%s' "$L1_UPDATE_DIR" )"   # that one folder, and nothing else of paths.sh
 . "$HERE/updates.sh"
 . "$HERE/wrappers.sh"
+. "$HERE/signed-app.sh"
 export L1_UPDATE=1
 
 # 2. the record's folder must be the player's own, and one update runs at a time
@@ -167,8 +170,23 @@ launcher_app() {   # 0 when ~/Applications/14unch3r.app is a real folder, no Win
   [ "$id" = "$WINDOW_ID" ]
 }
 CURRENT=0   # 1 when 14unch3r is here with its stamp at the fetched version, and so needs nothing
+BEHIND=0    # 1 when the signed 14unch3r is older than what was fetched
+the_signed() {   # <its path>
+  local ver ready
+  ready="$(l1u_signed_ready)"   # an old stamp would hold the state on ready, and refuse every install
+  if [ "$ready" != ready ]; then closing "14unch3r: ${ready#*$'\t'}"; LEFT=$((LEFT + 1)); return 0; fi
+  ver="$(l1s_version "$1")" || { closing "14unch3r: its version could not be read. Download it again from the release page."; LEFT=$((LEFT + 1)); return 0; }
+  ver="${ver%%$'\t'*}"
+  if l1u_newer "$T" "$ver"; then
+    closing "14unch3r is at $ver. Open it: it offers its own update."; BEHIND=1
+  elif l1u_newer "$ver" "$T"; then
+    closing "14unch3r is at $ver, newer than what GitHub sent ($T)."; SETUP=$((SETUP + 1)); LEFT=$((LEFT + 1))
+  else SETUP=$((SETUP + 1)); CURRENT=1; fi
+  return 0
+}
 the_launcher() {
-  local stamp line ver rc
+  local stamp line ver rc signed
+  if signed="$(l1s_find)"; then the_signed "$signed"; return 0; fi
   stamp="$(l1u_stamp_of_launcher)" || return 0   # no stamp: a Mac whose games' setups write it at this update
   if [ "$SETUP" = 0 ] && ! launcher_app; then    # an update does not bring back what the player removed
     rm -f "$L1_UPDATE_DIR/launcher"; return 0
@@ -200,7 +218,7 @@ echo
 echo "=== The update ==="
 printf '%s' "$CLOSING"
 if { [ "$RAN" -gt 0 ] || [ "$CURRENT" = 1 ]; } && [ "$LEFT" = 0 ] && [ "$FAILED" = 0 ]; then
-  echo "Everything is up to date: 1launcher $T."
+  if [ "$BEHIND" = 1 ]; then echo "The games are up to date: 1launcher $T."; else echo "Everything is up to date: 1launcher $T."; fi
 elif [ "$SETUP" = 0 ] && [ "$FAILED" = 0 ]; then
   echo "No game is set up on this Mac."
 else
@@ -209,5 +227,6 @@ fi
 
 # 6. the exit code
 [ "$FAILED" -gt 0 ] && exit 1
+[ "$LEFT$SETUP$BEHIND" = 001 ] && exit 0   # the signed 14unch3r alone, which updates itself
 if [ "$LEFT" -gt 0 ] || [ "$SETUP" = 0 ]; then exit 3; fi
 exit 0

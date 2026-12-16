@@ -421,6 +421,18 @@ launcher_stays() {
   return 0
 }
 
+SIGNED_APP=""
+# the signed 14unch3r is on this Mac (docs/plans/signed-app.md, 3.6): the builder built nothing, and no stamp is
+# written. One left by a copy built here is removed, or it would go on offering an update that nothing clears.
+signed_window() {
+  local ready
+  echo "  14unch3r: the signed copy at $(tilde "$SIGNED_APP") is used"
+  [ "$RECORD" = 1 ] || return 0
+  ready="$(l1u_signed_ready)"
+  [ "$ready" = ready ] || echo "  !! ${ready#*$'\t'}"
+  return 0
+}
+
 # ---------------------------------------------------------------- install
 echo
 echo "Installing launcher + patches into $(tilde "$DEST")"
@@ -560,12 +572,18 @@ else
   if [ ! -f "$WINDOW_BUILDER" ]; then
     echo "  window: not built (common/make-launcher-app.sh is not in this checkout)"
     launcher_stays
-  elif bash "$WINDOW_BUILDER"; then
-    WINDOW_BUILT=1
-    launcher_stamp
   else
-    echo "  window: not built (see the line above)"
-    launcher_stays
+    _rc=0; bash "$WINDOW_BUILDER" || _rc=$?
+    if [ "$_rc" = 0 ]; then
+      WINDOW_BUILT=1
+      launcher_stamp
+    elif [ "$_rc" = 4 ] && SIGNED_APP="$( . "$REPO/../common/signed-app.sh"; l1s_find )"; then
+      WINDOW_BUILT=1
+      signed_window
+    else
+      echo "  window: not built (see the line above)"
+      launcher_stays
+    fi
   fi
 fi
 # S734M.app, the Windows Steam, names its wrapper's path: rebuilt when it is there, so that it follows a rename. Only
@@ -583,7 +601,7 @@ fi
 # that has --yes, does not look at the Desktop: a look could bring a question from macOS that nobody is there to see.
 DESKTOP_LINE=""
 desktop_step() {
-  WINDOW_APP="$HOME/Applications/14unch3r.app"
+  WINDOW_APP="${SIGNED_APP:-$HOME/Applications/14unch3r.app}"   # the signed copy, when it is that
   WINDOW_PROG="$WINDOW_APP/Contents/MacOS/launcher-window"
   [ "${WINDOW_BUILT:-0}" = 1 ] || return 0
   [ -x "$WINDOW_PROG" ] || return 0

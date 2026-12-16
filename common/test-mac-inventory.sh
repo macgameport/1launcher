@@ -22,6 +22,7 @@
 # 14unch3r.app has a line of its own.
 # No game, no Steam, no Wine, no Intel program. Everything it writes is under one folder in /tmp.
 set -u
+export L1_APPLICATIONS=/var/empty/Applications   # never this Mac's own signed 14unch3r (docs/plans/signed-app.md, 3.6; ST21)
 HERE="$(cd "$(dirname "$0")/.." && pwd)"
 SCRIPT="$HERE/common/mac-inventory.sh"
 [ -f "$SCRIPT" ] || { echo "REFUSED: $SCRIPT not found"; exit 2; }
@@ -168,14 +169,15 @@ check "a scheduled task is listed for an old checkout's path, and for the old in
 check "the gh wrapper is seen as a function" "$(exact 'gh in an interactive shell is: gh: function')" 1
 check "the Steam app S734M.app is reported as an app" "$(exact 'S734M.app: present (it names no launcher script)')" 1
 check "  ...and not as a wrapper" "$(grep -c '^S734M.app: a Wine wrapper, ' "$T/out")" 0
-check "14unch3r.app has a line of its own" "$(exact '14unch3r.app: present')" 1
+check "14unch3r.app has a line of its own, and one for the system's Applications folder" "$(exact '14unch3r.app: present')$(exact "14unch3r.app in the system's Applications folder: absent")" 11
 # a second, small home: S734M.app is still the wrapper, and there is no 14unch3r.app
 H2="$T/home2"; mkdir -p "$H2/Applications/S734M.app/Contents/SharedSupport/prefix" "$H2/Applications/S734M.app/Contents/MacOS"
-HOME="$H2" /bin/bash "$RUN" < /dev/null > "$T/out2" 2> "$T/err2"
+mkdir -p "$T/sysapps/14unch3r.app"
+HOME="$H2" L1_APPLICATIONS="$T/sysapps" /bin/bash "$RUN" < /dev/null > "$T/out2" 2> "$T/err2"
 check "a wrapper named S734M.app: the script exits 0 with nothing on stderr" "$?:$(wc -c < "$T/err2" | tr -d ' ')" 0:0
 check "  ...it is said to be a wrapper where the apps are listed" "$(grep -c -F -x 'S734M.app: a Wine wrapper, not the app (listed below)' "$T/out2")" 1
 check "  ...and it is reported as one" "$(grep -c '^S734M.app: a Wine wrapper, unmarked · Cities: Skylines II not installed · Surviving Mars not installed$' "$T/out2")" 1
-check "  ...and no 14unch3r.app is said" "$(grep -c -F -x '14unch3r.app: absent' "$T/out2")" 1
+check "  ...and no 14unch3r.app is said, but one in the system's Applications folder" "$(grep -c -F -x -e '14unch3r.app: absent' -e "14unch3r.app in the system's Applications folder: present" "$T/out2")" 2
 check "nested: examined, its inner repository left alone" "$(has nested '^    HEAD [0-9a-f]\{7,\} on ')" yes
 for c in $TRAPPED; do
   check "$c: not examined" "$(has "$c" 'NOT EXAMINED FURTHER')$(has "$c" '^    HEAD ')" yesno

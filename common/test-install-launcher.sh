@@ -19,7 +19,12 @@
 #    14 the lock not released on a signal (the trap on EXIT dropped)
 #    15 the lock still held when the window is opened
 #    16 L1_UPDATE=1 believed with no live `updating`
+# A signed 14unch3r on this Mac (docs/plans/signed-app.md, 3.6; ST15); each must exit 1:
+#    17 the look for it after Apple's tools     18 the usual path opened instead of its own
+#    19 opened under an update too              20 the builder's exit 4 taken for a build that failed
+#    21 the look for it before the locks
 set -u
+export L1_APPLICATIONS=/var/empty/Applications   # never this Mac's own signed 14unch3r (docs/plans/signed-app.md, 3.6; ST21)
 unset L1_UPDATE_DIR L1_UPDATE L1_UPDATE_NOW L1_FETCHED_REF L1_FETCHED_COMMIT L1_DATA_ROOT L1_WORK_ROOT   # the cases' own
 REPO="$(cd "$(dirname "$0")/.." && pwd)"
 T="$(mktemp -d /tmp/install-launcher-test.XXXX)"
@@ -35,6 +40,17 @@ check() {  # <name> <got> <want>
 R="$T/repo"; mkdir -p "$R/common" "$T/bin"
 S="$R/common/install-launcher.sh"; cp "$REPO/common/install-launcher.sh" "$S"
 cp "$REPO/common/paths.sh" "$REPO/common/updates.sh" "$REPO/common/tools.sh" "$REPO/common/games.tsv" "$REPO/common/launcher-window.swift" "$R/common/"
+# a signed 14unch3r (docs/plans/signed-app.md, 3.6): the tree's signed-app.sh names a made-up team, and codesign is a stub
+# that says yes to a bundle with a signature folder. Whether a real signature is told from a false one is
+# common/test-signed-app.sh's
+sed 's/^L1S_TEAM=.*/L1S_TEAM="ABCDE12345"/' "$REPO/common/signed-app.sh" > "$R/common/signed-app.sh"
+printf '#!/bin/bash\nfor l; do :; done\n[ -d "$l/Contents/_CodeSignature" ]\n' > "$T/bin/l1codesign"; chmod +x "$T/bin/l1codesign"
+export L1_CODESIGN="$T/bin/l1codesign"
+mksigned() {   # <folder> <version without v>: a signed 14unch3r.app in it
+  local c="$1/14unch3r.app/Contents"
+  mkdir -p "$c/_CodeSignature" "$c/MacOS"
+  printf '%s\n' '<?xml version="1.0" encoding="UTF-8"?>' "<plist version=\"1.0\"><dict><key>CFBundleIdentifier</key><string>local.1launcher.window</string><key>CFBundleShortVersionString</key><string>$2</string><key>L1Commit</key><string>0123456789abcdef0123456789abcdef01234567</string></dict></plist>" > "$c/Info.plist"
+}
 printf '%s\n' '# Changelog' '' '## Unreleased' '' '## v0.4.2 (2026-11-24)' '' 'Words.' '' '## v0.4.1 (2026-11-20)' > "$R/CHANGELOG.md"
 cat > "$R/common/make-launcher-app.sh" << 'STUB'
 #!/bin/bash
@@ -47,6 +63,7 @@ echo "BUILDER args=$# tool=$tool stamp=$stamp tools=$tools" >> "$CALLS"
 held="$(readlink "$UPD/installing" 2>/dev/null)"; [ "$held" = "$PPID" ] && held=mine
 echo "LOCKATBUILD lock=${held:-none} game=$([ -e "$UPD/installing-game" ] && echo there || echo none)" >> "$CALLS"
 echo "stub: the window's builder"
+[ -n "${STUB_LATE_SIGNED:-}" ] && cp -R "$ST/late/14unch3r.app" "$STUB_LATE_SIGNED/" && exit 4
 [ -n "${STUB_BUILD_SLEEP:-}" ] && /bin/sleep "$STUB_BUILD_SLEEP"
 [ "${STUB_BUILD_RC:-0}" = 0 ] || echo "    window: skipped (the compile failed: a stub's error); nothing was changed"
 exit "${STUB_BUILD_RC:-0}"
@@ -66,7 +83,7 @@ PY
 case "$M" in
   0) ;;
   1) move "# --- 7. the launcher's own stamp" "# --- 8. the close" "# --- 6. the build." ;;
-  2) sed -i '' 's|^if ! bash "\$HERE/make-launcher-app.sh"; then$|if ! bash "$HERE/make-launcher-app.sh"; then l1u_stamp_launcher "$HERE/.."|' "$S" ;;
+  2) sed -i '' 's/^if \[ "\$_rc" != 0 \]; then$/if [ "$_rc" != 0 ]; then l1u_stamp_launcher "$HERE\/.."/' "$S" ;;
   3) move 'TOOL="$L1_UPDATE_DIR/updates.sh"' "# --- 4. the wait for Apple's tools" "# --- 7. the launcher's own stamp" ;;
   4) sed -i '' 's|^  _tw=0; tools_wait swift_ok \|\| _tw=\$?$|  _tw=0|' "$S" ;;
   5) move "# --- 4. the wait for Apple's tools" "# --- 5. the compiler check" "# --- 7. the launcher's own stamp" ;;
@@ -87,8 +104,16 @@ PY
   12) sed -i '' 's|^     elif \[ "\$((10#\$OSMAJ))" -lt 26 \]; then$|     elif false; then|' "$S" ;;
   13) sed -i '' 's|^  swift_ok \|\| { say "\$STALE"; exit 1; }$|  swift_ok \|\| { tools_ask; ASKED=1; }|' "$S" ;;
   14) sed -i '' '/^trap .\[ "\$HELD" = 1 \] && l1u_lock_release installing. EXIT$/d' "$S" ;;
-  15) sed -i '' '/^\[ "\$HELD" = 1 \] && { l1u_lock_release installing; HELD=0; }$/d' "$S" ;;
+  15) sed -i '' '/^let_go$/d' "$S" ;;
   16) sed -i '' 's|^\[ "\${L1_UPDATE:-}" = 1 \] && l1u_lock_live updating && UNDER_UPDATE=1$|[ "${L1_UPDATE:-}" = 1 ] \&\& UNDER_UPDATE=1|' "$S" ;;
+  17) move 'SIGNED="$(l1s_find)" && use_signed "$SIGNED"
+
+' "# --- 2. Apple's Command Line Tools" "# --- 5. the compiler check" ;;
+  18) sed -i '' 's|You can close this window\."; open "\$1"; fi|You can close this window."; open "$HOME/Applications/14unch3r.app"; fi|' "$S" ;;
+  19) sed -i '' 's|^  if \[ "\${L1_UPDATE:-}" = 1 \]; then say "Done\. The signed|  if false; then say "Done. The signed|' "$S" ;;
+  20) sed -i '' '/^\[ "\$_rc" = 4 \] /d' "$S" ;;
+  21) move '[ "$UNDER_UPDATE" = 1 ] || busy
+' '# the signed 14unch3r is here' "# --- 2. Apple's Command Line Tools" ;;
   *) echo "REFUSED: no mutant $M"; exit 2 ;;
 esac
 if [ "$M" != 0 ]; then
@@ -289,7 +314,7 @@ for which in parent _update installed; do
 done
 newh; mkdir -p "$(dirname "$UPD")"; ln -s "$T" "$UPD"; rc="$(run)"
 check "the record's folder a link: the same sentence, and nothing made through it" "$rc:$(said 'is not a folder of your own that only you can write to'):$(calls '^XS '):$(has "$T/installed")" "1:1:0:no"
-for gone in paths.sh updates.sh tools.sh make-launcher-app.sh launcher-window.swift games.tsv; do
+for gone in paths.sh updates.sh tools.sh make-launcher-app.sh launcher-window.swift games.tsv signed-app.sh; do
   newh; mv "$R/common/$gone" "$T/$gone.aside"; rc="$(run)"
   check "common/$gone missing from the tree: exit 4 in the own-files words, nothing asked, nothing made" \
     "$rc:$(said "^The installer's own files are gone (macOS clears old temporary files)\.\$"):$(grep -cE 'command not found|No such file' "$H.out"):$(calls '^XS '):$(has "$H/Library")" "4:1:0:0:no"
@@ -333,6 +358,24 @@ check "  ...after the tools never arrived (exit 4), the lock having been held th
 sed -i '' 's/^TOOLS_POLLS=3 /TOOLS_POLLS=720 /' "$S"
 newh; rc="$(term)"
 check "  ...and after TERM while the builder ran" "$rc:$(grep '^LOCKATBUILD' "$CALLS" | cut -d' ' -f2):$(lock)" "143:lock=mine:none"
+
+# --- ST15 (docs/plans/signed-app.md, 3.6): the signed 14unch3r is on this Mac
+USED() { printf '^Done\\. The signed 14unch3r is at %s: choose a game in it\\. You can close this window\\.$' "$1"; }
+newh; mkdir -p "$H/sys"; mksigned "$H/sys" 0.5.0; before="$(snaph)"; rc="$(run L1_APPLICATIONS="$H/sys" STUB_NO_TOOLS=1)"
+check "ST15 in /Applications, no Apple tools: exit 0, its place in the last line, that one opened, no build, no ask for the tools, nothing written" \
+  "$rc:$(tail -n 1 "$H.out" | grep -c "$(USED "$H/sys/14unch3r.app")"):$(grep '^OPEN' "$CALLS"):$(calls '^BUILDER'):$(calls '^XS'):$(snaph)" "0:1:OPEN $H/sys/14unch3r.app:0:0:$before"
+newh; mksigned "$H/Applications" 0.5.0; rc="$(run)"
+check "ST15 in ~/Applications: the same" "$rc:$(tail -n 1 "$H.out" | grep -c "$(USED "$H/Applications/14unch3r.app")"):$(grep '^OPEN' "$CALLS"):$(calls '^BUILDER')" "0:1:OPEN $H/Applications/14unch3r.app:0"
+newh; mkdir -p "$H/sys"; mksigned "$H/sys" 0.5.0; rc="$(run L1_APPLICATIONS="$H/sys" L1_UPDATE=1)"
+check "ST15 under an update: said, and not opened" "$rc:$(said "^Done\. The signed 14unch3r is at $H/sys/14unch3r.app\.\$"):$(calls '^OPEN'):$(calls '^BUILDER')" "0:1:0:0"
+newh; mkdir -p "$H/sys" "$UPD/installed"; mksigned "$H/sys" 0.5.0; /bin/sleep 60 & LIVE=$!; ln -s "$LIVE" "$UPD/installing"; rc="$(run L1_APPLICATIONS="$H/sys")"
+check "ST15 with another install running: refused as ever, and not opened" "$rc:$(calls '^OPEN'):$(said 'The signed 14unch3r')" "3:0:0"
+kill "$LIVE" 2>/dev/null; wait "$LIVE" 2>/dev/null; LIVE=""
+newh; mkdir -p "$H/sys" "$ST/late"; mksigned "$ST/late" 0.5.0; rc="$(run L1_APPLICATIONS="$H/sys" STUB_LATE_SIGNED="$H/sys")"
+check "ST15 dragged in while the tools were fetched, so the builder answers 4: the same ending, no stamp, and the lock let go first" \
+  "$rc:$(said "$(USED "$H/sys/14unch3r.app")"):$(grep '^OPEN' "$CALLS"):$(grep '^LOCKATOPEN' "$CALLS"):$(has "$UPD/launcher"):$(said 'could not be built')" "0:1:OPEN $H/sys/14unch3r.app:LOCKATOPEN lock=none:no:0"
+newh; rc="$(run)"
+check "ST15 with none: built and opened as ever" "$rc:$(calls '^BUILDER'):$(grep '^OPEN' "$CALLS")" "0:1:OPEN $H/Applications/14unch3r.app"
 
 echo "$fails failure(s)"
 [ "$fails" = 0 ]

@@ -57,7 +57,7 @@
 >   with another. Two apps notarized by other teams are refused; with their identifiers allowed too, our team still refuses them
 >   and their own teams pass, so it is the certificate that decides. The run took two hours because macOS asked for the key a second
 >   time, for the image, and nobody was there; the tool now says beforehand that it may ask twice.
->   **Kept:** that image, in `<workspace>/signed/v0.0.2/`, because the rest of SP2 uses it; it goes to the Trash after that.
+>   Its image went to the Trash when SP3's newer one could take its place for the rest of SP2.
 > - **SP2 passed in part, 2026-12-16**, on the family iMac in an existing administrator's account (James, at the iMac). The image was
 >   served by the Studio on the home network and the server stopped once it had been fetched, with Brave in place of Safari. **From
 >   the image:** one question, '"14unch3r" is an app downloaded from the Internet. Are you sure you want to open it?', with "Apple
@@ -70,6 +70,23 @@
 >   installs nothing (on the image, misnamed, damaged), a tile says only "Not set up.", "In your Steam library." or "Install not
 >   finished.", its tooltip the same, and VoiceOver "says why it cannot install" (mutants 135 to 138 of
 >   `common/test-launcher-window.sh`). Not yet seen on screen in a signed build: the next trial image has it.
+> - **SP3 passed 2026-12-16** on the Studio, in James's account (an administrator's), so **SA3 is (a): a signed copy replaces
+>   itself where it can**. Two probes of `71c82d0`, `v0.0.3` and `v0.0.4`, were both accepted by Apple. James dragged the older in
+>   from a quarantined image and opened it (one question, the usual one), and left its window open. Then, by the app's own
+>   process, started with `open -n <app> --args --probe-swap`: the copy, the checks and the one `RENAME_SWAP` gave `swapped` in
+>   `/Applications` and in `~/Applications`, the second on a copy made by `ditto`. macOS asked nothing (James: "no questions");
+>   the new bundle passed `l1s_notarized`, carried no quarantine mark, and no hidden folder stayed. The same version again was
+>   refused (`failed`, `version`). **Opening the new copy:** `open` while the old one runs only brings the old one forward;
+>   `open -n` opens the new one beside it; `open` after the old one has quit opens the new one. So 3.5's step 8 is `open -n`, then
+>   the old one quits. **Not done:** (b) and (c), because only the window's own process may do it and it can; the lists of App
+>   Management and Full Disk Access, which a session cannot read (the app that made the change was new on this Mac that evening);
+>   and an account that did not drag the app in, which 3.5 sends to the release page anyway.
+>   **Found, for SB7:** with a compiled copy in `~/Applications` too, James's Desktop alias opened that one beside the signed one:
+>   two windows, two programs, one identifier. It is what the question about a compiled copy (3.6) is for.
+>   **Kept:** `v0.0.4`'s image, in `<workspace>/signed/v0.0.4/`, for the rest of SP2 (it has the tile words fixed since `v0.0.2`);
+>   it goes to the Trash after that. Every other copy is in the Trash, and the Studio's update record is as it was before.
+> - **A signing run asks for the key at each signature unless "Always Allow" is chosen** [measured]: "Allow" covers one signature,
+>   and a run has two.
 > - **Until the team is set (SA8) nothing of SB4 can be met on a player's Mac:** `l1s_find` says no everywhere, so every script
 >   does what it did.
 >
@@ -474,7 +491,7 @@ standard account made on the family iMac, by its owner or by James, before SP2.
 |---|---|---|---|
 | SA1 | Whose signature? | (a) the organisation's team; (b) an individual membership; (c) stay compiled | **Decided 2026-12-14: (a)** (James: "Organization"), knowing that it ties this project's publishing identity to the organisation publicly. The name and the team stay out of tracked files until the first signed release (SA8) |
 | SA2 | What is downloaded | (a) a disk image with an Applications link; (b) a ZIP; (c) a package | (a): the drag James asked for, and the image is itself signed |
-| SA3 | How a signed copy is updated | (a) it replaces itself where it can, and names the release page where it cannot; (b) the release page always | (a) if SP3 finds a way that works in both folders with no question from macOS; otherwise (b). The driver never does it: macOS blocks other software from changing a notarized app unless the person allows it [record] |
+| SA3 | How a signed copy is updated | (a) it replaces itself where it can, and names the release page where it cannot; (b) the release page always | (a) if SP3 finds a way that works in both folders with no question from macOS; otherwise (b). **Settled 2026-12-16: (a), by SP3.** The driver never does it: macOS blocks other software from changing a notarized app unless the person allows it [record] |
 | SA4 | The identifier | (a) keep it; (b) a new one | (a) |
 | SA5 | A compiled copy beside a signed one | (a) ask once to move it to the Trash; (b) leave both | (a) (3.6) |
 | SA6 | The image's name | (a) always `14unch3r.dmg`; (b) with the version | (a) (3.8) |

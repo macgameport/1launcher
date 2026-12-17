@@ -85,7 +85,7 @@
 >   two windows, two programs, one identifier. It is what the question about a compiled copy (3.6) is for.
 >   **Kept:** `v0.0.4`'s image, in `<workspace>/signed/v0.0.4/`, for the rest of SP2 (it has the tile words fixed since `v0.0.2`);
 >   it goes to the Trash after that. Every other copy is in the Trash, and the Studio's update record is as it was before.
-> - **SB6 built 2026-12-16** (James: "Yes, build it"), nothing signed for it and SP6 not run. The window reads `--signed-state` beside
+> - **SB6 built 2026-12-16** (James: "Yes, build it"); SP6 passed on 2026-12-17 (below). The window reads `--signed-state` beside
 >   every state line (`OwnState`), one pure function says which of five things is offered (`offered`: none, games, own, page, both),
 >   and `Replacement` does 3.5's steps 1 to 7 off the main thread, under a sheet whose one button stops it. `probeSwap` and the
 >   update share `refusal` and `exchange`. ST17 and ST18 are `common/test-launcher-replace.sh`, a suite of its own (mutants 1 to
@@ -109,16 +109,24 @@
 >   **Run the same night:** all 32 mutants red, those of the two other suites this step touches too, and every test file of the
 >   repository exit 0 but `surviving-mars-relaunched/tools/test-game-running.sh`, which refuses to run while the game is being
 >   played, as it was; nothing it tests has changed.
->   **What no test reaches, and SP6 is for:** the sheets on a screen, the button and Cancel, quitting in the middle, the old copy in
->   the Trash, and the reopen. Try there also: Update while an install runs (its answer comes while the first sheet is closing), and
+>   **What no test reaches, and SP6 was for:** the sheets on a screen, the button and Cancel, quitting in the middle, the old copy in
+>   the Trash, and the reopen. To try there also: Update while an install runs (its answer comes while the first sheet is closing), and
 >   Command-Q in the middle of a download.
->   **SP6 has James's word** (2026-12-17, asked whether to sign two trial builds for it when he is next at the Studio: "Yes, next
->   time"). It covers two runs of `sign-launcher.sh --probe`, `v0.0.5` (the older) and `v0.0.6`, with their notary submissions, and
->   no upload. He says when he is there, with the screen unlocked; nothing is signed before that. In order: the same free port in
->   `L1_PROBE_PORT` for both runs; `_update` copied, then `offer` at `v0.0.6` and `tried` at the present time; `v0.0.5` dragged in
->   and opened; `v0.0.6`'s image behind a redirect on 127.0.0.1. First what must leave the old copy whole (the download cut off,
->   Cancel, Command-Q, Update while an install runs), and the real update last, since it uses `v0.0.5` up. Then the record is put
->   back and every copy of both goes to the Trash.
+>   What SP6 tried is in the next point.
+> - **SP6 passed 2026-12-17** on the Studio, in James's account (an administrator's), his hands on the buttons (his yes: "Yes, next
+>   time", then "studio is unlocked"). `v0.0.5` and `v0.0.6` were signed at `ae2c189` and accepted by Apple; nothing was uploaded.
+>   The image came from a server on 127.0.0.1 behind a 302, whose log and a watcher on the Mac's state are the evidence, beside
+>   what he said. With `v0.0.5` in `/Applications`, in this order: **Cancel** and **Command-Q** in the middle of a download; **Update while an
+>   install was noted as running** (no download was asked for); **a download that broke off** half way. After each the copy was
+>   whole and still `v0.0.5`, with no hidden folder, no lock, no temporary folder and no image left, and he says each did what it
+>   should. Then, opened again, **the whole update**: the new copy was in place within 5 seconds of the download and open within
+>   14, by itself; the old window was gone, `v0.0.6` was sealed, stapled and "Notarized Developer ID" to macOS, its state was
+>   `unknown` with no offer, and nothing was left mounted, hidden or locked. He mentioned no question from macOS (asked to say so if there was one).
+>   **Found:** a key prompt left open for 36 minutes made the signing fail ("timestamps differ"), with nothing sent to Apple; the
+>   same trial number was used for the run after it, since nothing with it existed. His first try at Cancel and quit reached no
+>   server, so it was done again: what a person reports and what the server saw are both needed. **Put back:** the record as it
+>   was, file by file; both images and the installed copy in the Trash. **Not tried here:** a standard account, and the update of
+>   the games after 14unch3r's own (SL5).
 > - **Wanted by James, not built** (2026-12-17, on seeing the image's window while installing `v0.0.5`: "other install screens of
 >   other apps have larger icons and looke cooler and more freindly. can we make ours better?"): the image opens as a plain Finder
 >   window, because `common/sign-launcher.sh` puts only the app and the `Applications` link in it. To do before the first release

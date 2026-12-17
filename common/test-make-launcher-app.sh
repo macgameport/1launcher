@@ -333,7 +333,7 @@ check "ST5 the signed app, with the hardened runtime: its version, no notice, th
 mv "$SA/Contents/Resources/updates.sh" "$SA/Contents/Resources/updates-real.sh" 2> /dev/null
 printf '#!/bin/bash\ncp "${@: -1}" "%s/opened.command" 2>/dev/null; echo "OPEN $*" >> "%s/opened"\n' "$T" "$T" > "$T/openrec"
 printf '#!/bin/bash\necho curl >> "%s/curled"; exit 7\n' "$T" > "$T/curlrec"; chmod +x "$T/openrec" "$T/curlrec"
-printf '#!/bin/bash\nexport L1_OPEN="%s/openrec" L1_CURL="%s/curlrec"\nexec /bin/bash -p "${0%%/*}/updates-real.sh" "$@"\n' "$T" "$T" > "$SA/Contents/Resources/updates.sh"
+printf '#!/bin/bash\nexport L1_OPEN="%s/openrec" L1_CURL="%s/curlrec" TMPDIR="%s"\nexec /bin/bash -p "${0%%/*}/updates-real.sh" "$@"\n' "$T" "$T" "$T" > "$SA/Contents/Resources/updates.sh"
 codesign --force --options runtime -s - "$SA" 2> /dev/null
 check "ST5 the record is made ready" "$(sx --own-ready):$([ -d "$SU/installed" ] && echo there)" "ready:there"
 check "ST5 ...then a click on the first tile asks to install" "$(sx --act start --games "$SA/Contents/Resources/games.tsv" --update-dir "$SU" - "$SH/Applications" | cut -f2)" "ask-install"

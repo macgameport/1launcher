@@ -24,6 +24,8 @@
 //   launcher-window --icon <out.png> [small]                the icon, 1024 by 1024; small: the form for 16 and 32 px
 //   launcher-window --icon-at [small] <x,y>...              ink, body or clear, per pixel of that icon
 //   launcher-window --svg <out.svg>                         the icon form as SVG, for the README
+//   launcher-window --image-background <out.tiff>       the picture behind the icons in the disk image's window, and
+//                                                           its measures for common/image-window.py on one line
 //   launcher-window --alias <app> <alias path> [make]       have, other or none; with make, made or failed<TAB>...
 //   launcher-window --grid [--games <tsv>] [--update-dir <dir>] <last id or -> <folder>...   the grid's layout, text, AX and colours
 //   launcher-window --act <step,...> [--games <tsv>] [--update-dir <dir>] <last id or -> <folder>...   what keys and clicks do to it
@@ -886,6 +888,7 @@ func usage() -> Never {
            launcher-window --icon <out.png> [small]
            launcher-window --icon-at [small] <x,y>...
            launcher-window --svg <out.svg>
+           launcher-window --image-background <out.tiff>
            launcher-window --alias <app> <alias path> [make]
            launcher-window --grid [--games <tsv>] [--update-dir <dir>] <last app id or -> <folder>...
            launcher-window --act <step,...> [--games <tsv>] [--update-dir <dir>] <last app id or -> <folder>...
@@ -2035,6 +2038,63 @@ final class BackgroundView: NSView {
     }
 }
 
+// The window of the disk image that players download (docs/plans/signed-app.md, 3.7), used by common/sign-launcher.sh
+// alone: the launcher's own gradient and mark, a glow behind each icon, what to do, and the arrow. Finder draws the
+// two icons and their names over it, at the places given here from the top left, and writes the names in black over any
+// picture, in Dark Mode too: so each has a light plate. Points; the file holds it at one and at two pixels to a point.
+enum ImageWindow {
+    static let size = NSSize(width: 660, height: 410)
+    static let icon: CGFloat = 144
+    static let app: CGFloat = 170, folder: CGFloat = 490, down: CGFloat = 220
+    static let title = "Drag 14unch3r into Applications"
+    static let text = "Then open it there, and eject this disk."
+    static let plate = NSColor(srgbRed: 0.84, green: 0.86, blue: 0.90, alpha: 1)
+    static let plates: [(x: CGFloat, width: CGFloat)] = [(app, 104), (folder, 116)]
+    static var measures: String { [size.width, size.height, icon, app, folder, down].map(num).joined(separator: " ") }
+}
+func drawImageWindow() {
+    let all = NSRect(origin: .zero, size: ImageWindow.size), y = all.height - ImageWindow.down
+    NSGradient(starting: NSColor(white: Look.topWhite, alpha: 1), ending: NSColor(white: Look.bottomWhite, alpha: 1))?.draw(in: all, angle: -90)
+    for (x, glow) in [(ImageWindow.app, NSColor(calibratedRed: 0.35, green: 0.45, blue: 0.95, alpha: 0.42)),
+                      (ImageWindow.folder, NSColor(calibratedRed: 0.20, green: 0.60, blue: 0.85, alpha: 0.30))] {
+        let c = NSPoint(x: x, y: y)
+        NSGradient(starting: glow, ending: glow.withAlphaComponent(0))?.draw(fromCenter: c, radius: 0, toCenter: c, radius: 230, options: [])
+    }
+    NSColor(white: 1, alpha: 0.05).setStroke()
+    markPath(in: NSRect(x: all.midX - 230, y: all.midY - 230, width: 460, height: 460)).stroke()
+    for (words, font, alpha, top) in [(ImageWindow.title, NSFont.systemFont(ofSize: 24, weight: .semibold), 0.96, 34.0),
+                                      (ImageWindow.text, NSFont.systemFont(ofSize: 13.5), 0.8, 70.0)] {
+        let line = NSAttributedString(string: words, attributes: [.font: font, .foregroundColor: NSColor(white: 1, alpha: alpha)])
+        line.draw(at: NSPoint(x: (all.width - line.size().width) / 2, y: all.height - top - line.size().height))
+    }
+    let arrow = NSBezierPath()
+    arrow.lineWidth = 7; arrow.lineCapStyle = .round; arrow.lineJoinStyle = .round
+    arrow.move(to: NSPoint(x: 287, y: y)); arrow.line(to: NSPoint(x: 373, y: y))
+    arrow.move(to: NSPoint(x: 350, y: y + 24)); arrow.line(to: NSPoint(x: 375, y: y)); arrow.line(to: NSPoint(x: 350, y: y - 24))
+    NSColor(white: 1, alpha: 0.9).setStroke()
+    arrow.stroke()
+    ImageWindow.plate.setFill()
+    for p in ImageWindow.plates {
+        NSBezierPath(roundedRect: NSRect(x: p.x - p.width / 2, y: y - ImageWindow.icon / 2 - 32, width: p.width, height: 24), xRadius: 12, yRadius: 12).fill()
+    }
+}
+func imageWindowPicture() -> Data? {
+    var reps: [NSBitmapImageRep] = []
+    for scale in [1, 2] {
+        guard let rep = NSBitmapImageRep(bitmapDataPlanes: nil, pixelsWide: Int(ImageWindow.size.width) * scale, pixelsHigh: Int(ImageWindow.size.height) * scale,
+                                         bitsPerSample: 8, samplesPerPixel: 4, hasAlpha: true, isPlanar: false, colorSpaceName: .deviceRGB,
+                                         bytesPerRow: 0, bitsPerPixel: 0) else { return nil }
+        rep.size = ImageWindow.size
+        guard let ctx = NSGraphicsContext(bitmapImageRep: rep) else { return nil }
+        NSGraphicsContext.saveGraphicsState()
+        NSGraphicsContext.current = ctx
+        drawImageWindow()
+        NSGraphicsContext.restoreGraphicsState()
+        reps.append(rep)
+    }
+    return NSBitmapImageRep.representationOfImageReps(in: reps, using: .tiff, properties: [.compressionMethod: NSNumber(value: NSBitmapImageRep.TIFFCompression.lzw.rawValue)])
+}
+
 func num(_ v: CGFloat) -> String { v == v.rounded() ? String(Int(v)) : String(Double(v)) }
 
 // WCAG: sRGB relative luminance, and the ratio of two of them.
@@ -2311,6 +2371,12 @@ if let mode = args.first, mode.hasPrefix("-"), mode != "--games", mode != "--upd
     case "--svg":
         guard rest.count == 1, !rest[0].isEmpty else { usage() }
         if !fm.createFile(atPath: absolute(rest[0]), contents: Data(markSVG().utf8)) { FileHandle.standardError.write(Data("launcher-window: the SVG could not be written\n".utf8)); exit(1) }
+    case "--image-background":
+        guard rest.count == 1, !rest[0].isEmpty else { usage() }
+        guard let picture = imageWindowPicture(), fm.createFile(atPath: absolute(rest[0]), contents: picture) else {
+            FileHandle.standardError.write(Data("launcher-window: the picture could not be drawn or written\n".utf8)); exit(1)
+        }
+        print(ImageWindow.measures)
     case "--alias":
         guard rest.count == 2 || (rest.count == 3 && rest[2] == "make"), !rest[0].isEmpty, !rest[1].isEmpty else { usage() }
         let app = absolute(rest[0]), path = absolute(rest[1])

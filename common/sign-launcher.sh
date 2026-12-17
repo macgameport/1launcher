@@ -109,6 +109,11 @@ APP="$W/app/14unch3r.app"
 ok "built"
 bash "$HERE/check-identifiers.sh" --dir "$W/app" --binaries > "$W/log" 2>&1 || stop "the app holds something that names this Mac or its user, or the check did not run" "$W/log"
 ok "nothing in it names this Mac, its user or the organisation"
+# The picture behind the icons in the image's window, drawn by that app, with the measures it was drawn by. It comes
+# here, so that a failure stops the run before anything is signed.
+mkdir "$W/image/.background" "$W/mnt"
+LAYOUT="$("$APP/Contents/MacOS/launcher-window" --image-background "$W/image/.background/background.tiff" 2> "$W/log")" || stop "the picture for the image's window was not drawn" "$W/log"
+[[ "$LAYOUT" =~ ^[0-9]+(\ [0-9]+){5}$ ]] || stop "the measures of the image's window are not six numbers"
 
 # --- 4. signed, notarized, and its ticket put into it
 echo "         Signing. macOS may ask for the key twice, for the app and later for the image: Always Allow answers both."
@@ -143,20 +148,37 @@ xcrun stapler staple "$APP" > "$W/log" 2>&1 || stop "the ticket could not be put
 # --- 5. the image, signed, notarized, and its ticket put into it
 ditto "$APP" "$W/image/14unch3r.app" && ln -s /Applications "$W/image/Applications" || stop "the image's folder could not be made"
 IMG="$W/$DMG"
-hdiutil create -volname 14unch3r -srcfolder "$W/image" -format UDZO "$IMG" > "$W/log" 2>&1 || stop "the image was not made" "$W/log"
+attach() {   # <image> <option>...: sets MNT to its volume, mounted where nothing else looks
+  local img="$1"; shift
+  hdiutil attach -nobrowse -noautoopen -mountrandom "$W/mnt" -plist "$@" "$img" > "$W/attached" 2> "$W/log" || stop "the image does not open" "$W/log"
+  MNT="$(python3 -I -c '
+import plistlib, sys
+print(next(e["mount-point"] for e in plistlib.load(open(sys.argv[1], "rb"))["system-entities"] if "mount-point" in e))' "$W/attached" 2> /dev/null)"
+  [ -n "$MNT" ] || stop "the image has no volume"
+}
+letgo() {   # a volume that was just written to can be in use for a moment
+  local i
+  for i in 1 2 3 4 5; do hdiutil detach "$MNT" -quiet 2> /dev/null && { MNT=""; return 0; }; sleep 1; done
+  stop "the image could not be let go"
+}
+# Made so that it can be written to, laid out (common/image-window.py says how and why there), then made the real one.
+hdiutil create -volname 14unch3r -srcfolder "$W/image" -fs HFS+ -format UDRW "$W/open.dmg" > "$W/log" 2>&1 || stop "the image was not made" "$W/log"
+attach "$W/open.dmg"
+python3 -I "$W/src/common/image-window.py" "$MNT" $LAYOUT 2> "$W/log" || stop "the image's window was not laid out" "$W/log"
+rm -rf "${MNT:?}/.fseventsd"
+letgo
+hdiutil convert "$W/open.dmg" -format UDZO -o "$IMG" > "$W/log" 2>&1 || stop "the image was not made" "$W/log"
 codesign --force --timestamp --identifier "$L1S_ID.dmg" --sign "$IDENTITY" "$IMG" > "$W/log" 2>&1 || stop "the image was not signed" "$W/log"
 echo "         Sending the image to Apple."
 notarize "$IMG" image
 xcrun stapler staple "$IMG" > "$W/log" 2>&1 || stop "the ticket could not be put into the image" "$W/log"
 
 # --- 6. the finished image, as a player gets it
-mkdir "$W/mnt"
-hdiutil attach -nobrowse -readonly -noautoopen -mountrandom "$W/mnt" -plist "$IMG" > "$W/attached" 2> "$W/log" || stop "the finished image does not open" "$W/log"
-MNT="$(python3 -I -c '
-import plistlib, sys
-print(next(e["mount-point"] for e in plistlib.load(open(sys.argv[1], "rb"))["system-entities"] if "mount-point" in e))' "$W/attached" 2> /dev/null)"
-[ -n "$MNT" ] || stop "the finished image has no volume"
-[ "$(ls "$MNT" | tr '\n' ' ')" = "14unch3r.app Applications " ] && [ "$(readlink "$MNT/Applications")" = /Applications ] || stop "the image does not hold the app and the Applications link alone"
+attach "$IMG" -readonly
+[ "$(LC_ALL=C ls -A "$MNT" | tr '\n' ' ')" = ".DS_Store .background 14unch3r.app Applications " ] && [ "$(readlink "$MNT/Applications")" = /Applications ] \
+  && [ "$(ls -A "$MNT/.background")" = background.tiff ] || stop "the image does not hold the app, the Applications link and the look of its window alone"
+mkdir "$W/look" && cp "$MNT/.DS_Store" "$MNT/.background/background.tiff" "$W/look/" || stop "the look of the image's window could not be read"
+bash "$HERE/check-identifiers.sh" --dir "$W/look" --binaries > "$W/log" 2>&1 || stop "the look of the image's window names this Mac or its user, or the check did not run" "$W/log"
 IN="$MNT/14unch3r.app"
 [ "$(l1s_version "$IN")" = "$VER"$'\t'"$C" ] || stop "the app in the image has another version or commit"
 [ "$(plutil -extract L1Requirement raw "$IN/Contents/Info.plist" 2> /dev/null)
@@ -166,8 +188,7 @@ xcrun stapler validate "$IN" > "$W/log" 2>&1 || stop "the app in the image carri
 spctl -a -t exec -vv "$IN" > "$W/log" 2>&1 || stop "macOS would not open the app in the image" "$W/log"
 syspolicy_check distribution "$IN" > "$W/log" 2>&1 || stop "syspolicy_check found a fault in the app" "$W/log"
 ok "the app in the image: its version, commit and requirements, its notarization, its ticket, and macOS would open it"
-hdiutil detach "$MNT" -quiet 2> /dev/null || stop "the image could not be let go"
-MNT=""
+letgo
 l1s_check_image "$IMG" "$TEAM" || stop "the image does not pass the project's test"
 xcrun stapler validate "$IMG" > "$W/log" 2>&1 || stop "the image carries no ticket" "$W/log"
 spctl -a -t open --context context:primary-signature -vv "$IMG" > "$W/log" 2>&1 || stop "macOS would not open the image" "$W/log"

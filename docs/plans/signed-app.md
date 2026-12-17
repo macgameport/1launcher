@@ -107,7 +107,8 @@
 >   limit (Quit works within ten seconds); a window that is killed can leave the image mounted and its temporary folder until the
 >   Mac restarts.
 >   **Run the same night:** all 32 mutants red, those of the two other suites this step touches too, and every test file of the
->   repository exit 0 but `surviving-mars-relaunched/tools/test-game-running.sh`, which refuses to run while the game is being
+>   repository exit 0 (`test-paths.sh` only because it lists tracked files: it failed once the new suite was committed, and was mended on
+>   2026-12-17) but `surviving-mars-relaunched/tools/test-game-running.sh`, which refuses to run while the game is being
 >   played, as it was; nothing it tests has changed.
 >   **What no test reaches, and SP6 was for:** the sheets on a screen, the button and Cancel, quitting in the middle, the old copy in
 >   the Trash, and the reopen. To try there also: Update while an install runs (its answer comes while the first sheet is closing), and
@@ -125,19 +126,18 @@
 >   **Found:** a key prompt left open for 36 minutes made the signing fail ("timestamps differ"), with nothing sent to Apple; the
 >   same trial number was used for the run after it, since nothing with it existed. His first try at Cancel and quit reached no
 >   server, so it was done again: what a person reports and what the server saw are both needed. **Put back:** the record as it
->   was, file by file; both images and the installed copy in the Trash. **Not tried here:** a standard account, and the update of
+>   was, file by file; both images and the installed copy in the Trash; the two logs stay in `<workspace>/signed/sp6/`. **Not tried here:** a standard account, and the update of
 >   the games after 14unch3r's own (SL5).
-> - **Wanted by James, not built** (2026-12-17, on seeing the image's window while installing `v0.0.5`: "other install screens of
->   other apps have larger icons and looke cooler and more freindly. can we make ours better?"): the image opens as a plain Finder
->   window, because `common/sign-launcher.sh` puts only the app and the `Applications` link in it. To do before the first release
->   (SB9): large icons, a background in 14unch3r's own look that shows the drag, a fixed window size. It needs a hidden background
->   picture and a `.DS_Store` in the image, made without asking Finder by script, and the tool's check that the image holds those
->   two things alone changes with it. He sees a picture of it before it is built in.
->   **A trial of it was made the same day** (unsigned, on the Studio alone; its sources, picture and image are in
->   `<workspace>/signed/image-window/`): a window of 660 by 410 points, icons of 144, a background drawn from `Look`'s gradient and
->   the mark, with an arrow and one line of words. Measured in Finder on macOS 27: a `.DS_Store` written by a short python program of
->   ours, with no package and Finder never asked, is taken as it is; Finder writes the names in black over a picture, in Dark Mode
->   too, so each has a light plate under it.
+> - **The window of the disk image built 2026-12-17.** James, on seeing the image of `v0.0.5`: "other install screens of other apps
+>   have larger icons and looke cooler and more freindly. can we make ours better?"; on the picture of a trial: "Yes, build it
+>   in". `launcher-window --image-background` draws the picture from the window's own gradient and mark and prints the six
+>   measures; `common/image-window.py` writes the volume's `.DS_Store` by them, with Finder never asked; `common/sign-launcher.sh` makes the
+>   image writable first, lays it out, then converts it (3.7, steps 1, 5 and 7). The image is HFS+ now, the form the layout was tried
+>   in. ST16's mutants 24 to 31 and the window suite's 139 and 140 are its tests, and what Finder makes of it was looked at on macOS
+>   27 in Dark Mode. **Found:** Finder writes the names in black over a picture, in Dark Mode too, so each has a light plate; and the
+>   alias and bookmark macOS itself makes for the picture hold the signing Mac's disk name, its identifier and the image's path,
+>   so the alias is written by hand and the finished look goes through `check-identifiers.sh`. **Not looked at:** Light Mode, an older
+>   macOS, and an image made by a real signing run; the next one (SP4, `v0.0.7`) shows the last.
 > - **A signing run asks for the key at each signature unless "Always Allow" is chosen** [measured]: "Allow" covers one signature,
 >   and a run has two.
 > - **Until the team is set (SA8) nothing of SB4 can be met on a player's Mac:** `l1s_find` says no everywhere, so every script
@@ -458,19 +458,22 @@ from the certificate.
 **Each step stops the rest when it fails:**
 
 1. `git archive` of the commit into a new folder; `make-launcher-app.sh --release` from that copy, with `L1_SIGN_TEAM` from
-   the certificate.
+   the certificate. The built app then draws the picture for the image's window (`--image-background`), so that a failure
+   there stops the run before anything is signed.
 2. `common/check-identifiers.sh --dir <folder> --binaries` on the bundle (SB4 built what it allows there). It skips binary files
    otherwise, and with the second word it searches the program itself for the same values.
 3. Sign the app: `codesign --force --options runtime --timestamp`. Read the flags back.
 4. Notarize the app as a ZIP and staple **the app**, so that a dragged copy carries its own ticket. A ticket stapled
    only to the image does not travel with the app [record].
-5. `ditto` the app and a link `Applications` into a folder; `hdiutil create -format UDZO`; sign the image with the
-   identifier `local.1launcher.window.dmg`; notarize and staple it.
+5. `ditto` the app and a link `Applications` into a folder that holds the picture in `.background`; make a writable HFS+
+   image of it; `common/image-window.py` writes its `.DS_Store`, which gives the window its size and the icons their size and
+   places; `hdiutil convert -format UDZO`; sign the image with the identifier `local.1launcher.window.dmg`; notarize and staple it.
 6. For both submissions: read `status` from the JSON answer, never only the exit code. Fetch the log every time, and stop
    on any issue in it.
 7. Attach the finished image and check **the app inside it**: `l1s_check` with the certificate's team, and `notarized`; `spctl -a -t exec`,
    `syspolicy_check distribution`, the version and `L1Commit`. Then the image: `stapler validate` and `spctl -a -t open
-   --context context:primary-signature`.
+   --context context:primary-signature`. The image holds the app, the link, `.DS_Store` and `.background/background.tiff` and
+   nothing else, and the last two pass `check-identifiers.sh`.
 8. Leave the image in `<workspace>/signed/<version>/`, print its path, size and sha256, and remove everything else, after
    Control-C too.
 

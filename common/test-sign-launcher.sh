@@ -19,6 +19,11 @@
 #    19 the image not looked at by macOS           20 the version in the image not looked at
 #    21 a trial's image named like a release's     22 a missing timestamp taken
 #    23 the profile not tried before anything is signed
+#    24 the image's window not laid out            25 its look not searched for names
+#    26 what the finished image holds not looked at   27 the picture's failure not seen
+#   and in common/image-window.py:
+#    28 the two icons the other way round          29 the picture named on another volume
+#    30 the icons' size not told                   31 the window's bars left on
 set -u
 export L1_APPLICATIONS=/var/empty/Applications   # never this Mac's own signed 14unch3r (docs/plans/signed-app.md, 3.6; ST21)
 unset L1_SIGN_IDENTITY L1_NOTARY_PROFILE L1_SIGN_TEAM L1_PROBE_PORT L1_DATA_ROOT L1_WORK_ROOT CS2_WORK_DIR CS2_PATCH_DIR
@@ -79,12 +84,12 @@ stub syspolicy_check 'echo "SYSPOLICY $1" >> "$CALLS"; [ -z "${STUB_SYSPOLICY:-}
 stub gh 'echo "GH $*" >> "$CALLS"'
 
 # --- the repository: the real scripts, the test of a signature pointed at the stub
-for f in sign-launcher.sh make-launcher-app.sh updates.sh signed-app.sh check-identifiers.sh paths.sh games.tsv; do cp "$HERE/$f" "$R/common/"; done
+for f in sign-launcher.sh make-launcher-app.sh updates.sh signed-app.sh check-identifiers.sh paths.sh games.tsv image-window.py; do cp "$HERE/$f" "$R/common/"; done
 echo '// handed out by the stub compiler' > "$R/common/launcher-window.swift"
 xcrun swiftc -O -target arm64-apple-macos14.0 -o "$T/program" "$HERE/launcher-window.swift" 2> /dev/null || { echo "REFUSED: the window's program does not compile"; exit 2; }
 sed -i '' "s|/usr/bin/codesign|$T/bin/codesign|" "$R/common/signed-app.sh"
-swap() {   # <fixed text> <new text>: in the tool
-  python3 -I - "$S" "$1" "$2" << 'PY' || { echo "REFUSED: mutant did not apply"; exit 2; }
+swap() {   # <fixed text> <new text> [file]: in the tool
+  python3 -I - "${3:-$S}" "$1" "$2" << 'PY' || { echo "REFUSED: mutant did not apply"; exit 2; }
 import sys
 p, a, b = sys.argv[1:4]; s = open(p).read()
 assert s.count(a) == 1
@@ -116,6 +121,14 @@ case "${MUTANT:-0}" in
   21) swap 'DMG=14unch3r-probe.dmg' 'DMG=14unch3r.dmg' ;;
   22) swap "grep -q '^Timestamp=' \"\$W/log\" || stop" ': || stop' ;;
   23) swap '2> "$W/log" || stop "notarytool could not sign in' '2> "$W/log" || : "notarytool could not sign in' ;;
+  24) swap 'python3 -I "$W/src/common/image-window.py" "$MNT" $LAYOUT 2> "$W/log" || stop' ': || stop'; swap '= ".DS_Store .background 14unch3r.app Applications " ]' '!= x ]'; swap 'cp "$MNT/.DS_Store" "$MNT/.background/background.tiff"' 'cp "$MNT/.background/background.tiff"' ;;
+  25) swap 'bash "$HERE/check-identifiers.sh" --dir "$W/look" --binaries > "$W/log" 2>&1 || stop' ': || stop' ;;
+  26) swap '= ".DS_Store .background 14unch3r.app Applications " ]' '!= x ]' ;;
+  27) swap '2> "$W/log")" || stop "the picture' '2> "$W/log")" || : "the picture'; swap '[[ "$LAYOUT" =~ ^[0-9]+(\ [0-9]+){5}$ ]] || stop' ': || stop' ;;
+  28) swap 'at(left, down)), ("Applications", b"Iloc", at(right, down))' 'at(right, down)), ("Applications", b"Iloc", at(left, down))' "$R/common/image-window.py" ;;
+  29) swap '"backgroundImageAlias": alias(volume, name)' '"backgroundImageAlias": alias(volume, "14unch4r")' "$R/common/image-window.py" ;;
+  30) swap '"iconSize": float(icon), ' '' "$R/common/image-window.py" ;;
+  31) swap 'window = {k: False for' 'window = {k: True for' "$R/common/image-window.py" ;;
   *) echo "REFUSED: no mutant ${MUTANT}"; exit 2 ;;
 esac
 bash -n "$S" || { echo "REFUSED: the mutant does not parse"; exit 2; }
@@ -143,6 +156,39 @@ held() { mount | grep -c "$T"; }
 gone() { [ -e "$WS/signed/$1" ] && echo there || echo none; }
 attach() { mkdir -p "$T/mnt"; hdiutil attach -nobrowse -readonly -noautoopen -mountpoint "$T/mnt" "$1" > /dev/null 2>&1; }
 A="$T/mnt/14unch3r.app"
+# What the layout says, read here by the file's form and not by the tool's own code: the leaf of the one tree, its
+# records, and the alias record in the icon view's settings.
+look() {
+  python3 -I - "$1/.DS_Store" 2> /dev/null << 'PY'
+import plistlib, struct, sys
+b = open(sys.argv[1], "rb").read()[4:]
+u = lambda at, n=1: struct.unpack_from(">%dI" % n, b, at)
+assert b[:4] == b"Bud1"
+top = u(4)[0]; blocks = u(top + 8, u(top)[0]); place = lambda i: blocks[i] & ~31
+at = top + 8 + 4 * 256; assert b[at + 4:at + 9] == b"\4DSDB"
+root, levels, count, nodes, page = u(place(u(at + 9)[0]), 5); assert (levels, nodes) == (0, 1)
+at = place(root); assert u(at, 2) == (0, count); at += 8
+got = {}; names = []
+for _ in range(count):
+    n = u(at)[0]; name = b[at + 4:at + 4 + 2 * n].decode("utf-16-be"); at += 4 + 2 * n
+    what, kind = b[at:at + 4].decode(), b[at + 4:at + 8]; at += 8
+    size = {b"long": 4}.get(kind) or u(at)[0]; at += 0 if kind == b"long" else 4
+    got[name, what] = b[at:at + size]; at += size; names.append((name.lower(), what))
+assert names == sorted(names)
+w = plistlib.loads(got[".", "bwsp"]); v = plistlib.loads(got[".", "icvp"])
+print("window", *w["WindowBounds"].strip("{}").split("{")[-1].split(", "))
+print("bars", " ".join(k for k in w if k.startswith("Show") and w[k]) or "none")
+print("icons", int(v["iconSize"]), v["arrangeBy"], "below" if v["labelOnBottom"] else "beside")
+for f in ("14unch3r.app", "Applications"): print(f, *struct.unpack(">II", got[f, "Iloc"][:8]))
+a = v["backgroundImageAlias"]; assert v["backgroundType"] == 2 and struct.unpack_from(">HH", a, 4) == (len(a), 2)
+inside, number = struct.unpack_from(">I", a, 8 + 2 + 28 + 4 + 2 + 2)[0], struct.unpack_from(">I", a, 8 + 2 + 28 + 4 + 2 + 2 + 4 + 64)[0]
+at, tags = 8 + 142, {}
+while struct.unpack_from(">h", a, at)[0] != -1:
+    t, n = struct.unpack_from(">hh", a, at); tags[t] = a[at + 4:at + 4 + n]; at += 4 + n + n % 2
+assert tags[15][2:].decode("utf-16-be") == a[11:11 + a[10]].decode()
+print("picture", tags[18].decode(), "on", tags[15][2:].decode("utf-16-be"), "at", tags[19].decode() + ",", number, "in", inside)
+PY
+}
 px() { plutil -extract "$1" raw "$A/Contents/Info.plist" 2> /dev/null; }
 
 # --- a release
@@ -156,7 +202,18 @@ check "...the order: the app to Apple, its ticket, the image to Apple, its ticke
 check "...macOS is asked about both, and syspolicy_check about the app" "$(calls '^SPCTL exec'):$(calls '^SPCTL open'):$(calls '^SYSPOLICY distribution')" "1:1:1"
 check "...nothing is left in the temporary folder, and nothing attached" "$(left):$(held)" "0:0"
 attach "$D"
-check "...the image holds the app, with its ticket, and the link" "$(ls "$T/mnt" | tr '\n' ' '):$(readlink "$T/mnt/Applications"):$([ -f "$A/Contents/CodeResources" ] && echo ticket)" "14unch3r.app Applications :/Applications:ticket"
+check "...the image holds the app, with its ticket, the link, and the look of its window" "$(LC_ALL=C ls -A "$T/mnt" | tr '\n' ' '):$(readlink "$T/mnt/Applications"):$([ -f "$A/Contents/CodeResources" ] && echo ticket)" ".DS_Store .background 14unch3r.app Applications :/Applications:ticket"
+LAID="$(look "$T/mnt")"
+check "...the window: its size, no bar, large icons, the app left of the folder, at the places the picture was drawn for, and the names below" \
+  "$(printf '%s\n' "$LAID" | head -5)" "window 660 438
+bars none
+icons 144 none below
+14unch3r.app 170 220
+Applications 490 220"
+check "...the picture behind them: the one in the image, by its name, its number and its volume, in two sizes" \
+  "$(printf '%s\n' "$LAID" | tail -n +6):$(tiffutil -info "$T/mnt/.background/background.tiff" 2> /dev/null | sed -n 's/.*Image Width: \([0-9]*\) Image Length: \([0-9]*\).*/\1x\2/p' | tr '\n' ' ')" \
+  "picture /.background/background.tiff on 14unch3r at /Volumes/14unch3r, $(stat -f %i "$T/mnt/.background/background.tiff") in $(stat -f %i "$T/mnt/.background"):660x410 1320x820 "
+check "...and nothing in that names where it was made" "$(grep -c -a -i -e "$(basename "$T")" -e "$(id -un)" -e "$(diskutil info -plist / | plutil -extract VolumeName raw -)" "$T/mnt/.DS_Store")" 0
 check "...the app carries the version, the commit, the team's two requirements, and a runtime signature that holds strictly" \
   "$(px CFBundleShortVersionString):$(px L1Commit):$(px L1Requirement | grep -c "\"$TEAM\" and notarized\$"):$(px L1ImageRequirement | grep -c "dmg\" .*\"$TEAM\"\$"):$(/usr/bin/codesign -dv "$A" 2>&1 | grep -c 'flags=.*runtime'):$(/usr/bin/codesign --verify --strict "$A" 2>&1)" \
   "0.5.0:$C:1:1:1:"
@@ -234,6 +291,22 @@ change 's/^  set_key CFBundleShortVersionString .*/  set_key CFBundleShortVersio
 check "an app of another version in the image" "$rc:$(said 'another version or commit'):$(gone v0.0.6)" "1:1:none"
 change 's/set_key L1ImageRequirement "\$KEY_IMAGE"/set_key L1ImageRequirement "$KEY_APP"/'; run -- --probe "$B" v0.0.8
 check "an app with other requirements in the image" "$rc:$(said 'other requirements'):$(gone v0.0.8)" "1:1:none"
+
+alter() {   # <file> <python that changes its text s, committed on a side branch>: sets B, as change does
+  cp "$S" "$T/tool"; g checkout -q -f -B side "$C"
+  python3 -I -c 'import sys; p = sys.argv[1]; s = t = open(p).read(); exec(sys.argv[2]); assert s != t; open(p, "w").write(s)' "$R/common/$1" "$2" || { echo "REFUSED: $1 was not altered"; exit 2; }
+  g commit -qam side; B="$(g rev-parse HEAD)"; g checkout -q -f main; cp "$T/tool" "$S"
+}
+alter image-window.py 's = s.replace("    data = store(", "    raise ValueError(\"made up\")\n    data = store(")'; run -- --probe "$B" v0.0.9
+check "a window that cannot be laid out: said, nothing more is sent to Apple, nothing left" "$rc:$(said 'window was not laid out'):$(said 'made up'):$(calls '^SUBMIT'):$(gone v0.0.9):$(left):$(held)" "1:1:1:1:none:0:0"
+alter image-window.py 's = s.replace("        f.write(data)", "        f.write(data + os.path.expanduser(\"~'"$(id -un)"'/x\").encode())")'; run -- --probe "$B" v0.0.10
+check "a look that names this Mac's user" "$rc:$(said 'look of the image.s window names this Mac'):$(gone v0.0.10)" "1:1:none"
+alter image-window.py 's = s.replace("        f.write(data)", "        f.write(data)\n    open(os.path.join(volume, \"more\"), \"w\").close()")'; run -- --probe "$B" v0.0.11
+check "an image that holds something else too" "$rc:$(said 'does not hold the app'):$(gone v0.0.11)" "1:1:none"
+mv "$T/program" "$T/program-real"; printf '#!/bin/bash\n[ "$1" != --image-background ] || { echo "no picture" >&2; exit 1; }\nexec "%s" "$@"\n' "$T/program-real" > "$T/program"; chmod +x "$T/program"
+run -- --probe "$C" v0.0.12
+check "a picture that cannot be drawn: said before anything is signed" "$rc:$(said 'picture for the image.s window was not drawn'):$(calls '^SIGN'):$(gone v0.0.12):$(left)" "1:1:0:none:0"
+mv -f "$T/program-real" "$T/program"
 
 # --- stopped by a signal: while Apple is asked, and while the image is attached
 halt() {   # <where it hangs> <signal>: sets rc; the tool runs in a group of its own, as in a terminal

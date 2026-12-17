@@ -165,6 +165,8 @@
 #   MUTANT=136 ...  its tooltip not told; must exit 1
 #   MUTANT=137 ...  its spoken words not told; must exit 1
 #   MUTANT=138 ...  every copy's tiles told so; must exit 1
+#   MUTANT=139 ...  dark plates under the names in the disk image's window; must exit 1
+#   MUTANT=140 ...  that picture at one size only; must exit 1
 set -u
 export L1_APPLICATIONS=/var/empty/Applications   # never this Mac's own signed 14unch3r (docs/plans/signed-app.md, 3.6; ST21)
 HERE="$(cd "$(dirname "$0")" && pwd)"
@@ -345,6 +347,8 @@ case "${MUTANT:-0}" in
   136) swap 'tip = secondLine(r, tool: tool, held: held)' 'tip = secondLine(r, tool: tool)' ;;
   137) swap 'spoken(r, tool: tool, held: held)' 'setAccessibilityLabel(spoken(r, tool: tool))' ;;
   138) swap 'held: notice != nil)' 'tiles = (apps + offers).enumerated().map { TileView($1, frame: l.frames[$0], cell: l.cells[$0], tool: installs, held: true) }' ;;
+  139) swap 'static let plate = NSColor(srgbRed: 0.84, green: 0.86, blue: 0.90, alpha: 1)' 'static let plate = NSColor(srgbRed: 0.30, green: 0.30, blue: 0.30, alpha: 1)' ;;
+  140) swap 'for scale in [1, 2] {' 'for scale in [1] {' ;;
   *) echo "REFUSED: no mutant ${MUTANT}"; exit 2 ;;
 esac
 P="$T/launcher-window"
@@ -821,6 +825,26 @@ REPOROOT="$HERE/.."
 check "svg: well formed, equal to docs/images/14unch3r.svg, the path of 2.8, and no text, image, script or link" \
   "$(xmllint --noout "$T/mark.svg" > /dev/null 2>&1; echo $?):$(cmp -s "$T/mark.svg" "$REPOROOT/docs/images/14unch3r.svg" && echo same):$(grep -cF 'd="M654.44 739.96A268.80 268.80 0 1 0 369.56 739.96M384.00 444.80L483.20 345.60L483.20 780.80M540.80 780.80L540.80 345.60L649.60 457.60L540.80 483.20"' "$T/mark.svg"):$(grep -c '<text\|<image\|<script\|href' "$T/mark.svg")" "0:same:1:0"
 check "svg: README.md names the file once" "$(grep -c 'docs/images/14unch3r.svg' "$REPOROOT/README.md")" 1
+
+# --- the picture behind the icons in the disk image's window (docs/plans/signed-app.md, 3.7), for common/sign-launcher.sh
+pixels() {   # <tiff> <x,y>...: the size, then red, green and blue at each place from the top left, for its larger form
+  local f="$1"; shift
+  tiffutil -extract 1 "$f" -out "$T/one.tiff" > /dev/null 2>&1; sips -s format bmp "$T/one.tiff" --out "$T/one.bmp" > /dev/null 2>&1
+  python3 -I - "$T/one.bmp" "$@" << 'PY'
+import struct, sys
+b = open(sys.argv[1], "rb").read(); start = struct.unpack_from("<I", b, 10)[0]; w, h, _, bits = struct.unpack_from("<iiHH", b, 18)
+row = (w * bits // 8 + 3) & ~3; print("%dx%d" % (w, abs(h)))
+for a in sys.argv[2:]:
+    x, y = map(int, a.split(",")); o = start + (y if h < 0 else h - 1 - y) * row + x * bits // 8; print(*b[o:o + 3][::-1])
+PY
+}
+PICTURE="$("$P" --image-background "$T/window.tiff" 2>&1); $?"
+check "image-background: its six measures, and the picture at one and at two pixels to a point" \
+  "$PICTURE|$(tiffutil -info "$T/window.tiff" 2> /dev/null | sed -n 's/.*Image Width: \([0-9]*\) Image Length: \([0-9]*\).*/\1x\2/p' | tr '\n' ' ')" "660 410 144 170 490 220; 0|660x410 1320x820 "
+check "image-background: a plate under each name, light enough for Finder's black; dark beside it; the arrow is white" \
+  "$(pixels "$T/window.tiff" 340,624 980,624 340,740 700,440 | awk 'NR == 1 { print; next } { print ($1 > 200 && $2 > 200 && $3 > 200) ? "light" : ($1 < 90 && $2 < 90 && $3 < 110) ? "dark" : "between" }' | tr '\n' ' ')" "1320x820 light light dark light "
+check "image-background: a place that cannot be written to: exit 1, and said" "$("$P" --image-background "$T/none/x.tiff" 2>&1; echo $?)" "launcher-window: the picture could not be drawn or written
+1"
 
 # --- W17: --alias
 A="$T/w17"; mkdir -p "$A/apps/Fix.app/Contents" "$A/apps/Other.app/Contents" "$A/desk" "$A/moved"

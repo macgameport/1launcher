@@ -100,6 +100,7 @@ cities-skylines-2/launchers/Cities Skylines II (DXMT Wine 11).command
 common/launcher-window.swift
 common/mac-inventory.sh
 common/paths.sh
+common/test-launcher-replace.sh
 common/test-paths.sh
 common/test-updates.sh
 common/updates.sh
@@ -114,7 +115,7 @@ surviving-mars-relaunched/tools/split-wrapper.sh
 surviving-mars-relaunched/tools/steam-judge.sh
 surviving-mars-relaunched/tools/test-mod-notes.sh
 LIST
-  check "the files that spell a root are the listed seventeen" "$files" "$(cat "$T/want")"
+  check "the files that spell a root are the listed eighteen" "$files" "$(cat "$T/want")"
   [ "$files" = "$(cat "$T/want")" ] || printf '%s\n' "$spelled" | cut -c1-160
 
   # --- ST21 (docs/plans/signed-app.md, 3.6): every suite that names a script which looks for the signed 14unch3r

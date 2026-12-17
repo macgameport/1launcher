@@ -133,6 +133,11 @@
 >   (SB9): large icons, a background in 14unch3r's own look that shows the drag, a fixed window size. It needs a hidden background
 >   picture and a `.DS_Store` in the image, made without asking Finder by script, and the tool's check that the image holds those
 >   two things alone changes with it. He sees a picture of it before it is built in.
+>   **A trial of it was made the same day** (unsigned, on the Studio alone; its sources, picture and image are in
+>   `<workspace>/signed/image-window/`): a window of 660 by 410 points, icons of 144, a background drawn from `Look`'s gradient and
+>   the mark, with an arrow and one line of words. Measured in Finder on macOS 27: a `.DS_Store` written by a short python program of
+>   ours, with no package and Finder never asked, is taken as it is; Finder writes the names in black over a picture, in Dark Mode
+>   too, so each has a light plate under it.
 > - **A signing run asks for the key at each signature unless "Always Allow" is chosen** [measured]: "Allow" covers one signature,
 >   and a run has two.
 > - **Until the team is set (SA8) nothing of SB4 can be met on a player's Mac:** `l1s_find` says no everywhere, so every script

@@ -119,6 +119,12 @@
 >   and opened; `v0.0.6`'s image behind a redirect on 127.0.0.1. First what must leave the old copy whole (the download cut off,
 >   Cancel, Command-Q, Update while an install runs), and the real update last, since it uses `v0.0.5` up. Then the record is put
 >   back and every copy of both goes to the Trash.
+> - **Wanted by James, not built** (2026-12-17, on seeing the image's window while installing `v0.0.5`: "other install screens of
+>   other apps have larger icons and looke cooler and more freindly. can we make ours better?"): the image opens as a plain Finder
+>   window, because `common/sign-launcher.sh` puts only the app and the `Applications` link in it. To do before the first release
+>   (SB9): large icons, a background in 14unch3r's own look that shows the drag, a fixed window size. It needs a hidden background
+>   picture and a `.DS_Store` in the image, made without asking Finder by script, and the tool's check that the image holds those
+>   two things alone changes with it. He sees a picture of it before it is built in.
 > - **A signing run asks for the key at each signature unless "Always Allow" is chosen** [measured]: "Allow" covers one signature,
 >   and a run has two.
 > - **Until the team is set (SA8) nothing of SB4 can be met on a player's Mac:** `l1s_find` says no everywhere, so every script

@@ -149,6 +149,8 @@
 >   first (it is what Escape gives in every sheet of the window, and the default) and "Move to Trash" second; the sheet's text
 >   says that macOS may ask about the Desktop folder, and that a kept copy is asked about again after the next update.
 >   **Not looked at:** the sheet on screen, macOS's question about the Desktop, and Put Back from the Trash; SP4 and SP5 see them.
+>   **SP5 and SP4 have James's word for his next time at the Studio** (2026-12-17, "Yes, next time"): one signing run as
+>   `v0.0.7`, then the question with a compiled copy in `~/Applications`, the Desktop shortcut, Put Back, and the image's window.
 > - **A signing run asks for the key at each signature unless "Always Allow" is chosen** [measured]: "Allow" covers one signature,
 >   and a run has two.
 > - **Until the team is set (SA8) nothing of SB4 can be met on a player's Mac:** `l1s_find` says no everywhere, so every script

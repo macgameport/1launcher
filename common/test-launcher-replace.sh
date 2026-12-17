@@ -1,6 +1,8 @@
 #!/bin/bash
 # test-launcher-replace.sh: a signed 14unch3r that updates itself (docs/plans/signed-app.md, 3.5; ST17 and ST18).
 # What it offers and in which words, and the replacement: the download, the image, the copy, the checks, the exchange.
+# And the question about an older copy built on this Mac (3.6; ST19): which copy counts, the one button that moves
+# it, the no kept for the version, and the order of the yes, with a folder of the test's in place of the Trash.
 #
 #   bash common/test-launcher-replace.sh     exit 0 = every case passed; exit 2 = not a pass (swiftc is missing, or a
 #                                            mutant did not apply)
@@ -46,6 +48,15 @@
 #   MUTANT=30 ...  the version fetched not the one the sheet spoke of; must exit 1
 #   MUTANT=31 ...  a copy that was refused recommended for dragging in by hand; must exit 1
 #   MUTANT=32 ...  the games offered while the copy's own standing is not known; must exit 1
+#   MUTANT=33 ...  Escape moves the older copy; must exit 1
+#   MUTANT=34 ...  the no not stored; must exit 1
+#   MUTANT=35 ...  the alias judged by its name; must exit 1
+#   MUTANT=36 ...  the alias read after the move; must exit 1
+#   MUTANT=37 ...  the older copy not looked at again at the yes; must exit 1
+#   MUTANT=38 ...  the requirement not evaluated: a second signed copy taken for an older one; must exit 1
+#   MUTANT=39 ...  SharedSupport not looked at; must exit 1
+#   MUTANT=40 ...  a failed move goes on to the alias; must exit 1
+#   MUTANT=41 ...  the Desktop looked at before the yes; must exit 1
 set -u
 export L1_APPLICATIONS=/var/empty/Applications   # never this Mac's own signed 14unch3r (docs/plans/signed-app.md, 3.6; ST21)
 HERE="$(cd "$(dirname "$0")" && pwd)"
@@ -115,6 +126,21 @@ PY
   30) sub 'let mine = held?.mine   // what the sheet speaks of' 'let mine: OwnState? = nil   // what the sheet speaks of' ;;
   31) sub '(past?.drag ?? true ? ' '(true ? ' ;;
   32) sub 'flatMap(ownState) else { return (nil, nil) }' 'flatMap(ownState) else { return (state, nil) }' ;;
+  33) sub 'button == .alertSecondButtonReturn ? "move" : "keep"' 'button != .alertThirdButtonReturn ? "move" : "keep"' ;;
+  34) sub 'UserDefaults.standard.set(own.version, forKey: "keptOldCopy")' '_ = own.version' ;;
+  35) sub 'let ours = aliasState(old, alias) == "have"' 'let ours = FileManager.default.fileExists(atPath: alias)' ;;
+  36) python3 -I - "$WS" <<'PY' || mutated
+import sys
+p = sys.argv[1]; s = open(p).read(); a = '    let ours = aliasState(old, alias) == "have"\n    if let why = trash(old) { return .failed(why) }\n'
+if s.count(a) != 1: sys.exit(1)
+open(p, "w").write(s.replace(a, '    if let why = trash(old) { return .failed(why) }\n    let ours = aliasState(old, alias) == "have"\n'))
+PY
+      ;;
+  37) sub 'guard oldCopy(home: home, own: own, requirement: requirement) == old else { return .gone }' '' ;;
+  38) sub 'return fresh(path, satisfies: requirement) ? nil : path' 'return path' ;;
+  39) sub 'lstat(path + "/Contents/SharedSupport", &st) != 0 else { return nil }' 'true else { return nil }' ;;
+  40) sub 'if let why = trash(old) { return .failed(why) }' '_ = trash(old)' ;;
+  41) sub 'guard !home.isEmpty else { return nil }' 'guard !home.isEmpty, aliasState(home, home + "/Desktop/14unch3r") != "x" else { return nil }' ;;
   *) echo "REFUSED: no mutant ${MUTANT}"; exit 2 ;;
 esac
 fails=0
@@ -358,6 +384,52 @@ say off unknown -
 check "ST17 the daily check switched off: said as today, and nothing offered" "$(menu | grep -c 'switched off')|$(brief)" "1|none"
 check "ST17 no case asked the tool to open anything" "$(grep -c -- '--open' "$T/asked")" 0
 
+# --- ST19: an older copy built on this Mac. The signed copy lies in a folder of its own, as /Applications would be.
+S="$T/sys/Applications/14unch3r.app"; bundle "$S" 0.5.0
+H3="$T/h19"; OLDC="$H3/Applications/14unch3r.app"; AL="$H3/Desktop/14unch3r"; BIN="$T/bin19"
+compiled() {   # <app>: as make-launcher-app.sh leaves one: the program with the linker's own signature, a plist, no seal
+  local pl="$1/Contents/Info.plist"
+  rm -rf "${1:?}"; mkdir -p "$1/Contents/MacOS" "$1/Contents/Resources"; cp "$P" "$1/Contents/MacOS/launcher-window"
+  plutil -create xml1 "$pl"; plutil -replace CFBundleIdentifier -string local.1launcher.window "$pl"; plutil -replace CFBundleExecutable -string launcher-window "$pl"
+}
+o() { env HOME="$H3" "$S/Contents/MacOS/launcher-window" "$@" 2>&1; }
+again() { rm -rf "${H3:?}" "${BIN:?}"; mkdir -p "$H3/Applications" "$H3/Desktop" "$BIN"; compiled "$OLDC"; }
+bytes() { if [ -e "$1" ] || [ -L "$1" ]; then shasum < "$1" | cut -c1-12; else echo none; fi; }
+again
+check "ST19 found: a copy built on this Mac, and the version a no is kept for" "$(o --old-copy)" "found${TAB}$OLDC${TAB}v0.5.0"
+notfound=""
+rm -rf "$OLDC"; notfound="$notfound$(o --old-copy) "
+bundle "$OLDC" 0.4.0; notfound="$notfound$(o --old-copy) "
+compiled "$OLDC"; mkdir "$OLDC/Contents/SharedSupport"; notfound="$notfound$(o --old-copy) "
+compiled "$OLDC"; plutil -replace CFBundleIdentifier -string local.another "$OLDC/Contents/Info.plist"; notfound="$notfound$(o --old-copy) "
+rm -rf "$OLDC"; compiled "$T/elsewhere/14unch3r.app"; ln -s "$T/elsewhere/14unch3r.app" "$OLDC"; notfound="$notfound$(o --old-copy) "
+check "ST19 not found: none there, a second signed copy, a wrapper's SharedSupport, another identifier, a link" "$notfound" "none none none none none "
+check "ST19 the question, and its two buttons, the one that keeps it first" \
+  "$(o --old-copy-sheet | grep -c '^message.An older 14unch3r, built on this Mac, is in your Applications folder. Move it to the Trash?$'):$(o --old-copy-sheet | awk -F'\t' '$1 == "button" { printf "[%s]", $2 }')" "1:[Keep It][Move to Trash]"
+check "ST19 only the button that says so moves it: not the first, not Escape" "$(for b in first second escape; do printf '%s ' "$(o --old-copy-answer "$b")"; done)" "keep move keep "
+
+again; got="$(o --old-copy-move "$BIN" "$OLDC")"
+check "ST19 a yes with no alias: the older copy moved, and no alias made" "$got|$([ -e "$OLDC" ] && echo there)|$(ls -A "$BIN" | wc -l | tr -d ' ')|$(ls -A "$H3/Desktop")" "moved||1|"
+again; "$P" --alias "$OLDC" "$AL" make > /dev/null; got="$(o --old-copy-move "$BIN" "$OLDC")"
+check "ST19 an alias that opened the older copy: it goes too, and one that opens this copy takes its place" \
+  "$got|$([ -e "$OLDC" ] && echo there)|$(ls -A "$BIN" | wc -l | tr -d ' ')|$(o --alias "$S" "$AL")" "alias||2|have"
+for kind in signed file other; do
+  again
+  case $kind in
+    signed) "$P" --alias "$S" "$AL" make > /dev/null ;;
+    file) echo hello > "$AL" ;;
+    other) compiled "$T/elsewhere/14unch3r.app"; "$P" --alias "$T/elsewhere/14unch3r.app" "$AL" make > /dev/null ;;
+  esac
+  was="$(bytes "$AL")"; got="$(o --old-copy-move "$BIN" "$OLDC")"
+  check "ST19 anything else by that name ($kind) is left byte for byte as it was" "$got|$(bytes "$AL")|$(ls -A "$BIN" | wc -l | tr -d ' ')" "moved|$was|1"
+done
+again; "$P" --alias "$OLDC" "$AL" make > /dev/null; was="$(bytes "$AL")"; got="$(o --old-copy-move "$T/no/such/folder" "$OLDC")"
+check "ST19 a move that fails: said, and nothing changes, the alias neither" \
+  "$(printf '%s' "$got" | cut -f1)|$(printf '%s' "$got" | cut -f2 | grep -c .)|$([ -d "$OLDC" ] && echo there)|$(bytes "$AL")|$("$P" --alias "$OLDC" "$AL")" "failed|1|there|$was|have"
+again; bundle "$OLDC" 0.4.0; got="$(o --old-copy-move "$BIN" "$OLDC")"
+check "ST19 the test again at the yes: what is there now is not an older copy, and nothing moves" "$got|$([ -d "$OLDC" ] && echo there)|$(ls -A "$BIN" | wc -l | tr -d ' ')" "gone|there|0"
+rm -rf "${H3:?}" "${BIN:?}" "$T/elsewhere" "$T/sys"
+
 # source gates: the window's side, which no text mode opens
 below() { awk '/- the window$/ { p = 1 } p' "$WS" | sed -E 's,(^|[[:space:]])//.*$,,'; }
 fn() { below | awk -v f="$1" 'index($0, "func " f "(") { p = 1 } p { print } p && /^    }/ { exit }'; }
@@ -371,5 +443,10 @@ check "ST18 gate: the new copy is opened beside this one (open -n), and only the
   "$(fn replaced | grep -c 'start(app, new: true)'):$(fn replaced | awk '/start\(app/ { s = NR } /terminate\(nil\)/ { print (s && s < NR) ? "after" : "before" }')" "1:after"
 check "ST18 gate: quitting stops an update that runs and waits for it" "$(fn applicationShouldTerminate | tr -d '\n' | grep -c 'work\.stop().*return \.terminateLater'):$(fn replaced | grep -c 'if quitting .*reply(toApplicationShouldTerminate: true); return')" "1:1"
 
+top() { sed -E 's,(^|[[:space:]])//.*$,,' "$WS" | awk -v f="$1" 'index($0, "func " f "(") { p = 1 } p { print } p && /^}/ { exit }'; }
+check "ST19 gate: asked at open, after the update parts, by a signed copy installed and whole; a no is kept for this version, and read before asking" \
+  "$(fn applicationDidFinishLaunching | tr -d '\n' | grep -c 'askUpdates() *askAboutOldCopy()'):$(fn askAboutOldCopy | grep -c 'guard notice == nil, let own = Own.copy'):$(fn askAboutOldCopy | grep -c 'askOldCopy(kept: text(UserDefaults.standard.object(forKey: "keptOldCopy")), version: own.version)'):$(fn showOldCopy | grep -c 'UserDefaults.standard.set(own.version, forKey: "keptOldCopy")'):$(top askOldCopy | grep -c '{ kept != version }')" "1:1:1:1:1"
+check "ST19 gate: the Desktop is not looked at before the yes, and the yes runs off the main thread with the Trash Finder uses" \
+  "$(top oldCopy | grep -c Desktop)$(fn askAboutOldCopy | grep -c Desktop)$(fn showOldCopy | grep -c Desktop):$(fn showOldCopy | awk '/DispatchQueue\.global/ { g = 1 } /retire\(/ { print g + 0 }'):$(fn showOldCopy | grep -c 'trash: recycle)'):$(top recycle | grep -c 'NSWorkspace.shared.recycle(')" "000:1:1:1"
 echo "$fails failure(s)"
 [ "$fails" = 0 ]

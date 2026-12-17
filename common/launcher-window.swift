@@ -509,6 +509,49 @@ func canReplace() -> Bool {
     return access((own.app as NSString).deletingLastPathComponent, W_OK) == 0
 }
 
+// ------------------------------------------------------------------------------- an older copy built on this Mac
+// docs/plans/signed-app.md, 3.6. A setup compiled 14unch3r into ~/Applications; an installed signed copy asks, once
+// for each of its versions, whether that one may go to the Trash. It counts as such a copy only as a real folder
+// with the identifier, no SharedSupport, and failing the requirement sealed in this one, so that a second signed
+// copy is never taken for it. The Desktop is not looked at here: only after the player's yes (retire).
+func oldCopy(home: String, own: String, requirement: String) -> String? {
+    guard !home.isEmpty else { return nil }
+    let path = home + "/Applications/14unch3r.app"
+    var st = stat()
+    guard isRealFolder(path), realPath(path) != realPath(own),
+          ownPlist(path).flatMap({ text($0["CFBundleIdentifier"]) }) == "local.1launcher.window",
+          lstat(path + "/Contents/SharedSupport", &st) != 0 else { return nil }
+    return fresh(path, satisfies: requirement) ? nil : path
+}
+func askOldCopy(kept: String?, version: String) -> Bool { kept != version }   // a no holds for this version only
+// Keep It is the first button, the default, and what Escape gives (the key monitor): only the second moves anything.
+func oldCopyAnswer(_ button: NSApplication.ModalResponse) -> String { button == .alertSecondButtonReturn ? "move" : "keep" }
+
+// The yes, in the plan's order: the test again; the alias read while the old copy is still where it was (once it is in
+// the Trash the alias resolves to it there); the old copy to the Trash, and a failure there changes nothing; then the
+// alias, only when it opened that copy, replaced by one that opens this one. Anything else on the Desktop stays.
+enum Retired: Equatable { case moved, aliasToo, gone, failed(String), aliasFailed(String) }
+func retire(_ old: String, home: String, own: String, requirement: String, trash: (String) -> String?) -> Retired {
+    guard oldCopy(home: home, own: own, requirement: requirement) == old else { return .gone }
+    let alias = home + "/Desktop/14unch3r"
+    let ours = aliasState(old, alias) == "have"
+    if let why = trash(old) { return .failed(why) }
+    guard ours else { return .moved }
+    if let why = trash(alias) ?? makeAlias(own, alias) { return .aliasFailed(why) }
+    return .aliasToo
+}
+
+// The Trash as Finder uses it, so that Put Back works. Called off the main thread, which stays free for the answer.
+final class Recycled: @unchecked Sendable { var why: String? = Look.trashNoAnswer }
+func recycle(_ path: String) -> String? {
+    let done = DispatchSemaphore(value: 0), box = Recycled()
+    NSWorkspace.shared.recycle([URL(fileURLWithPath: path)]) { moved, error in
+        box.why = error.map { oneLine($0.localizedDescription) } ?? (moved.isEmpty ? Look.trashNoAnswer : nil)
+        done.signal()
+    }
+    return done.wait(timeout: .now() + 30) == .success ? box.why : Look.trashNoAnswer
+}
+
 // The update of 14unch3r itself, steps 1 to 7, run off the main thread. Every way out detaches the image, removes the
 // folders it made and lets the lock go, and leaves the installed copy whole: the old one or the new one.
 enum Replaced: Equatable {
@@ -904,6 +947,9 @@ func usage() -> Never {
            launcher-window --own-ready [--update-dir <dir>]
            launcher-window --place <app> <home> <applications>
            launcher-window --copy-sheet <damaged|elsewhere|misnamed>
+           launcher-window --old-copy
+           launcher-window --old-copy-sheet
+           launcher-window --old-copy-answer <first|second|escape>
 
     """.utf8))
     exit(2)
@@ -1420,6 +1466,14 @@ enum Look {
     static let copyDamagedText = "Download it again from https://github.com/macgameport/1launcher/releases and put it in place of this one. Until then it installs and updates nothing; games that are already set up start from here too."
     static let copyDamagedFoot = "This copy of 14unch3r is damaged. Download it again."
     static let copyNotReady = "14unch3r cannot install a game right now."
+    // An older copy built on this Mac (docs/plans/signed-app.md, 3.6)
+    static let oldCopyAsk = "An older 14unch3r, built on this Mac, is in your Applications folder. Move it to the Trash?"
+    static let oldCopyText = "This copy is the one to use from now on. If the 14unch3r shortcut on your Desktop opens the older one, it is made to open this one, and macOS may ask first whether 14unch3r may use your Desktop folder. If you keep it, you are asked again after this copy's next update."
+    static let keepIt = "Keep It", moveToTrash = "Move to Trash"
+    static let oldCopyNotMoved = "The older 14unch3r was not moved to the Trash."
+    static func oldCopyNotMovedText(_ why: String) -> String { "\(why) Nothing was changed." }
+    static let oldCopyAlias = "The older 14unch3r is in the Trash, but the shortcut on your Desktop was not made to open this one."
+    static let trashNoAnswer = "macOS did not say that it was moved."
     // The update of a signed copy itself (docs/plans/signed-app.md, 3.5)
     static func releasePage(_ version: String) -> String { "https://github.com/macgameport/1launcher/releases/tag/\(version)" }
     static let ownOut = "A newer 14unch3r is out."
@@ -2487,6 +2541,35 @@ if let mode = args.first, mode.hasPrefix("-"), mode != "--games", mode != "--upd
         let notices: [String: CopyNotice] = ["damaged": .damaged, "elsewhere": .elsewhere, "misnamed": .misnamed]
         guard rest.count == 1, let w = notices[rest[0]]?.words else { usage() }
         print("message\t\(w.message)\ntext\t\(w.text)\nfoot\t\(w.foot ?? "-")")
+    case "--old-copy":   // what this copy, signed, finds in the home's Applications, with the version a no is kept for
+        guard rest.isEmpty else { usage() }
+        guard let own = Own.copy, let req = ownPlist(own.app).flatMap({ text($0["L1Requirement"]) }) else { print("none"); exit(0) }
+        print(oldCopy(home: homeFolder(), own: own.app, requirement: req).map { "found\t\($0)\t\(own.version)" } ?? "none")
+    case "--old-copy-sheet":
+        guard rest.isEmpty else { usage() }
+        print("message\t\(Look.oldCopyAsk)\ntext\t\(Look.oldCopyText)\nbutton\t\(Look.keepIt)\nbutton\t\(Look.moveToTrash)")
+    case "--old-copy-answer":
+        let buttons: [String: NSApplication.ModalResponse] = ["first": .alertFirstButtonReturn, "second": .alertSecondButtonReturn,
+                                                              "escape": .alertFirstButtonReturn]   // Escape: as the key monitor ends a sheet
+        guard rest.count == 1, let b = buttons[rest[0]] else { usage() }
+        print(oldCopyAnswer(b))
+    #if L1_PROBE
+    case "--old-copy-move":   // <trash folder> <old copy>: the yes, with a folder of the test's for the Trash
+        guard rest.count == 2, !rest.contains(""), let own = Own.copy,
+              let req = ownPlist(own.app).flatMap({ text($0["L1Requirement"]) }) else { usage() }
+        let bin = absolute(rest[0])
+        let end = retire(absolute(rest[1]), home: homeFolder(), own: own.app, requirement: req) { path in
+            let to = bin + "/" + (path as NSString).lastPathComponent + "." + String(Int.random(in: 100_000...999_999))
+            do { try FileManager.default.moveItem(atPath: path, toPath: to); return nil } catch { return oneLine(error.localizedDescription) }
+        }
+        switch end {
+        case .moved: print("moved")
+        case .aliasToo: print("alias")
+        case .gone: print("gone")
+        case .failed(let why): print("failed\t\(why)")
+        case .aliasFailed(let why): print("alias-failed\t\(why)")
+        }
+    #endif
     default:
         usage()
     }
@@ -2607,6 +2690,49 @@ final class Launcher: NSObject, NSApplicationDelegate, NSWindowDelegate, NSMenuI
         opened = true
         askOffers()
         askUpdates()
+        askAboutOldCopy()
+    }
+
+    // docs/plans/signed-app.md, 3.4 step 3 and 3.6: a signed copy, installed and whole, asks about an older copy built
+    // on this Mac, unless the player kept it under this version. Not over another sheet or a start: then at the next open.
+    func askAboutOldCopy() {
+        guard notice == nil, let own = Own.copy, let req = ownPlist(own.app).flatMap({ text($0["L1Requirement"]) }),
+              askOldCopy(kept: text(UserDefaults.standard.object(forKey: "keptOldCopy")), version: own.version) else { return }
+        let home = homeFolder()
+        DispatchQueue.global(qos: .utility).async {
+            guard let old = oldCopy(home: home, own: own.app, requirement: req) else { return }
+            DispatchQueue.main.async { self.showOldCopy(old, own: own, requirement: req, home: home) }
+        }
+    }
+    func showOldCopy(_ old: String, own: OwnCopy, requirement: String, home: String) {
+        guard !starting, !sheetUp else { return }
+        let a = NSAlert()
+        a.alertStyle = .informational
+        a.messageText = Look.oldCopyAsk
+        a.informativeText = Look.oldCopyText
+        a.addButton(withTitle: Look.keepIt)
+        a.addButton(withTitle: Look.moveToTrash)
+        sheet = .question(a.window)
+        a.beginSheetModal(for: window) { answer in
+            self.sheet = .none
+            guard oldCopyAnswer(answer) == "move" else {
+                UserDefaults.standard.set(own.version, forKey: "keptOldCopy")
+                UserDefaults.standard.synchronize()
+                return
+            }
+            self.starting = true
+            DispatchQueue.global(qos: .userInitiated).async {
+                let end = retire(old, home: home, own: own.app, requirement: requirement, trash: recycle)
+                DispatchQueue.main.async {
+                    self.starting = false
+                    switch end {
+                    case .failed(let why): self.tell(Look.oldCopyNotMoved, Look.oldCopyNotMovedText(why))
+                    case .aliasFailed(let why): self.tell(Look.oldCopyAlias, why)
+                    case .moved, .aliasToo, .gone: break
+                    }
+                }
+            }
+        }
     }
 
     func askOffers() {

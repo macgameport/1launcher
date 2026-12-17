@@ -138,6 +138,17 @@
 >   alias and bookmark macOS itself makes for the picture hold the signing Mac's disk name, its identifier and the image's path,
 >   so the alias is written by hand and the finished look goes through `check-identifiers.sh`. **Not looked at:** Light Mode, an older
 >   macOS, and an image made by a real signing run; the next one (SP4, `v0.0.7`) shows the last.
+> - **SB7 built 2026-12-17** (James: "Yes, build it"), before SP5, which the table puts first: SP5 now runs with SP4, with the
+>   question's own move in place of a move by hand. At open, after the update parts, a signed copy installed and whole asks
+>   about `~/Applications/14unch3r.app` when `oldCopy` finds it (a real folder, the identifier, no SharedSupport, failing
+>   `L1Requirement`), unless the player kept it under this version (`keptOldCopy` in the window's preferences file); not over
+>   another sheet or a start, and then at the next open. `retire` does the yes in 3.6's order, off the main thread, with
+>   `NSWorkspace.recycle`; a failure is said and changes nothing, and a move that worked says nothing. Text modes `--old-copy`,
+>   `--old-copy-sheet`, `--old-copy-answer`, and `--old-copy-move` in probe builds only, with a folder of the test's in place of
+>   the Trash. ST19 is `common/test-launcher-replace.sh`, mutants 33 to 41. **Chosen while building:** the words, "Keep It"
+>   first (it is what Escape gives in every sheet of the window, and the default) and "Move to Trash" second; the sheet's text
+>   says that macOS may ask about the Desktop folder, and that a kept copy is asked about again after the next update.
+>   **Not looked at:** the sheet on screen, macOS's question about the Desktop, and Put Back from the Trash; SP4 and SP5 see them.
 > - **A signing run asks for the key at each signature unless "Always Allow" is chosen** [measured]: "Allow" covers one signature,
 >   and a run has two.
 > - **Until the team is set (SA8) nothing of SB4 can be met on a player's Mac:** `l1s_find` says no everywhere, so every script
@@ -623,7 +634,7 @@ Apple's, and the yes of a real signature is SP1's and SP6's. Every mutant is app
 | ST16 | `test-sign-launcher.sh` | Each refusal of 3.7, local and remote tag apart among them; `--probe` refuses any version but `v0.0.<n>`; an uncommitted edit is not in the bundle; a notary that exits 0 with `Invalid` stops it; a real ad hoc signature shows the runtime flag; a real small image holds the app and the link; nothing is left after Control-C; no output holds the identity, the team or a home path; no `gh` | each refusal dropped; the exit code trusted; the working tree copied; the trap dropped |
 | ST17 | `test-launcher-replace.sh` (built as a suite of its own) | The five rows of 3.5's first table, words included; the conditions asked before a download; after a failure with the games `ready`, the games' Update is offered | the failure not remembered; a launcher-only update opening Terminal; the ownership condition dropped |
 | ST18 | same | 3.5's steps. A redirect is followed; the exchange leaves both bundles whole. Every failure: no network, a 404 page, a cut-off image, an image refused before it is attached, no app, a link for an app, a full disk, an exchange that fails, a check at the final path that fails, an `hdiutil` that hangs, the window quit during the download, one that needs a newer macOS, a candidate with a forged text, an older one than the running copy, one that is not the offer. After each: the installed copy byte for byte the same, nothing mounted, hidden or locked, one sentence | `-L` dropped; the time limit dropped; the macOS test dropped; the HTTP code not read; the image's check dropped; the text compared; the newer test dropped; the exchange back dropped; the detach dropped |
-| ST19 | same | 3.6's question: found and not found; only the one button; the no remembered; a failed move; the alias replaced only when it resolved to the compiled copy, read before the move, anything else byte for byte the same | Escape moves it; the no not stored; the alias judged by its name; read after the move |
+| ST19 | same (mutants 33 to 41) | 3.6's question: found and not found; only the one button; the no remembered; a failed move; the alias replaced only when it resolved to the compiled copy, read before the move, anything else byte for byte the same | Escape moves it; the no not stored; the alias judged by its name; read after the move |
 | ST20 | `test-check-release-move.sh` | The sixth question: no image, no answer, a wrong app, version or commit each fail; not asked before the first image; asked for the first one | the trigger reads another file; each comparison dropped; no answer read as no image |
 | ST21 | `test-paths.sh`, `test-mac-inventory.sh`, `test-make-app.sh` | Seventeen files; both places; a source gate: every suite that runs the builder, the launcher's installer, the driver or a setup sets `L1_APPLICATIONS` | (their own); the setting taken out of one suite |
 | ST22 | a new `test-check-identifiers.sh`, with made-up values given to it | The team allowed on its one line and in its two keys, counted anywhere else; the name counted everywhere; neither printed | the allowance made a whole file; the key's name not compared |

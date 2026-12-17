@@ -1191,8 +1191,8 @@ echo "      (paint initials with the three titles: $(opaint initials))"
 WS="$T/w.swift"
 below() { awk '/- the window$/ { p = 1 } p' "$WS"; }
 code() { sed -E 's,(^|[[:space:]])//.*$,,'; }   # without the comments
-check "UT8 source gate 1: each of the 9 lines that show a sheet (6 of the updates and the start, 3 of the install) has, just before it, a line that sets sheet to a question or a failure" \
-  "$(awk '/beginSheetModal\(/ { n++; if (prev ~ /sheet = \.(question|failure)\(/) ok++ } { prev = $0 } END { print n + 0 ":" ok + 0 }' "$WS")" "9:9"
+check "UT8 source gate 1: each of the 10 lines that show a sheet (6 of the updates and the start, 3 of the install, 1 about an older copy, docs/plans/signed-app.md 3.6) has, just before it, a line that sets sheet to a question or a failure" \
+  "$(awk '/beginSheetModal\(/ { n++; if (prev ~ /sheet = \.(question|failure)\(/) ok++ } { prev = $0 } END { print n + 0 ":" ok + 0 }' "$WS")" "10:10"
 check "UT8 source gate 2: \"--open\" occurs once, in openUpdate, which is called on two lines: in --update-open, and in the window after a test of sheetAnswer's word for open" \
   "$(grep -c '"--open"' "$WS"):$(awk '/^func openUpdate\(/ { p = 1 } p && /"--open"/ { n++ } p && /^}/ { p = 0 } END { print n + 0 }' "$WS"):$(code < "$WS" | grep 'openUpdate(' | grep -vc '^func openUpdate('):$(awk '/^    case "/ { p = /"--update-open"/ } p && /openUpdate\(/ { n++ } END { print n + 0 }' "$WS"):$(below | code | awk '/^    (@objc )?func / { g = 0 } /let does = sheetAnswer\(answer, what\)/ { a = 1 } a && /guard does == "open" else \{ return \}/ { g = 1; a = 0 } /openUpdate\(/ { n++; if (g) ok++ } END { print n + 0 ":" ok + 0 }')" "1:1:2:1:1:1"
 check "UT8 source gate 3: /bin/bash is run once, in askUpdate; the window reaches the tool on 4 lines (the third is the install's, the fourth a signed copy's first call), each in a block sent off the main thread" \

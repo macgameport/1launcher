@@ -112,6 +112,13 @@
 >   **What no test reaches, and SP6 is for:** the sheets on a screen, the button and Cancel, quitting in the middle, the old copy in
 >   the Trash, and the reopen. Try there also: Update while an install runs (its answer comes while the first sheet is closing), and
 >   Command-Q in the middle of a download.
+>   **SP6 has James's word** (2026-12-17, asked whether to sign two trial builds for it when he is next at the Studio: "Yes, next
+>   time"). It covers two runs of `sign-launcher.sh --probe`, `v0.0.5` (the older) and `v0.0.6`, with their notary submissions, and
+>   no upload. He says when he is there, with the screen unlocked; nothing is signed before that. In order: the same free port in
+>   `L1_PROBE_PORT` for both runs; `_update` copied, then `offer` at `v0.0.6` and `tried` at the present time; `v0.0.5` dragged in
+>   and opened; `v0.0.6`'s image behind a redirect on 127.0.0.1. First what must leave the old copy whole (the download cut off,
+>   Cancel, Command-Q, Update while an install runs), and the real update last, since it uses `v0.0.5` up. Then the record is put
+>   back and every copy of both goes to the Trash.
 > - **A signing run asks for the key at each signature unless "Always Allow" is chosen** [measured]: "Allow" covers one signature,
 >   and a run has two.
 > - **Until the team is set (SA8) nothing of SB4 can be met on a player's Mac:** `l1s_find` says no everywhere, so every script

@@ -57,7 +57,16 @@
 >   with another. Two apps notarized by other teams are refused; with their identifiers allowed too, our team still refuses them
 >   and their own teams pass, so it is the certificate that decides. The run took two hours because macOS asked for the key a second
 >   time, for the image, and nobody was there; the tool now says beforehand that it may ask twice.
->   **Kept:** that image, in `<workspace>/signed/v0.0.2/`, because SP2 uses it; it goes to the Trash after SP2.
+>   **Kept:** that image, in `<workspace>/signed/v0.0.2/`, because the rest of SP2 uses it; it goes to the Trash after that.
+> - **SP2 passed in part, 2026-12-16**, on the family iMac in an existing administrator's account (James, at the iMac). The image was
+>   served by the Studio on the home network and the server stopped once it had been fetched, with Brave in place of Safari. **From
+>   the image:** one question, '"14unch3r" is an app downloaded from the Internet. Are you sure you want to open it?', with "Apple
+>   checked it for malicious software and none was detected."; then the window with "Drag 14unch3r into Applications, then open it
+>   there." **The drag asked for no password. From Applications:** the same question once, without the lines about the image; the
+>   foot line was gone; a second open asked nothing. No warning about the developer at any point.
+>   **Not tried yet:** a first open with the network off, a standard account (what Finder asks at the drag), Safari, and that
+>   nothing is written by a copy on the image. **Found:** there, both tiles still say "Not set up. Click to install.", though
+>   nothing can be installed from the image: the words under a tile should follow the notice.
 > - **Until the team is set (SA8) nothing of SB4 can be met on a player's Mac:** `l1s_find` says no everywhere, so every script
 >   does what it did.
 >

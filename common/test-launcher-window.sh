@@ -161,6 +161,10 @@
 #   MUTANT=132 ...  the record not made ready at open; must exit 1
 #   MUTANT=133 ...  a question to the tool not held back until the record is ready; must exit 1
 #   MUTANT=134 ...  the tool counted as answered before it was asked; must exit 1
+#   MUTANT=135 ...  a tile's second line not told that this copy installs nothing; must exit 1
+#   MUTANT=136 ...  its tooltip not told; must exit 1
+#   MUTANT=137 ...  its spoken words not told; must exit 1
+#   MUTANT=138 ...  every copy's tiles told so; must exit 1
 set -u
 export L1_APPLICATIONS=/var/empty/Applications   # never this Mac's own signed 14unch3r (docs/plans/signed-app.md, 3.6; ST21)
 HERE="$(cd "$(dirname "$0")" && pwd)"
@@ -337,6 +341,10 @@ case "${MUTANT:-0}" in
   132) drop '        makeReady()' ;;
   133) drop 'guard recordReady else { early.append' ;;
   134) swap 'guard !recordReady, let tool = tool else { return }' 'guard !recordReady, let tool = tool else { return }; answered = true' ;;
+  135) swap 'let s = shownSecond(r, tool: tool, held: held)' 'let s = shownSecond(r, tool: tool)' ;;
+  136) swap 'tip = secondLine(r, tool: tool, held: held)' 'tip = secondLine(r, tool: tool)' ;;
+  137) swap 'spoken(r, tool: tool, held: held)' 'setAccessibilityLabel(spoken(r, tool: tool))' ;;
+  138) swap 'held: notice != nil)' 'tiles = (apps + offers).enumerated().map { TileView($1, frame: l.frames[$0], cell: l.cells[$0], tool: installs, held: true) }' ;;
   *) echo "REFUSED: no mutant ${MUTANT}"; exit 2 ;;
 esac
 P="$T/launcher-window"
@@ -1396,6 +1404,7 @@ check "ST4 installed: 14unch3r.app in the one folder or the other, also when the
 check "ST4 misnamed: another name there" "$(pl "$T/apps/14unch3r 2.app" "$SH" "$T/apps")" misnamed
 check "ST4 elsewhere: the image, Downloads, a path macOS made up, a folder inside Applications" \
   "$(pl "/Volumes/14unch3r/14unch3r.app" "$SH" "$T/apps"):$(pl "$SH/Downloads/14unch3r.app" "$SH" "$T/apps"):$(pl "/private/var/folders/ab/T/AppTranslocation/0A-1B/d/14unch3r.app" "$SH" "$T/apps"):$(pl "$T/apps/sub/14unch3r.app" "$SH" "$T/apps")" "elsewhere:elsewhere:elsewhere:elsewhere"
+head -1 "$L/three.tsv" > "$L/one-game.tsv"
 DL="$SH/Downloads/14unch3r.app"; sapp "$DL" "$T/recorder.sh"; : > "$SLOG"; printf 'ready\tv0.4.0\tv0.5.0\t-\n' > "$T/signed.state"
 rm -rf "${SREC:?}"
 check "ST4 opened from Downloads: the notice, at the foot before the update's line, and as every grey tile's answer before every other" \
@@ -1403,6 +1412,12 @@ check "ST4 opened from Downloads: the notice, at the foot before the update's li
   "elsewhere|Drag 14unch3r into Applications, then open it there.|Drag 14unch3r into Applications, then open it there.|sheet elsewhere|tell-copy${TAB}elsewhere"
 check "ST4 ...its tool is asked nothing, the record is not made, and a game that is set up still starts" \
   "$(SW="$DL" sw --own-ready):$(wc -c < "$SLOG" | tr -d ' '):$([ -e "$SREC" ] && echo made || echo none):$(SW="$DL" sw --act start --games "$L/three.tsv" --update-dir "$SREC" - "$L/mixed" | cut -f2,3)" "not-asked:0:none:start$TAB$L/mixed/cs2.app"
+stiles() { sw --grid "$@" | awk -F'\t' '$1 == "tile" && $6 == "offer" { printf "%s|%s|%s\n", $14, $16, $10 }' | sort -u; }
+check "ST4 ...and no tile there says that a click installs: not set up, in the Steam library, and begun" \
+  "$( (SW="$DL"; stiles --games "$L/one-game.tsv" - "$L/none"; stiles --games "$T/games.tsv" - "$O/main" | grep '^In your'; stiles --games "$L/three.tsv" - "$L/begun" | grep '^Install') )" \
+  "Not set up.|tip=Not set up on this Mac.|Cities: Skylines II, not set up on this Mac, says why it cannot install
+In your Steam library.|tip=Not set up on this Mac.|Cities: Skylines II, not set up on this Mac, says why it cannot install
+Install not finished.|tip=Install not finished.|Surviving Mars: Relaunched, install not finished, says why it cannot carry on"
 TWO="$SH/Applications/14unch3r 2.app"; sapp "$TWO" "$T/recorder.sh"
 check "ST4 in Applications under another name: its own sentence" "$(SW="$TWO" sw --own | cut -f4)|$(SW="$TWO" sw --grid --games "$L/three.tsv" - "$L/none" | awk -F'\t' '$1 == "foot" { print $6 }')" "misnamed|This copy is not named 14unch3r. Click to see what to do."
 check "ST4 each notice has a sheet: a message, a text that says what to do, and a foot line" \

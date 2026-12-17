@@ -224,12 +224,13 @@ func state(of r: Row) -> State {
     return fm.fileExists(atPath: marker) ? .ready : .absent
 }
 
-func secondLine(_ r: Row, tool: Bool = false) -> String {
+// `held`: this copy installs nothing, and the foot line says why; then no line promises that a click installs.
+func secondLine(_ r: Row, tool: Bool = false, held: Bool = false) -> String {
     if r.role == .offer, tool {   // the tooltip's sentence of a tile that installs (3.7); with no tool, the lines below
         switch r.state {
         case .installing: return "Installing in Terminal."
-        case .begun: return "Install not finished. Click to carry on."
-        default: return "Not set up on this Mac. Click to install."
+        case .begun: return "Install not finished." + (held ? "" : " Click to carry on.")
+        default: return "Not set up on this Mac." + (held ? "" : " Click to install.")
         }
     }
     switch (r.state, r.role) {
@@ -1357,25 +1358,25 @@ func shownTitle(_ r: Row) -> [String] {
 }
 
 // The second line as a tile shows it (2.4): three sentences are shortened there. The full one is VoiceOver's.
-func shownSecond(_ r: Row, tool: Bool = false) -> String {
+func shownSecond(_ r: Row, tool: Bool = false, held: Bool = false) -> String {
     if r.role == .offer, tool {
         switch r.state {
         case .installing: return "Installing in Terminal."
-        case .begun: return "Install not finished. Click to carry on."
-        case .owned: return "In your Steam library. Click to install."
-        default: return "Not set up. Click to install."
+        case .begun: return "Install not finished." + (held ? "" : " Click to carry on.")
+        case .owned: return "In your Steam library." + (held ? "" : " Click to install.")
+        default: return "Not set up." + (held ? "" : " Click to install.")
         }
     }
     if r.role == .offer { return "Not set up. Opens its guide." }
     if r.state == .absent { return r.role == .steam ? "Windows Steam not found" : "Not installed in Steam" }
     return secondLine(r)
 }
-func spoken(_ r: Row, tool: Bool = false) -> String {
+func spoken(_ r: Row, tool: Bool = false, held: Bool = false) -> String {
     if r.role == .offer, tool {
         switch r.state {
         case .installing: return "\(r.title), installing in Terminal"
-        case .begun: return "\(r.title), install not finished, asks before it carries on"
-        default: return "\(r.title), not set up on this Mac, asks before it installs"
+        case .begun: return "\(r.title), install not finished, \(held ? "says why it cannot carry on" : "asks before it carries on")"
+        default: return "\(r.title), not set up on this Mac, \(held ? "says why it cannot install" : "asks before it installs")"
         }
     }
     if r.role == .offer { return "\(r.title), not set up on this Mac, opens the set-up guide in your browser" }
@@ -1500,17 +1501,17 @@ final class TileView: NSView {
 
     let tip: String   // the tooltip's sentence, which --grid prints
 
-    init(_ r: Row, frame: NSRect, cell: (Int, Int), tool: Bool = false) {   // tool: the update tool is there, so an offer installs
+    init(_ r: Row, frame: NSRect, cell: (Int, Int), tool: Bool = false, held: Bool = false) {   // tool: the update tool is there, so an offer installs
         row = r
         self.cell = cell
         title = shownTitle(r)
-        let s = shownSecond(r, tool: tool)
+        let s = shownSecond(r, tool: tool, held: held)
         second = s.isEmpty ? [] : wrap(s, Look.secondFont, most: Look.secondLines)
-        tip = secondLine(r, tool: tool)
+        tip = secondLine(r, tool: tool, held: held)
         super.init(frame: frame)
         setAccessibilityElement(true)
         setAccessibilityRole(.button)
-        setAccessibilityLabel(spoken(r, tool: tool))
+        setAccessibilityLabel(spoken(r, tool: tool, held: held))
         toolTip = tip.isEmpty ? r.title : r.title + "\n" + tip
     }
     required init?(coder: NSCoder) { fatalError() }
@@ -1643,7 +1644,7 @@ final class GridView: NSView {
         let line = notice ?? footText(footState)
         let l = gridLayout(apps, offers, foot: line)
         tiles.forEach { $0.removeFromSuperview() }
-        tiles = (apps + offers).enumerated().map { TileView($1, frame: l.frames[$0], cell: l.cells[$0], tool: installs) }
+        tiles = (apps + offers).enumerated().map { TileView($1, frame: l.frames[$0], cell: l.cells[$0], tool: installs, held: notice != nil) }
         for t in tiles { t.grid = self; addSubview(t) }
         foot?.removeFromSuperview()
         foot = nil

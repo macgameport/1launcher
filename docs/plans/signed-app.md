@@ -65,8 +65,11 @@
 >   there." **The drag asked for no password. From Applications:** the same question once, without the lines about the image; the
 >   foot line was gone; a second open asked nothing. No warning about the developer at any point.
 >   **Not tried yet:** a first open with the network off, a standard account (what Finder asks at the drag), Safari, and that
->   nothing is written by a copy on the image. **Found:** there, both tiles still say "Not set up. Click to install.", though
->   nothing can be installed from the image: the words under a tile should follow the notice.
+>   nothing is written by a copy on the image. **Found:** there, both tiles still said "Not set up. Click to install.", though
+>   nothing can be installed from the image. Fixed the same night (James: "Yes, fix it"): where the foot line says why this copy
+>   installs nothing (on the image, misnamed, damaged), a tile says only "Not set up.", "In your Steam library." or "Install not
+>   finished.", its tooltip the same, and VoiceOver "says why it cannot install" (mutants 135 to 138 of
+>   `common/test-launcher-window.sh`). Not yet seen on screen in a signed build: the next trial image has it.
 > - **Until the team is set (SA8) nothing of SB4 can be met on a player's Mac:** `l1s_find` says no everywhere, so every script
 >   does what it did.
 >

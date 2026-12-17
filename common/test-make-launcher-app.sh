@@ -302,8 +302,8 @@ check "ST10 ...the table, the icon and the update tool are in it, and nothing el
   "$(cmp -s "$RA/Contents/Resources/games.tsv" "$HERE/games.tsv" && echo same):$(cmp -s "$RA/Contents/Resources/updates.sh" "$HERE/updates.sh" && echo same):$(ls -A "$RA/Contents/Resources" | tr '\n' ' ')" "same:same:14unch3r.icns games.tsv updates.sh "
 check "ST10 ...no L1UpdateDir, though the tool is deployed on this Mac; with no team no requirement; a release has no probe's port" \
   "$(mkr --release v0.5.0 $C40 --dest "$T/rel5"):$(px L1UpdateDir "$RA"):$(px L1Requirement "$RA"):$(px L1ImageRequirement "$RA"):$(px L1ProbePort "$RA")" "0::::"
-check "ST10 ...a release's program has nothing of a probe: no local address, and --probe-swap is no mode of it" \
-  "$(grep -ac '127\.0\.0\.1' "$RX"):$("$RX" --probe-swap /a /b > /dev/null 2>&1; echo $?)" "0:2"
+check "ST10 ...a release's program has nothing of a probe: no local address, and --probe-swap and --probe-update are no modes of it" \
+  "$(grep -ac '127\.0\.0\.1' "$RX"):$("$RX" --probe-swap /a /b > /dev/null 2>&1; echo $?):$("$RX" --probe-update v0.5.1 > /dev/null 2>&1; echo $?)" "0:2:2"
 RV=(L1_SIGN_TEAM=ABCDE12345); mkr --release v0.5.0 $C40 --dest "$T/relt" > /dev/null
 check "ST10 the team the signing tool names is in both requirements, the app's with notarized" \
   "$(px L1Requirement "$T/relt/14unch3r.app" | grep -c 'identifier "local.1launcher.window" .*"ABCDE12345" and notarized$'):$(px L1ImageRequirement "$T/relt/14unch3r.app" | grep -c 'identifier "local.1launcher.window.dmg" .*"ABCDE12345"$')" "1:1"

@@ -16,8 +16,8 @@
 # the version and the commit in its Info.plist, and no L1UpdateDir. It signs nothing. The two texts by which such a
 # copy knows a newer one come from common/signed-app.sh, with the team from L1_SIGN_TEAM or else the file's own;
 # with no team they are not written. L1_TEST_REQUIREMENT and L1_TEST_IMAGE_REQUIREMENT give other texts, for a suite.
-# A version v0.0.<n> is a probe: only its program has the text mode --probe-swap, and L1_PROBE_PORT is written as the
-# key L1ProbePort. In this form every failure is exit 1.
+# A version v0.0.<n> is a probe: only its program has the text modes --probe-swap and --probe-update, and
+# L1_PROBE_PORT is written as the key L1ProbePort. In this form every failure is exit 1.
 #
 #   exit 0 = built; 1 = refused or not built, and said; 2 = a wrong option; 3 = skipped, and said: swiftc or
 #   the source is missing, or the compile failed; 4 = a signed 14unch3r is on this Mac, and nothing was built

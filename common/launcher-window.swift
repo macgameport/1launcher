@@ -450,23 +450,23 @@ func copyNotice() -> CopyNotice? {
     }
 }
 
-#if L1_PROBE
-// Steps 5 to 7 of replacing an installed copy by a newer one (docs/plans/signed-app.md, 3.5), tried by a probe build
-// alone: macOS may refuse a program that changes an app, and what it allows is measured before anything relies on it.
-// A probe's signature is good for ever, so no release may hold a text mode that puts a bundle over an installed one.
+// ------------------------------------------------------------------------------------- a newer copy in this one's place
+// docs/plans/signed-app.md, 3.5. Only the window's own process changes the app: macOS asks nothing then (its probe SP3),
+// and no general program is ever given leave to.
 func parts(_ version: String) -> [Int] { version.split(separator: ".").compactMap { Int($0) } }
-func fresh(_ app: String, satisfies requirement: String) -> Bool {
+func fresh(_ path: String, satisfies requirement: String) -> Bool {
     var code: SecStaticCode?, req: SecRequirement?
-    guard SecStaticCodeCreateWithPath(URL(fileURLWithPath: app) as CFURL, SecCSFlags(rawValue: 0), &code) == errSecSuccess, let c = code,
+    guard SecStaticCodeCreateWithPath(URL(fileURLWithPath: path) as CFURL, SecCSFlags(rawValue: 0), &code) == errSecSuccess, let c = code,
           SecRequirementCreateWithString(requirement as CFString, SecCSFlags(rawValue: 0), &req) == errSecSuccess, let r = req else { return false }
     let strictly = SecCSFlags(rawValue: kSecCSStrictValidate | kSecCSRestrictSidebandData | kSecCSCheckNestedCode | kSecCSCheckAllArchitectures)
     return SecStaticCodeCheckValidity(c, strictly, r) == errSecSuccess
 }
-// Why that copy may not take the installed one's place, or none.
-func refusal(_ app: String, own: OwnCopy, requirement: String) -> String? {
+// Why that copy may not take the installed one's place, or none. `offer` is the version the player was asked about.
+func refusal(_ app: String, own: OwnCopy, requirement: String, offer: String? = nil) -> String? {
     guard fresh(app, satisfies: requirement) else { return "signature" }
     guard let d = ownPlist(app), let v = text(d["CFBundleShortVersionString"]), isVersion("v" + v), isVersion(own.version),
           parts(String(own.version.dropFirst())).lexicographicallyPrecedes(parts(v)) else { return "version" }
+    if let o = offer, o != "v" + v { return "offer" }
     guard let commit = text(d["L1Commit"]), commit.utf8.count == 40,
           commit.utf8.allSatisfy({ ($0 >= 0x30 && $0 <= 0x39) || ($0 >= 0x61 && $0 <= 0x66) }) else { return "commit" }
     let n = text(d["LSMinimumSystemVersion"]).map(parts) ?? []
@@ -474,25 +474,167 @@ func refusal(_ app: String, own: OwnCopy, requirement: String) -> String? {
         majorVersion: major, minorVersion: n.count > 1 ? n[1] : 0, patchVersion: n.count > 2 ? n[2] : 0)) else { return "macos" }
     return nil
 }
-// What happened, and for a step that failed its name and macOS's error number: swapped, or failed<TAB>step. The old
-// copy goes to the Trash when asked, else away with the hidden folder.
+// The exchange: one call, so there is no moment without an app; then the check at the final path, and back again when
+// that fails. None when the copy is in place and the old bundle lies where the copy was; else the step and what it said:
+// after `stranded` too the old bundle lies there, since it could not be put back.
+func exchange(_ copy: String, _ installed: String, requirement: String) -> (step: String, why: String)? {
+    guard renamex_np(copy, installed, UInt32(RENAME_SWAP)) == 0 else { return ("swap", "\(errno)") }
+    guard fresh(installed, satisfies: requirement) else {
+        let back = renamex_np(copy, installed, UInt32(RENAME_SWAP)) == 0
+        return back ? ("installed", "the old one is back") : ("stranded", "errno \(errno)")
+    }
+    return nil
+}
+// A new folder beside the installed copy, on its volume, that Finder does not show and only the player can open.
+let hiddenPrefix = ".14unch3r-update."
+func hiddenFolder(beside app: String) throws -> String {
+    let d = (app as NSString).deletingLastPathComponent + "/" + hiddenPrefix + UUID().uuidString
+    try fm.createDirectory(atPath: d, withIntermediateDirectories: false, attributes: [.posixPermissions: 0o700])
+    return d
+}
+func isRealFolder(_ path: String) -> Bool {
+    var st = stat()
+    return lstat(path, &st) == 0 && (st.st_mode & S_IFMT) == S_IFDIR
+}
+
+// Whether this copy can replace itself: installed and whole, with both requirements sealed in it, this account's own,
+// in a folder it can write to. A standard account, or a copy someone else dragged in, gets the release page.
+func canReplace() -> Bool {
+    guard let own = Own.copy, isVersion(own.version), copyNotice() == nil, let d = ownPlist(own.app),
+          text(d["L1Requirement"]) != nil, text(d["L1ImageRequirement"]) != nil else { return false }
+    var st = stat()
+    guard lstat(own.app, &st) == 0, st.st_uid == getuid() else { return false }
+    return access((own.app as NSString).deletingLastPathComponent, W_OK) == 0
+}
+
+// The update of 14unch3r itself, steps 1 to 7, run off the main thread. Every way out detaches the image, removes the
+// folders it made and lets the lock go, and leaves the installed copy whole: the old one or the new one.
+enum Replaced: Equatable {
+    case done, stopped
+    case busy(String)      // an install or an update is running: nothing was tried
+    case failure(String)   // the player can still try by hand, from the release page
+    case refused(String)   // what is there is not for this Mac, or is not what it should be: nobody is told to drag it in
+}
+// A replacement that did not work, remembered until the window is next opened.
+struct Past { let why: String; let drag: Bool }
+enum Fetch {
+    static let curl = "/usr/bin/curl", hdiutil = "/usr/bin/hdiutil"
+    static let most = 52_428_800
+    static let patience = 120.0   // seconds, for hdiutil and for the copy
+    static func address(_ version: String) -> (url: String, proto: String) {
+        #if L1_PROBE
+        if let port = ownBundle().flatMap(ownPlist).flatMap({ text($0["L1ProbePort"]) }).flatMap({ UInt16($0) }) {
+            return ("http://127.0.0.1:\(port)/14unch3r.dmg", "=http")
+        }
+        #endif
+        return ("https://github.com/macgameport/1launcher/releases/download/\(version)/14unch3r.dmg", "=https")
+    }
+}
+final class Replacement: NSObject, FileManagerDelegate, @unchecked Sendable {   // stop() comes from the main thread, under the lock
+    let tool: UpdateTool, offer: String, trash: Bool
+    private let guardian = NSLock()
+    private var told = false
+    private var until = Date.distantFuture   // the copy's own time limit
+    init(_ tool: UpdateTool, offer: String, trash: Bool) { self.tool = tool; self.offer = offer; self.trash = trash }
+    func stop() { guardian.lock(); told = true; guardian.unlock() }
+    var stopped: Bool { guardian.lock(); defer { guardian.unlock() }; return told }
+    func fileManager(_ f: FileManager, shouldCopyItemAtPath a: String, toPath b: String) -> Bool { !stopped && Date() < until }
+
+    private func child(_ exe: String, _ arguments: [String], limit: Double, always: Bool = false) -> String? {
+        runChild(exe, arguments, limit: limit, only: ["HOME": homeFolder(), "PATH": "/usr/bin:/bin:/usr/sbin:/sbin"],
+                 stop: always ? nil : { [unowned self] in self.stopped })
+    }
+
+    func run() -> Replaced {
+        guard canReplace(), let own = Own.copy, isVersion(offer), let d = ownPlist(own.app),
+              let wantApp = text(d["L1Requirement"]), let wantImage = text(d["L1ImageRequirement"]) else { return .failure(Look.replaceNotHere) }
+        let me = String(getpid())
+        let said = (askUpdate(tool, ["--signed-lock", me], limit: 5) ?? "").split(separator: "\n").first.map(String.init) ?? ""
+        defer { _ = askUpdate(tool, ["--signed-unlock", me], limit: 5) }
+        guard said == "locked" else {
+            let f = said.split(separator: "\t").map(String.init)
+            return .busy(f.count >= 2 && f[0] == "failed" ? f[1] : Look.noAnswer)
+        }
+        // 2: the image
+        var name = Array((NSTemporaryDirectory() as NSString).appendingPathComponent("14unch3r-update.XXXXXX").utf8CString)
+        guard mkdtemp(&name) != nil else { return .failure(Look.replaceNoRoom) }
+        let work = String(cString: name), image = work + "/14unch3r.dmg", mounts = work + "/mnt"
+        defer { try? fm.removeItem(atPath: work) }
+        let from = Fetch.address(offer)
+        let code = child(Fetch.curl, ["-q", "--proto", from.proto, "--tlsv1.2", "-sSL", "--max-redirs", "5", "--connect-timeout", "10", "--max-time", "600",
+                                      "--max-filesize", String(Fetch.most), "-o", image, "-w", "%{http_code}", from.url], limit: 630)
+        if stopped { return .stopped }
+        guard let answer = code else { return .failure(Look.replaceNoDownload) }
+        var st = stat()
+        guard answer == "200" else { return answer == "404" ? .refused(Look.replaceNoImage(offer)) : .failure(Look.replaceNoDownload) }
+        guard lstat(image, &st) == 0, (st.st_mode & S_IFMT) == S_IFREG, st.st_size > 0, st.st_size <= off_t(Fetch.most) else { return .failure(Look.replaceNoDownload) }
+        // 3: its signature, before anything opens it
+        guard fresh(image, satisfies: wantImage) else { return .refused(Look.replaceSignature(offer)) }
+        // 4: attached, where only this account can look
+        guard (try? fm.createDirectory(atPath: mounts, withIntermediateDirectories: false, attributes: [.posixPermissions: 0o700])) != nil else { return .failure(Look.replaceNoRoom) }
+        defer {
+            for m in (try? fm.contentsOfDirectory(atPath: mounts)) ?? [] {
+                let at = mounts + "/" + m
+                if child(Fetch.hdiutil, ["detach", at, "-quiet"], limit: 20, always: true) == nil {
+                    _ = child(Fetch.hdiutil, ["detach", at, "-force", "-quiet"], limit: 20, always: true)
+                }
+            }
+        }
+        let plist = child(Fetch.hdiutil, ["attach", "-nobrowse", "-readonly", "-noautoopen", "-mountrandom", mounts, "-plist", image], limit: Fetch.patience)
+        if stopped { return .stopped }
+        let found = plist.flatMap { try? PropertyListSerialization.propertyList(from: Data($0.utf8), format: nil) } as? [String: Any]
+        guard let volume = (found?["system-entities"] as? [[String: Any]])?.compactMap({ text($0["mount-point"]) }).first else { return .failure(Look.replaceNotOpened) }
+        let new = volume + "/14unch3r.app"
+        guard isRealFolder(new) else { return .refused(Look.replaceNoApp) }
+        // 5: copied beside the installed one; a hidden folder an earlier update left behind goes first (the lock is ours)
+        let beside = (own.app as NSString).deletingLastPathComponent
+        for left in ((try? fm.contentsOfDirectory(atPath: beside)) ?? []) where left.hasPrefix(hiddenPrefix) { try? fm.removeItem(atPath: beside + "/" + left) }
+        guard let hidden = try? hiddenFolder(beside: own.app) else { return .failure(Look.replaceNoRoom) }
+        var keep = false
+        defer { if !keep { try? fm.removeItem(atPath: hidden) } }
+        let copy = hidden + "/14unch3r.app", copier = FileManager()
+        copier.delegate = self
+        until = Date().addingTimeInterval(Fetch.patience)
+        let copied = (try? copier.copyItem(atPath: new, toPath: copy)) != nil
+        if stopped { return .stopped }
+        guard copied, Date() < until else { return .failure(Look.replaceNoRoom) }
+        // 6: that copy, which is what will be in place
+        switch refusal(copy, own: own, requirement: wantApp, offer: offer) {
+        case nil: break
+        case "macos"?: return .refused(Look.replaceNeeds(offer, ownPlist(copy).flatMap { text($0["LSMinimumSystemVersion"]) } ?? "-"))
+        case "version"?, "offer"?, "commit"?: return .refused(Look.replaceOther(offer))
+        default: return .refused(Look.replaceSignature(offer))
+        }
+        if stopped { return .stopped }
+        // 7: in place, and the old one to the Trash, else away with the hidden folder
+        switch exchange(copy, own.app, requirement: wantApp)?.step {
+        case nil: break
+        case "installed"?: return .refused(Look.replacePutBack)
+        case "stranded"?:   // the old bundle is the one good copy: out of the hidden folder, or else that folder stays
+            let aside = beside + "/" + Look.asideName
+            keep = renamex_np(copy, aside, UInt32(RENAME_EXCL)) != 0
+            return .refused(Look.replaceStranded(keep ? copy : aside))
+        default: return .failure(Look.replaceNoExchange)
+        }
+        if trash { try? fm.trashItem(at: URL(fileURLWithPath: copy), resultingItemURL: nil) }
+        return .done
+    }
+}
+
+#if L1_PROBE
+// The copy, the checks and the exchange with any two bundles, tried by a probe build alone (its probe SP3). A probe's
+// signature is good for ever, so no release may hold a text mode that puts a bundle over an installed one. What
+// happened: swapped, or failed<TAB>step and what it said. The old copy goes to the Trash when asked, else away.
 func probeSwap(_ new: String, _ installed: String, trash: Bool) -> String {
     guard let own = Own.copy, let requirement = ownPlist(own.app).flatMap({ text($0["L1Requirement"]) }) else { return "failed\trequirement" }
-    var st = stat()
-    guard lstat(new, &st) == 0, (st.st_mode & S_IFMT) == S_IFDIR else { return "failed\tnew" }
-    let hidden = (installed as NSString).deletingLastPathComponent + "/.14unch3r-update." + UUID().uuidString
+    guard isRealFolder(new) else { return "failed\tnew" }
+    let hidden: String
+    do { hidden = try hiddenFolder(beside: installed) } catch { return "failed\tfolder\t\((error as NSError).code)" }
     let copy = hidden + "/14unch3r.app"
-    do {
-        try fm.createDirectory(atPath: hidden, withIntermediateDirectories: false, attributes: [.posixPermissions: 0o700])
-    } catch { return "failed\tfolder\t\((error as NSError).code)" }
     defer { try? fm.removeItem(atPath: hidden) }
     do { try fm.copyItem(atPath: new, toPath: copy) } catch { return "failed\tcopy\t\((error as NSError).code)" }
     if let why = refusal(copy, own: own, requirement: requirement) { return "failed\t\(why)" }
-    guard renamex_np(copy, installed, UInt32(RENAME_SWAP)) == 0 else { return "failed\tswap\t\(errno)" }
-    guard fresh(installed, satisfies: requirement) else {
-        let back = renamex_np(copy, installed, UInt32(RENAME_SWAP)) == 0
-        return "failed\tinstalled\t\(back ? "the old one is back" : "errno \(errno)")"
-    }
+    if let no = exchange(copy, installed, requirement: requirement) { return "failed\t\(no.step)\t\(no.why)" }
     guard trash else { return "swapped" }
     do { try fm.trashItem(at: URL(fileURLWithPath: copy), resultingItemURL: nil) } catch { return "swapped\tnot in the Trash\t\((error as NSError).code)" }
     return "swapped\tthe old one is in the Trash"
@@ -588,7 +730,8 @@ func ownership(of id: Int, in files: [String]) -> String {
 // A child in its own process group, its output read as it comes: nil unless it exited 0 within `limit`
 // seconds. At the limit the whole group is killed, so a helper's own children go too, and nothing left
 // holding the pipe can hold up the caller. `adding` sets variables for the child over this program's own; `only` is its whole environment.
-func runChild(_ exe: String, _ argv: [String], limit: Double, adding: [String: String] = [:], only: [String: String]? = nil) -> String? {
+// `stop`, asked as it runs, ends it as the limit does.
+func runChild(_ exe: String, _ argv: [String], limit: Double, adding: [String: String] = [:], only: [String: String]? = nil, stop: (() -> Bool)? = nil) -> String? {
     var fds: [Int32] = [-1, -1]
     guard pipe(&fds) == 0 else { return nil }
     var actions: posix_spawn_file_actions_t? = nil
@@ -614,7 +757,7 @@ func runChild(_ exe: String, _ argv: [String], limit: Double, adding: [String: S
     let deadline = Date().addingTimeInterval(limit)
     var out = Data(), status: Int32 = 0, exited = false, ended = false
     var buf = [UInt8](repeating: 0, count: 4096)
-    while !(exited && ended) && Date() < deadline {
+    while !(exited && ended) && Date() < deadline && !(stop?() ?? false) {
         if ended {
             usleep(20_000)
         } else {
@@ -878,6 +1021,25 @@ struct UpdateState {
     let offered: String     // the version on offer, or -
     let detail: String      // for manual: the line a game follows
     let fetch: String?      // after --refresh: fetched, failed or skipped
+    var mine: OwnState? = nil   // a signed copy's own standing, asked beside the line above, which speaks of the games
+}
+// How a signed copy stands to the offer (docs/plans/signed-app.md, 3.3), and the notes of every version newer than it.
+struct OwnState { let word: String; let version: String; let offered: String; var notes: String? = nil }   // behind, current or unknown
+func ownState(_ answer: String) -> OwnState? {
+    let f = (answer.split(separator: "\n", omittingEmptySubsequences: false).first.map(String.init) ?? "").split(separator: "\t", omittingEmptySubsequences: false).map(String.init)
+    guard f.count >= 3, ["behind", "current", "unknown"].contains(f[0]), f[1] == "-" || isVersion(f[1]), f[2] == "-" || isVersion(f[2]) else { return nil }
+    if f[0] == "behind" && (f[1] == "-" || f[2] == "-") { return nil }
+    return OwnState(word: f[0], version: f[1], offered: f[2])
+}
+
+// What the player is offered (3.5's first table): the window before the games. A copy that is behind and cannot
+// replace itself names the release page, with the games' update beside it when there is one. A game in use holds up
+// the games' update alone.
+enum Offered: String { case none, games, own, page, both }
+func offered(_ s: UpdateState?, can: Bool, busy: Bool = false) -> Offered {
+    let ready = s?.word == "ready"
+    guard s?.mine?.word == "behind" else { return ready ? .games : .none }
+    return can ? .own : ready && !busy ? .both : .page
 }
 
 // The calls of the tool and their limits in seconds: the window and the text modes use the same ones. The
@@ -889,6 +1051,8 @@ enum Call {
     static let notes: ([String], Double) = (["--notes"], 5)
     static let ready: ([String], Double) = (["--signed-ready"], 5)             // a signed copy's first call
     static var signed: [String] { Own.signed ? ["--signed"] : [] }
+    static func mine(_ version: String) -> ([String], Double) { (["--signed-state", version], 5) }
+    static func mineNotes(_ version: String) -> ([String], Double) { (["--notes", "--signed", version], 5) }
 }
 
 // A version as the tool writes one (3.1): v, then three numbers of one to six digits with no leading zero.
@@ -914,6 +1078,7 @@ func updateState(_ answer: String) -> UpdateState? {
 
 // The line at the foot of the grid: only when a newer version is out.
 func footText(_ s: UpdateState?) -> String? {
+    if let m = s?.mine, m.word == "behind" { return Look.foot(m.offered) }
     guard let s = s, s.word == "ready" else { return nil }   // no line in any other state
     return Look.foot(s.offered)
 }
@@ -922,13 +1087,23 @@ func footText(_ s: UpdateState?) -> String? {
 // sheet: one button, no notes, and nothing to answer. `notes` is what --notes printed; nothing, or no answer,
 // gives the one line with the address.
 struct SheetWords { let message: String; let text: String; let buttons: [String]; let notes: [String]? }
-func updateSheet(_ s: UpdateState?, _ notes: String?, _ busyTitle: String?) -> SheetWords? {
-    guard let s = s, s.word == "ready" else { return nil }
+func updateSheet(_ s: UpdateState?, _ notes: String?, _ busyTitle: String?, can: Bool = false, past: Past? = nil) -> SheetWords? {
+    let what = offered(s, can: can, busy: busyTitle != nil)
+    guard let s = s, what != .none else { return nil }
+    if what != .games, let m = s.mine {   // this copy first
+        let text = what == .own ? Look.ownText(m.offered, m.version) + (s.word == "ready" ? " " + Look.ownThenGames : "")
+            : Look.pageText(m.offered, m.version, past) + (what == .both ? " " + Look.gamesToo : "")
+        return SheetWords(message: Look.ownOut, text: text, buttons: [Look.notNow] + (what == .own ? [Look.update] : what == .page ? [Look.openPage] : [Look.openPage, Look.updateGames]),
+                          notes: noteLines(what == .both ? notes : m.notes))
+    }
     if let t = busyTitle { return SheetWords(message: Look.quitFirst(t), text: Look.quitFirstText, buttons: [Look.ok], notes: nil) }
+    return SheetWords(message: Look.out(s.offered), text: (s.installed == "-" ? "" : Look.has(s.installed) + " ") + Look.updateText,
+                      buttons: [Look.notNow, Look.update], notes: noteLines(notes))
+}
+func noteLines(_ notes: String?) -> [String] {
     var lines = (notes ?? "").split(separator: "\n", omittingEmptySubsequences: false).map(String.init)
     while let last = lines.last, last.trimmingCharacters(in: .whitespaces).isEmpty { lines.removeLast() }
-    return SheetWords(message: Look.out(s.offered), text: (s.installed == "-" ? "" : Look.has(s.installed) + " ") + Look.updateText,
-                      buttons: [Look.notNow, Look.update], notes: lines.isEmpty ? [Look.notesAddress] : lines)
+    return lines.isEmpty ? [Look.notesAddress] : lines
 }
 
 // What "Check for Updates…" answers, in the order of the plan's table: the sheet, or an alert's message and
@@ -936,6 +1111,10 @@ func updateSheet(_ s: UpdateState?, _ notes: String?, _ busyTitle: String?) -> S
 enum MenuAnswer { case sheet, alert(String, String) }
 func menuAnswer(_ s: UpdateState?, _ fetch: String?) -> MenuAnswer {
     guard let s = s else { return .alert(Look.unreadMessage, Look.unreadText) }
+    if let m = s.mine {   // a signed copy: itself first, and with no game set up it is all there is to say
+        if m.word == "behind" { return .sheet }
+        if s.word == "none" { return fetch != "failed" && m.word == "current" ? .alert(Look.newest(m.version), "") : .alert(Look.unreadMessage, Look.unreadText) }
+    }
     switch s.word {
     case "off": return .alert(Look.offMessage, Look.offText)
     case "none": return .alert(Look.noneMessage, Look.noneText)
@@ -958,10 +1137,16 @@ func afterOpen(_ output: String?) -> AfterOpen {
     return .failure(Look.noAnswer)
 }
 
-// Which button of the update's sheet runs the update: the second, "Update", and nothing else. The first, "Not
-// Now", is also what Escape gives (the key monitor ends a sheet as its first button).
-func sheetAnswer(_ button: NSApplication.ModalResponse) -> String {
-    button == .alertSecondButtonReturn ? "open" : "nothing"
+// What a button of the update's sheet does, by what was offered: open runs the games' update, replace this copy's own,
+// page opens the release page. The first button, "Not Now", is also what Escape gives (the key monitor ends a sheet as
+// its first button), and does nothing in each.
+func sheetAnswer(_ button: NSApplication.ModalResponse, _ what: Offered = .games) -> String {
+    switch (what, button) {
+    case (.games, .alertSecondButtonReturn), (.both, .alertThirdButtonReturn): return "open"
+    case (.own, .alertSecondButtonReturn): return "replace"
+    case (.page, .alertSecondButtonReturn), (.both, .alertSecondButtonReturn): return "page"
+    default: return "nothing"
+    }
 }
 
 // What a click on a tile does (docs/plans/launcher-first-install.md, 3.7): one pure function, as sheetAnswer is for
@@ -1115,7 +1300,13 @@ func askReady(_ tool: UpdateTool) -> String? {
 // One call's answer as a state, and for ready the notes with it, so that no child runs between a click on the
 // foot line and its sheet.
 func askState(_ tool: UpdateTool, _ call: ([String], Double)) -> (UpdateState?, String?) {
-    let state = askUpdate(tool, call.0, limit: call.1).flatMap(updateState)
+    var state = askUpdate(tool, call.0, limit: call.1).flatMap(updateState)
+    if state != nil, let v = Own.copy?.version {
+        // without its own standing nothing is known that may be shown: the games would be offered before this copy
+        guard var mine = askUpdate(tool, Call.mine(v).0, limit: Call.mine(v).1).flatMap(ownState) else { return (nil, nil) }
+        if mine.word == "behind" { mine.notes = askUpdate(tool, Call.mineNotes(v).0, limit: Call.mineNotes(v).1) }
+        state?.mine = mine
+    }
     return (state, state?.word == "ready" ? askUpdate(tool, Call.notes.0, limit: Call.notes.1) : nil)
 }
 
@@ -1226,6 +1417,35 @@ enum Look {
     static let copyDamagedText = "Download it again from https://github.com/macgameport/1launcher/releases and put it in place of this one. Until then it installs and updates nothing; games that are already set up start from here too."
     static let copyDamagedFoot = "This copy of 14unch3r is damaged. Download it again."
     static let copyNotReady = "14unch3r cannot install a game right now."
+    // The update of a signed copy itself (docs/plans/signed-app.md, 3.5)
+    static func releasePage(_ version: String) -> String { "https://github.com/macgameport/1launcher/releases/tag/\(version)" }
+    static let ownOut = "A newer 14unch3r is out."
+    static func ownText(_ version: String, _ mine: String) -> String { "\(version) is out, and this copy is \(mine). Update downloads it from GitHub, checks that it is signed as this one is, puts it in this one's place and opens it." }
+    static let ownThenGames = "It then offers the update of your games."
+    static func pageText(_ version: String, _ mine: String, _ past: Past?) -> String {
+        "\(version) is out, and this copy is \(mine). \(past?.why ?? "It cannot replace itself here.")" + (past?.drag ?? true ? " " + Look.byHand : "")
+    }
+    static let byHand = "On the release page, download 14unch3r.dmg, quit 14unch3r, and drag the new one over the old one in Applications."
+    static let gamesToo = "Your games can be updated now as well: that opens Terminal, and it may ask you a question there."
+    static let openPage = "Open the Release Page", updateGames = "Update the Games"
+    static func replacing(_ version: String) -> String { "Updating 14unch3r to \(version)" }
+    static let replacingText = "It is downloaded, checked and put in place. This window then closes and the new one opens."
+    static let cancel = "Cancel"
+    static let replaceFailed = "14unch3r was not updated."
+    static let replaceNotHere = "This copy cannot replace itself where it is."
+    static let replaceNoRoom = "The new copy could not be put beside this one. Check that the disk has room."
+    static let replaceNoDownload = "The download from GitHub did not work. Check the network, and that the disk has room."
+    static func replaceNoImage(_ version: String) -> String { "GitHub has no 14unch3r.dmg for \(version) yet. Open 14unch3r again later to try once more." }
+    static func replaceSignature(_ version: String) -> String { "What was downloaded is not signed as this copy is, so it was not used. The release page is \(releasePage(version))" }
+    static let replaceNotOpened = "The downloaded disk image could not be opened."
+    static let replaceNoApp = "The downloaded disk image does not hold 14unch3r."
+    static func replaceOther(_ version: String) -> String { "What was downloaded is not \(version), so it was not used." }
+    static func replaceNeeds(_ version: String, _ system: String) -> String { "14unch3r \(version) needs macOS \(system) or later. This copy goes on working. More is at \(releasePage(version))" }
+    static let replaceNoExchange = "macOS did not let this copy be replaced. It is as it was."
+    static let replacePutBack = "The new copy did not pass its check once it was in place, so this one was put back."
+    static let asideName = "14unch3r before the update.app"
+    static func replaceStranded(_ path: String) -> String { "The new copy did not pass its check, and macOS did not let the old one be put back. Do not use the one in place. The old one is kept at \(path)" }
+    static let replacedNotOpened = "The new 14unch3r is in place. Quit this one and open it again."
 
     static let newestText = "A game set up before updates were recorded is not counted until its line is pasted once."
 }
@@ -1929,7 +2149,7 @@ func white(_ alpha: CGFloat, over b: (CGFloat, CGFloat, CGFloat)) -> (CGFloat, C
     grid.installs = pair != nil || notice != nil
     grid.footNotice = notice
     // The foot line, as the window draws it from the tool's first answer: asked only when --update-dir is given.
-    grid.footState = pair.flatMap { askUpdate($0, Call.state.0, limit: Call.state.1) }.flatMap(updateState)
+    grid.footState = pair.flatMap { Own.signed ? askState($0, Call.state).0 : askUpdate($0, Call.state.0, limit: Call.state.1).flatMap(updateState) }
     grid.show(rows: found, offers: offers, last: last)
     func out(_ f: [String]) { print(f.joined(separator: "\t")) }
     if mode == "--grid" {
@@ -2104,8 +2324,13 @@ if let mode = args.first, mode.hasPrefix("-"), mode != "--games", mode != "--upd
         let (dir, folders) = updateOption(rest)
         guard let d = dir, !folders.isEmpty else { usage() }
         let (state, notes) = updatePair(d).map { askState($0, Call.state) } ?? (nil, nil)
-        let inUse = rows(in: folders).first(where: { $0.role == .game && $0.state == .busy })
-        guard let words = updateSheet(state, notes, inUse?.title) else { print("none"); break }
+        // failed or refused before the folders: as the window is after a replacement that ended so
+        let past: Past? = folders.first == "failed" ? Past(why: Look.replaceNoDownload, drag: true)
+            : folders.first == "refused" ? Past(why: Look.replaceSignature(state?.mine?.offered ?? "-"), drag: false) : nil
+        let inUse = rows(in: past != nil ? Array(folders.dropFirst()) : folders).first(where: { $0.role == .game && $0.state == .busy })
+        let can = past == nil && canReplace()   // as showUpdate has it
+        guard let words = updateSheet(state, notes, inUse?.title, can: can, past: past) else { print("none"); break }
+        if Own.signed { print("offer\t\(offered(state, can: can, busy: inUse != nil).rawValue)") }
         print("message\t\(words.message)")
         print("text\t\(words.text)")
         for b in words.buttons { print("button\t\(b)") }
@@ -2113,7 +2338,7 @@ if let mode = args.first, mode.hasPrefix("-"), mode != "--games", mode != "--upd
     case "--update-menu":
         let (dir, more) = updateOption(rest)
         guard let d = dir, more.count == 1, ["fetched", "failed", "skipped", "-"].contains(more[0]) else { usage() }
-        let state = updatePair(d).flatMap { askUpdate($0, Call.state.0, limit: Call.state.1) }.flatMap(updateState)
+        let state = updatePair(d).flatMap { askState($0, Call.state).0 }
         switch more[0] == "-" ? menuAnswer(nil, nil) : menuAnswer(state, more[0]) {   // -: no answer to the refresh
         case .sheet: print("sheet")
         case .alert(let message, let text): print("alert\t\(message)\t\(text.isEmpty ? "-" : text)")
@@ -2127,9 +2352,10 @@ if let mode = args.first, mode.hasPrefix("-"), mode != "--games", mode != "--upd
         }
     case "--update-answer":
         let buttons: [String: NSApplication.ModalResponse] = ["first": .alertFirstButtonReturn, "second": .alertSecondButtonReturn,
+                                                              "third": .alertThirdButtonReturn,
                                                               "escape": .alertFirstButtonReturn]   // Escape: as the key monitor ends a sheet
-        guard rest.count == 1, let b = buttons[rest[0]] else { usage() }
-        print(sheetAnswer(b))
+        guard rest.count == 1 || rest.count == 2, let b = buttons[rest[0]], let what = Offered(rawValue: rest.count == 2 ? rest[1] : "games") else { usage() }
+        print(sheetAnswer(b, what))
     case "--install-sheet":
         // <name> --games <tsv> <app id> <folder>...: the words of that sheet for that game, as the window would show them
         guard let name = rest.first else { usage() }
@@ -2174,6 +2400,19 @@ if let mode = args.first, mode.hasPrefix("-"), mode != "--games", mode != "--upd
     case "--probe-swap":
         guard rest.count == 2 || rest.count == 3 && rest[2] == "trash", !rest.contains("") else { usage() }
         print(probeSwap(absolute(rest[0]), absolute(rest[1]), trash: rest.count == 3))
+    case "--probe-update":
+        // [--update-dir <dir>] <version> [<seconds>]: the window's own replacement, without the Trash; stopped after so long
+        let (dir, more) = updateOption(rest)
+        guard more.count == 1 || more.count == 2, let pair = updatePair(dir) else { usage() }
+        let work = Replacement(pair, offer: more[0], trash: false)
+        if more.count == 2, let after = Double(more[1]) { DispatchQueue.global().asyncAfter(deadline: .now() + after) { work.stop() } }
+        switch work.run() {
+        case .done: print("done")
+        case .stopped: print("stopped")
+        case .busy(let why): print("busy\t\(why)")
+        case .failure(let why): print("failure\t\(why)")
+        case .refused(let why): print("refused\t\(why)")
+        }
     #endif
     case "--place":
         guard rest.count == 3, !rest.contains("") else { usage() }
@@ -2220,6 +2459,9 @@ final class Launcher: NSObject, NSApplicationDelegate, NSWindowDelegate, NSMenuI
     var checking = false           // the menu item's question is out: the item is disabled until its answer
     var answered = false           // the tool has answered once, usable or not: before that an offer's click waits
     var waiting = false            // a click is waiting for that answer: nothing else starts meanwhile
+    var replacement: Replacement? = nil   // this copy's own update while it runs
+    var past: Past? = nil          // one that did not work since the window was opened: the release page is offered from then on
+    var quitting = false           // the player quit while it ran: macOS waits for its answer
     let window = LauncherWindow(contentRect: NSRect(x: 0, y: 0, width: Look.least, height: 204),
                                 styleMask: [.titled, .closable, .fullSizeContentView], backing: .buffered, defer: false)
     let back = BackgroundView()
@@ -2562,7 +2804,7 @@ final class Launcher: NSObject, NSApplicationDelegate, NSWindowDelegate, NSMenuI
     func take(_ state: UpdateState?, _ notes: String?) {
         answered = true
         guard let s = state else { return }
-        let differs = s.word != held?.word || s.offered != held?.offered
+        let differs = s.word != held?.word || s.offered != held?.offered || s.mine?.word != held?.mine?.word
         held = s
         self.notes = notes
         if differs && !starting && !sheetUp { reload() }
@@ -2576,7 +2818,9 @@ final class Launcher: NSObject, NSApplicationDelegate, NSWindowDelegate, NSMenuI
         guard let tool = tool else { return }
         reload()
         let inUse = appRows.first(where: { $0.role == .game && $0.state == .busy })
-        guard let words = updateSheet(held, notes, inUse?.title) else { return }
+        let can = past == nil && canReplace(), what = offered(held, can: can, busy: inUse != nil)
+        let mine = held?.mine   // what the sheet speaks of: a later answer may come while it is up
+        guard let words = updateSheet(held, notes, inUse?.title, can: can, past: past) else { return }
         let a = NSAlert()
         a.alertStyle = .informational
         a.messageText = words.message
@@ -2590,16 +2834,16 @@ final class Launcher: NSObject, NSApplicationDelegate, NSWindowDelegate, NSMenuI
         let box = notesView(lines.joined(separator: "\n"))
         a.accessoryView = box   // set before the alert is shown
         a.layout()
-        if let first = a.buttons.first, let second = a.buttons.last, let view = box.documentView {
+        if let first = a.buttons.first, let last = a.buttons.last, let view = box.documentView {
             a.window.initialFirstResponder = first   // focus at open is "Not Now", not the notes
-            first.nextKeyView = second               // the key loop: the buttons, then the notes
-            second.nextKeyView = view
+            for (one, next) in zip(a.buttons, a.buttons.dropFirst()) { one.nextKeyView = next }   // the key loop: the buttons, then the notes
+            last.nextKeyView = view
             view.nextKeyView = first
         }
         sheet = .question(a.window)   // the update's question
         a.beginSheetModal(for: window) { answer in
             self.sheet = .none
-            self.answered(answer, tool)
+            self.answered(answer, tool, what, mine)
         }
         DispatchQueue.main.async { (box.documentView as? NotesText)?.armed = true }   // not while the sheet opens: NotesText
     }
@@ -2648,11 +2892,14 @@ final class Launcher: NSObject, NSApplicationDelegate, NSWindowDelegate, NSMenuI
         return box
     }
 
-    // Only the second button, "Update", runs anything: the tool writes the update's file and hands it to
+    // Nothing runs but by the button sheetAnswer names. For the games the tool writes the update's file and hands it to
     // Terminal, asked off the main thread with `starting` set as for a start. Opened: the window quits, as after
     // a start. Else `starting` is cleared and a sheet says why.
-    func answered(_ answer: NSApplication.ModalResponse, _ tool: UpdateTool) {
-        guard sheetAnswer(answer) == "open" else { return }
+    func answered(_ answer: NSApplication.ModalResponse, _ tool: UpdateTool, _ what: Offered, _ mine: OwnState?) {
+        let does = sheetAnswer(answer, what)
+        if does == "replace", let m = mine { replace(tool, m.offered) }
+        if does == "page", let m = mine { openPage(m.offered) }
+        guard does == "open" else { return }
         starting = true
         DispatchQueue.global(qos: .userInitiated).async {
             let after = openUpdate(tool)
@@ -2665,6 +2912,74 @@ final class Launcher: NSObject, NSApplicationDelegate, NSWindowDelegate, NSMenuI
                 NSApp.terminate(nil)
             }
         }
+    }
+
+    func openPage(_ version: String) {
+        DispatchQueue.global(qos: .userInitiated).async {
+            let why = start(Look.releasePage(version), new: false)
+            DispatchQueue.main.async { if let why = why, !self.sheetUp { self.tell(Look.releasePage(version), why) } }
+        }
+    }
+
+    // This copy's own update, under a sheet whose one button, and Escape, stops it. Done: the new copy is opened beside
+    // this one, which quits (a plain open would only bring this one forward; docs/plans/signed-app.md, SP3).
+    func replace(_ tool: UpdateTool, _ version: String) {
+        let work = Replacement(tool, offer: version, trash: true)
+        replacement = work
+        starting = true
+        let a = NSAlert(), turning = NSProgressIndicator(frame: NSRect(x: 0, y: 0, width: Look.notesW, height: 16))
+        a.alertStyle = .informational
+        a.messageText = Look.replacing(version)
+        a.informativeText = Look.replacingText
+        a.addButton(withTitle: Look.cancel)
+        turning.style = .bar
+        turning.isIndeterminate = true
+        turning.startAnimation(nil)
+        a.accessoryView = turning
+        a.window.preventsApplicationTerminationWhenModal = false   // Quit works, and stops it
+        sheet = .question(a.window)
+        a.beginSheetModal(for: window) { answer in
+            if case .question(let w) = self.sheet, w === a.window { self.sheet = .none }   // the next sheet may be up already
+            if answer == .alertFirstButtonReturn { work.stop() }
+        }
+        DispatchQueue.global(qos: .userInitiated).async {
+            let end = work.run()
+            DispatchQueue.main.async { self.replaced(end, a.window) }
+        }
+    }
+    func replaced(_ end: Replaced, _ up: NSWindow) {
+        replacement = nil
+        if quitting { quitting = false; NSApp.reply(toApplicationShouldTerminate: true); return }
+        if case .question(let w) = sheet, w === up { sheet = .none; window.endSheet(up, returnCode: .stop) }
+        starting = false
+        switch end {
+        case .done:   // also when Cancel came too late to stop it
+            let app = Own.copy?.app ?? ""
+            starting = true
+            DispatchQueue.global(qos: .userInitiated).async {
+                let why = start(app, new: true)
+                DispatchQueue.main.async {
+                    self.starting = false
+                    if let why = why { self.tell(Look.replacedNotOpened, why) } else { NSApp.terminate(nil) }
+                }
+            }
+        case .stopped: break
+        case .busy(let why): tell(Look.replaceFailed, why)
+        case .failure(let why): remember(Past(why: why, drag: true))
+        case .refused(let why): remember(Past(why: why, drag: false))
+        }
+    }
+    func remember(_ p: Past) {
+        past = p
+        tell(Look.replaceFailed, p.why)
+    }
+    // Quitting stops an update that runs and waits for it to clean up, ten seconds at most.
+    func applicationShouldTerminate(_ s: NSApplication) -> NSApplication.TerminateReply {
+        guard let work = replacement else { return .terminateNow }
+        work.stop()
+        quitting = true
+        DispatchQueue.main.asyncAfter(deadline: .now() + 10) { if self.quitting { self.quitting = false; s.reply(toApplicationShouldTerminate: true) } }
+        return .terminateLater
     }
 
     // An alert with one button, as a sheet.
@@ -2684,7 +2999,7 @@ final class Launcher: NSObject, NSApplicationDelegate, NSWindowDelegate, NSMenuI
     @objc func checkForUpdates(_ sender: Any?) {
         guard !starting, !sheetUp, !checking else { return }
         if let n = notice { tell(n.words.message, n.words.text); return }
-        if held?.word == "ready" { showUpdate(); return }
+        if offered(held, can: true) != .none { showUpdate(); return }
         checking = true
         ask(Call.refreshNow) { state, notes in
             self.checking = false

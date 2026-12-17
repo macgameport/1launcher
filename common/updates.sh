@@ -512,7 +512,11 @@ l1u_signed_state() {
 l1u_signed_lock() {
   if [ "${1:-}" != "$PPID" ]; then printf 'failed\t%s\n' "The lock is taken for the program that asks for it, and for no other."; return 0; fi
   if ! l1u_own; then printf 'failed\t%s\n' "This Mac's record of versions is not a folder of your own that only you can write to."; return 0; fi
-  if ! l1u_lock_take updating "$1"; then printf 'failed\t%s\n' "An update is running. Wait for it to finish, then try again."; return 0; fi
+  if ! l1u_lock_take updating "$1"; then
+    if l1u_lock_live updating; then printf 'failed\t%s\n' "An update is running. Wait for it to finish, then try again."
+    else printf 'failed\t%s\n' "The update could not be noted in this Mac's record of versions. Check that the disk has room."; fi
+    return 0
+  fi
   if l1u_lock_live installing; then
     l1u_lock_release updating "$1"
     printf 'failed\t%s\n' "An install is running in Terminal. Wait for it to finish, then update."; return 0

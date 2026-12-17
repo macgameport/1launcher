@@ -20,8 +20,8 @@
 >   copy this is, and `CopyNotice` what keeps a signed one from installing (damaged, elsewhere, misnamed, record not ready): one
 >   notice feeds the foot line, its sheet, every grey tile and the menu item, ahead of all else. Text modes `--own`,
 >   `--own-ready`, `--place` and `--copy-sheet`. The foot line for a misnamed copy is "This copy is not named 14unch3r. Click to
->   see what to do.", because 3.2's sentence is wider than the narrowest window; its sheet says what to do. The window does not
->   read `--signed-state` yet: SB6 adds it, for the foot line and "Check for Updates…" together, with the sheet that acts on it.
+>   see what to do.", because 3.2's sentence is wider than the narrowest window; its sheet says what to do. The window reads
+>   `--signed-state` since SB6.
 > - **SB3** (`common/signed-app.sh`, `make-launcher-app.sh --release`; ST12 as mutants 1 to 11 of `common/test-signed-app.sh`,
 >   ST10 and ST5 as mutants 14 to 24 of `common/test-make-launcher-app.sh`). The requirement text was also tried on an installed
 >   app with a real Developer ID: its own team passed, another was refused. `--release` refuses `--name` and takes its program from
@@ -85,13 +85,40 @@
 >   two windows, two programs, one identifier. It is what the question about a compiled copy (3.6) is for.
 >   **Kept:** `v0.0.4`'s image, in `<workspace>/signed/v0.0.4/`, for the rest of SP2 (it has the tile words fixed since `v0.0.2`);
 >   it goes to the Trash after that. Every other copy is in the Trash, and the Studio's update record is as it was before.
+> - **SB6 built 2026-12-16** (James: "Yes, build it"), nothing signed for it and SP6 not run. The window reads `--signed-state` beside
+>   every state line (`OwnState`), one pure function says which of five things is offered (`offered`: none, games, own, page, both),
+>   and `Replacement` does 3.5's steps 1 to 7 off the main thread, under a sheet whose one button stops it. `probeSwap` and the
+>   update share `refusal` and `exchange`. ST17 and ST18 are `common/test-launcher-replace.sh`, a suite of its own (mutants 1 to
+>   32), because it needs a second compile, a server and disk images. It fetches over 127.0.0.1 with the real `curl`, attaches real
+>   images and makes the real exchange. The refused exchange is a home on an HFS+ volume, which has no `RENAME_SWAP` [measured].
+>   **Chosen while building:** a live `installing` or `updating` is met at the lock, with the tool's own sentence ("An install is
+>   running in Terminal. …"), and not by offering the release page: it passes by itself, so it is not a failure and is not
+>   remembered as one. A game in use does not hold up 14unch3r's own update, only the games'. While the copy is behind and can
+>   replace itself, the sheet says that the games' update comes after. A hidden folder that a window killed in the middle left
+>   behind goes at the next update. Cancel after the exchange comes too late: the new copy opens. Quitting waits ten seconds at
+>   most for the clean-up. When the lock cannot be written (a full disk) the tool says that, and no longer that an update runs.
+>   A text mode `--probe-update [--update-dir <dir>] <version> [<seconds>]`, in probe builds alone, runs it without the Trash.
+>   **Read by one agent that had not seen the work** (2026-12-16, on the finished code): no way found for a copy that fails the
+>   requirement to stay installed, but for a double failure. Folded the same night: when the check at the final path fails and the
+>   old one cannot be put back, the old one is kept beside it as `14unch3r before the update.app` (it was deleted); the version
+>   fetched is the one its sheet spoke of, though a later answer came while it was up; after a copy was refused (signature, version,
+>   macOS, nothing there) the release-page sheet says why and tells nobody to drag that in; and a copy whose own standing cannot be
+>   read offers nothing. **Kept as they are:** the copy's 120 seconds are looked at between files, and the signature checks have no
+>   limit (Quit works within ten seconds); a window that is killed can leave the image mounted and its temporary folder until the
+>   Mac restarts.
+>   **Run the same night:** all 32 mutants red, those of the two other suites this step touches too, and every test file of the
+>   repository exit 0 but `surviving-mars-relaunched/tools/test-game-running.sh`, which refuses to run while the game is being
+>   played, as it was; nothing it tests has changed.
+>   **What no test reaches, and SP6 is for:** the sheets on a screen, the button and Cancel, quitting in the middle, the old copy in
+>   the Trash, and the reopen. Try there also: Update while an install runs (its answer comes while the first sheet is closing), and
+>   Command-Q in the middle of a download.
 > - **A signing run asks for the key at each signature unless "Always Allow" is chosen** [measured]: "Allow" covers one signature,
 >   and a run has two.
 > - **Until the team is set (SA8) nothing of SB4 can be met on a player's Mac:** `l1s_find` says no everywhere, so every script
 >   does what it did.
 >
 > **Verify against:** `common/updates.sh`, `common/test-updates.sh`, `common/launcher-window.swift`,
-> `common/test-launcher-window.sh`, `common/test-paths.sh`, `common/signed-app.sh`, `common/test-signed-app.sh`,
+> `common/test-launcher-window.sh`, `common/test-launcher-replace.sh`, `common/test-paths.sh`, `common/signed-app.sh`, `common/test-signed-app.sh`,
 > `common/make-launcher-app.sh`, `common/test-make-launcher-app.sh`, `common/install-launcher.sh`, `common/update-games.sh`,
 > both `scripts/setup.sh`, `common/check-identifiers.sh`, `common/sign-launcher.sh`, and their suites.
 
@@ -280,8 +307,8 @@ In every row a grey tile installs, unless the games themselves are `ready` (upda
 today).
 
 **It can replace itself** when SP3 finds a way macOS allows, and, asked each time before anything is downloaded: it is
-installed (3.2), the bundle is this account's own, its folder can be written to, and neither `installing` nor
-`updating` is live. A standard account, or a second administrator with a copy someone else dragged in, gets the
+installed (3.2), the bundle is this account's own, and its folder can be written to. A live `installing` or `updating` is met
+at step 1 instead, with the tool's sentence and nothing fetched (SB6). A standard account, or a second administrator with a copy someone else dragged in, gets the
 release page. **So the release-page form is built whatever SP3 finds** (SA3).
 **A replacement that failed counts as "cannot replace itself" until the window is next opened.** So after any failure the
 release page is offered, and the games' update with it when the games are `ready`; otherwise a signature that is refused
@@ -565,7 +592,7 @@ Apple's, and the yes of a real signature is SP1's and SP6's. Every mutant is app
 | ST14 | `test-update-games.sh` | Every row of 3.5's driver table, and a launcher-only Mac. **A signed copy never opened, beside an old `launcher`: afterwards the state is not `ready`** | "Everything is up to date" for an older signed copy; `l1u_signed_ready` not called |
 | ST15 | `test-install-launcher.sh` | A signed copy in either place: opened, no ask for tools, no build; not opened under an update; a live lock still refuses; the builder's 4 has the same ending | the step after the tools; the fixed path opened |
 | ST16 | `test-sign-launcher.sh` | Each refusal of 3.7, local and remote tag apart among them; `--probe` refuses any version but `v0.0.<n>`; an uncommitted edit is not in the bundle; a notary that exits 0 with `Invalid` stops it; a real ad hoc signature shows the runtime flag; a real small image holds the app and the link; nothing is left after Control-C; no output holds the identity, the team or a home path; no `gh` | each refusal dropped; the exit code trusted; the working tree copied; the trap dropped |
-| ST17 | `test-launcher-window.sh` | The five rows of 3.5's first table, words included; the conditions asked before a download; after a failure with the games `ready`, the games' Update is offered | the failure not remembered; a launcher-only update opening Terminal; the ownership condition dropped |
+| ST17 | `test-launcher-replace.sh` (built as a suite of its own) | The five rows of 3.5's first table, words included; the conditions asked before a download; after a failure with the games `ready`, the games' Update is offered | the failure not remembered; a launcher-only update opening Terminal; the ownership condition dropped |
 | ST18 | same | 3.5's steps. A redirect is followed; the exchange leaves both bundles whole. Every failure: no network, a 404 page, a cut-off image, an image refused before it is attached, no app, a link for an app, a full disk, an exchange that fails, a check at the final path that fails, an `hdiutil` that hangs, the window quit during the download, one that needs a newer macOS, a candidate with a forged text, an older one than the running copy, one that is not the offer. After each: the installed copy byte for byte the same, nothing mounted, hidden or locked, one sentence | `-L` dropped; the time limit dropped; the macOS test dropped; the HTTP code not read; the image's check dropped; the text compared; the newer test dropped; the exchange back dropped; the detach dropped |
 | ST19 | same | 3.6's question: found and not found; only the one button; the no remembered; a failed move; the alias replaced only when it resolved to the compiled copy, read before the move, anything else byte for byte the same | Escape moves it; the no not stored; the alias judged by its name; read after the move |
 | ST20 | `test-check-release-move.sh` | The sixth question: no image, no answer, a wrong app, version or commit each fail; not asked before the first image; asked for the first one | the trigger reads another file; each comparison dropped; no answer read as no image |

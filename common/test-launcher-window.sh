@@ -278,10 +278,10 @@ case "${MUTANT:-0}" in
   71) swap 'guard roleText == "game" || roleText == "steam" else { return nil }' 'guard let rt = roleText, rt.hasPrefix("game") || rt.hasPrefix("steam") else { return nil }'
       swap 'let role: Role = roleText == "steam" ? .steam : .game' 'let role: Role = (roleText ?? "").hasPrefix("steam") ? .steam : .game' ;;
   72) swap 'if let p = r.prefix, !fm.fileExists(atPath: p), let w = markedWrapper(f, names, role: r.role, appID: r.appID) {' 'if let p = r.prefix, !fm.fileExists(atPath: p), false, let w = markedWrapper(f, names, role: r.role, appID: r.appID) {' ;;
-  73) swap 'button == .alertSecondButtonReturn ? "open" : "nothing"' 'button == .alertFirstButtonReturn ? "open" : "nothing"' ;;
-  74) drop 'guard sheetAnswer(answer) == "open" else { return }' ;;
+  73) swap 'case (.games, .alertSecondButtonReturn), (.both, .alertThirdButtonReturn): return "open"' 'case (.games, .alertFirstButtonReturn), (.both, .alertThirdButtonReturn): return "open"' ;;
+  74) drop 'guard does == "open" else { return }' ;;
   75) swap 'static let state: ([String], Double) = ([], 5)' 'static let state: ([String], Double) = (["--refresh"], 5)' ;;
-  76) swap 'buttons: [Look.notNow, Look.update], notes:' 'buttons: [Look.update, Look.notNow], notes: lines.isEmpty ? [Look.notesAddress] : lines)' ;;
+  76) swap 'buttons: [Look.notNow, Look.update], notes:' 'buttons: [Look.update, Look.notNow], notes: noteLines(notes))' ;;
   77) drop "sheet = .question(a.window)   // the update's question" ;;
   78) swap 'no line in any other state' 'guard let s = s, s.word == "ready" || s.word == "current" else { return nil }' ;;
   79) swap 'guard f[1] == "-" || isVersion(f[1]), f[2] == "-" || isVersion(f[2]) else { return nil }' 'guard f[1] == "-" || isVersion(f[1]) else { return nil }' ;;
@@ -328,8 +328,8 @@ case "${MUTANT:-0}" in
   119) swap 'return updateTool(own.app + "/Contents/Resources")' 'return updateTool(folder).map { UpdateTool(folder: folder, path: $0) }' ;;
   120) swap 'return updateTool(own.app + "/Contents/Resources")' 'return updateTool(own.app + "/Contents/Resources").map { UpdateTool(folder: own.app + "/Contents/Resources", path: $0) }' ;;
   121) swap 'only: Own.signed ? toolEnvironment(tool.folder) : nil)' 'adding: ["L1_UPDATE_DIR": tool.folder], only: nil)' ;;
-  122) swap 'return SecStaticCodeCheckValidity(' 'return SecStaticCodeCheckValidity(c, SecCSFlags(rawValue: kSecCSBasicValidateOnly), nil) == errSecSuccess' ;;
-  123) swap 'return SecStaticCodeCheckValidity(' 'return SecStaticCodeCheckValidity(c, SecCSFlags(rawValue: kSecCSStrictValidate | kSecCSRestrictSidebandData), nil) == errSecSuccess' ;;
+  122) swap 'return SecStaticCodeCheckValidity(c, SecCSFlags(rawValue: 0), nil) == errSecSuccess' 'return SecStaticCodeCheckValidity(c, SecCSFlags(rawValue: kSecCSBasicValidateOnly), nil) == errSecSuccess' ;;
+  123) swap 'return SecStaticCodeCheckValidity(c, SecCSFlags(rawValue: 0), nil) == errSecSuccess' 'return SecStaticCodeCheckValidity(c, SecCSFlags(rawValue: kSecCSStrictValidate | kSecCSRestrictSidebandData), nil) == errSecSuccess' ;;
   124) swap 'guard folders.contains((a as NSString).deletingLastPathComponent) else { return .elsewhere }' 'if !folders.contains((a as NSString).deletingLastPathComponent) { return .installed }' ;;
   125) swap 'lastPathComponent == "14unch3r.app" ? .installed : .misnamed' 'return .installed' ;;
   126) swap 'if !Own.signed, let b = ownBundle() { all' 'if let b = ownBundle() { all.append((b as NSString).deletingLastPathComponent) }' ;;
@@ -1083,7 +1083,8 @@ usage "--update-sheet with no --update-dir" --update-sheet "$Gd/1-0"
 usage "--update-sheet --update-dir <dir> and no folder" --update-sheet --update-dir "$RDY"
 usage "--update-menu with a word that is no fetch word" --update-menu --update-dir "$RDY" sometimes
 usage "--update-open --update-dir <dir> <folder>" --update-open --update-dir "$RDY" "$Gd/1-0"
-usage "--update-answer third" --update-answer third
+usage "--update-answer fourth" --update-answer fourth
+usage "--update-answer with no such offer" --update-answer second other
 usage "--update-tool <folder>" --update-tool "$Gd/1-0"
 
 # --update-tool: where the tool is found (the key L1UpdateDir is read in common/test-make-launcher-app.sh)
@@ -1166,15 +1167,15 @@ echo "      (paint initials with the three titles: $(opaint initials))"
 WS="$T/w.swift"
 below() { awk '/- the window$/ { p = 1 } p' "$WS"; }
 code() { sed -E 's,(^|[[:space:]])//.*$,,'; }   # without the comments
-check "UT8 source gate 1: each of the 8 lines that show a sheet (5 of the update and the start, 3 of the install) has, just before it, a line that sets sheet to a question or a failure" \
-  "$(awk '/beginSheetModal\(/ { n++; if (prev ~ /sheet = \.(question|failure)\(/) ok++ } { prev = $0 } END { print n + 0 ":" ok + 0 }' "$WS")" "8:8"
-check "UT8 source gate 2: \"--open\" occurs once, in openUpdate, which is called on two lines: in --update-open, and in the window after a test of sheetAnswer for open" \
-  "$(grep -c '"--open"' "$WS"):$(awk '/^func openUpdate\(/ { p = 1 } p && /"--open"/ { n++ } p && /^}/ { p = 0 } END { print n + 0 }' "$WS"):$(code < "$WS" | grep 'openUpdate(' | grep -vc '^func openUpdate('):$(awk '/^    case "/ { p = /"--update-open"/ } p && /openUpdate\(/ { n++ } END { print n + 0 }' "$WS"):$(below | code | awk '/^    (@objc )?func / { g = 0 } /guard sheetAnswer\(answer\) == "open" else \{ return \}/ { g = 1 } /openUpdate\(/ { n++; if (g) ok++ } END { print n + 0 ":" ok + 0 }')" "1:1:2:1:1:1"
+check "UT8 source gate 1: each of the 9 lines that show a sheet (6 of the updates and the start, 3 of the install) has, just before it, a line that sets sheet to a question or a failure" \
+  "$(awk '/beginSheetModal\(/ { n++; if (prev ~ /sheet = \.(question|failure)\(/) ok++ } { prev = $0 } END { print n + 0 ":" ok + 0 }' "$WS")" "9:9"
+check "UT8 source gate 2: \"--open\" occurs once, in openUpdate, which is called on two lines: in --update-open, and in the window after a test of sheetAnswer's word for open" \
+  "$(grep -c '"--open"' "$WS"):$(awk '/^func openUpdate\(/ { p = 1 } p && /"--open"/ { n++ } p && /^}/ { p = 0 } END { print n + 0 }' "$WS"):$(code < "$WS" | grep 'openUpdate(' | grep -vc '^func openUpdate('):$(awk '/^    case "/ { p = /"--update-open"/ } p && /openUpdate\(/ { n++ } END { print n + 0 }' "$WS"):$(below | code | awk '/^    (@objc )?func / { g = 0 } /let does = sheetAnswer\(answer, what\)/ { a = 1 } a && /guard does == "open" else \{ return \}/ { g = 1; a = 0 } /openUpdate\(/ { n++; if (g) ok++ } END { print n + 0 ":" ok + 0 }')" "1:1:2:1:1:1"
 check "UT8 source gate 3: /bin/bash is run once, in askUpdate; the window reaches the tool on 4 lines (the third is the install's, the fourth a signed copy's first call), each in a block sent off the main thread" \
   "$(grep -c '"/bin/bash"' "$WS"):$(awk '/^func askUpdate\(/ { p = 1 } p && /"\/bin\/bash"/ { n++ } p && /^}/ { p = 0 } END { print n + 0 }' "$WS"):$(below | code | awk '/^    (@objc )?func / { off = 0 } /DispatchQueue\.global\(/ { off = 1 } /ask(Update|State|Ready)\(|open(Update|Install)\(/ { n++; if (off) ok++ } /DispatchQueue\.main\.async/ { off = 0 } END { print n + 0 ":" ok + 0 }')" "1:1:4:4"
 SENT='is out|Not Now|"Update"|What changed|Quit .* first\.|leaves a running game|update did not open|did not answer|Check for Updates|switched off|not yet set up|No update is offered|could not be read|newest version|opens Terminal'
-check "UT8 the fourth count: the update's sentences are constants of Look (19 lines: the 18 of the update, and the install's sheet that says a newer version is out), and no other code holds one, below the window's marker or above it" \
-  "$(awk '/^enum Look \{/ { p = 1 } p { print } p && /^}/ { exit }' "$WS" | code | grep -cE "$SENT"):$(awk '/^enum Look \{/ { p = 1 } !p { print } p && /^}/ { p = 0 }' "$WS" | code | grep -cE "$SENT"):$(below | code | grep -cE "$SENT")" "19:0:0"
+check "UT8 the fourth count: the update's sentences are constants of Look (23 lines: the 18 of the update, 4 of a signed copy's own (docs/plans/signed-app.md, 3.5), and the install's sheet that says a newer version is out), and no other code holds one, below the window's marker or above it" \
+  "$(awk '/^enum Look \{/ { p = 1 } p { print } p && /^}/ { exit }' "$WS" | code | grep -cE "$SENT"):$(awk '/^enum Look \{/ { p = 1 } !p { print } p && /^}/ { p = 0 }' "$WS" | code | grep -cE "$SENT"):$(below | code | grep -cE "$SENT")" "23:0:0"
 
 # --- LFT6, the cases of LF5b (docs/plans/launcher-first-install.md, 3.7), and LFT13's window cases (3.8). A stub
 # tool in a folder of its own gives the state; the install's lock, when a case has one, is a link in that folder.
@@ -1336,6 +1337,7 @@ cat > "$T/recorder.sh" <<STUB
 case "\${1:-}" in
   '') printf '%s\\n' "\$(cat "$T/signed.state")" ;;
   --signed-ready) printf '%s\\n' "\$(cat "$T/signed.ready")" ;;
+  --signed-state) printf 'unknown\\t%s\\t-\\n' "\$2" ;;
   --install) echo opened ;;
 esac
 STUB

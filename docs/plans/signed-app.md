@@ -46,8 +46,18 @@
 >   the app and the link alone; what Apple's programs print is shown only when a step fails, its last 12 lines, with the name, the
 >   team, the hash, the profile and the home folder taken out; and the whole built app, its program included, goes through
 >   `check-identifiers.sh`, with `--binaries`.
-> - **The screen must be unlocked for a signing run** [inferred]: on 2026-12-16, with the Studio's screen locked, `notarytool` found no
->   item for the profile that had answered on 2026-12-14. The tool tries the profile before it signs anything, and says so.
+> - **The screen must be unlocked for a signing run** [measured, once each way]: on 2026-12-16, with the Studio's screen locked,
+>   `notarytool` found no item for the profile; after the unlock the same call answered. The tool tries the profile before it signs
+>   anything, and says so.
+> - **SP1 passed 2026-12-16** on the Studio (James: "Whole enchilada"): `--probe` of `0b9258c` as `v0.0.2`, on `main`. Apple accepted
+>   the app's ZIP and the image, each within a minute, each with an empty issue list. `notarytool submit --wait` exits 0 and
+>   answers with one JSON object whose `id` and `status` are read. Every check of 3.7 step 7 passed, and the image is 749,240
+>   bytes. `codesign -d -r-` of the app shows 3.6's clauses, in order (it writes `/* exists */` for `exists` and the team without
+>   quotes), ending in `subject.OU = <team>`. The app passes `l1s_check --strict` and `l1s_notarized` with its own team and is refused
+>   with another. Two apps notarized by other teams are refused; with their identifiers allowed too, our team still refuses them
+>   and their own teams pass, so it is the certificate that decides. The run took two hours because macOS asked for the key a second
+>   time, for the image, and nobody was there; the tool now says beforehand that it may ask twice.
+>   **Kept:** that image, in `<workspace>/signed/v0.0.2/`, because SP2 uses it; it goes to the Trash after SP2.
 > - **Until the team is set (SA8) nothing of SB4 can be met on a player's Mac:** `l1s_find` says no everywhere, so every script
 >   does what it did.
 >

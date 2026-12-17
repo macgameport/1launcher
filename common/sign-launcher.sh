@@ -111,6 +111,7 @@ bash "$HERE/check-identifiers.sh" --dir "$W/app" --binaries > "$W/log" 2>&1 || s
 ok "nothing in it names this Mac, its user or the organisation"
 
 # --- 4. signed, notarized, and its ticket put into it
+echo "         Signing. macOS may ask for the key twice, for the app and later for the image: Always Allow answers both."
 codesign --force --options runtime --timestamp --sign "$IDENTITY" "$APP" > "$W/log" 2>&1 || stop "the app was not signed" "$W/log"
 codesign -dvv "$APP" > "$W/log" 2>&1
 grep -q '^CodeDirectory .*flags=0x[0-9a-f]*([^)]*runtime' "$W/log" || stop "the signature lacks the hardened runtime"

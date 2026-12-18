@@ -167,6 +167,22 @@
 >   releases were not switched on (they are a GitHub setting, on James's word, and the order above holds without them).
 > - **SB9 waits for the live steps** (James, 2026-12-17: "Wait for them"): the rest of SP2 on the iMac (a first open with
 >   the network off) and what SP4 could not try on the Studio come before the first signed release.
+> - **SP4's other parts, 2026-12-17 evening**, on the Studio, James's hands (James: "Yes, sign v0.0.9"). `v0.0.9` was signed at
+>   `8e48137` and accepted by Apple; nothing was uploaded. **After Don't Allow** (James switched 14unch3r's Desktop access off in
+>   Privacy & Security, which is what Don't Allow leaves): Move to Trash moved the compiled copy, macOS asked nothing, and the
+>   window said nothing, but **the Desktop shortcut was left opening the copy in the Trash**, and Finder then says it "can't
+>   be opened because the original item can't be found", with Fix Alias and Delete Alias. Not fixed yet. **An install in
+>   Terminal:** with Surviving Mars's own app moved aside (its wrapper kept), its tile said "Install not finished. Click to carry
+>   on."; the question came, Carry On opened Terminal, the published line ran its seven steps and ended "Installed", and the
+>   setup of `v0.4.0` built a compiled 14unch3r again in `~/Applications`. macOS asked nothing. The `.command` file was in the
+>   app's temporary folder, mode 755, with **no quarantine mark** (its one extended attribute is the last-used date), and was
+>   run by Terminal's login shell; it was gone at the end, as written. Its shell's environment was not read: the install had
+>   ended before the second look. **`v0.4.0`'s builder at a signed copy in `~/Applications`** (run from a worktree of `v0.4.0`):
+>   exit 0, and it put a compiled copy in the signed copy's place with nothing said, an `Info.plist` equal to the one a setup
+>   writes. Only a setup older than the release with an image does this; the signed copy in `/Applications` is not touched.
+>   **Put back:** both test copies in the Trash, the compiled copy in `~/Applications` (the one `v0.4.0`'s builder made) and the
+>   shortcut opening it; the update record kept as the install left it (both stamps `release v0.4.0`, a new time). Left:
+>   14unch3r's Desktop access is off. **SP4 is done** but for the shortcut after Don't Allow and the Terminal's environment.
 > - **No live step uses a standard account** (James, 2026-12-17: "most users are admins on their own machines, especially
 >   if they are installing games"). Struck from SP2, SP4 and SA12; SL4 is a second administrator's account. The code for a
 >   standard account stays as built and tested (3.5: it is offered the release page; the guides send it to the Finder), and

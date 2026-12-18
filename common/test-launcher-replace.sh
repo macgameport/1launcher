@@ -410,9 +410,9 @@ check "ST19 only the button that says so moves it: not the first, not Escape" "$
 
 again; got="$(o --old-copy-move "$BIN" "$OLDC")"
 check "ST19 a yes with no alias: the older copy moved, and no alias made" "$got|$([ -e "$OLDC" ] && echo there)|$(ls -A "$BIN" | wc -l | tr -d ' ')|$(ls -A "$H3/Desktop")" "moved||1|"
-again; "$P" --alias "$OLDC" "$AL" make > /dev/null; got="$(o --old-copy-move "$BIN" "$OLDC")"
-check "ST19 an alias that opened the older copy: it goes too, and one that opens this copy takes its place" \
-  "$got|$([ -e "$OLDC" ] && echo there)|$(ls -A "$BIN" | wc -l | tr -d ' ')|$(o --alias "$S" "$AL")" "alias||2|have"
+again; "$P" --alias "$OLDC" "$AL" make > /dev/null; INO="$(stat -f %i "$AL")"; got="$(o --old-copy-move "$BIN" "$OLDC")"
+check "ST19 an alias that opened the older copy: written over in place, the same file, to open this copy" \
+  "$got|$([ -e "$OLDC" ] && echo there)|$(ls -A "$BIN" | wc -l | tr -d ' ')|$(o --alias "$S" "$AL")|$([ "$(stat -f %i "$AL")" = "$INO" ] && echo same)" "alias||1|have|same"
 for kind in signed file other; do
   again
   case $kind in

@@ -444,8 +444,9 @@ Escape do not. The test is run again at the yes, before anything moves. A no is 
    The alias counts as the project's only when it **resolves to that compiled copy** (`aliasState`'s `have`).
 2. The compiled copy goes to the Trash (`NSWorkspace.recycle`, so it can be put back). A failure changes nothing and is
    said.
-3. If the alias was the project's, it goes to the Trash and one to the signed copy takes its place. Anything else by
-   that name is left alone, and where there was none, none is made.
+3. If the alias was the project's, it is written over in place to open the signed copy: the same file, neither moved
+   nor deleted (SP4: macOS refused the signed copy a move of it to the Trash on a Desktop kept in iCloud Drive). Anything
+   else by that name is left alone, and where there was none, none is made.
 
 **A limit.** Code published before this plan does not know a signed copy. A `v0.4.0` setup, run between the upload and
 the move of `release` or by a pasted line that names `v0.4.0`, compiles one into `~/Applications`, and where the signed copy lies there it compiles over it (run on a scratch bundle; whether

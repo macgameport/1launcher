@@ -529,7 +529,9 @@ func oldCopyAnswer(_ button: NSApplication.ModalResponse) -> String { button == 
 
 // The yes, in the plan's order: the test again; the alias read while the old copy is still where it was (once it is in
 // the Trash the alias resolves to it there); the old copy to the Trash, and a failure there changes nothing; then the
-// alias, only when it opened that copy, replaced by one that opens this one. Anything else on the Desktop stays.
+// alias, only when it opened that copy, written over in place to open this one: the same file, neither moved nor
+// deleted. macOS refused the signed copy a move of it to the Trash on a Desktop kept in iCloud Drive (SP4, 2026-12-17).
+// Anything else on the Desktop stays.
 enum Retired: Equatable { case moved, aliasToo, gone, failed(String), aliasFailed(String) }
 func retire(_ old: String, home: String, own: String, requirement: String, trash: (String) -> String?) -> Retired {
     guard oldCopy(home: home, own: own, requirement: requirement) == old else { return .gone }
@@ -537,7 +539,7 @@ func retire(_ old: String, home: String, own: String, requirement: String, trash
     let ours = aliasState(old, alias) == "have"
     if let why = trash(old) { return .failed(why) }
     guard ours else { return .moved }
-    if let why = trash(alias) ?? makeAlias(own, alias) { return .aliasFailed(why) }
+    if let why = makeAlias(own, alias) { return .aliasFailed(why) }
     return .aliasToo
 }
 

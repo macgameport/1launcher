@@ -82,6 +82,10 @@
 >   the upload ("Yes, upload it"), `14unch3r.dmg`, 1,508,703 bytes, sha256 `461897af…4454`, fetched back with no account
 >   byte for byte; the gate, ok to all six questions; `release` moved to `c870990` and `v0.5.0` marked latest ("Yes, move
 >   release"). **SL1 passed:** both addresses give the file with that sha256, and the gate said ok to all six.
+>   **SL1b passed the same night** on the Studio: James ran the update from the window's offer, and the compiled 14unch3r was
+>   rebuilt in `~/Applications` at 22:43, with the stamps of both games and of the launcher at `release v0.5.0 c870990`; it
+>   stayed a compiled copy in the home folder, as 2.1 says ("A compiled copy behaves exactly as it does today"). A Mac changes
+>   to the signed copy only by the download and the drag (SL3 on the Studio).
 > - **SP2 passed, 2026-12-17 night**, on the family iMac in the same administrator's account (James: "i am at the imac"). The
 >   `v0.0.10` image (signed at `6b4aa89`) was served once by the Studio on the home network, fetched whole by Brave, and the
 >   server stopped by itself. Dragged into Applications without opening it from the image, the image ejected, **Wi-Fi off**,

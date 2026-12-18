@@ -75,8 +75,13 @@
 >   the two entries that waited under Unreleased. With the team set, every test file passed but two whose checks said the file
 >   held no team: `common/test-signed-app.sh` now checks that the file names one team of a team's form, that a caller's own is
 >   replaced by it, and that a copy with it taken out finds none; `common/test-make-launcher-app.sh` that a release carries the
->   two texts of the file's team, and none when the team is taken out. The release itself follows 3.8's order, each step on
->   James's word.
+>   two texts of the file's team, and none when the team is taken out. **The release, in 3.8's order, each step on James's
+>   word, the same night:** a probe `v0.0.11` of `c870990`, accepted by Apple and installed in `/Applications`, with every test
+>   file green beside it (exit criterion 2), then moved to the Trash; the tag `v0.5.0` on `c870990` and its page with
+>   `--latest=false`; `sign-launcher.sh v0.5.0` ("Yes, sign v0.5.0"), the team matching the certificate's, both accepted;
+>   the upload ("Yes, upload it"), `14unch3r.dmg`, 1,508,703 bytes, sha256 `461897af…4454`, fetched back with no account
+>   byte for byte; the gate, ok to all six questions; `release` moved to `c870990` and `v0.5.0` marked latest ("Yes, move
+>   release"). **SL1 passed:** both addresses give the file with that sha256, and the gate said ok to all six.
 > - **SP2 passed, 2026-12-17 night**, on the family iMac in the same administrator's account (James: "i am at the imac"). The
 >   `v0.0.10` image (signed at `6b4aa89`) was served once by the Studio on the home network, fetched whole by Brave, and the
 >   server stopped by itself. Dragged into Applications without opening it from the image, the image ejected, **Wi-Fi off**,

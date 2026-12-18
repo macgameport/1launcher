@@ -188,7 +188,8 @@
 >   writes. Only a setup older than the release with an image does this; the signed copy in `/Applications` is not touched.
 >   **Put back:** both test copies in the Trash, the compiled copy in `~/Applications` (the one `v0.4.0`'s builder made) and the
 >   shortcut opening it; the update record kept as the install left it (both stamps `release v0.4.0`, a new time). Left:
->   14unch3r's Desktop access is off. **SP4 is done** but for the Terminal's environment.
+>   14unch3r's Desktop access is off. **SP4 is done.** Its last part, the environment of the Terminal 14unch3r starts, is dropped (James, 2026-12-17: "Drop it"):
+>   the install ran to its end, and the list would change nothing a player meets.
 > - **No live step uses a standard account** (James, 2026-12-17: "most users are admins on their own machines, especially
 >   if they are installing games"). Struck from SP2, SP4 and SA12; SL4 is a second administrator's account. The code for a
 >   standard account stays as built and tested (3.5: it is offered the release page; the guides send it to the Finder), and

@@ -531,14 +531,22 @@ func oldCopyAnswer(_ button: NSApplication.ModalResponse) -> String { button == 
 // the Trash the alias resolves to it there); the old copy to the Trash, and a failure there changes nothing; then the
 // alias, only when it opened that copy, written over in place to open this one: the same file, neither moved nor
 // deleted. macOS refused the signed copy a move of it to the Trash on a Desktop kept in iCloud Drive (SP4, 2026-12-17).
-// Anything else on the Desktop stays.
-enum Retired: Equatable { case moved, aliasToo, gone, failed(String), aliasFailed(String) }
+// Anything else on the Desktop stays. A Desktop this copy may not read (Don't Allow at macOS's question) hides the
+// alias: the old copy still goes, and the player is told that a shortcut there may now open nothing (SP4, 2026-12-17,
+// when it was left so with nothing said).
+enum Retired: Equatable { case moved, aliasToo, gone, unseen, failed(String), aliasFailed(String) }
+func desktopUnseen(_ home: String) -> Bool {   // a Desktop that is there and cannot be listed
+    var st = stat()
+    guard lstat(home + "/Desktop", &st) == 0 else { return false }
+    return (try? FileManager.default.contentsOfDirectory(atPath: home + "/Desktop")) == nil
+}
 func retire(_ old: String, home: String, own: String, requirement: String, trash: (String) -> String?) -> Retired {
     guard oldCopy(home: home, own: own, requirement: requirement) == old else { return .gone }
     let alias = home + "/Desktop/14unch3r"
     let ours = aliasState(old, alias) == "have"
+    let unseen = !ours && desktopUnseen(home)
     if let why = trash(old) { return .failed(why) }
-    guard ours else { return .moved }
+    guard ours else { return unseen ? .unseen : .moved }
     if let why = makeAlias(own, alias) { return .aliasFailed(why) }
     return .aliasToo
 }
@@ -1476,6 +1484,8 @@ enum Look {
     static let oldCopyNotMoved = "The older 14unch3r was not moved to the Trash."
     static func oldCopyNotMovedText(_ why: String) -> String { "\(why) Nothing was changed." }
     static let oldCopyAlias = "The older 14unch3r is in the Trash, but the shortcut on your Desktop was not made to open this one."
+    static let oldCopyUnseen = "The older 14unch3r is in the Trash."
+    static let oldCopyUnseenText = "macOS did not let 14unch3r look at your Desktop, so a 14unch3r shortcut there, if you have one, may open nothing now. Move it to the Trash, and open 14unch3r from Applications."
     static let trashNoAnswer = "macOS did not say that it was moved."
     // The update of a signed copy itself (docs/plans/signed-app.md, 3.5)
     static func releasePage(_ version: String) -> String { "https://github.com/macgameport/1launcher/releases/tag/\(version)" }
@@ -2569,6 +2579,7 @@ if let mode = args.first, mode.hasPrefix("-"), mode != "--games", mode != "--upd
         case .moved: print("moved")
         case .aliasToo: print("alias")
         case .gone: print("gone")
+        case .unseen: print("unseen\t\(Look.oldCopyUnseen) \(Look.oldCopyUnseenText)")
         case .failed(let why): print("failed\t\(why)")
         case .aliasFailed(let why): print("alias-failed\t\(why)")
         }
@@ -2731,6 +2742,7 @@ final class Launcher: NSObject, NSApplicationDelegate, NSWindowDelegate, NSMenuI
                     switch end {
                     case .failed(let why): self.tell(Look.oldCopyNotMoved, Look.oldCopyNotMovedText(why))
                     case .aliasFailed(let why): self.tell(Look.oldCopyAlias, why)
+                    case .unseen: self.tell(Look.oldCopyUnseen, Look.oldCopyUnseenText)
                     case .moved, .aliasToo, .gone: break
                     }
                 }

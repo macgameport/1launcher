@@ -171,7 +171,10 @@
 >   `8e48137` and accepted by Apple; nothing was uploaded. **After Don't Allow** (James switched 14unch3r's Desktop access off in
 >   Privacy & Security, which is what Don't Allow leaves): Move to Trash moved the compiled copy, macOS asked nothing, and the
 >   window said nothing, but **the Desktop shortcut was left opening the copy in the Trash**, and Finder then says it "can't
->   be opened because the original item can't be found", with Fix Alias and Delete Alias. Not fixed yet. **An install in
+>   be opened because the original item can't be found", with Fix Alias and Delete Alias. Fixed the same night (James: "Yes, fix
+>   it"): when the Desktop is there and cannot be listed, the old copy still goes, the alias is left as it is, and the window says
+>   "The older 14unch3r is in the Trash." with why and what to do (`desktopUnseen`, the outcome `unseen`; ST19's two new cases,
+>   mutants 42 to 44, and 36 brought up to date). Its live check is `v0.0.10`. **An install in
 >   Terminal:** with Surviving Mars's own app moved aside (its wrapper kept), its tile said "Install not finished. Click to carry
 >   on."; the question came, Carry On opened Terminal, the published line ran its seven steps and ended "Installed", and the
 >   setup of `v0.4.0` built a compiled 14unch3r again in `~/Applications`. macOS asked nothing. The `.command` file was in the
@@ -182,7 +185,7 @@
 >   writes. Only a setup older than the release with an image does this; the signed copy in `/Applications` is not touched.
 >   **Put back:** both test copies in the Trash, the compiled copy in `~/Applications` (the one `v0.4.0`'s builder made) and the
 >   shortcut opening it; the update record kept as the install left it (both stamps `release v0.4.0`, a new time). Left:
->   14unch3r's Desktop access is off. **SP4 is done** but for the shortcut after Don't Allow and the Terminal's environment.
+>   14unch3r's Desktop access is off. **SP4 is done** but for the Terminal's environment and the fix's live check.
 > - **No live step uses a standard account** (James, 2026-12-17: "most users are admins on their own machines, especially
 >   if they are installing games"). Struck from SP2, SP4 and SA12; SL4 is a second administrator's account. The code for a
 >   standard account stays as built and tested (3.5: it is offered the release page; the guides send it to the Finder), and

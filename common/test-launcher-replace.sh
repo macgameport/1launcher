@@ -57,6 +57,9 @@
 #   MUTANT=39 ...  SharedSupport not looked at; must exit 1
 #   MUTANT=40 ...  a failed move goes on to the alias; must exit 1
 #   MUTANT=41 ...  the Desktop looked at before the yes; must exit 1
+#   MUTANT=42 ...  a Desktop that cannot be read is not said; must exit 1
+#   MUTANT=43 ...  a Desktop that is not there is taken for one that cannot be read; must exit 1
+#   MUTANT=44 ...  another folder than the Desktop listed; must exit 1
 set -u
 export L1_APPLICATIONS=/var/empty/Applications   # never this Mac's own signed 14unch3r (docs/plans/signed-app.md, 3.6; ST21)
 HERE="$(cd "$(dirname "$0")" && pwd)"
@@ -131,9 +134,9 @@ PY
   35) sub 'let ours = aliasState(old, alias) == "have"' 'let ours = FileManager.default.fileExists(atPath: alias)' ;;
   36) python3 -I - "$WS" <<'PY' || mutated
 import sys
-p = sys.argv[1]; s = open(p).read(); a = '    let ours = aliasState(old, alias) == "have"\n    if let why = trash(old) { return .failed(why) }\n'
+p = sys.argv[1]; s = open(p).read(); a = '    let ours = aliasState(old, alias) == "have"\n    let unseen = !ours && desktopUnseen(home)\n    if let why = trash(old) { return .failed(why) }\n'
 if s.count(a) != 1: sys.exit(1)
-open(p, "w").write(s.replace(a, '    if let why = trash(old) { return .failed(why) }\n    let ours = aliasState(old, alias) == "have"\n'))
+open(p, "w").write(s.replace(a, '    if let why = trash(old) { return .failed(why) }\n    let ours = aliasState(old, alias) == "have"\n    let unseen = !ours && desktopUnseen(home)\n'))
 PY
       ;;
   37) sub 'guard oldCopy(home: home, own: own, requirement: requirement) == old else { return .gone }' '' ;;
@@ -141,6 +144,9 @@ PY
   39) sub 'lstat(path + "/Contents/SharedSupport", &st) != 0 else { return nil }' 'true else { return nil }' ;;
   40) sub 'if let why = trash(old) { return .failed(why) }' '_ = trash(old)' ;;
   41) sub 'guard !home.isEmpty else { return nil }' 'guard !home.isEmpty, aliasState(home, home + "/Desktop/14unch3r") != "x" else { return nil }' ;;
+  42) sub 'guard ours else { return unseen ? .unseen : .moved }' 'guard ours else { return .moved }' ;;
+  43) sub 'guard lstat(home + "/Desktop", &st) == 0 else { return false }' 'guard lstat(home + "/Desktop", &st) == 0 else { return true }' ;;
+  44) sub 'let unseen = !ours && desktopUnseen(home)' 'let unseen = !ours && desktopUnseen(home + "/x")' ;;
   *) echo "REFUSED: no mutant ${MUTANT}"; exit 2 ;;
 esac
 fails=0
@@ -426,6 +432,11 @@ done
 again; "$P" --alias "$OLDC" "$AL" make > /dev/null; was="$(bytes "$AL")"; got="$(o --old-copy-move "$T/no/such/folder" "$OLDC")"
 check "ST19 a move that fails: said, and nothing changes, the alias neither" \
   "$(printf '%s' "$got" | cut -f1)|$(printf '%s' "$got" | cut -f2 | grep -c .)|$([ -d "$OLDC" ] && echo there)|$(bytes "$AL")|$("$P" --alias "$OLDC" "$AL")" "failed|1|there|$was|have"
+again; "$P" --alias "$OLDC" "$AL" make > /dev/null; was="$(bytes "$AL")"; chmod 000 "$H3/Desktop"; got="$(o --old-copy-move "$BIN" "$OLDC")"; chmod 755 "$H3/Desktop"
+check "ST19 a Desktop that cannot be read (Don't Allow): the copy moved, the alias left as it was, and that said" \
+  "$(printf '%s' "$got" | cut -f1)|$(printf '%s' "$got" | grep -c 'may open nothing now')|$([ -e "$OLDC" ] && echo there)|$(ls -A "$BIN" | wc -l | tr -d ' ')|$(bytes "$AL")" "unseen|1||1|$was"
+again; rmdir "$H3/Desktop"; got="$(o --old-copy-move "$BIN" "$OLDC")"
+check "ST19 no Desktop folder at all: the copy moved, nothing else said" "$got|$([ -e "$OLDC" ] && echo there)|$(ls -A "$BIN" | wc -l | tr -d ' ')" "moved||1"
 again; bundle "$OLDC" 0.4.0; got="$(o --old-copy-move "$BIN" "$OLDC")"
 check "ST19 the test again at the yes: what is there now is not an older copy, and nothing moves" "$got|$([ -d "$OLDC" ] && echo there)|$(ls -A "$BIN" | wc -l | tr -d ' ')" "gone|there|0"
 rm -rf "${H3:?}" "${BIN:?}" "$T/elsewhere" "$T/sys"

@@ -165,8 +165,12 @@
 >   so it does not wait for the release (the root `CLAUDE.md`'s rule for a guide's change for an unreleased feature). **Chosen
 >   while building:** the Finder, not `rm`, for `/Applications`, which a standard account cannot write; GitHub's immutable
 >   releases were not switched on (they are a GitHub setting, on James's word, and the order above holds without them).
-> - **SB9 waits for the live steps** (James, 2026-12-17: "Wait for them"): the rest of SP2 on the iMac (a standard
->   account, a first open with the network off) and what SP4 could not try on the Studio come before the first signed release.
+> - **SB9 waits for the live steps** (James, 2026-12-17: "Wait for them"): the rest of SP2 on the iMac (a first open with
+>   the network off) and what SP4 could not try on the Studio come before the first signed release.
+> - **No live step uses a standard account** (James, 2026-12-17: "most users are admins on their own machines, especially
+>   if they are installing games"). Struck from SP2, SP4 and SA12; SL4 is a second administrator's account. The code for a
+>   standard account stays as built and tested (3.5: it is offered the release page; the guides send it to the Finder), and
+>   the "Not tried" lists above that name one are history, not work left.
 > - **SP5 passed and SP4 passed in part, 2026-12-17**, on the Studio in James's account (an administrator's), his hands on the
 >   buttons ("studio is unlocked"; v0.0.8 on his "Yes, build it and sign v0.0.8"). `v0.0.7` was signed at `c707f3f` and `v0.0.8`
 >   at `30dc90d`, both accepted by Apple; nothing was uploaded. **The image's window** from a real signing run looks as the trial
@@ -592,8 +596,8 @@ place. That plan is reworked before its check.
 ## 5. Decisions (all decided 2026-12-14)
 
 SA1 by its own question (James: "Organization"); **SA2 to SA12 each as the last column recommends** (James: "Take as
-recommended"). Two of them leave something to settle later: SA3 is (a) or (b) by what SP3 finds, and SA12 needs the new
-standard account made on the family iMac, by its owner or by James, before SP2.
+recommended"). One of them leaves something to settle later: SA3 is (a) or (b) by what SP3 finds. (SA12 also needed a new standard
+account on the family iMac; James struck it on 2026-12-17, above.)
 
 | # | Question | Options | Recommended |
 |---|---|---|---|
@@ -608,7 +612,7 @@ standard account made on the family iMac, by its owner or by James, before SP2.
 | SA9 | Where signing runs | (a) the Studio, by hand; (b) a hosted runner | (a): (b) puts the key in a service's secrets |
 | SA10 | When the first image ships | (a) with an ordinary release, after SP0 to SP6 pass and SB1 to SB9 are built; (b) alone | (a). The guides' link waits for the live steps (section 10) |
 | SA11 | `/Applications/14unch3r.app` is a new place outside the repository | (a) yes, with its line in the root `CLAUDE.md`; (b) tell players to drag it to `~/Applications` | (a): it is where an image's link points |
-| SA12 | Which accounts and Macs the probes and live steps use | James names them: a clean standard account, a clean administrator's account, one Mac without Apple's tools | The family iMac, whose owner's account was emptied after LFL7; a new standard account is its owner's or James's to make |
+| SA12 | Which accounts and Macs the probes and live steps use | James names them: a clean administrator's account, one Mac without Apple's tools (a standard account struck 2026-12-17) | The family iMac, whose owner's account was emptied after LFL7 |
 
 ## 6. Probes
 
@@ -623,7 +627,7 @@ SB7, and SP6 after SB6:** they try what those steps build.
 |---|---|---|
 | SP0 | An **ad hoc** signed `--release` build with the hardened runtime: text modes, `--signed-ready`, a grey tile, a refresh, in a scratch `HOME`. The check's build did most of this on 2026-12-14 and it passed | The answers of 3.2 and 3.3; the bundle's files unchanged and its signature still valid |
 | SP1 | `sign-launcher.sh --probe`, whole | Both submissions accepted with an empty issue list; every check of 3.7 step 7 passes; `codesign -d -r-` of the build shows the same clauses as 3.6's text. Recorded: the exit code and form of `notarytool`'s answer. An app notarized by another team is refused by `l1s_check` with this certificate's team, and SP1's own app passes the same call |
-| SP2 | SP1's image, served from a folder that holds nothing else to a clean Mac on the home network, the server stopped in the same step: downloaded in Safari, dragged, opened | One question at first open, its words recorded; a second open asks nothing; after a drag, an eject and **with the network off** it still opens. Opened from the image without a drag: 3.2's sentence, nothing written. A standard account: what Finder asks at the drag |
+| SP2 | SP1's image, served from a folder that holds nothing else to a clean Mac on the home network, the server stopped in the same step: downloaded in Safari, dragged, opened | One question at first open, its words recorded; a second open asks nothing; after a drag, an eject and **with the network off** it still opens. Opened from the image without a drag: 3.2's sentence, nothing written |
 | SP3 | Replacing itself. Two probe builds, the older installed and opened once, the newer the new one: the copy and the exchange of 3.5, then the two renames if the exchange is refused, (a) by the window's own process, started with `open -n <app> --args --probe-swap …` so that macOS judges 14unch3r and not Terminal, (b) by a `/bin/bash` child, (c) by bash in Terminal, in both folders. **First record which apps hold App Management or Full Disk Access;** run it in an account where none that takes part does (the Studio if that holds there, else the iMac). Then three ways to open the new copy: `open`, `open -n`, after the old one quits | **Decides SA3:** (a) only if the window's own process does it in both folders with no question from macOS. The new copy opens with no new question. Also recorded: an account that did not drag the app in |
 | SP4 | The notarized window doing everything: a game starts, Terminal opens for an install, a refresh, the Trash for a compiled copy made by a real setup, an alias made by Terminal replaced. And `v0.4.0`'s builder run at a signed copy in `~/Applications` | No entitlement needed. Every question from macOS listed with its words, and what happens after Don't Allow. The `.command` file carries no quarantine mark. What a Terminal that 14unch3r started has in its environment. If an entitlement is needed, it is James's decision, and never one that loosens library validation, executable memory or debugging |
 | SP5 | Both copies present, then the compiled one in the Trash | After the Trash, Spotlight and `open -b` both give the signed copy |
@@ -689,7 +693,7 @@ Apple's, and the yes of a real signature is SP1's and SP6's. Every mutant is app
 | SL2a | A clean account (SA12), someone who is not James | **The ease check:** the release page, the drag, the open, a grey tile, Terminal opens | Nothing typed; the dialogs are SP2's |
 | SL2b | The same, on a Mac without Apple's tools | The install to the game's first start | Apple's box comes in the install and the install goes on; only Steam's sign-in and the installer's own questions are typed |
 | SL3 | Studio | The signed copy over the compiled one: first no, then yes; the old one put back from the Trash and moved again; both games' pasted lines run again | Both games start; one 14unch3r in Spotlight; the setups build none and say so |
-| SL4 | The family iMac, SA12's standard account (no new account is made on the Studio, LFD15) | It opens the copy its owner dragged into `/Applications` in SL2a | Its own record and its own games; a grey tile works. At SL5's release: it is offered the release page |
+| SL4 | The family iMac, a second administrator's account there (no new account is made on the Studio, LFD15; no standard account, 2026-12-17) | It opens the copy its owner dragged into `/Applications` in SL2a | Its own record and its own games; a grey tile works. At SL5's release: it is offered the release page |
 | SL5 | Studio, both games on `release` | The next release: the first real update of a signed copy | 3.5, as SP6 showed it |
 
 ## 10. Exit criteria

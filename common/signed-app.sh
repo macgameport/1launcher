@@ -16,10 +16,10 @@
 # own requirement, so the text that codesign -d -r- prints is never compared. Without --strict a colour label of
 # Finder's on the app does no harm; --strict is for a copy that was just made.
 #
-# The team is unset until the first signed release (SA8). Until then l1s_find says no on every Mac.
+# The team is set since the first signed release, v0.5.0 (SA8, 2026-12-17): from then it is published for ever.
 # Test variables: L1_APPLICATIONS, the system's Applications folder (default /Applications), and L1_CODESIGN.
 
-L1S_TEAM=""
+L1S_TEAM="YQ6GN48UYN"
 L1S_ID="local.1launcher.window"
 _L1S_TEAM='^[A-Z0-9]{10}$'
 _L1S_HEX='^[0-9a-f]{40}$'

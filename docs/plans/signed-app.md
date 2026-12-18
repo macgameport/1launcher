@@ -70,6 +70,13 @@
 >   installs nothing (on the image, misnamed, damaged), a tile says only "Not set up.", "In your Steam library." or "Install not
 >   finished.", its tooltip the same, and VoiceOver "says why it cannot install" (mutants 135 to 138 of
 >   `common/test-launcher-window.sh`). Not yet seen on screen in a signed build: the next trial image has it.
+> - **SB9 begun 2026-12-17 night** (James: "Start it now"; the version his word, "v0.5.0"). The team is set in
+>   `common/signed-app.sh`, read from the certificate and never printed, and `CHANGELOG.md` has `v0.5.0`'s section, which takes
+>   the two entries that waited under Unreleased. With the team set, every test file passed but two whose checks said the file
+>   held no team: `common/test-signed-app.sh` now checks that the file names one team of a team's form, that a caller's own is
+>   replaced by it, and that a copy with it taken out finds none; `common/test-make-launcher-app.sh` that a release carries the
+>   two texts of the file's team, and none when the team is taken out. The release itself follows 3.8's order, each step on
+>   James's word.
 > - **SP2 passed, 2026-12-17 night**, on the family iMac in the same administrator's account (James: "i am at the imac"). The
 >   `v0.0.10` image (signed at `6b4aa89`) was served once by the Studio on the home network, fetched whole by Brave, and the
 >   server stopped by itself. Dragged into Applications without opening it from the image, the image ejected, **Wi-Fi off**,

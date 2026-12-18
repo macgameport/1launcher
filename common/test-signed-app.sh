@@ -123,8 +123,11 @@ find_in() { ( set -eu; HOME="$T/h"; L1_APPLICATIONS="$T/sys"; L1_CODESIGN="$T/ye
 app "$T/sys/14unch3r.app"; app "$T/h/Applications/14unch3r.app"
 check "the system's Applications folder comes first" "$(find_in $TEAM)" "sys/14unch3r.app"
 rm -rf "${T:?}/sys"; check "...then the home's" "$(find_in $TEAM)" "h/Applications/14unch3r.app"
-check "with the file as it is, the team unset, or set by the caller beforehand, it finds none" \
-  "$(grep -c '^L1S_TEAM=""$' "$HERE/signed-app.sh"):$( (export L1S_TEAM=$TEAM HOME="$T/h" L1_APPLICATIONS="$T/sys" L1_CODESIGN="$T/yes"; . "$F"; l1s_find; echo $?) )" "1:1"
+# Since v0.5.0 the file names the team (SA8). A caller's own L1S_TEAM never stands: the file's replaces it; and a copy of
+# the file with the team taken out finds none, as every copy did before the first signed release.
+sed 's/^L1S_TEAM=.*/L1S_TEAM=""/' "$F" > "$T/unset.sh"
+check "the file names one team, of a team's form; a caller's set beforehand is replaced by it; with the team unset, it finds none" \
+  "$(grep -c '^L1S_TEAM="[A-Z0-9]\{10\}"$' "$HERE/signed-app.sh"):$( (export L1S_TEAM=ZZZZZZZZZZ; . "$F"; [ "$L1S_TEAM" != ZZZZZZZZZZ ] && echo replaced) ):$( (export L1S_TEAM=$TEAM HOME="$T/h" L1_APPLICATIONS="$T/sys" L1_CODESIGN="$T/yes"; . "$T/unset.sh"; l1s_find; echo $?) )" "1:replaced:1"
 rm -rf "${T:?}/h"; check "with no app in either place: none" "$(find_in $TEAM; echo end)" end
 
 echo "$fails failure(s)"

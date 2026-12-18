@@ -300,8 +300,13 @@ check "ST10 ...its version, without a v, its commit, and why it may ask about th
   "$(px CFBundleShortVersionString "$RA"):$(px CFBundleVersion "$RA"):$(px L1Commit "$RA"):$(px NSDesktopFolderUsageDescription "$RA" | grep -c shortcut):$(px LSMinimumSystemVersion "$RA")" "0.5.0:0.5.0:$C40:1:14.0"
 check "ST10 ...the table, the icon and the update tool are in it, and nothing else" \
   "$(cmp -s "$RA/Contents/Resources/games.tsv" "$HERE/games.tsv" && echo same):$(cmp -s "$RA/Contents/Resources/updates.sh" "$HERE/updates.sh" && echo same):$(ls -A "$RA/Contents/Resources" | tr '\n' ' ')" "same:same:14unch3r.icns games.tsv updates.sh "
-check "ST10 ...no L1UpdateDir, though the tool is deployed on this Mac; with no team no requirement; a release has no probe's port" \
-  "$(mkr --release v0.5.0 $C40 --dest "$T/rel5"):$(px L1UpdateDir "$RA"):$(px L1Requirement "$RA"):$(px L1ImageRequirement "$RA"):$(px L1ProbePort "$RA")" "0::::"
+keys() { ( . "$R/common/signed-app.sh"; l1s_keys "$L1S_TEAM" | sed -n "$1p" ); }   # the file's team, never printed
+check "ST10 ...no L1UpdateDir, though the tool is deployed on this Mac; the two texts of the file's team; a release has no probe's port" \
+  "$(mkr --release v0.5.0 $C40 --dest "$T/rel5"):$(px L1UpdateDir "$RA"):$([ -n "$(keys 1)" ] && [ "$(px L1Requirement "$RA")" = "$(keys 1)" ] && echo app):$([ -n "$(keys 2)" ] && [ "$(px L1ImageRequirement "$RA")" = "$(keys 2)" ] && echo image):$(px L1ProbePort "$RA")" "0::app:image:"
+cp "$R/common/signed-app.sh" "$T/signed-app.sh.kept"; sed -i '' 's/^L1S_TEAM=.*/L1S_TEAM=""/' "$R/common/signed-app.sh"
+check "ST10 ...with the team taken out of the file, and none given, no requirement is written" \
+  "$(mkr --release v0.5.0 $C40 --dest "$T/rel5u"):$(px L1Requirement "$T/rel5u/14unch3r.app"):$(px L1ImageRequirement "$T/rel5u/14unch3r.app")" "0::"
+mv "$T/signed-app.sh.kept" "$R/common/signed-app.sh"
 check "ST10 ...a release's program has nothing of a probe: no local address, and --probe-swap and --probe-update are no modes of it" \
   "$(grep -ac '127\.0\.0\.1' "$RX"):$("$RX" --probe-swap /a /b > /dev/null 2>&1; echo $?):$("$RX" --probe-update v0.5.1 > /dev/null 2>&1; echo $?)" "0:2:2"
 RV=(L1_SIGN_TEAM=ABCDE12345); mkr --release v0.5.0 $C40 --dest "$T/relt" > /dev/null

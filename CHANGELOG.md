@@ -7,6 +7,16 @@ the pasted line installs it.
 
 ## Unreleased
 
+## v0.5.0 (2026-12-17)
+
+**14unch3r can now be downloaded ready-built, as a disk image signed by this project and checked by Apple: open it and
+drag 14unch3r into Applications.** The image is `14unch3r.dmg` on this release's page
+(https://github.com/macgameport/1launcher/releases/tag/v0.5.0). A copy installed that way updates itself: when 14unch3r
+says a newer version is out, Update puts the new copy in its place and runs the installer again for each game set up. If
+a 14unch3r built on this Mac is in your own Applications folder, the downloaded one asks once whether to move that to the
+Trash, and points your Desktop shortcut at itself. The install guides still lead with the pasted line until the download
+has been tried on more Macs, and a Mac that keeps the 14unch3r it built goes on as before (docs/plans/signed-app.md).
+
 **When Steam cannot sign in by itself, sign in in Steam's own window.** If its saved sign-in has expired, Steam
 opens its sign-in window while the game's app waits; sign in there with "Remember me" ticked. The app's messages
 no longer tell you to open Steam inside the game's wrapper, which on a wrapper made by the installer shows

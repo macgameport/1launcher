@@ -165,6 +165,8 @@
 >   so it does not wait for the release (the root `CLAUDE.md`'s rule for a guide's change for an unreleased feature). **Chosen
 >   while building:** the Finder, not `rm`, for `/Applications`, which a standard account cannot write; GitHub's immutable
 >   releases were not switched on (they are a GitHub setting, on James's word, and the order above holds without them).
+> - **SB9 waits for the live steps** (James, 2026-12-17: "Wait for them"): the rest of SP2 on the iMac (a standard
+>   account, a first open with the network off) and what SP4 could not try on the Studio come before the first signed release.
 > - **SP5 passed and SP4 passed in part, 2026-12-17**, on the Studio in James's account (an administrator's), his hands on the
 >   buttons ("studio is unlocked"; v0.0.8 on his "Yes, build it and sign v0.0.8"). `v0.0.7` was signed at `c707f3f` and `v0.0.8`
 >   at `30dc90d`, both accepted by Apple; nothing was uploaded. **The image's window** from a real signing run looks as the trial

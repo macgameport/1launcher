@@ -603,6 +603,8 @@ defaults delete local.1launcher.window 2>/dev/null; rm -f ~/Library/Preferences/
 
 Then delete the wrappers (the game's, and the Windows Steam's if the engine build created one: `bash
 common/wrappers.sh list` prints them) via Porting Kit or the Finder, and the **14unch3r** shortcut on the
-Desktop if you made one: move it to the Trash in the Finder. Nothing is installed outside those paths.
+Desktop if you made one: move it to the Trash in the Finder. If a **14unch3r** is also in the Applications folder at
+the top of the disk (`/Applications`, not the one in your home folder), it is this project's too: move it to the Trash
+in the Finder. Nothing is installed outside those paths.
 Rosetta 2 and Apple's Command Line Tools, if the installer added them, stay: they are Apple's, and other
 programs may use them.

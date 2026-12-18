@@ -261,6 +261,9 @@ rm -f ~/Library/Logs/sm-relaunched-launcher.log
   ```bash
   rm -rf ~/Applications/14unch3r.app; rm -f ~/Library/Preferences/local.1launcher.window.plist
   ```
+
+  If a **14unch3r** is also in the Applications folder at the top of the disk (`/Applications`, not the one in
+  your home folder), it is this project's too: move it to the Trash in the Finder.
 - If you gave the installer a folder of downloads (`L1_DOWNLOADS`), that folder is yours to remove.
 - Rosetta 2 and Apple's Command Line Tools, if the installer added them, stay: they are Apple's, and
   other programs may use them.

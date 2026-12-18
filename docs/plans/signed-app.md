@@ -151,6 +151,20 @@
 >   **Not looked at:** the sheet on screen, macOS's question about the Desktop, and Put Back from the Trash; SP4 and SP5 see them.
 >   **SP5 and SP4 have James's word for his next time at the Studio** (2026-12-17, "Yes, next time"): one signing run as
 >   `v0.0.7`, then the question with a compiled copy in `~/Applications`, the Desktop shortcut, Put Back, and the image's window.
+> - **SB8 built 2026-12-17** (James: "Yes, build it"). `common/check-release-move.sh` asks a sixth question when the
+>   `common/signed-app.sh` of the commit, or of `origin/release`, has the team set (read from that revision, never from the
+>   checkout): it fetches the tag's `14unch3r.dmg` with `curl -L` over https, with no account, under 50 MB, and holds only when
+>   `l1s_check_image`, `l1s_notarized` on the app in it (attached read-only in a temporary folder, and detached), and
+>   `l1s_version` give the tag and the commit. No image (the answer's code is named), no answer, an image that cannot be
+>   opened, and a commit no tagged release names each fail; the team is never printed. On `main` today it says no image is
+>   asked for. ST20 is in `common/test-check-release-move.sh`: 14 cases against a server on 127.0.0.1 standing in for the
+>   release pages (a redirect first, as GitHub's), real disk images and a stand-in `codesign`; mutants 12 to 20, every one
+>   observed red with the eleven before them. The root `CLAUDE.md` gained the signed app's published names, the release order
+>   of 3.8 under "Releases", SA11's line, `keptOldCopy` in the preferences file's description, and the alias's new rule. Both
+>   guides' uninstall lines say to move a 14unch3r in `/Applications` to the Trash in the Finder: true on every Mac today,
+>   so it does not wait for the release (the root `CLAUDE.md`'s rule for a guide's change for an unreleased feature). **Chosen
+>   while building:** the Finder, not `rm`, for `/Applications`, which a standard account cannot write; GitHub's immutable
+>   releases were not switched on (they are a GitHub setting, on James's word, and the order above holds without them).
 > - **SP5 passed and SP4 passed in part, 2026-12-17**, on the Studio in James's account (an administrator's), his hands on the
 >   buttons ("studio is unlocked"; v0.0.8 on his "Yes, build it and sign v0.0.8"). `v0.0.7` was signed at `c707f3f` and `v0.0.8`
 >   at `30dc90d`, both accepted by Apple; nothing was uploaded. **The image's window** from a real signing run looks as the trial
@@ -660,7 +674,7 @@ Apple's, and the yes of a real signature is SP1's and SP6's. Every mutant is app
 | ST17 | `test-launcher-replace.sh` (built as a suite of its own) | The five rows of 3.5's first table, words included; the conditions asked before a download; after a failure with the games `ready`, the games' Update is offered | the failure not remembered; a launcher-only update opening Terminal; the ownership condition dropped |
 | ST18 | same | 3.5's steps. A redirect is followed; the exchange leaves both bundles whole. Every failure: no network, a 404 page, a cut-off image, an image refused before it is attached, no app, a link for an app, a full disk, an exchange that fails, a check at the final path that fails, an `hdiutil` that hangs, the window quit during the download, one that needs a newer macOS, a candidate with a forged text, an older one than the running copy, one that is not the offer. After each: the installed copy byte for byte the same, nothing mounted, hidden or locked, one sentence | `-L` dropped; the time limit dropped; the macOS test dropped; the HTTP code not read; the image's check dropped; the text compared; the newer test dropped; the exchange back dropped; the detach dropped |
 | ST19 | same (mutants 33 to 41) | 3.6's question: found and not found; only the one button; the no remembered; a failed move; the alias replaced only when it resolved to the compiled copy, read before the move, anything else byte for byte the same | Escape moves it; the no not stored; the alias judged by its name; read after the move |
-| ST20 | `test-check-release-move.sh` | The sixth question: no image, no answer, a wrong app, version or commit each fail; not asked before the first image; asked for the first one | the trigger reads another file; each comparison dropped; no answer read as no image |
+| ST20 | `test-check-release-move.sh` | The sixth question: no image, no answer, a wrong app, version or commit each fail; not asked before the first image; asked for the first one (mutants 12 to 20) | the trigger reads another file; each comparison dropped; no answer read as no image |
 | ST21 | `test-paths.sh`, `test-mac-inventory.sh`, `test-make-app.sh` | Seventeen files; both places; a source gate: every suite that runs the builder, the launcher's installer, the driver or a setup sets `L1_APPLICATIONS` | (their own); the setting taken out of one suite |
 | ST22 | a new `test-check-identifiers.sh`, with made-up values given to it | The team allowed on its one line and in its two keys, counted anywhere else; the name counted everywhere; neither printed | the allowance made a whole file; the key's name not compared |
 

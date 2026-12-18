@@ -151,6 +151,28 @@
 >   **Not looked at:** the sheet on screen, macOS's question about the Desktop, and Put Back from the Trash; SP4 and SP5 see them.
 >   **SP5 and SP4 have James's word for his next time at the Studio** (2026-12-17, "Yes, next time"): one signing run as
 >   `v0.0.7`, then the question with a compiled copy in `~/Applications`, the Desktop shortcut, Put Back, and the image's window.
+> - **SP5 passed and SP4 passed in part, 2026-12-17**, on the Studio in James's account (an administrator's), his hands on the
+>   buttons ("studio is unlocked"; v0.0.8 on his "Yes, build it and sign v0.0.8"). `v0.0.7` was signed at `c707f3f` and `v0.0.8`
+>   at `30dc90d`, both accepted by Apple; nothing was uploaded. **The image's window** from a real signing run looks as the trial
+>   did. **The question** came at the first open of each, over the window, with the compiled copy made by a real setup in
+>   `~/Applications` and the Desktop alias that setup made in Terminal. After Move to Trash macOS asked once, in the words
+>   "“14unch3r.app” would like to access files in your Desktop folder." with the app's own reason under them, and James chose
+>   Allow; at `v0.0.8` nothing was asked. **SP5:** with the compiled copy in the Trash, Spotlight finds only the signed copy and
+>   Launch Services gives it for the identifier (it still lists the one in the Trash beside it). Opened from the Desktop
+>   alias afterwards: one window. **A refresh:** Check for Updates gave the signed copy's own sheet ("A newer 14unch3r is out",
+>   `v0.4.0`, as for any trial version). **A game start:** Surviving Mars started from the signed window and reached its menu (its
+>   launcher offered a waiting Steam update first; James chose Play anyway). **Found, and fixed in `30dc90d`:** at `v0.0.7` the
+>   move of the alias to the Trash was refused ("You do not have permission to move the file “14unch3r” to the trash."), on a
+>   Desktop kept in iCloud Drive; a scratch alias there went to the Trash from a shell, so the refusal is the signed copy's.
+>   The alias is now written over in place (3.6 step 3), and at `v0.0.8` it was: the same file, opening the signed copy.
+>   **Found:** Finder offers no Put Back for what `NSWorkspace.recycle` moved, nor for the copy SB6's update leaves in the Trash
+>   (its folder, the hidden one, is gone); both can be dragged back by hand, which is how the compiled copy came back twice. Two
+>   copies of the same name in the Trash are told apart only by Get Info's version. **Put back:** the compiled copy in
+>   `~/Applications`, the alias opening it (written over in place), the update record equal to the copy made first (the signed
+>   copy had removed `launcher` and changed `offer` and `tried`), both test copies and images in the Trash. Left: 14unch3r's leave
+>   for the Desktop folder, in Privacy & Security, which James may take away there. **Not tried:** Don't Allow at the Desktop
+>   question, an install in Terminal (every game of the table is set up on the Studio), `v0.4.0`'s builder at a signed copy in
+>   `~/Applications`, a standard account; they stay SP4's.
 > - **A signing run asks for the key at each signature unless "Always Allow" is chosen** [measured]: "Allow" covers one signature,
 >   and a run has two.
 > - **Until the team is set (SA8) nothing of SB4 can be met on a player's Mac:** `l1s_find` says no everywhere, so every script
@@ -442,7 +464,7 @@ Escape do not. The test is run again at the yes, before anything moves. A no is 
 
 1. Only now is the Desktop looked at, so that macOS's question about it, if it comes, follows the player's own click.
    The alias counts as the project's only when it **resolves to that compiled copy** (`aliasState`'s `have`).
-2. The compiled copy goes to the Trash (`NSWorkspace.recycle`, so it can be put back). A failure changes nothing and is
+2. The compiled copy goes to the Trash (`NSWorkspace.recycle`; Finder offers no Put Back for it, SP4, but it can be dragged back). A failure changes nothing and is
    said.
 3. If the alias was the project's, it is written over in place to open the signed copy: the same file, neither moved
    nor deleted (SP4: macOS refused the signed copy a move of it to the Trash on a Desktop kept in iCloud Drive). Anything

@@ -543,7 +543,8 @@ func retire(_ old: String, home: String, own: String, requirement: String, trash
     return .aliasToo
 }
 
-// The Trash as Finder uses it, so that Put Back works. Called off the main thread, which stays free for the answer.
+// The Trash, by NSWorkspace. Finder offered no Put Back for what it moved there (SP4, 2026-12-17): it can be dragged
+// back by hand. Called off the main thread, which stays free for the answer.
 final class Recycled: @unchecked Sendable { var why: String? = Look.trashNoAnswer }
 func recycle(_ path: String) -> String? {
     let done = DispatchSemaphore(value: 0), box = Recycled()

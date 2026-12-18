@@ -174,7 +174,10 @@
 >   be opened because the original item can't be found", with Fix Alias and Delete Alias. Fixed the same night (James: "Yes, fix
 >   it"): when the Desktop is there and cannot be listed, the old copy still goes, the alias is left as it is, and the window says
 >   "The older 14unch3r is in the Trash." with why and what to do (`desktopUnseen`, the outcome `unseen`; ST19's two new cases,
->   mutants 42 to 44, and 36 brought up to date). Its live check is `v0.0.10`. **An install in
+>   mutants 42 to 44, and 36 brought up to date). Its live check passed the same night with `v0.0.10`, signed at `6b4aa89` (the
+>   first run stopped at the signing, Apple's timestamp service off by 41 minutes while this Mac's clock was right; the second
+>   was accepted): with the Desktop access still off, Move to Trash moved the copy and the window said the shortcut may open
+>   nothing. Put back as before; the update record equal to the copy made first. **An install in
 >   Terminal:** with Surviving Mars's own app moved aside (its wrapper kept), its tile said "Install not finished. Click to carry
 >   on."; the question came, Carry On opened Terminal, the published line ran its seven steps and ended "Installed", and the
 >   setup of `v0.4.0` built a compiled 14unch3r again in `~/Applications`. macOS asked nothing. The `.command` file was in the
@@ -185,7 +188,7 @@
 >   writes. Only a setup older than the release with an image does this; the signed copy in `/Applications` is not touched.
 >   **Put back:** both test copies in the Trash, the compiled copy in `~/Applications` (the one `v0.4.0`'s builder made) and the
 >   shortcut opening it; the update record kept as the install left it (both stamps `release v0.4.0`, a new time). Left:
->   14unch3r's Desktop access is off. **SP4 is done** but for the Terminal's environment and the fix's live check.
+>   14unch3r's Desktop access is off. **SP4 is done** but for the Terminal's environment.
 > - **No live step uses a standard account** (James, 2026-12-17: "most users are admins on their own machines, especially
 >   if they are installing games"). Struck from SP2, SP4 and SA12; SL4 is a second administrator's account. The code for a
 >   standard account stays as built and tested (3.5: it is offered the release page; the guides send it to the Finder), and

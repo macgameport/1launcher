@@ -70,6 +70,13 @@
 >   installs nothing (on the image, misnamed, damaged), a tile says only "Not set up.", "In your Steam library." or "Install not
 >   finished.", its tooltip the same, and VoiceOver "says why it cannot install" (mutants 135 to 138 of
 >   `common/test-launcher-window.sh`). Not yet seen on screen in a signed build: the next trial image has it.
+> - **SP2 passed, 2026-12-17 night**, on the family iMac in the same administrator's account (James: "i am at the imac"). The
+>   `v0.0.10` image (signed at `6b4aa89`) was served once by the Studio on the home network, fetched whole by Brave, and the
+>   server stopped by itself. Dragged into Applications without opening it from the image, the image ejected, **Wi-Fi off**,
+>   then opened: one question, the same words as on 2026-12-16 ("Brave downloaded this file today at …" and "Apple checked it
+>   for malicious software and none was detected"), Open, and the window: both games as grey tiles, "Not set up. Click to
+>   install.", and the foot line of the offer this account had kept. **Not tried, and not to be** (James: "brave is fine"):
+>   Safari; a standard account (struck, above); that nothing is written by a copy on the image is the window's tests' alone.
 > - **SP3 passed 2026-12-16** on the Studio, in James's account (an administrator's), so **SA3 is (a): a signed copy replaces
 >   itself where it can**. Two probes of `71c82d0`, `v0.0.3` and `v0.0.4`, were both accepted by Apple. James dragged the older in
 >   from a quarantined image and opened it (one question, the usual one), and left its window open. Then, by the app's own

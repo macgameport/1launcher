@@ -1,6 +1,6 @@
 # 14unch3r for every account of a Mac: what the signed copy leaves open
 
-**Status: Reworked 2026-12-19, not yet checked.** James asked for it on 2026-12-01 ("Plan it now, but make it dependent
+**Status: Reworked 2026-12-19; check-it'd 2026-12-19 — needs-rework (pass 1), reworked the same day (fold below); fitted re-check to come.** James asked for it on 2026-12-01 ("Plan it now, but make it dependent
 on the signed app"): 14unch3r installed once for every account of a Mac, in `/Applications`, as an option. The draft of
 that day designed an Apple Installer package for it (its last text is `3ff9495:docs/plans/launcher-all-accounts.md`).
 The signed app (`docs/plans/signed-app.md`, released as `v0.5.0` on 2026-12-17) did most of it another way, by the drag
@@ -28,107 +28,176 @@ account sees is read from the code (1.2), not run.
 
 **1.1 One copy, several accounts.** [record, and measured at SL4]
 
-- The window reads its games table and its update tool from its own bundle when it is signed
-  (`common/launcher-window.swift:2598`, `:1332`), its update folder from the running account's home, and its tiles from
-  that account's `~/Applications` only: a signed copy does not add its own folder (`windowFolders()`, `:376-382`).
-- Its one preference, the last game, and `keptOldCopy` are kept by macOS per account under `local.1launcher.window`.
+- Every copy reads its games table from its own bundle (`common/launcher-window.swift:2598`); a signed copy, while its
+  seal holds, also its update tool (`:1330-1332`). A signed copy keeps its record in the running account's
+  `~/Library/Application Support/1launcher/_update` (`:1325-1327`, from `$HOME`), and reads its tiles from that
+  account's `~/Applications` only: it does not add its own folder (`windowFolders()`, `:376-382`). With `--signed`, the
+  tool's daily refresh fetches the offer even in an account that never set up a game (`common/updates.sh:337`).
+- Its two preferences, the last game and `keptOldCopy`, are kept by macOS per account under `local.1launcher.window`.
 - In each account, a compiled 14unch3r in `~/Applications` is offered for the Trash once per version (`oldCopy`,
   `:517` on; `docs/plans/signed-app.md` 3.6), and the Desktop shortcut is pointed at the signed copy when it was the
-  project's.
-- `common/signed-app.sh`'s `l1s_find` looks in `/Applications` first, so every account's setups, its pasted line and its
-  update build no 14unch3r while the shared copy is there (`docs/plans/signed-app.md` 3.6; SL3).
+  project's. A second **signed** copy in `~/Applications` is never offered (`:513`), so such an account has two.
+- `common/signed-app.sh`'s `l1s_find` (`:74-81`) looks in `/Applications` first, so every account's setups, its pasted
+  line and its update build no 14unch3r while the shared copy is there (`docs/plans/signed-app.md` 3.6; SL3).
 - **SL4, 2026-12-19, the family iMac:** a copy one administrator dragged in opened in a second administrator's account
   with no question from macOS, showed both games as grey tiles in that account's own window, and a click asked before
   installing. [measured]
+- **The option James asked for is met the other way round.** He asked (2026-12-01) for a copy for every account as an
+  option, with one per account the default. The image's window points at `/Applications` (SA11), so the copy for every
+  account is now the default; a copy for one account is still had by dragging into `~/Applications` instead (`l1s_find`
+  looks there; SP3 replaced a copy there), or by the pasted line on a Mac with no signed copy in `/Applications`.
 
-**1.2 Who can update it in place.** `canReplace()` (`common/launcher-window.swift:502-510`) holds only when the copy is
-installed and whole, carries both requirements, **is owned by the running account** (`st_uid == getuid()`), and its
-folder is writable by it. A drag by Finder leaves the bundle owned by the account that dragged it [inferred, not
-measured]. Every other account gets the release page: "<version> is out, and this copy is <version>. It cannot replace
-itself here. On the release page, download 14unch3r.dmg, quit 14unch3r, and drag the new one over the old one in
-Applications." (`Look.pageText`, `Look.byHand`, `:1494-1498`), with the games' update beside it when there is one. [record]
+**1.2 Who can update it in place.** `canReplace()` (`common/launcher-window.swift:504-510`, its comment at `:502`) holds
+only when the copy is installed and whole, carries both requirements, **is owned by the running account**
+(`st_uid == getuid()`, `:508`), and its folder is writable by it (`:509`). A drag by Finder leaves the bundle owned by the
+account that dragged it [inferred, not measured]. Every account sees the same foot line, "1launcher <version> is out.
+Click to see what changed." (`footText`, `:1140-1141`; `Look.foot`, `:1447`). In an account where `canReplace()` is false,
+the sheet behind it says "<version> is out, and this copy is <version>. It cannot replace itself here. On the release
+page, download 14unch3r.dmg, quit 14unch3r, and drag the new one over the old one in Applications." (`Look.pageText`,
+`Look.byHand`, `:1495-1498`), with the buttons Not Now and Open the Release Page, and Update the Games beside them when
+the games' update is ready and no game is running (`offered`, `:1099-1103`; `updateSheet`, `:1153-1157`). [record]
 
-**1.3 Why the owner test is there.** The in-place update copies the new bundle into a hidden folder beside the old one
-and exchanges the two with one `renamex_np(…, RENAME_SWAP)`, then moves the old bundle to the Trash
-(`docs/plans/signed-app.md` 3.5, steps 5 and 7). `/Applications` is `drwxrwxr-x root admin` with no sticky bit
-[measured 2026-12-01, `ls -ld /Applications`], so any administrator may rename entries in it. Moving a folder to a
-different parent folder also rewrites its `..` entry, which needs write permission on the folder itself; a second
-administrator has none on a bundle the first one owns [inferred, not measured]. The exchange is across parents (the
-hidden folder and `/Applications`), so for a second administrator it would likely fail, and the test keeps the window
-from offering what it cannot do.
+**1.3 Why the owner test is there.** The in-place update copies the new bundle into a hidden folder
+`/Applications/.14unch3r-update.<UUID>`, mode `0700` and the running account's (`hiddenFolder`, `:494-497`; `run()`,
+`:650-656`), exchanges the two with one `renamex_np(…, RENAME_SWAP)` (`:483`), then moves the old bundle, now in the
+hidden folder, to the running account's Trash (`:675`, its failure silent) (`docs/plans/signed-app.md` 3.5, steps 5 and
+7). `/Applications` is `drwxrwxr-x root admin` with no sticky bit [measured 2026-12-01 and 2026-12-19, `ls -ld
+/Applications`], so any administrator may rename entries in it. Moving a folder to a different parent folder also
+rewrites its `..` entry, which needs write permission on the folder itself: `rename(2)` gives `EACCES` when "the
+requested operation requires writing in a directory (e.g., new, new/.., or old/..) whose modes disallow this" [record:
+`man 2 rename`, macOS 27, read 2026-12-19]. Both the exchange and the move to the Trash cross parents. A second
+administrator has no write permission on a bundle the first one owns, if Finder leaves it `drwxr-xr-x` (group `admin`
+from its parent) [inferred, not measured]. So for a second administrator the exchange would likely fail; and if it did
+not, the move to the Trash could, leaving the old bundle in a `0700` folder in `/Applications` that neither account can
+empty. The owner test keeps the window from offering that.
 
 **1.4 What the guides say.** Both `INSTALL.md`s lead with the download since 2026-12-19, and their update paragraphs say
-a downloaded copy updates itself. Their uninstall lines say a 14unch3r in `/Applications` is the project's and goes to
-the Trash in the Finder. Nothing says that the copy serves every account, or that only one account updates it in place.
-[record]
+"A 14unch3r downloaded from the release page updates itself the same way" (`cities-skylines-2/INSTALL.md:82`,
+`surviving-mars-relaunched/INSTALL.md:96`): true only for the account that owns it. Their uninstall lines say a
+14unch3r in `/Applications` is the project's and goes to the Trash in the Finder. Nothing says that the copy serves every
+account, or that only one account updates it in place. [record]
+
+**1.5 Several accounts logged in at once.** Each account's locks `updating` and `installing` are in its own `_update`,
+so nothing stops the owner's in-place update, or another account's drag, while a second account has 14unch3r open from
+the same bundle. That process goes on running; it reads the new bundle's `games.tsv` and `updates.sh` on its next look
+(`ownBundle()`, `:359-365`) while its own version is the one cached at its start (`:388`). [record; its effect inferred,
+not measured: probably harmless until it is quit.] `Look.byHand`'s "quit 14unch3r" reaches only the account that reads it.
 
 ## 2. The gaps
 
 - **G1. A second administrator's update.** Does the drag the window asks for work over a copy another administrator
-  owns: does Finder replace it, ask for a password, or refuse? Who owns the result? [not measured]
-- **G2. The first administrator afterwards.** If G1's drag makes the second administrator the owner, the first one's
-  next update falls to the release page too, and the copy's owner moves with each drag. Harmless, but a player meets
-  it, and the guides should say so or the rule should change (AD1). [not measured]
-- **G3. In-place update for any administrator** (AD1 (b)). Would the exchange of 1.3 work for a second administrator if
-  `canReplace()` asked only for a writable folder? If the `..` rule refuses it, the answer is no and the rule stays.
-  [inferred, not measured]
-- **G4. The guides.** One short paragraph in both `INSTALL.md`s, under the download: one copy in Applications serves
-  every account of the Mac; each account installs its own games; the account that dragged it in updates it from the
-  window, and any other account is sent to the release page to drag the new one over; removing it removes it for
-  every account. Its wording follows G1 to G3's results.
+  owns: does Finder replace it, ask for a password, or refuse? Who owns the result, with which group and mode, and is
+  the ownership the same throughout the bundle? [not measured]
+- **G2. The first administrator afterwards.** If G1's drag makes the second administrator the owner, the first one is
+  sent to the release page next time, and the copy's owner moves with each drag. It follows from `canReplace()`'s uid
+  test once G1's owner is read, so it needs no step of its own. Harmless, but a player meets it, and the guides should
+  say so or the rule should change (AD1).
+- **G3. In-place update for any administrator** (AD1 (b)). Would the exchange and the move to the Trash of 1.3 work for
+  an account that does not own the old bundle, if `canReplace()` asked only for a writable folder? If the `..` rule
+  refuses either, the answer is no for the update as built. (An exchange between two entries of `/Applications` itself
+  would rewrite no `..`, but would leave the old bundle where the second account can neither trash nor empty it; it is
+  not proposed.) [inferred, not measured]
+- **G4. The guides.** One short paragraph in both `INSTALL.md`s, under the download, and the update sentence of 1.4
+  rewritten: one copy in Applications serves every account of the Mac, and dragging it into your own Applications
+  folder instead keeps it to one account; each account installs its own games; the account that dragged it in updates
+  it from the window, and any other account is sent to the release page to drag the new one over; quit 14unch3r in every
+  account first. And for removal: moving it to the Trash removes it for every account; each other account keeps its own
+  record, preferences and a Desktop shortcut that now opens nothing, and its next setup or update builds a 14unch3r of its
+  own [inferred, not measured, from `l1s_find`]. Its wording follows G1 and G3's results.
 
 ## 3. Steps
 
-- **A0. Probes, at the next release** (it needs a copy one version behind), on the family iMac, each on James's word,
-  in the two administrator accounts of SL4, with the `v0.5.0` copy the first one dragged in:
-  - **AP1 (G1).** In the second account: the window's foot line names the release page (not Update); download the
-    image there and drag 14unch3r over the old one in Applications. Record what Finder asks, whether the copy is
-    replaced, its owner afterwards (`stat -f %Su /Applications/14unch3r.app`), and that it opens in both accounts.
-  - **AP2 (G2).** In the first account, at the release after (or with a probe build one version ahead, signed and
-    served from the Studio as SP2 was): which form the window offers, Update or the release page.
-  - **AP3 (G3), only if AD1 (b) is wanted.** In the second account, a small program (written for the probe, not
-    shipped) exchanges two folders owned by the first account across parents with `renamex_np(…, RENAME_SWAP)`, in
-    scratch folders under `/Applications/.l1-probe-<n>/` that it removes. If it is refused, AD1 is (a) and nothing
-    changes.
-- **A1. The guides' paragraph** (G4), in both `INSTALL.md`s, worded from A0's results, read by James before it is
-  pushed. The uninstall lines gain "for every account".
+- **A0. Probes**, each on James's word. Everything a probe makes goes to the Trash once its result is recorded (root
+  `CLAUDE.md`, "Clean up after every test"); the record names what was kept, if anything.
+  - **AP1 (G1, G2), at the next release, on the family iMac**, in the two administrator accounts of SL4, with the
+    `v0.5.0` copy the first one dragged in. **Order:** the second account runs it before the first account opens
+    14unch3r at that release (an update by the first would make the copy current, and AP1 would have nothing to show),
+    and after the second account's window has fetched the offer (its foot line shows the new version).
+    1. Before: `stat -f '%Su:%Sg %Sp' /Applications/14unch3r.app /Applications/14unch3r.app/Contents`, and `xattr -l` of
+       the bundle (names only: quarantine, provenance, macl), read in Terminal by James, or by a session given the
+       values.
+    2. In the second account, click the foot line: pass if the sheet's buttons are Not Now and Open the Release Page
+       (and Update the Games when a game update is ready and no game is running), not Update.
+    3. Download the image there and drag 14unch3r over the old one in Applications. Record what Finder asks, and
+       whether the copy is replaced.
+    4. After: the same `stat` and `xattr` names, and `find /Applications/14unch3r.app ! -user <the new owner> | head -3`
+       (empty means the ownership is the same throughout).
+    5. It opens in both accounts; in the first, the foot line's sheet now offers the release page if the owner moved
+       (G2), Update if not.
+  - **AP3 (G3), only if AD1 (b) is wanted, on the Studio**, no second account needed: in a scratch folder of James's
+    own, not sticky, `sudo` (James types the password) makes an old bundle owned by another account, mode `755`; then,
+    as James, a probe build's `--probe-swap <new> <old> trash` (it calls no `canReplace()`,
+    `common/launcher-window.swift:2533-2535`) with the new bundle in a `0700` folder of his own beside it, as `run()`
+    makes it. Pass only if the exchange **and** the move of the old bundle to the Trash succeed, and the hidden folder
+    can then be removed. James removes the scratch folder with `sudo` at the end. A probe build is `v0.0.<n>`, below
+    every release (`docs/plans/signed-app.md`, 3.7), so it is never offered as an update.
+- **A1. The guides' paragraph** (G4), in both `INSTALL.md`s, and the update sentence of 1.4, worded from A0's results,
+  read by James before it is pushed; `python3 common/check-links.py` after the edit. The uninstall lines gain "for every
+  account" and what each other account keeps.
 - **A2. Only if AD1 (b) is decided and AP3 passed:** `canReplace()` asks for membership of `admin` and a writable
-  folder in place of ownership; its test in `common/test-launcher-window.sh` with a mutant; a live step in the second
-  account. Otherwise nothing in `common/` changes.
-- **A3. Records:** this plan's as-built note; the root `CLAUDE.md` names nothing new (no new place outside the repo:
-  `/Applications/14unch3r.app` is SA11's), and the README's roadmap item for this plan is taken out once A1 is pushed.
+  folder in place of ownership (in `/Applications` a writable folder already means `admin`; the group test matters in a
+  folder any account can write to, such as `/Users/Shared`). Its tests in `common/test-launcher-replace.sh`: the splice
+  of `ctl/other-owner` onto the owner test (`:167`) and mutant 18 (`:110`) rewritten for the new line, and a new seam for
+  "a member of `admin`"; mutants: the group test dropped, the writable-folder test dropped. A `## Unreleased` entry in
+  `CHANGELOG.md`, opening with a bold sentence. A live step in the second account at the release after.
+  Otherwise nothing in `common/` changes.
+- **A3. Records**, at the last step that is built: this plan's as-built note; the README's roadmap item for this plan
+  taken out; `docs/plans/signed-app.md` section 4, row N6, says the package was dropped here (2026-12-19). The root
+  `CLAUDE.md` names nothing new: `/Applications/14unch3r.app` is SA11's.
 
 ## 4. Decisions for James
 
 | # | Question | Options | Recommended |
 |---|---|---|---|
-| AD1 | Who may update the shared copy in place? | (a) only the account that owns it, as built; (b) any administrator, if AP3 shows the exchange works for one | (a), unless AP1 shows the drag fails or asks for a password in a way a player would not get past. (b) is a change to code that updates an app every account runs, for a case one person on a Mac meets |
-| AD2 | When do the probes run? | (a) at the next release, which also gives SL5; (b) now, with a probe build one version ahead served from the Studio | (a): nothing waits on them, and the next release needs the iMac anyway for SL4's second half |
+| AD1 | Who may update the shared copy in place? | (a) only the account that owns it, as built; (b) any administrator, if AP3 shows the exchange and the move to the Trash work for one | (a). Finder's question, if it asks for a password, is one an administrator gets past; (b) changes code that updates an app every account runs, for a case one person on a Mac meets, and AP3 is likely to refuse it (1.3) |
+| AD2 | When does AP1 run? | (a) at the next release, which also gives SL5 and SL4's second half; (b) now: the first account drags in a probe build `v0.0.<n>`, which shows itself behind the real offer, and the second account drags the released `v0.5.0` over it; the Mac ends on `v0.5.0` and the probe goes to the Trash | (a): nothing waits on it, and the iMac is needed at the next release anyway |
 
 ## 5. Tests
 
-None, unless A2 is built: AP1 and AP2 measure what Finder and the built code already do, and A1 is a guide's paragraph.
-For A2: `common/test-launcher-window.sh`, a copy owned by another uid in a writable folder, for a member of `admin`
-(a stub) and for one who is not; mutant: the group test dropped.
+None, unless A2 is built: AP1 measures what Finder and the built code already do, and A1 is a guide's paragraph whose
+check is James reading it. For A2, section 3's tests and mutants, each applied to the real source and seen red.
 
 ## 6. Exit criteria
 
-1. AP1 and AP2 run, and their results stand in section 1 in place of each "[inferred, not measured]" they settle.
-2. AD1 decided from them; A2 built and its mutant seen red only if (b).
-3. The guides' paragraph pushed, after James read it; the README's roadmap item for this plan taken out.
-4. No published name, address or exit code changes, and a Mac with one account behaves as before.
+1. AP1 run in its order, and its results stand in section 1 in place of each "[inferred, not measured]" it settles.
+2. AD1 decided from it. Under (b) only: AP3 passed first, A2 built, its mutants seen red, every test file green, and
+   its live step passed.
+3. The guides' paragraph and the rewritten update sentence pushed, after James read them.
+4. Everything a probe made is in the Trash, or named in the record with its reason.
+5. No published name, address or exit code changes, and a Mac with one account behaves as before.
+6. A3 done at the last step.
 
 ## 7. Rollback
 
 A1 is a paragraph, reverted by a commit. A2, if built, is reverted the same way before a release, and after one by a
 successor release that puts the owner test back; a copy that replaced itself under (b) stays signed and working.
 
-## Review log
+## Review corrections (check it, 2026-12-19)
 
-Not yet checked.
+Two lenses on Opus 5.5 at `ef90770`. Correctness and platform: build-ready-with-fixes. Architecture, scope and tests:
+needs-rework. Folded above:
+- **AP2's probe build "one version ahead" cannot exist:** a probe is `v0.0.<n>`, below every release, so that it never
+  looks like an update (`docs/plans/signed-app.md`, 3.7), and the offer comes from `release`, not the probe's server.
+  AP2 is dropped (G2 follows from AP1's owner), and AD2 (b) rewritten with a probe below `v0.5.0`.
+- **AP1 expected a foot line the code never shows:** the foot line is the same in every account; the difference is the
+  sheet's buttons. AP1 also records group, mode, uniform ownership and the extended attributes' names before and after,
+  and runs before the first account updates.
+- **AP3 tested the wrong shape** (both folders the first account's; no move to the Trash) **with a program the iMac
+  cannot compile**: it now uses the probe build's `--probe-swap … trash` on the Studio, with an old bundle `sudo`
+  makes another account's, and passes only if the move to the Trash and the removal of the hidden folder succeed too.
+- **A2 named the wrong test file:** `canReplace()` is tested in `common/test-launcher-replace.sh` (the `other-owner`
+  splice and mutant 18). A2 also gains its changelog entry.
+- **1.1 to 1.4 corrected:** the games table is read from the bundle by every copy; two preferences; the line ranges; the
+  hidden folder, the silent Trash move and the update sentence of the guides; 1.5 (several accounts at once) is new.
+- **Scope:** the option of James's ask is met the other way round (1.1); G4 covers removal for every account and what
+  other accounts keep; a second signed copy in `~/Applications` is never offered for the Trash (1.1); the clean-up rule,
+  AP3 as A2's gate, and A3 at the last step are in the exit criteria; N6 of the signed-app plan is fixed at A3.
+
+## Review log
 
 | Date | Pass | Lenses | Method | Model | Verified against | Verdict |
 |---|---|---|---|---|---|---|
+| 2026-12-19 | 1, full | correctness and platform; architecture, scope and tests | two agents, inline spot checks (the `v0.0.<n>` rule, `--probe-swap` without `canReplace()`, `rename(2)`) | Opus 5.5 | `ef90770` | needs-rework; reworked the same day |
 
 Key paths: `common/launcher-window.swift` (`canReplace`, `windowFolders`, `oldCopy`, `Look.pageText`), `common/signed-app.sh`,
 both `INSTALL.md`s, `docs/plans/signed-app.md` (3.5, 3.6).

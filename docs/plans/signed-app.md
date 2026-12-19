@@ -86,6 +86,16 @@
 >   rebuilt in `~/Applications` at 22:43, with the stamps of both games and of the launcher at `release v0.5.0 c870990`; it
 >   stayed a compiled copy in the home folder, as 2.1 says ("A compiled copy behaves exactly as it does today"). A Mac changes
 >   to the signed copy only by the download and the drag (SL3 on the Studio).
+>   **SL3 passed on the Studio on 2026-12-18 and 2026-12-19,** with the yes first and the no after: James downloaded
+>   `14unch3r.dmg` from the release page in a browser, dragged it into `/Applications` and opened it; at the question he chose
+>   Move to Trash, and the compiled copy went to the Trash and the Desktop shortcut was written over in place to open the
+>   signed copy. He dragged the old copy back from the Trash; the next open asked again, Keep It was remembered for `v0.5.0`
+>   and the open after it asked nothing. With the answer cleared (by `defaults delete`, with 14unch3r closed: a copy left
+>   open wrote its own settings back when it quit, which only an edit from outside can meet), the question came again and
+>   Move to Trash moved it, with the shortcut left as it was, since it already opened the signed copy, and the update
+>   folder's `launcher` stamp removed. Both games' pasted lines then ran with exit 0, each saying "the signed copy at
+>   /Applications/14unch3r.app is used", Cities: Skylines II's with 10 of 10 patches and "nothing was built"; Spotlight
+>   knows one 14unch3r app; and both games reached their menus from it and quit (James, 2026-12-19).
 > - **SP2 passed, 2026-12-17 night**, on the family iMac in the same administrator's account (James: "i am at the imac"). The
 >   `v0.0.10` image (signed at `6b4aa89`) was served once by the Studio on the home network, fetched whole by Brave, and the
 >   server stopped by itself. Dragged into Applications without opening it from the image, the image ejected, **Wi-Fi off**,

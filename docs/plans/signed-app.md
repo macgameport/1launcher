@@ -96,6 +96,13 @@
 >   folder's `launcher` stamp removed. Both games' pasted lines then ran with exit 0, each saying "the signed copy at
 >   /Applications/14unch3r.app is used", Cities: Skylines II's with 10 of 10 patches and "nothing was built"; Spotlight
 >   knows one 14unch3r app; and both games reached their menus from it and quit (James, 2026-12-19).
+>   **SL2a and SL2b were dropped the same day** (James: "Drop it", twice; the table says what covers each). **SL4 passed on the
+>   iMac on 2026-12-19:** in one administrator's account James moved the `v0.0.10` probe copy to the Trash, downloaded
+>   `14unch3r.dmg` from `releases/latest/download` and dragged it into `/Applications`; its first open there brought macOS's
+>   question about an app downloaded from the Internet, and both games as grey tiles. In the iMac's other administrator's
+>   account the same copy opened with no question from macOS, its own window showed both games as grey tiles, "Not set up.
+>   Click to install.", and a click on one asked before any install. So the guides may link the image (exit criterion 4);
+>   SL4's other half, the release page offered to that account, comes at SL5's release.
 > - **SP2 passed, 2026-12-17 night**, on the family iMac in the same administrator's account (James: "i am at the imac"). The
 >   `v0.0.10` image (signed at `6b4aa89`) was served once by the Studio on the home network, fetched whole by Brave, and the
 >   server stopped by itself. Dragged into Applications without opening it from the image, the image ejected, **Wi-Fi off**,

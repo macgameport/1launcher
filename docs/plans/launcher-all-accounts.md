@@ -1,6 +1,6 @@
 # 14unch3r for every account of a Mac: what the signed copy leaves open
 
-**Status: Reworked 2026-12-19; check-it'd 2026-12-19 — needs-rework (pass 1), reworked the same day (fold below); re-checked the same day (pass 2, fitted): build-ready-with-fixes, folded.** James asked for it on 2026-12-01 ("Plan it now, but make it dependent
+**Status: Reworked 2026-12-19; check-it'd 2026-12-19 — needs-rework (pass 1), reworked the same day (fold below); re-checked the same day (pass 2, fitted): build-ready-with-fixes, folded. AD1 and AD2 decided as recommended the same day: AP1 at the next release, then the guides.** James asked for it on 2026-12-01 ("Plan it now, but make it dependent
 on the signed app"): 14unch3r installed once for every account of a Mac, in `/Applications`, as an option. The draft of
 that day designed an Apple Installer package for it (its last text is `3ff9495:docs/plans/launcher-all-accounts.md`).
 The signed app (`docs/plans/signed-app.md`, released as `v0.5.0` on 2026-12-17) did most of it another way, by the drag
@@ -161,6 +161,9 @@ not measured: probably harmless until it is quit.] `Look.byHand`'s "quit 14unch3
   `CLAUDE.md` names nothing new: `/Applications/14unch3r.app` is SA11's.
 
 ## 4. Decisions for James
+
+**Decided 2026-12-19** (James: "Take as recommended"): AD1 (a) and AD2 (a). So no code changes: AP3 and A2 are not
+built, and what is left is AP1 at the next release on the family iMac, then A1 and A3.
 
 | # | Question | Options | Recommended |
 |---|---|---|---|

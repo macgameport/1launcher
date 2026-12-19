@@ -7,6 +7,9 @@ the pasted line installs it.
 
 ## Unreleased
 
+- **The install guides now lead with the download: 14unch3r.dmg, dragged into Applications, then a click on the
+  game.** The pasted line still works and does the same install.
+
 ## v0.5.0 (2026-12-17)
 
 **14unch3r can now be downloaded ready-built, as a disk image signed by this project and checked by Apple: open it and

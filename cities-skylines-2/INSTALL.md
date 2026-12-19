@@ -17,6 +17,17 @@ waits while you sign in and the game downloads, then applies the fixes and build
 **You need:** an Apple Silicon Mac on macOS 26 or 27, a Steam account that owns Cities: Skylines II, and
 about 105 GB of free disk space (the game with all its DLC is about 100 GB).
 
+### With the download
+
+1. Download **[14unch3r.dmg](https://github.com/macgameport/1launcher/releases/latest/download/14unch3r.dmg)**
+   and open it. Drag **14unch3r** onto the **Applications** folder beside it, then eject the disk image.
+2. Open 14unch3r from Applications. macOS asks once whether to open an app downloaded from the Internet:
+   click **Open**.
+3. Click **Cities: Skylines II**, then **Install** at the question. Terminal opens and runs the same installer as the line
+   below: from here, follow step 2.
+
+### Or with one pasted line
+
 1. Open **Terminal** (in Applications → Utilities), paste this line and press Return:
 
    ```bash
@@ -68,10 +79,13 @@ Good to know:
   window, and the game's app says so in a notification. Click the line, read what changed, and click Update:
   Terminal opens and runs the installer again for every game set up on this Mac. Nothing is installed until
   you click Update. Pasting the installer line again does the same. On a Mac with no 14unch3r, paste the line
-  with the word `update` where the game's ID stands.
+  with the word `update` where the game's ID stands. A 14unch3r downloaded from the release page updates itself
+  the same way: Update fetches the new 14unch3r from this project's release page on GitHub, checks its signature,
+  and puts it in place of the old one before it runs the installers.
 - **What the check sends.** By itself at most once a day, when you open 14unch3r or start a game, this Mac
   asks GitHub for one public file, the list of changes. GitHub sees this Mac's network address and the time,
-  as for any page. Nothing about you or your games is sent.
+  as for any page. Nothing about you or your games is sent. An update also downloads the new 14unch3r from
+  GitHub, if yours was downloaded.
 - **To switch the check off:** `touch ~/Library/Application\ Support/1launcher/_update/off`. Delete that
   file to switch it on again. With it off, update by pasting the installer line.
 - **If you pasted the line with a variable in front** (`CS2_PATCH_DIR=...` or `L1_KEEP_WRAPPER_NAMES=1`): do

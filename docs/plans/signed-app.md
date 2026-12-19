@@ -103,6 +103,11 @@
 >   account the same copy opened with no question from macOS, its own window showed both games as grey tiles, "Not set up.
 >   Click to install.", and a click on one asked before any install. So the guides may link the image (exit criterion 4);
 >   SL4's other half, the release page offered to that account, comes at SL5's release.
+>   **The guides lead with the download since 2026-12-19** (James: "Yes, apply it", to a draft he read): the root
+>   `README.md`'s first quick start is the image, `releases/latest/download/14unch3r.dmg`, with the pasted line kept below
+>   it; both `INSTALL.md`s open "The quick way" with three steps "With the download", and their update paragraphs say a
+>   downloaded copy updates itself; the roadmap's item for this plan is taken out; `CHANGELOG.md` has the line under
+>   `## Unreleased`. Neither says Apple checked a game's install.
 > - **SP2 passed, 2026-12-17 night**, on the family iMac in the same administrator's account (James: "i am at the imac"). The
 >   `v0.0.10` image (signed at `6b4aa89`) was served once by the Studio on the home network, fetched whole by Brave, and the
 >   server stopped by itself. Dragged into Applications without opening it from the image, the image ejected, **Wi-Fi off**,

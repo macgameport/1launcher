@@ -24,9 +24,27 @@ publisher's support team: they cannot help with it. See also the [security polic
 Everything that used to sit at the top level of this repository is now in `cities-skylines-2/`. What
 changed in each release is in the [changelog](CHANGELOG.md).
 
-## Cities: Skylines II — quick start
+## Quick start: download 14unch3r
 
-Own the game on Steam, on an Apple Silicon Mac? Paste one line into Terminal:
+On an Apple Silicon Mac, with your own copy of a game on Steam:
+
+1. Download **[14unch3r.dmg](https://github.com/macgameport/1launcher/releases/latest/download/14unch3r.dmg)**
+   (about 1.5 MB) and open it.
+2. Drag **14unch3r** onto the **Applications** folder beside it, then eject the disk image.
+3. Open 14unch3r from Applications. macOS asks once whether to open an app downloaded from the Internet: click
+   **Open**.
+4. Click the game you want. 14unch3r asks first, then opens Terminal, which installs the game: it waits while
+   you sign in to Steam and the game downloads, and asks for anything it needs on the way (Rosetta 2, and
+   Apple's Command Line Tools in a box from Apple). When it is done, the game's tile starts the game.
+
+14unch3r is signed by this project and checked by Apple. The game installers it runs are fetched from this
+repository, as with the pasted line below, and are not.
+Each game's [install guide](cities-skylines-2/INSTALL.md) has the details, and the line to paste instead if you prefer
+Terminal.
+
+## Cities: Skylines II — with one pasted line
+
+Or, without the download: paste one line into Terminal:
 
 ```bash
 /bin/bash -c "$(curl --proto '=https' --tlsv1.2 -fsSL https://raw.githubusercontent.com/macgameport/1launcher/release/install.sh)" 1launcher-install 949230
@@ -90,8 +108,8 @@ says so.
   ([what was found](cities-skylines-2/docs/perf-pass-results.md)); the laptop's are next.
 - **The launcher first.** One pasted line installs 14unch3r, and its window installs each game. Games that are not
   set up yet are shown as grey tiles with their initials, and a click asks before it installs. The lines for single games keep working. Plan:
-  [`docs/plans/launcher-first-install.md`](docs/plans/launcher-first-install.md). Released in v0.4.0; the install
-  guides do not lead with it yet.
+  [`docs/plans/launcher-first-install.md`](docs/plans/launcher-first-install.md). Released in v0.4.0, and since v0.5.0 the
+  download above does the same with no line to paste.
 - **A shorter wait for Apple's Command Line Tools** during an install: asked for at the start, so that the wait
   can overlap the downloads.
 - **Workers & Resources: Soviet Republic**, as the third game.
@@ -100,9 +118,6 @@ says so.
   ([what was found](docs/plans/surviving-the-aftermath.md)).
 - **An install that runs inside the 14unch3r window** in place of a Terminal window, after the launcher-first
   install has run on players' Macs.
-- **A ready-built, signed 14unch3r**, downloaded, dragged into Applications and opened. Until then the app is
-  compiled on your Mac from the source in this repository. Plan:
-  [`docs/plans/signed-app.md`](docs/plans/signed-app.md), checked and decided on 2026-12-14, being built, not released.
 - **14unch3r for every account of a Mac**, installed once in `/Applications` as an option, after the ready-built,
   signed 14unch3r. Games stay in each account. Plan:
   [`docs/plans/launcher-all-accounts.md`](docs/plans/launcher-all-accounts.md), not checked, not built.

@@ -1,13 +1,13 @@
 # 14unch3r for every account of a Mac: what the signed copy leaves open
 
-**Status: Reworked 2026-12-19; check-it'd 2026-12-19 — needs-rework (pass 1), reworked the same day (fold below); fitted re-check to come.** James asked for it on 2026-12-01 ("Plan it now, but make it dependent
+**Status: Reworked 2026-12-19; check-it'd 2026-12-19 — needs-rework (pass 1), reworked the same day (fold below); re-checked the same day (pass 2, fitted): build-ready-with-fixes, folded.** James asked for it on 2026-12-01 ("Plan it now, but make it dependent
 on the signed app"): 14unch3r installed once for every account of a Mac, in `/Applications`, as an option. The draft of
 that day designed an Apple Installer package for it (its last text is `3ff9495:docs/plans/launcher-all-accounts.md`).
 The signed app (`docs/plans/signed-app.md`, released as `v0.5.0` on 2026-12-17) did most of it another way, by the drag
 into `/Applications`, so on 2026-12-19 James chose to keep this plan "to the remaining gaps", without the package
 (James: "Keep to the remaining gaps"; on Opus 5.5 by his word, "Opus is fine").
 
-Facts are marked **[record]** (a file of this repository, read on 2026-12-19 at `019e08d`), **[measured]** (a live step,
+Facts are marked **[record]** (a file of this repository, read on 2026-12-19 at `93e66ed`; nothing under `common/` changed since `019e08d`), **[measured]** (a live step,
 with its date) or **[inferred, not measured]**.
 
 ## 0. What is open, in one paragraph
@@ -36,7 +36,7 @@ account sees is read from the code (1.2), not run.
 - Its two preferences, the last game and `keptOldCopy`, are kept by macOS per account under `local.1launcher.window`.
 - In each account, a compiled 14unch3r in `~/Applications` is offered for the Trash once per version (`oldCopy`,
   `:517` on; `docs/plans/signed-app.md` 3.6), and the Desktop shortcut is pointed at the signed copy when it was the
-  project's. A second **signed** copy in `~/Applications` is never offered (`:513`), so such an account has two.
+  project's. A second **signed** copy in `~/Applications` is never offered (`:512-516`, `:524`), so such an account has two.
 - `common/signed-app.sh`'s `l1s_find` (`:74-81`) looks in `/Applications` first, so every account's setups, its pasted
   line and its update build no 14unch3r while the shared copy is there (`docs/plans/signed-app.md` 3.6; SL3).
 - **SL4, 2026-12-19, the family iMac:** a copy one administrator dragged in opened in a second administrator's account
@@ -80,7 +80,7 @@ account, or that only one account updates it in place. [record]
 **1.5 Several accounts logged in at once.** Each account's locks `updating` and `installing` are in its own `_update`,
 so nothing stops the owner's in-place update, or another account's drag, while a second account has 14unch3r open from
 the same bundle. That process goes on running; it reads the new bundle's `games.tsv` and `updates.sh` on its next look
-(`ownBundle()`, `:359-365`) while its own version is the one cached at its start (`:388`). [record; its effect inferred,
+(`ownBundle()`, `:359-365`) while its own version is the one cached at its start (`:389`). [record; its effect inferred,
 not measured: probably harmless until it is quit.] `Look.byHand`'s "quit 14unch3r" reaches only the account that reads it.
 
 ## 2. The gaps
@@ -110,27 +110,40 @@ not measured: probably harmless until it is quit.] `Look.byHand`'s "quit 14unch3
 - **A0. Probes**, each on James's word. Everything a probe makes goes to the Trash once its result is recorded (root
   `CLAUDE.md`, "Clean up after every test"); the record names what was kept, if anything.
   - **AP1 (G1, G2), at the next release, on the family iMac**, in the two administrator accounts of SL4, with the
-    `v0.5.0` copy the first one dragged in. **Order:** the second account runs it before the first account opens
-    14unch3r at that release (an update by the first would make the copy current, and AP1 would have nothing to show),
-    and after the second account's window has fetched the offer (its foot line shows the new version).
-    1. Before: `stat -f '%Su:%Sg %Sp' /Applications/14unch3r.app /Applications/14unch3r.app/Contents`, and `xattr -l` of
-       the bundle (names only: quarantine, provenance, macl), read in Terminal by James, or by a session given the
-       values.
+    `v0.5.0` copy the first one dragged in. Everything it uses is part of macOS: no Apple tools are needed. **Order:**
+    the second account runs it before the first account **updates** at that release (an update by the first would make
+    the copy current, and AP1 would have nothing to show), after the second account's window has fetched the offer (its
+    foot line shows the new version), and with 14unch3r quit in the first account, or that account logged out (1.5).
+    1. Before: `stat -f '%Su:%Sg %Sp' /Applications/14unch3r.app /Applications/14unch3r.app/Contents`, `ls -led
+       /Applications/14unch3r.app` (an access control list, which `stat` does not show), and `xattr
+       /Applications/14unch3r.app` (the names only), read in Terminal by James, or by a session given what they print.
     2. In the second account, click the foot line: pass if the sheet's buttons are Not Now and Open the Release Page
        (and Update the Games when a game update is ready and no game is running), not Update.
     3. Download the image there and drag 14unch3r over the old one in Applications. Record what Finder asks, and
        whether the copy is replaced.
-    4. After: the same `stat` and `xattr` names, and `find /Applications/14unch3r.app ! -user <the new owner> | head -3`
-       (empty means the ownership is the same throughout).
-    5. It opens in both accounts; in the first, the foot line's sheet now offers the release page if the owner moved
-       (G2), Update if not.
-  - **AP3 (G3), only if AD1 (b) is wanted, on the Studio**, no second account needed: in a scratch folder of James's
-    own, not sticky, `sudo` (James types the password) makes an old bundle owned by another account, mode `755`; then,
-    as James, a probe build's `--probe-swap <new> <old> trash` (it calls no `canReplace()`,
-    `common/launcher-window.swift:2533-2535`) with the new bundle in a `0700` folder of his own beside it, as `run()`
-    makes it. Pass only if the exchange **and** the move of the old bundle to the Trash succeed, and the hidden folder
-    can then be removed. James removes the scratch folder with `sudo` at the end. A probe build is `v0.0.<n>`, below
-    every release (`docs/plans/signed-app.md`, 3.7), so it is never offered as an update.
+    4. After: the same three readings, and `find /Applications/14unch3r.app ! -user <the new owner> | head -3` and
+       `find /Applications/14unch3r.app ! -group <the new group> | head -3` (both empty: the ownership is the same
+       throughout). G2 is read from the owner here: if it moved, the first account is sent to the release page next
+       time, by `canReplace()`'s uid test.
+    5. It opens in both accounts; record any question macOS asks in either.
+  - **AP3 (G3), only if AD1 (b) is wanted, after AP1, on the Studio**, no second account needed, each signing on James's
+    yes (it sends files to Apple), as SP3 was run:
+    1. Two probe builds of one commit, both new numbers, `v0.0.<n>` and `v0.0.<n+1>`, made with `bash
+       common/sign-launcher.sh --probe <commit> <version>`. A probe build is `v0.0.<n>`, below every release
+       (`docs/plans/signed-app.md`, 3.7), so it is never offered as an update; `--probe-swap` refuses a new bundle
+       that is not newer than the program that runs it (`refusal`, `common/launcher-window.swift:469-470`), so the
+       older one runs and the newer one comes in.
+    2. In a scratch folder of James's own, not sticky, `sudo ditto` (James types the password) puts the older build
+       there, and `sudo chown -R` gives it to another account with **the group and mode AP1 measured**, applied
+       throughout (and its access control list, if AP1 found one).
+    3. As James: `open -n <scratch>/14unch3r.app --args --probe-swap <the newer build's app> <scratch>/14unch3r.app
+       trash`. `probeSwap` (`:684-697`) makes the `0700` hidden folder itself, copies the new bundle into it,
+       exchanges, and moves the old one to the Trash, as `run()` does, and it calls no `canReplace()` (`:2533-2535`).
+    4. Pass only if it prints that the exchange was made and the old bundle is in the Trash (not `swapped\tnot in the
+       Trash`), and `ls -a <scratch>` shows no `.14unch3r-update.*`.
+    5. Clean-up: `sudo chown -R` back to James whatever is left of the scratch folder, and of the old bundle if it
+       reached his Trash (it would be another account's there), then `/usr/bin/trash` them; the two probe images in
+       `<workspace>/signed/v0.0.*/` and the copies taken out of them go to the Trash too.
 - **A1. The guides' paragraph** (G4), in both `INSTALL.md`s, and the update sentence of 1.4, worded from A0's results,
   read by James before it is pushed; `python3 common/check-links.py` after the edit. The uninstall lines gain "for every
   account" and what each other account keeps.
@@ -138,7 +151,9 @@ not measured: probably harmless until it is quit.] `Look.byHand`'s "quit 14unch3
   folder in place of ownership (in `/Applications` a writable folder already means `admin`; the group test matters in a
   folder any account can write to, such as `/Users/Shared`). Its tests in `common/test-launcher-replace.sh`: the splice
   of `ctl/other-owner` onto the owner test (`:167`) and mutant 18 (`:110`) rewritten for the new line, and a new seam for
-  "a member of `admin`"; mutants: the group test dropped, the writable-folder test dropped. A `## Unreleased` entry in
+  "a member of `admin`"; mutants: the group test dropped, and mutant 19 (`:111`, the writable-folder test dropped)
+  kept. The splice is `must: False`, so a rewritten line it no longer matches would drop it silently: check that it
+  still applies. A `## Unreleased` entry in
   `CHANGELOG.md`, opening with a bold sentence. A live step in the second account at the release after.
   Otherwise nothing in `common/` changes.
 - **A3. Records**, at the last step that is built: this plan's as-built note; the README's roadmap item for this plan
@@ -193,11 +208,19 @@ needs-rework. Folded above:
   other accounts keep; a second signed copy in `~/Applications` is never offered for the Trash (1.1); the clean-up rule,
   AP3 as A2's gate, and A3 at the last step are in the exit criteria; N6 of the signed-app plan is fixed at A3.
 
+### Second-pass re-check (2026-12-19)
+
+One fitted agent on the fold: every new cite accurate but two, and three things to fix, folded above. AP3 now runs as SP3
+did (two probe builds, the older one running `--probe-swap` on the newer, so that `refusal`'s version rule does not fail
+it), with AP1's measured group and mode, a pass condition that reads the hidden folder, and a clean-up by `chown` and
+`/usr/bin/trash`. AP1's step 5 asked to see an offer that cannot be there after the drag; G2 is read from its owner.
+
 ## Review log
 
 | Date | Pass | Lenses | Method | Model | Verified against | Verdict |
 |---|---|---|---|---|---|---|
 | 2026-12-19 | 1, full | correctness and platform; architecture, scope and tests | two agents, inline spot checks (the `v0.0.<n>` rule, `--probe-swap` without `canReplace()`, `rename(2)`) | Opus 5.5 | `ef90770` | needs-rework; reworked the same day |
+| 2026-12-19 | 2, fitted re-check of the fold | the fold's cites, landing, AP1 and AP3 | one agent | Opus 5.5 | `93e66ed` | build-ready-with-fixes; folded: AP1's order, readings and step 5; AP3 as SP3 ran it (two probe builds, `open -n`, AP1's mode); A2's mutant 19 and the splice; cites |
 
 Key paths: `common/launcher-window.swift` (`canReplace`, `windowFolders`, `oldCopy`, `Look.pageText`), `common/signed-app.sh`,
-both `INSTALL.md`s, `docs/plans/signed-app.md` (3.5, 3.6).
+`common/updates.sh`, `common/test-launcher-replace.sh`, both `INSTALL.md`s, `docs/plans/signed-app.md` (3.5, 3.6, 3.7).

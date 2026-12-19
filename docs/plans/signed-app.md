@@ -283,7 +283,10 @@ install in a Terminal window, as today. Nothing is typed and nothing is compiled
   as it does today:** every new rule below is for a signed copy only, unless it says otherwise.
 
 **What decides is the ease check (SL2a):** someone who is not James installs 14unch3r from the release page alone,
-with nothing typed. A download that passes every test and fails this is not linked from the guides.
+with nothing typed. A download that passes every test and fails this is not linked from the guides. **Dropped on
+2026-12-19** (James: "Drop it"), after he was told what it alone measures: whether someone new to the project gets from the
+link to a working 14unch3r without help. The guides will lead with the download without anyone having watched a newcomer
+use it; what a player meets instead is SP2's dialogs and the guides' own words.
 
 **What it saves, said plainly.** It removes the wait before the first window: today Apple's Command Line Tools (a box
 from Apple, then ten minutes or more) and a compile (27 s cold, 4 s warm, `launcher-first-install.md` LP1). **It does
@@ -746,10 +749,10 @@ Apple's, and the yes of a real signature is SP1's and SP6's. Every mutant is app
 |---|---|---|---|
 | SL1 | Studio | The first release with an image, in 3.8's order | Both addresses give the file with the printed sha256, the window's own `curl` line gets 200 from the version's address, and the gate answers ok to all six questions |
 | SL1b | A Mac with today's compiled copy | The built-in update to that release | 14unch3r is rebuilt, opens, and behaves as before |
-| SL2a | A clean account (SA12), someone who is not James | **The ease check:** the release page, the drag, the open, a grey tile, Terminal opens | Nothing typed; the dialogs are SP2's |
-| SL2b | The same, on a Mac without Apple's tools | The install to the game's first start | Apple's box comes in the install and the install goes on; only Steam's sign-in and the installer's own questions are typed |
+| ~~SL2a~~ | Dropped 2026-12-19 (James: "Drop it") | ~~The ease check: the release page, the drag, the open, a grey tile, Terminal opens~~ | |
+| SL2b | An account on a Mac without Apple's tools, from the image dragged into `/Applications` | The install to the game's first start | Apple's box comes in the install and the install goes on; only Steam's sign-in and the installer's own questions are typed |
 | SL3 | Studio | The signed copy over the compiled one: first no, then yes; the old one put back from the Trash and moved again; both games' pasted lines run again | Both games start; one 14unch3r in Spotlight; the setups build none and say so |
-| SL4 | The family iMac, a second administrator's account there (no new account is made on the Studio, LFD15; no standard account, 2026-12-17) | It opens the copy its owner dragged into `/Applications` in SL2a | Its own record and its own games; a grey tile works. At SL5's release: it is offered the release page |
+| SL4 | The family iMac, a second administrator's account there (no new account is made on the Studio, LFD15; no standard account, 2026-12-17) | It opens the copy dragged into `/Applications` in SL2b | Its own record and its own games; a grey tile works. At SL5's release: it is offered the release page |
 | SL5 | Studio, both games on `release` | The next release: the first real update of a signed copy | 3.5, as SP6 showed it |
 
 ## 10. Exit criteria
@@ -760,7 +763,7 @@ Apple's, and the yes of a real signature is SP1's and SP6's. Every mutant is app
    nothing).
 3. SP0 to SP6 pass before the first image is released. SP6 above all: the code that updates signed copies ships in the
    first one, and a fault in it strands every copy.
-4. SL1 to SL4 pass before the guides link the image; SL5 passes at the release after.
+4. SL1 to SL4 pass before the guides link the image (SL2a dropped, 2026-12-19); SL5 passes at the release after.
 5. The documents of section 12 say what is true, and nothing of a probe is left on a Mac or on GitHub.
 
 **The way back.** Before the guides link it: the release before it is marked latest and the pasted line goes on as ever.

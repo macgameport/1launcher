@@ -47,7 +47,7 @@ passed on that commit with a notarized copy installed and `common/check-release-
 the first release with a signed image: `14unch3r.dmg`, 1,508,703 bytes, sha256
 `461897af1907d7d2b7fa21b239d5f58b61fda630ea0d04b7dcc3eb94ff874454`, signed and notarized for the team in `common/signed-app.sh`,
 and from it the names of 3.8 of `docs/plans/signed-app.md` are published. `v0.5.0` was marked latest the same night; the guides
-do not link the image until SL2 to SL4 pass.
+do not link the image until SL2b and SL4 pass (SL1b and SL3 passed on 2026-12-19; SL2a dropped the same day).
 **Two rulesets on GitHub hold this since 2026-11-25** (`docs/plans/built-in-update.md`, "UD5's rulesets"): `release` cannot be force-pushed or deleted, and a pushed `v*` or `installer-*` tag can be neither moved nor deleted, by anyone, while they stand. A mistyped tag stays, so the checks under "Releases" come before the push of a tag.
 `release` and the `v` tags are different names: `release` is what the pasted line installs and moves forward;
 a `v` tag is a fixed name for one version, which anyone can ask for, and is never moved.

@@ -1,8 +1,8 @@
 # Surviving Mars on Wine 11: two routes for DirectX 12, and the probes that choose
 
-**Triple-checked 2026-12-10 — build-ready-with-fixes for S0b and V1, fixes folded; later probes follow their results; D16 to D19 decided on 2026-12-11 (James: "Yes"): S0b runs the next time he is at the Studio, after the MacBook is shut down and the Trash emptied; S0b PASSED on 2026-12-19 (its result is under "S0's result"), and V1 is next.** The plan was reworked on 2026-12-10 and checked the same day: three lenses, a fold, and a fitted re-check of that fold, whose fixes are folded and covered by the tests of 1.6a. No clone is made or started until James has given his word for S0b. S0 ran on 2026-12-10 and failed: a clone's Steam uploads the account files to Steam Cloud although its game manifest is moved out ("S0's result", C95). Asked whether to rework the plan around Steam's offline mode, with the copy keeping its install record, James said the same day: "Yes, rework it". The rework: a clone runs only inside a network box of macOS's, which is the guarantee, with its Steam in offline mode and the game's manifest left in place, which is what should make Steam and a save usable there (rule 5, 1.6a, probe S0b). The box is measured for a Wine program on both engines (`probe-d3d12/box/RESULT.md`), and the scripts that hold a clone in it are built and tested on fakes (1.6a); Steam and the game inside it, and offline mode, are not. D16 to D19 are open.
+**Triple-checked 2026-12-10 — build-ready-with-fixes for S0b and V1, fixes folded; later probes follow their results; D16 to D19 decided on 2026-12-11 (James: "Yes"): S0b runs the next time he is at the Studio, after the MacBook is shut down and the Trash emptied; S0b PASSED on 2026-12-19 (its result is under "S0's result"); V1 ran the same day and route 2 FAILS at it: the game asks for Shader Model 6.6 (its result is under V1).** The plan was reworked on 2026-12-10 and checked the same day: three lenses, a fold, and a fitted re-check of that fold, whose fixes are folded and covered by the tests of 1.6a. No clone is made or started until James has given his word for S0b. S0 ran on 2026-12-10 and failed: a clone's Steam uploads the account files to Steam Cloud although its game manifest is moved out ("S0's result", C95). Asked whether to rework the plan around Steam's offline mode, with the copy keeping its install record, James said the same day: "Yes, rework it". The rework: a clone runs only inside a network box of macOS's, which is the guarantee, with its Steam in offline mode and the game's manifest left in place, which is what should make Steam and a save usable there (rule 5, 1.6a, probe S0b). The box is measured for a Wine program on both engines (`probe-d3d12/box/RESULT.md`), and the scripts that hold a clone in it are built and tested on fakes (1.6a); Steam and the game inside it, and offline mode, are not. D16 to D19 are open.
 
-**Status: Triple-checked 2026-12-10 — build-ready-with-fixes for S0b and V1, fixes folded; later probes follow their results; D16 to D19 decided on 2026-12-11 (James: "Yes"): S0b runs the next time he is at the Studio, after the MacBook is shut down and the Trash emptied; S0b PASSED on 2026-12-19 (its result is under "S0's result"), and V1 is next.** The three lenses (a builder that typed the scripts in and ran them, a safety lens and a consistency lens) read the rework at `180bb7e`; what they found and where each finding went is at the foot ("Review corrections (check of 2026-12-10)"). One fresh agent then re-checked the fold at `58efe00` and called S0b and V1 build-ready-with-fixes with no blocker; its twelve findings and where each went are in "Fitted re-check of the fold (2026-12-10)" there. The verdict is for S0b and V1 as written; what an offline Steam does in the box is still a hypothesis that S0b measures. What was checked before the rework is history, not a verdict on this text: the plan of 2026-11-30 had its pass 1 and the fitted re-check 1b that day, and on 2026-12-05 a pass 2 of three lenses, a fold and a fitted re-check of that fold (a reader and a builder), which called S0 and V1 build-ready-with-fixes. Those passes read rules 1, 4 to 8, S0 and V1 as they were before the rework. Their findings, and where each was folded, are at the foot ("Review corrections", "Second-pass re-check", "Fitted re-check of the fold"); what the rework changed is in "Rework of 2026-12-10" there.
+**Status: Triple-checked 2026-12-10 — build-ready-with-fixes for S0b and V1, fixes folded; later probes follow their results; D16 to D19 decided on 2026-12-11 (James: "Yes"): S0b runs the next time he is at the Studio, after the MacBook is shut down and the Trash emptied; S0b PASSED on 2026-12-19 (its result is under "S0's result"); V1 ran the same day and route 2 FAILS at it: the game asks for Shader Model 6.6 (its result is under V1).** The three lenses (a builder that typed the scripts in and ran them, a safety lens and a consistency lens) read the rework at `180bb7e`; what they found and where each finding went is at the foot ("Review corrections (check of 2026-12-10)"). One fresh agent then re-checked the fold at `58efe00` and called S0b and V1 build-ready-with-fixes with no blocker; its twelve findings and where each went are in "Fitted re-check of the fold (2026-12-10)" there. The verdict is for S0b and V1 as written; what an offline Steam does in the box is still a hypothesis that S0b measures. What was checked before the rework is history, not a verdict on this text: the plan of 2026-11-30 had its pass 1 and the fitted re-check 1b that day, and on 2026-12-05 a pass 2 of three lenses, a fold and a fitted re-check of that fold (a reader and a builder), which called S0 and V1 build-ready-with-fixes. Those passes read rules 1, 4 to 8, S0 and V1 as they were before the rework. Their findings, and where each was folded, are at the foot ("Review corrections", "Second-pass re-check", "Fitted re-check of the fold"); what the rework changed is in "Rework of 2026-12-10" there.
 Here "build" means running the probes of section 4: this is an investigation, not a plan to build code from.
 Drafted 2026-11-30 by an agent on James's question of that day, from the repo, the two workspaces and the
 three wrappers of the Studio, read only: nothing was opened, no Wine, Steam or game was started, nothing was
@@ -1209,6 +1209,39 @@ went up at the game's exit (C95).**
     vkd3d 2.0; only a Wine 11.23 build (vkd3d 2.2, shader model 6.2) could differ, and that is section 6.
   - A crash after the device: the log's last vkd3d and MoltenVK lines are the finding; V4.
 
+**V1's result (2026-12-19, James at the Studio): route 2 FAILS at V1, on a limit, not a fault.** Run folder
+`probe-d3d12/runs/V1-20261219-190851/` (its gate PASS, backup `d3d12-probe-20261219-190852`); the game's build 27381670;
+`scratch-w11.app` as S0b made it. James's word: "Run V1 now".
+
+- *Steps 1 and 2:* both engine clones made from the wrapper of Cities: Skylines II (`wine-11.16`). In
+  `engine-1116-vkd3d` the four DLLs each have 0 `IMTLDXGIAdapter` and `cmp` equal to the build tree; the replaced
+  `dxgi.dll` and `d3d11.dll` had 20 and 4 (DXMT's); the engine's `d3d10core.dll` and `d3d10_1.dll` have 0; the two
+  `wine.inf` times are equal.
+- *Step 2a:* `test-box.sh all` ran the same day at S0b step 4 (124 checks, 0 not ok).
+- *Step 3:* `wineboot -u` in the box returned 0 after 43 s. **No Wine Mono question** and nothing asked for the network;
+  `wineserver -w` returned 0 and nothing held the prefix.
+- *Step 4:* `steam.sh check`: `BOX: HOLDS`. A first `start` refused, correctly, because the check's idle wineserver still
+  held the prefix; once it had left, Steam on `engine-1116-dxmt` came up in the box with **no window** in three minutes,
+  every process boxed, 0 connections outside localhost, 0 answers, no cloud line for the game. So this engine runs
+  Steam in the box (1.10 item 13).
+- *Step 5:* `Mars.exe` on `engine-1116-vkd3d`, no click helper, `WINEDEBUG` as written, no `D3DMETAL` (the run's
+  `game-env.txt`). `+loaddll`: `d3d12.dll`, `dxgi.dll` and `wined3d.dll` builtin; **no `d3d11.dll`, `d3d10.dll` or
+  `winemetal.dll` loaded**. `D3D12CreateDevice` asked for `minimum_feature_level` 0xb000 (11_0). MoltenVK 1.2.10.
+  **vkd3d made a device, at a max feature level of 11_0**, with resource binding tier 1 and heap tier 2; its warnings
+  name what MoltenVK lacks: geometry shaders, stream output, depth clip enable, shader cull distance, pipeline
+  statistics queries, sampler min/max reduction, zero-initialised workgroup memory, and viewport sub-pixel bits below
+  11_0's requirement. The game then showed its own dialog, read by James: **"Your GPU and drivers do not meet some
+  requirements (DirectX 12, Shader Model 6.6)"**; he pressed OK and the game exited (rc 255). The log has no line for
+  the shader-model query itself. The log is 760,977 bytes; the extension list MoltenVK printed is in it.
+- *Step 7:* the clone's saves against the gate's: 2 changed (the two account files; the real wrapper's had moved at
+  S0b step 11, after the clone was made), 0 new, 0 gone; `CONTROL: HELD`. The box held before and after the game. Five minutes with Steam up, then `status` (19:23): every process boxed, 0 connections outside localhost, 0 answers, 41 cloud lines for the game and none a sync or upload; Steam stopped, 0 processes left on the prefix.
+- *So, by "Decides":* the game asks for Shader Model 6.6. That is above vkd3d 2.0's, and above the 6.2 that a Wine
+  11.23 build would bring (section 6), and `VKD3D_CAPS_OVERRIDE` sets a feature level and a binding tier, not a shader
+  model; so the override run is not made. **Route 2 on Wine's own vkd3d is closed for this game.** V2 to V4 are not
+  run. What is left: route 1 (M1, M2); and, as 1.5 says, vkd3d-proton is the next thing to read about, not to probe from this plan (by its makers' account it asks more of Vulkan than MoltenVK offers, not verified here).
+- *Kept:* `scratch-w11.app` and `engine-1116-dxmt` for route 1 if it uses them; `engine-1116-vkd3d` until the next
+  step is decided, then offered for the Trash; the run folder (text only).
+
 ### V2. Route 2: is the picture right (James at the Studio, looking)
 
 - **Needs:** V1 passed. No download.
@@ -1310,6 +1343,45 @@ went up at the game's exit (C95).**
   - Calls seen, then the fault, and winedbg names the frame: which of 1.3's differences it is may already be
     clear with M0a's list; M2 only if not.
   - No crash at all: C83 does not repeat with Gcenx's pieces, and the game's picture is judged as in V2.
+
+**M1's result (2026-12-19, James at the Studio): C83's crash repeats; no table call comes before it, and winedbg
+could not attach, so M2 is needed.** Run folders `probe-d3d12/runs/M1-20261219-192346/` (Steam, the first game
+start, the saves listing) and `M1-20261219-192346-b/` (the second game start). James's word: "run route 1 M1 now".
+No gate of its own: V1's gate of the same evening is the reference (`saves.sh` against `runs/V1-20261219-190851/`).
+
+- *Step 1:* `d3dmu.dll` built by the archived line into `probe-d3d12/m1/` (7,301 bytes), then `stamp-builtin`
+  ("Wine builtin DLL" at 0x40). No warning from the compiler.
+- *Step 2:* `engine-1116-d3dm30`, a `cp -Rc` of the 11.16 engine, with the four DLLs, their unix halves and
+  `lib/external/` from the Wine 10 clone's engine; each DLL's import renamed (0 `ntdll.dll`, 1 `d3dmu.dll` after);
+  `d3dmu.dll` beside them; `wine.inf` times equal to `engine-1116-dxmt`'s. **A fault of this build, found by the
+  first start:** in the Wine 10 engine the four unix halves are links to `../../external/libd3dshared.dylib`
+  (as `tools/make-engine.sh:131` makes them); `cp` followed the links and wrote four plain copies, whose
+  `@loader_path` is `x86_64-unix/`, so `libd3dshared`'s `dlopen` of `@rpath/D3DMetal.framework` failed. The
+  first start therefore shows "Assertion failed: (GFXTHandle && "Failed to dlopen D3DMetal")" and then a call
+  through address 0 (winedbg's dump, pasted by James); it says nothing about C83. The four were then made links,
+  as `make-engine.sh` makes them, and the game started again. **A step that copies D3DMetal's unix halves must
+  keep the links** (`cp -R` of the folder, or `ln -s`, never `cp` of each file).
+- *Step 3:* `wineboot -u` on `engine-1116-d3dm30` in the box: 0 after 13 s, no question.
+- *Step 4:* `AeDebug` `Debugger` was `false` (`Auto` 1); set to `winedbg --auto %ld %ld`.
+- *Step 5:* Steam on `engine-1116-dxmt` in the box (status after 60 s: every process boxed, 0 connections outside
+  localhost, 0 answers, no cloud line for the game). The game on `engine-1116-d3dm30` with `D3DMETAL=1
+  D3DMETAL_FORCE=1` (set by `env.sh` for an engine with D3DMetal's framework) and `WINEDEBUG=+macdrv,+seh,
+  +module,err+all`; the click helper ran. **Second start (20:02:04 to 20:02:17):** `Unhandled page fault on read
+  access to 0000000000000000 at address 00007FF8077CC1E3`, on a thread of `Mars.exe`, with `rbx` 0. By the module
+  map of the first start (same boot, so the same system slide), that address is in `libsystem_pthread.dylib`
+  (`7ff8077c9000`-`7ff8077d5000`), at offset 0x31e3; C83's address, `00007FF80F5771E3`, has the same last three
+  digits, and is taken as the same place under another slide (not proven: no map of that run). **0 lines of
+  `get_win_data`, `release_win_data`, `macdrv_get_cocoa_window`, `macdrv_create_metal_device`,
+  `macdrv_view_create_metal_view` or `macdrv_view_get_metal_layer`** in either start, though the engine's
+  `winemac.so` holds those trace strings. winedbg was started and showed "A program on your system has
+  crashed, but WineDbg was unable to attach to the process to obtain a backtrace"", and its console window "Can't attach process 0740: error 5" (access denied); the game exited with 5.
+- *Step 7:* the clone's saves against V1's gate: 2 changed (the two account files), 0 new, 0 gone; `CONTROL: HELD`.
+  The box held before and after each start. Five minutes with Steam up, then `status` (20:07): every process boxed, 0 connections outside
+  localhost, 0 answers, 75 cloud lines for the game and none a sync or upload; Steam stopped, 0 processes left.
+- *So, by "Decides":* no table call before the fault, so the cause is earlier than the record and **M2 is
+  needed**: `lldb` attached to the game started through `bin/game.sh`. M2's first attach asks James for an
+  administrator's password at the screen.
+- *Kept:* `engine-1116-d3dm30` and `m1/d3dmu.dll` for M2.
 
 ### M2. Route 1: `lldb` on the fault, if winedbg did not name it (James at the Studio)
 

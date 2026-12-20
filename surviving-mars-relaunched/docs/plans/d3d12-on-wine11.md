@@ -1474,6 +1474,32 @@ of both engines. Its scratch folder went to the Trash.
   thread's start address `dxgi.dll + 0x1260`; on the Wine 10 clone at `libd3dshared + 0x3612`, `%gs` base not the
   TEB; then the A/B of option A in `engine-1116-d3dm30`. Each is new, so it is planned and checked before it runs.
 
+**D20's reading (2026-12-19, a Fable agent; web pages and small text files only, nothing downloaded or posted).**
+Stated by sources unless marked; none of it was run here.
+
+- *Measured here:* the probe's framework says `PROJECT:D3DMetal-3.0`; the CrossOver archive another project builds
+  from (below) has the sha256 M0 recorded (`ac99c8ca…`).
+- *Newer D3DMetal is no way out:* after 3.0 (GPTK 3.0 final, December 2025) come betas of GPTK 4 / D3DMetal 4.0
+  (June 2026 on; beta 4 by December 2026), with no release note on Wine or threads. No source shows any version on a
+  Wine that swaps `%gs`; every project found that runs a 4.0 beta runs it on a CrossOver-derived tree. CrossOver
+  26.x ships D3DMetal 3.0 (press coverage of CrossOver 26). Whether 4.0 still starts the thread directly is not known.
+- *WineHQ:* no bug or discussion about D3DMetal and the swap (Bugzilla's six "D3DMetal" bugs are about other
+  things). The swap is MR 6866 (Brendan Shanks, opened 2024-11-21, merged 2025-04-02; the commit's full hash is
+  `3a16aabbf55be5e0416c53b498ed1d085b8d410d`, authored 2024-08-15). Its cover letter, read on the list mirror,
+  gives the reason: Windows and macOS both use `%gs`; poking a few TEB fields into the macOS record was not enough
+  (CrossOver needed a hack for `0x60` and binary patches for CEF reading `0x8`); and it says **Apple's
+  `libd3dshared` could turn on a special Rosetta 2 mode** in which code in certain regions sees the TEB through
+  `%gs`. So D3DMetal's direct calls were built for the old model by design (inferred). No later upstream commit adds
+  an opt-out, by their subjects (diffs not read). No stated upstream rule was found that unix code is entered only
+  through the dispatcher; the MR names the three legitimate crossings.
+- *Others:* nobody documents D3DMetal on unmodified upstream Wine 10.5 or later. `pufflet-runtime` builds Wine 11.0
+  from the same CrossOver 26.3 archive and says D3DMetal calls from PE code straight into native code expecting
+  `%gs` on the macOS record (independent agreement with M2). Two projects instead keep upstream's swap and turn it
+  off per process when D3DMetal is loaded (pufflet for Unity, MetalSharp by an environment variable): a smaller
+  variant of option A, not measured. Gcenx's upstream builds dropped D3DMetal support in December 2025.
+- *For option B:* the CrossOver tree has the old limit that a program reading a TEB field other than `0x30`,
+  `0x58` or `0x60` through `%gs` gets macOS data; whether Surviving Mars does is not known.
+
 ### Who must be there
 
 | Probe | James at the Studio | Why |

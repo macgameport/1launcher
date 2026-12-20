@@ -3,7 +3,7 @@
 **Triple-checked 2026-12-10 — build-ready-with-fixes for S0b and V1, fixes folded; later probes follow their results; D16 to D19 decided on 2026-12-11 (James: "Yes"): S0b runs the next time he is at the Studio, after the MacBook is shut down and the Trash emptied; S0b PASSED on 2026-12-19 (its result is under "S0's result"); V1 ran the same day and route 2 FAILS at it: the game asks for Shader Model 6.6 (its result is under V1).** The plan was reworked on 2026-12-10 and checked the same day: three lenses, a fold, and a fitted re-check of that fold, whose fixes are folded and covered by the tests of 1.6a. No clone is made or started until James has given his word for S0b. S0 ran on 2026-12-10 and failed: a clone's Steam uploads the account files to Steam Cloud although its game manifest is moved out ("S0's result", C95). Asked whether to rework the plan around Steam's offline mode, with the copy keeping its install record, James said the same day: "Yes, rework it". The rework: a clone runs only inside a network box of macOS's, which is the guarantee, with its Steam in offline mode and the game's manifest left in place, which is what should make Steam and a save usable there (rule 5, 1.6a, probe S0b). The box is measured for a Wine program on both engines (`probe-d3d12/box/RESULT.md`), and the scripts that hold a clone in it are built and tested on fakes (1.6a); Steam and the game inside it, and offline mode, are not. D16 to D19 are open.
 
 **Status: Triple-checked 2026-12-10 — build-ready-with-fixes for S0b and V1, fixes folded; later probes follow their results; D16 to D19 decided on 2026-12-11 (James: "Yes"): S0b runs the next time he is at the Studio, after the MacBook is shut down and the Trash emptied; S0b PASSED on 2026-12-19 (its result is under "S0's result"); V1 ran the same day and route 2 FAILS at it: the game asks for Shader Model 6.6 (its result is under V1).** The three lenses (a builder that typed the scripts in and ran them, a safety lens and a consistency lens) read the rework at `180bb7e`; what they found and where each finding went is at the foot ("Review corrections (check of 2026-12-10)"). One fresh agent then re-checked the fold at `58efe00` and called S0b and V1 build-ready-with-fixes with no blocker; its twelve findings and where each went are in "Fitted re-check of the fold (2026-12-10)" there. The verdict is for S0b and V1 as written; what an offline Steam does in the box is still a hypothesis that S0b measures. What was checked before the rework is history, not a verdict on this text: the plan of 2026-11-30 had its pass 1 and the fitted re-check 1b that day, and on 2026-12-05 a pass 2 of three lenses, a fold and a fitted re-check of that fold (a reader and a builder), which called S0 and V1 build-ready-with-fixes. Those passes read rules 1, 4 to 8, S0 and V1 as they were before the rework. Their findings, and where each was folded, are at the foot ("Review corrections", "Second-pass re-check", "Fitted re-check of the fold"); what the rework changed is in "Rework of 2026-12-10" there.
-**2026-12-19: probes CX1 and CX2 (option B of D20: an engine built from CrossOver 26.3's Wine source, and the game on it) are drafted in section 4, after M2's results. They are not checked, and the verdict above does not cover them; D21 to D26 are open. Nothing of them runs before a check and James's word.**
+**2026-12-19: M1 and M2 ran (their results are under each) and D20 is decided. Probes CX1 and CX2 (option B of D20: an engine built from CrossOver 26.3's Wine source, and the game on it) are in section 4, after M2's results: check-it'd 2026-12-19 — build-ready-with-fixes (pass 1, folded), for CX1 and CX2 only; the verdict above does not cover them. Four lenses read them at `89acf1b`; what they found and where each finding went is "Review corrections (check of 2026-12-19, CX1 and CX2)" at the foot. The fold is new text read by its author only: a fitted re-check of it is owed before CX1 step 8 writes the judge and before CX2. D21 to D27 are open (D27 was added by the check). Nothing of CX1 or CX2 runs before James's word on them.**
 Here "build" means running the probes of section 4: this is an investigation, not a plan to build code from.
 Drafted 2026-11-30 by an agent on James's question of that day, from the repo, the two workspaces and the
 three wrappers of the Studio, read only: nothing was opened, no Wine, Steam or game was started, nothing was
@@ -593,6 +593,13 @@ e77640e1de03, `test-box.sh` 1ee27fd5ba82, `test-mutants.sh` 1955b1ed66e4; `box/n
 **What it is.** A winemac for the 11.16 engine whose table and record are CrossOver's (1.3), the side DLL for
 `__wine_unix_call`, and D3DMetal's pieces beside DXMT's.
 
+**After M2 (2026-12-19) that description is history.** M1 and M2 showed that the fault comes before the table
+is ever reached: it is the `%gs` swap of upstream Wine 10.5 and later ("The reading after M2"). Route 1 is now
+that reading's option A or B, and D20 took B: an engine for the game alone, built from CrossOver 26.3's Wine
+source (CX1, CX2). **Option B buys less than the next paragraph says:** not the shared wrapper and not its
+Steam, since CrossOver's engine and the 11.16 engine cannot serve one prefix's session (the protocol numbers,
+CX1), and not one source tree. What it would buy is in CX2's "Decides".
+
 **What it buys.** The game leaves Wine 10. It could then live in the wrapper of Cities: Skylines II and use
 its Steam: the "one wrapper per engine" question of `docs/plans/workers-and-resources.md` and
 `docs/plans/surviving-the-aftermath.md`, section 6 in each. One Wine source tree instead of two engines from
@@ -827,8 +834,11 @@ because C83's wording and #21's public text rest on them whatever route 2 says.
    up, the call itself becomes a Steam, #32); up to 60 s for the call to return and 20 s more for Steam to
    leave; then `wineserver -k` for that prefix only if a `steam.exe` still holds it or the call has not
    returned; a call still there, and anything of Steam's still holding the prefix, gets a plain TERM, never
-   `-9`; run from the engine that prefix's Steam ran on (`engine-1116-dxmt` for the Wine 11 clone, `wine.w10` for the
-   Wine 10 clone), with the wrapper's library path set, and in the box like every script (1.6a). Never `kill -9` (`agent-brief.md:38-39`).
+   `-9`; run from the engine that prefix's Steam ran on, which the run's notes name (`engine-1116-dxmt` for the Wine 11
+   clone as V1 to M2 used it, `wine.w10` for the Wine 10 clone; **for the Wine 11 clone made again in CX2,
+   `engine-cx263` or `engine-cx263-d3dm30` as its `note.txt` says, and never an 11.16 engine:** the two builds'
+   wineservers speak different protocol numbers (CX1), so a `-shutdown` from the wrong build cannot reach Steam,
+   and `bin/steam.sh stop` would go on to `wineserver -k` and TERM, a hard stop; read in the script, not run), with the wrapper's library path set, and in the box like every script (1.6a). Never `kill -9` (`agent-brief.md:38-39`).
    **No Steam is started on that prefix again until no process holds it** (rule 1's check, on that prefix;
    `bin/steam.sh start` refuses): at NL1 the wineserver stayed about 30 s after `-shutdown` and then left by
    itself (`docs/plans/wrapper-opened-directly.md:307-308`). If something stays, and every holder is boxed:
@@ -841,7 +851,8 @@ because C83's wording and #21's public text rest on them whatever route 2 says.
     of the game's window only, and none is committed.
 11. **A locked screen prevents captures**, and the microphone question from macOS can hold an unattended
     Steam start (1.9). So **each clone's first Steam start is made with James at the Studio**, and so is the
-    first Steam start on `engine-1116-dxmt`, the only probe engine Steam runs on. What window an offline Steam
+    first Steam start on each probe engine Steam runs on: `engine-1116-dxmt` (V1 to M2), and in CX2 `engine-cx263`,
+    and `engine-cx263-d3dm30` if its fallback is taken. What window an offline Steam
     shows at a first start, if any, is not known (1.10 item 12), which is one more reason.
 12. **No engine older than the one that last updated a prefix is ever started on that prefix** (1.7), **and no
     clone has an engine where a default would find it.** `bin/clone.sh` renames each clone's own
@@ -849,13 +860,16 @@ because C83's wording and #21's public text rest on them whatever route 2 says.
     engine ever started on it, and to `wine.w10-unused` in the Wine 11 clone, which is never started on Wine 10.
     `load-probe.sh:44` and the launcher's `:92` both fall back to `$SS/wine`, and with the folder renamed they
     find no engine there: so no default starts Wine on a clone, on the wrong engine or outside the box (rule 5).
-    Every start on a clone names its engine. Both clones also carry the real wrapper's `wine.d3dm21-BAK` (1.9):
+    Every start on a clone names its engine. **Nor is an engine of another build line started on a prefix:** once
+    CrossOver's 11.0 has updated the Wine 11 clone's prefix (CX2 step 2), no `engine-1116-*` is started on it,
+    although 11.16 is the higher number: the wineservers speak different protocols (CX1), and an 11.16 update
+    over a CrossOver prefix was never measured. A later 11.16 probe needs the clones made again. Both clones also carry the real wrapper's `wine.d3dm21-BAK` (1.9):
     no start ever names it as an engine.
 
 ## 4. Probes
 
 Order: M0a and M0 (reading, done), S0 (run 2026-12-10, failed, superseded), S0b, then route 2 (V1 to V4), then route 1's crash probes (M1, M2) only as
-section 2 says. Each "decides" is what the outcome is used for.
+section 2 says (both ran on 2026-12-19), then, by D20, option B's two probes CX1 and CX2. Each "decides" is what the outcome is used for.
 
 **Every probe that starts Wine begins the same way,** whether its steps name it or not: rule 1's check, with
 James told that nothing else starts a Steam on the Studio; rule 4's gate and backup, if it is the day's first
@@ -872,7 +886,7 @@ James and written down, and nothing is typed in it; what it means is in S0b's "D
 
 | Name in `probe-d3d12/` | What it is | Used for |
 |---|---|---|
-| `scratch-w11.app` | a clone of the game's wrapper made for the box (rule 5): manifest in place, offline mode set, `wineskinlauncher` renamed, its own engine folder renamed `wine.w10-unused` | made in S0b; first started in V1; V2, V3's vkd3d leg, V4, M1, M2 |
+| `scratch-w11.app` | a clone of the game's wrapper made for the box (rule 5): manifest in place, offline mode set, `wineskinlauncher` renamed, its own engine folder renamed `wine.w10-unused` | made in S0b; first started in V1; V2, V3's vkd3d leg, V4, M1, M2. **Made again at CX2 step 1** (D23): from then its prefix goes from Wine 10 to CrossOver's 11.0, and no 11.16 engine is started on it |
 | `scratch-w10.app` | a second such clone; its own engine folder is renamed `wine.w10`, and only that engine ever starts on it | S0b, V3's D3DMetal leg |
 | `box/` | `net.sb`, `nettest.c`, `nettest.exe`, `RESULT.md`, the stand-in `fakeapp.exe`, `lsopen-test.sh` and the kept test output (1.6a) | every start on a clone; the tests |
 | `engine-1116-dxmt` | a `cp -Rc` clone of the 11.16 engine, unchanged | Steam, on the Wine 11 clone |
@@ -880,9 +894,14 @@ James and written down, and nothing is typed in it; what it means is in S0b's "D
 | `build/` | the Wine 11.16 trees rebuilt on 2026-12-05 (D14), 7.3 GB: `wine-11.16/` (the stock source), `wine-11.16-dxmt/` (patched in `dlls/winemac.drv` and `dlls/win32u` only), `wine-1116-build/` (compiled from the patched source) and `engine-1116/` (assembled, with DXMT's `dxgi.dll` and `d3d11.dll`) | `wine-1116-build/` is the source of V1 step 2's four DLLs, which are Wine's own; `wine-11.16/` is the stock source of 1.5, to read. `build/engine-1116/` is never V1's source |
 | `engine-1116-vkd3d-mvk142` | a clone of the last, for V4 | `Mars.exe` only, in V4 |
 | `engine-1116-d3dm30` | a clone of the 11.16 engine with D3DMetal 3.0 and the side DLL | `Mars.exe` only, in M1 and M2 |
+| `cx1/` | CX1's download, the unpacked Wine tree of CrossOver 26.3, the objects of its compile, the build script and logs, the engines' sums, the judge and its typed test folders | CX1; read again if CX2 faults |
+| `engine-cx263` | Wine 11.0 compiled in CX1 from CodeWeavers' archive, with no patch of this project, no DXMT and no D3DMetal | Steam, on the Wine 11 clone made again in CX2 |
+| `engine-cx263-d3dm30` | a clone of the last made by `tools/make-engine.sh`, with D3DMetal 3.0 and no side DLL | CX2's prefix update and `Mars.exe`; Steam only as CX2 step 4's fallback |
 
-The four engine clones come from one engine by `cp -Rc`, so their `wine.inf` times are equal and a switch
-between them runs no second prefix update (1.7). Each engine clone is checked for that before use.
+The four 11.16 engine clones come from one engine by `cp -Rc`, so their `wine.inf` times are equal and a switch
+between them runs no second prefix update (1.7). Each engine clone is checked for that before use. **The two CX
+engines are a pair of their own:** the second is a clone of the first, their `wine.inf` times are checked equal
+at CX1 step 7, and neither is ever used on a prefix beside an 11.16 engine (rule 12).
 
 ### M0a. Route 1: which table entries the installed D3DMetal calls (reading; no download, no start)
 
@@ -1468,7 +1487,8 @@ of both engines. Its scratch folder went to the Trash.
   has the swap taken out, the CrossOver files as the reference: a hand port of about 150 lines of assembly
   across `3a16aabb`, `90a9078e` and about eleven later commits, with every process at risk from a dispatcher slip;
   **B**, build CrossOver 26.3's Wine (11.0) for the game's engine, the shipped combination, with the project's
-  winemac patches to port and the mirror unverified; **C**, thunks in `d3dmu.dll` around the tables (not
+  winemac patches to port and the mirror unverified (for CX1 and CX2 none is ported, CX1 "What is built"; the
+  mirror is read against the archive at CX1 step 2); **C**, thunks in `d3dmu.dll` around the tables (not
   advised: objects returned by the framework are called directly, and a signal outside a syscall puts `%gs`
   back to the TEB); **D**, editing Apple's binaries (not advised).
 - *The probe that would confirm it (not run):* at the fault, `%gs` base equal to the TEB and `TEB+0` 0, the
@@ -1499,13 +1519,16 @@ Stated by sources unless marked; none of it was run here.
   off per process when D3DMetal is loaded (pufflet for Unity, MetalSharp by an environment variable): a smaller
   variant of option A, not measured. Gcenx's upstream builds dropped D3DMetal support in December 2025.
 - *For option B:* the CrossOver tree has the old limit that a program reading a TEB field other than `0x30`,
-  `0x58` or `0x60` through `%gs` gets macOS data; whether Surviving Mars does is not known.
+  `0x58` or `0x60` through `%gs` gets macOS data; whether Surviving Mars does is not known. **That limit holds
+  only where CodeWeavers' "CW HACK 22434" is off:** with it on, the game's own code is registered with Rosetta
+  and sees the Windows record (CX1, `dlls/ntdll/unix/loader.c:1298-1366` in the mirror; D25).
 
 ### CX1. Route 1, option B: an engine built from CrossOver 26.3's Wine source (one download, one compile; nothing started on a clone)
 
 **Drafted 2026-12-19 by an agent, on D20 (James: "yes one and 2 and then we take option B and should report the
-failure to apple's D3D metal team"). Not checked. Nothing of CX1 or CX2 runs before a check and James's word (D21
-to D26).** They are named CX, not B, because the review corrections of 2026-11-30 already have findings B1 and B2.
+failure to apple's D3D metal team"). Checked the same day by four lenses (pass 1); what they found and where each
+finding went is "Review corrections (check of 2026-12-19, CX1 and CX2)" at the foot. Nothing of CX1 or CX2 runs
+before James's word (D21 to D27).** They are named CX, not B, because the review corrections of 2026-11-30 already have findings B1 and B2.
 
 **What was read for it** (2026-12-19; nothing over 5 MB fetched, nothing started, nothing built).
 - *The archive is not on this Mac* (D15). What M0 kept: its size (149,054,023 bytes; the server still gives that
@@ -1532,8 +1555,10 @@ to D26).** They are named CX, not B, because the review corrections of 2026-11-3
     lines count frames. Not measured;
   - **`dlls/ntdll/unix/loader.c:1298-1366`, "CW HACK 22434":** when the variable
     `CX_APPLEGPTK_LIBD3DSHARED_PATH` names `libd3dshared.dylib`, and macOS is 14 or later, ntdll opens that
-    library and hands every Windows program file that is not Wine's own (`loader.c:2357-2363`) to its
-    `register_non_native_code_region`. Its trace, on the channel `module`: `Loaded libd3dshared.dylib, does
+    library and hands every Windows program file that is not Wine's own to its
+    `register_non_native_code_region` (the call is on the Windows side, `dlls/ntdll/loader.c:2357-2364`, and is
+    made only when the library answers that it supports such regions, `unix/loader.c:1360`; both as a lens of the
+    check read them in the mirror, and step 2 reads them in the archive). Its trace, on the channel `module`: `Loaded libd3dshared.dylib, does
     support non-native code regions`. This is the Rosetta mode MR 6866's cover letter names (D20's reading), by
     which the game's own code sees the Windows thread record through `%gs`. Without the variable the hack does
     nothing. **Who sets the variable in CrossOver is not known** (it is not in the Wine tree);
@@ -1547,7 +1572,12 @@ to D26).** They are named CX, not B, because the review corrections of 2026-11-3
   no variable; `libd3dshared.dylib` exports `register_non_native_code_region` and
   `supports_non_native_code_regions`; its `ntdll.so` imports no `__thread_set_tsd_base` (the 11.16 engine's
   imports it). *Inferred:* Sikarugir's Wine 10 is built from CrossOver's source, and today's working stack
-  already runs with the game's code registered. So D20's note that a CrossOver tree shows a program macOS data
+  already runs with the game's code registered. **That is read from strings, not seen in a log:** no run on Wine 10
+  has had `+module` on (S0b ran with `fixme-all`), so whether that open succeeds in today's stack, and whether the
+  library answers yes, is not measured; CX2 step 0a (D27) would be the first measurement. That engine's
+  `winemac.so` holds the channel name `macdrv_d3dmtl` and the texts `get_win_data`, `macdrv_create_metal_device`
+  and `macdrv_view_get_metal_layer`, and 0 `client_surface` (`strings`, counted at the fold of the check); and
+  `_macdrv_functions` is the last symbol `nm -n` lists there, with no next one. So D20's note that a CrossOver tree shows a program macOS data
   for every field but three is true only where the hack is off. What reads `D3DMETAL` and `D3DMETAL_FORCE` was not
   found: 0 hits in that engine's `ntdll.so`, `ntdll.dll`, `wine64`, `wineserver`, `winemac.so` and
   `kernelbase.dll`.
@@ -1579,69 +1609,126 @@ to D26).** They are named CX, not B, because the review corrections of 2026-11-3
   the source is `cx1/src/sources/wine`; `--prefix` is `probe-d3d12/engine-cx263`; the x86_64 freetype, gnutls and
   MoltenVK libraries are read from `probe-d3d12/engine-1116-dxmt/lib` (listed 2026-12-19: all three are there),
   not from a wrapper; **no `brew install` line** (`:56`); and none of DXMT's files is copied in (`:153-156`).
-- **Estimates, not measurements:** ten to twenty minutes of compile with all 18 cores busy, about 0.5 GB for
-  the unpacked tree and 8 GB for objects and engine.
+- **Estimates, not measurements:** ten to twenty minutes of compile with all 18 cores busy (from the log times of
+  the build of 2026-12-05 above; `build-engine-1116.sh:144` itself prints "~45-60 min"), about 0.5 GB for the
+  unpacked tree and 8 GB for objects and engine.
+- **Not known until step 2 or step 3:** whether the archive holds a ready `configure` (the mirror does); whether
+  the `--without-*` list of that configure line, written for 11.16, fits CrossOver's tree; and what a
+  CrossOver-built engine opens by bare name: `bin/env.sh:17` puts the clone's `Contents/Frameworks` (Sikarugir's
+  Wine 10 libraries) before the engine's own `lib`, as it did in M1.
 - **Where it goes:** everything under `<sm-workspace>/probe-d3d12/`, never `~/Applications`: `cx1/dl/` (the
-  archive), `cx1/src/` (what is unpacked), `cx1/build/` (the objects), `cx1/build.sh`, `cx1/judge.sh`, `cx1/RESULT.md`,
-  and beside the other probe engines `engine-cx263` and `engine-cx263-d3dm30`. CLAUDE.md's line for
-  `probe-d3d12/` names downloads, engine copies and the 11.16 tree in `build/`; **it is widened to name `cx1/`
-  before the folder is made** (rule 3).
+  archive), `cx1/src/` (what is unpacked), `cx1/build/` (the objects), `cx1/build.sh`, `cx1/configure.log`,
+  `cx1/build.log`, `cx1/empty-prefix/`, `cx1/sums-engine-cx263.txt` and `cx1/sums-engine-cx263-d3dm30.txt`,
+  `cx1/judge.sh`, `cx1/fixture-pass/` and its mutants, `cx1/RESULT.md`, and beside the other probe engines
+  `engine-cx263` and `engine-cx263-d3dm30`. CLAUDE.md's line for `probe-d3d12/` names downloads, engine copies
+  and the 11.16 tree in `build/` and holds 0 mentions of `cx1` or of either engine: **step 0a widens it before
+  the folder is made** (rule 3).
 
-- **Needs:** the check of this text; James's word for the download (D21) and for the compile (D22). Unattended:
-  no clone, no prefix, no Steam and no game is touched. James is told before the compile that the Studio is
-  busy for its length.
-- **Steps:**
+- **Needs:** James's word for the download (D21) and for the compile (D22). Unattended: no clone, no prefix, no
+  Steam and no game is touched. **Its only Wine starts are `wine64 --version`, three times** (step 5, and twice
+  inside `make-engine.sh`, `:117` and `:145`): each runs under the box's profile on an empty prefix folder that
+  must be empty afterwards, which is why CX1 is not a start in D11's sense (as D14's build was not). James is
+  told before the compile that the Studio is busy for its length.
+- **Steps:** every check below runs under `bash` and calls `/usr/bin/grep`: in the session's own shell `grep` is a
+  wrapper, and a lens of the check saw its `-cx` on NUL-split input print nothing where `/usr/bin/grep` printed 1.
   0. `command -v` for each tool named above, and 15 GB free (`build-engine-1116.sh:61-62`). A missing tool is
      a stop and a question, never an install.
-  1. The download, into the new, empty `cx1/dl/`: `crossover-sources-26.3.0.tar.gz` from
-     `https://media.codeweavers.com/pub/crossover/source/`. Its size is 149,054,023 bytes and its SHA-256 equals
-     `m0/sha256.txt`, or nothing is unpacked.
-  2. `tar -tzf` into `cx1/archive-top.txt`, cut to two levels: which trees the archive holds. Then `sources/wine`
-     alone is unpacked into the new, empty `cx1/src/`; nothing in it is run before step 3. Read again there, and
-     write into `cx1/RESULT.md` with the archive's own line numbers: `VERSION`; the export and its body; the
-     count of `_thread_set_tsd_base`; the hack of `unix/loader.c` and its variable's name; the protocol number;
-     the channel name and the six trace texts of `d3dmetal.c`; `nextDrawable` in `d3dmetal_objc.m`. **A
-     difference from the mirror in the export, the swap count or the hack is a stop:** CX1 was planned from the
-     mirror.
+  0a. **CLAUDE.md first, before any folder is made:** its line for `probe-d3d12/` is widened to name `cx1/`
+     (CodeWeavers' source archive, its unpacked Wine tree and the objects of one compile, on James's word D21
+     and D22, to the Trash as the clean-up here and in CX2 says) and the two engines `engine-cx263` and
+     `engine-cx263-d3dm30` built from it. It is committed; then `cx1/` is made.
+  1. The download, into the new, empty `cx1/dl/`: `curl -fL -o cx1/dl/crossover-sources-26.3.0.tar.gz` of that
+     file from `https://media.codeweavers.com/pub/crossover/source/`. Its size is 149,054,023 bytes and its
+     SHA-256 equals `m0/sha256.txt`, or nothing is unpacked.
+  2. `tar -tzf` into `cx1/archive-top.txt`, cut to two levels: which trees the archive holds, and under which
+     top folder (the Wine tree is written `cx1/src/sources/wine` below; it is whatever that list shows). Then
+     the Wine tree alone is unpacked into the new, empty `cx1/src/`; nothing in it is run before step 3. **It
+     must hold a `configure`;** if it does not, that is a stop and a question (`autoreconf` is on the Studio,
+     and running it is a change put to James, not made). Read again there, and written into `cx1/RESULT.md`
+     with the archive's own line numbers: `VERSION`; the export and its body; the count of
+     `_thread_set_tsd_base`; the hack of `unix/loader.c`, its variable's name, and the Windows-side call that
+     hands a program file over (`dlls/ntdll/loader.c`); the protocol number; `dlls/winemac.drv/Makefile.in`
+     listing `d3dmetal.c` and `d3dmetal_objc.m`; the channel name and the six trace texts of `d3dmetal.c`, its
+     24 table entries and the `C_ASSERT` on the table's size (192 bytes; `:66` in the mirror, by a lens of the
+     check), and the comment above `get_win_data` that names the order of D3DMetal's calls (`:107-110` in the
+     mirror, by another lens); `nextDrawable` in `d3dmetal_objc.m`; and which Wine Mono and Gecko versions this
+     Wine asks for (`dlls/appwiz.cpl/addons.c`), against the `mono` and `gecko` folders of `engine-1116-dxmt`,
+     so that what the first start in CX2 asks is known beforehand. **A difference from the mirror in the
+     export, the swap count or the hack is a stop:** CX1 was planned from the mirror.
   3. `cx1/build.sh`, written for the probe and kept outside the unpacked tree: configure in `cx1/build/` as
      above, with `build-engine-1116.sh`'s three checks of `include/config.h` and the configure log; then `gmake
-     install`. Both logs go to `cx1/`, with the start and end times.
+     install`. The logs are `cx1/configure.log` and `cx1/build.log`, with the start and end times. **Before it
+     runs it is read for rule 2:** it holds no line that names a wrapper, `wrappers.sh` or `Applications` (0 by
+     `/usr/bin/grep -c`), and nothing of `build-engine-1116.sh` after its `:190`, where that script installs
+     into a wrapper.
   4. Assemble `engine-cx263` as `build-engine-1116.sh:152` and `:157-158` do: the link `bin/wine64`, the
      donor's libraries into `lib/`, `gecko` and `mono` from `engine-1116-dxmt/share/wine`; then the rpath step.
      Its `version` file says `wine crossover-sources-26.3.0 (Wine 11.0), built <date>`; **the text must not
      hold " 10."**, or `bin/env.sh:19` switches the sync variables on.
   5. **The checks of `engine-cx263`, each written into `cx1/RESULT.md`:**
-     - `bin/wine64 --version` prints a `wine-11.0` line. It is run with `WINEPREFIX` naming a new, empty folder
-       in `cx1/`, which must be empty afterwards (in the mirror `--version` prints and leaves,
-       `unix/loader.c:2598-2600`; `~/.wine` exists on the Studio already, so its absence proves nothing);
-     - `ntdll.dll` holds the export `__wine_unix_call` (`make-engine.sh:112`'s test);
+     - `bin/wine64 --version` prints a `wine-11.0` line. It is run as `WINEPREFIX=<cx1/empty-prefix>
+       WINEDLLOVERRIDES="winemenubuilder.exe=d;mscoree,mshtml=d" /usr/bin/sandbox-exec -f box/net.sb
+       engine-cx263/bin/wine64 --version`, the folder new and empty, and it must be empty afterwards (in the
+       mirror `--version` prints and leaves, `unix/loader.c:2598-2600`; `~/.wine` exists on the Studio already,
+       so its absence proves nothing). **If the folder is not empty:** `WINEPREFIX=<it>
+       engine-cx263/bin/wineserver -k`, `pgrep` shows nothing of it left, and CX1 stops there, not passed;
+     - `ntdll.dll` holds the export `__wine_unix_call`: by `make-engine.sh:112`'s test, which is a search for
+       the string, and by `x86_64-w64-mingw32-objdump -p`, which reads the export table;
      - `nm -u` of `ntdll.so` names no `__thread_set_tsd_base` (0, as the Wine 10 engine; the 11.16 engine: 1).
        **This is the mark that the engine keeps `%gs` on the macOS record;**
      - `ntdll.so` holds the string `CX_APPLEGPTK_LIBD3DSHARED_PATH`;
-     - `winemac.so` exports `_macdrv_functions` (`make-engine.sh:103`), and by `nm -n` the next symbol is 0xc0
-       bytes on (192; ours is 0x50, 1.3);
+     - `winemac.so` exports `_macdrv_functions` (`make-engine.sh:103`). **Its size is proven by the compile
+       itself,** since the source asserts 192 bytes (step 2). The distance by `nm -n` to the next symbol, or,
+       where it is the last symbol as on the Wine 10 engine, to the end of its section by `otool -l`, is
+       written down beside it (0xc0 is expected; ours is 0x50, 1.3) and stops CX1 only if it is less than 0xc0;
      - `lib/wine/i386-windows/` and `x86_64-windows/` both hold `ntdll.dll`, and no `winemetal` file and no
-       `d3dmu.dll` is anywhere in the engine.
+       `d3dmu.dll` is anywhere in the engine;
+     - `cx1/sums-engine-cx263.txt`: the SHA-256 of `bin/wine`, `bin/wineserver`, `ntdll.so`, `winemac.so` and
+       both `ntdll.dll`.
   6. **`engine-cx263-d3dm30`, by the repository's own script and nothing typed by hand:** `ENGINE_SRC=<engine-cx263>
-     CX_GPTK=<the Wine 10 clone's wine.w10/lib> WINEPREFIX=<the empty folder> bash
+     CX_GPTK=<the Wine 10 clone's wine.w10/lib> WINEPREFIX=<cx1/empty-prefix>
+     WINEDLLOVERRIDES="winemenubuilder.exe=d;mscoree,mshtml=d" /usr/bin/sandbox-exec -f box/net.sb bash
      surviving-mars-relaunched/tools/make-engine.sh <probe-d3d12/engine-cx263-d3dm30>` (`:86-87`, `:90-95`). That
-     folder has the shape the script asks of `CX_GPTK` (`external/`, `wine/x86_64-windows/`), and is only read.
+     `CX_GPTK` folder has the shape the script asks (`external/`, `wine/x86_64-windows/`), and is only read.
      The script clones the engine (`:122`), puts in the framework, `libd3dshared.dylib` and the four DLLs, and
      **makes the four unix halves links** (`:128-132`), which is what M1's hand copy got wrong; it checks the
-     copies and the links itself (`:133-136`).
+     copies and the links itself (`:133-136`). With `CX_GPTK` set it fetches nothing, so it needs no network.
+     The script under that profile is not measured: if it fails there for a reason that is the profile's, that
+     is a stop and a question, and it is not run again outside it.
   7. **The checks of `engine-cx263-d3dm30`:** the four DLLs have the SHA-256 of `fetch-d3dmetal.sh:24-27`;
      `x86_64-w64-mingw32-objdump -p` of each names `ntdll.dll` among its imports and no `d3dmu.dll`; the four
-     `.so` are links to `../../external/libd3dshared.dylib`; the framework says 3.0; `share/wine/wine.inf` has
-     the same time in both engines (1.7); the empty folder is still empty.
+     `.so` are links to `../../external/libd3dshared.dylib`; the framework says 3.0; `nm -u` of its `ntdll.so`
+     names no `__thread_set_tsd_base`; `share/wine/wine.inf` has the same time in both engines (1.7);
+     `cx1/empty-prefix/` is still empty. Then `cx1/sums-engine-cx263-d3dm30.txt`: the SHA-256 of `bin/wine`,
+     `bin/wineserver`, `ntdll.so`, `winemac.so`, both `ntdll.dll`, the four DLLs and `libd3dshared.dylib`. **The
+     judge reads this file on the day** (J2).
   8. **The judge, before there is anything to judge:** `cx1/judge.sh <run folder> <the engine meant>` holds CX2's
-     rules J1 to J6 as `grep` and `awk` lines. It is run on three run folders that exist, and must say: **FAIL**
-     for `runs/M1-20261219-192317-b/` with `engine-1116-d3dm30` (both DLLs loaded, then a page fault and exit
-     code 5; counted 2026-12-19: 1 `Unhandled page fault`, 0 `get_win_data`); **VOID** for
-     `runs/M1-20261219-192317/` with the same engine (the framework was not found: 2 lines of the failed
-     `dlopen` and its assertion); and **VOID** for `runs/S0b-20261219-180939/` with `wine.w10` (a good start on
-     Wine 10, but with no trace switched on, so J2 cannot be read). A judge that says anything else for one of
-     the three, or PASS for any, is mended first. No run exists yet for which it could say PASS: CX2's own is
-     the first, which is why its lines are also read by eye there (CX2 step 8).
+     rules J1 to J7 as `/usr/bin/grep` and `awk` lines, tests them in CX2's order (Void's rules first), and
+     prints each rule's counts and **one of four words: `VOID`, `FAIL`, `LOG-PASS` or `UNDECIDED`** (CX2, "What
+     the judge says"). It never says PASS: a pass needs James's sentence, which is in no log.
+     - **Three run folders that exist.** It must say **`FAIL`** for `runs/M1-20261219-192317-b/` with
+       `engine-1116-d3dm30` (both DLLs loaded, then a page fault and exit code 5; counted 2026-12-19: 1
+       `Unhandled page fault`, 0 `get_win_data`, and at the fold 1 `Starting debugger`); **`VOID`** for
+       `runs/M1-20261219-192317/` with the same engine (the framework was not found: 2 lines of the failed
+       `dlopen` and its assertion; that log holds a page fault too, so this shows that J3 is tested before
+       J6); and **`VOID`** for `runs/S0b-20261219-180939/` with `wine.w10` (a good start on Wine 10, but with
+       no trace switched on, so J2 cannot be read). For these three the engine's sums are printed as "not
+       read", and so is J7 where the folder holds no `watch.txt` (CX2, J2 and J7). They exercise J1, J2, J3 and
+       J6 only.
+     - **A run folder typed by hand, on which it must say `LOG-PASS`:** `cx1/fixture-pass/`, with `game-env.txt`
+       (the engine line, `D3DMETAL=1`, a start and an exit time), `box-check.txt` (two whole blocks),
+       `box-after.txt`, `net-outside.txt`, `game.out`, `watch.txt`, and a `game.log` whose lines have the form
+       `<seconds>.<milliseconds>:<thread>:trace:<channel>:<function> <text>` with the trace texts step 2 read.
+       **This shows that the judge's lines can say yes to the format we believe a log has. It does not show
+       that a real log has that format:** only a real run can (CX2 step 0a, if D27 says yes; else CX2's own).
+     - **Mutants of that folder, each a copy with one change, each seen to give the word named:** no
+       `get_win_data` line, `UNDECIDED`; 299 `client_surface` lines, `UNDECIDED`; first and last of them 29 s
+       apart, `UNDECIDED`; another name in the `engine` line, `VOID`; one `Unhandled page fault` line, `FAIL`;
+       `game exited rc=5`, `FAIL`; one `Failed to dlopen D3DMetal` line, `VOID`; a block of `box-check.txt`
+       with three `BLOCKED (10013)` lines, `VOID`; one `version mismatch` line, `VOID`; a reading of
+       `watch.txt` between the start and the exit that says `steam.exe holds prefix: no`, `VOID`; and a copy of
+       the sums file with one digit changed (given to the judge by a variable for this test), `VOID`.
+     A judge that says another word for any of these is mended first, and all of them are run again.
 - **Pass:** not a verdict on route 1. Steps 5, 7 and 8 hold in every line.
 - **Decides:**
   - Pass: CX2 may be asked of James (D26).
@@ -1652,9 +1739,14 @@ to D26).** They are named CX, not B, because the review corrections of 2026-11-3
   - **A check of step 5 fails:** the engine is not what was read. No CX2. The export missing or the swap present
     means the archive differs from the mirror, which step 2 should have caught.
   - `make-engine.sh` refuses: its message names which of its two tests; as the line above.
-- **Kept after CX1, with the reason:** `cx1/dl/` (142 MB) and `cx1/src/`, until CX2's outcome is decided, because a
+- **Kept after a pass, with the reason:** `cx1/dl/` (149 MB) and `cx1/src/`, until CX2's outcome is decided, because a
   fault in CX2 is read against this source; `cx1/build/`, until CX2 has run, because a failed check may want one
-  file rebuilt; both engines, for CX2; the logs and `RESULT.md` (text). Nothing is offered for the Trash yet.
+  file rebuilt; both engines, for CX2; the logs, the sums, the fixture and `RESULT.md` (text). Nothing is offered
+  for the Trash yet.
+- **Clean-up if CX1 ends without a pass and James does not go on:** `cx1/build/`, both engines and
+  `cx1/empty-prefix/` go to the Trash at once (this probe made them); `cx1/dl/` and `cx1/src/` when he has
+  decided what follows; kept: the logs, `RESULT.md`, `judge.sh`, `build.sh` and the fixture (text). No process
+  of this probe is left (`pgrep`).
 
 ### CX2. Route 1, option B: Steam and the game on that engine, in the box (James at the Studio)
 
@@ -1664,8 +1756,11 @@ swapchain on the game's window, frames, the menu. And if not, what is the new fa
 **Three things the reading changes from what D20 sketched.**
 1. **Steam cannot stay on `engine-1116-dxmt`** (the protocol numbers, CX1). Steam runs on `engine-cx263`, the
    same build without D3DMetal, so that D3DMetal stays out of Steam's processes as in M1 and M2. If Steam does
-   not come up there, it is started once on `engine-cx263-d3dm30`: that is today's real arrangement on Wine 10
-   (`launch-relaunched.sh:102-106`). D24.
+   not come up there, it is started once on `engine-cx263-d3dm30`, with the variable of item 3 set for that Steam
+   too: Steam on the game's engine is today's real arrangement on Wine 10 (`launch-relaunched.sh:102-106`), and
+   today's Wine 10 Steam has the code-region hack with no variable (by its strings, CX1). **Steam on an engine
+   without D3DMetal beside a game with it, the first choice here, is an arrangement that exists nowhere today.**
+   D24.
 2. **`scratch-w11.app` as it stands cannot be used.** Its prefix was updated by 11.16, and this engine is 11.0:
    rule 12 forbids the older engine, and 1.7 says such a step down was never measured and would prove nothing.
    `bin/env.sh` takes two clone names only, and `bin/clone.sh` makes both clones or none and refuses while one
@@ -1675,88 +1770,183 @@ swapchain on the game's window, frames, the menu. And if not, what is the new fa
    touched; the old clones' saves are copies and end with them; the new clones are compared with the gate's
    backup by `bin/clone.sh` (0 differences, or it ends them), and `bin/saves.sh` reads the Wine 11 clone
    against the same gate after the run. The other way, the Wine 10 clone as CX2's clone, costs the control and
-   is not recommended.
+   is not recommended. **What ending the 11.16-updated clone gives up:** the probe that would confirm the reading
+   after M2 (the `%gs` base at the fault on `engine-1116-d3dm30`), and any repeat of M1 or M2 for the report to
+   Apple, then need the clones made again and a new 11.16 update. **And after step 2 no `engine-1116-*` is ever
+   started on the new `scratch-w11.app`** (rules 8 and 12).
 3. **The game is started with `CX_APPLEGPTK_LIBD3DSHARED_PATH` naming the engine's own
-   `lib/external/libd3dshared.dylib`** (D25): CrossOver's tree registers the game's code only then, and
-   today's Wine 10 engine does the same with no variable (CX1). `bin/env.sh` does not unset it and
+   `lib/external/libd3dshared.dylib`** (D25): CrossOver's tree registers the game's code only then. Today's
+   Wine 10 engine holds the same hack and opens the library with no variable, **by its strings; that it does so
+   in a real start has not been seen in a log** (CX1). The variable is written only as a prefix of the one
+   command line it is meant for and is **never exported**: `bin/env.sh` would carry an exported one into every
+   later start. `bin/env.sh` does not unset it and
    `bin/game.sh` does not write it down, so the run's own note records it, and its effect is read in the log
    (rule 9).
 
-- **Needs:** CX1 passed. D23 to D26. James at the Studio, or watching over Screen Sharing if D26 says so: the
-  first Wine 11.0 start on the new clone may ask about Wine Mono (the `mono` folder is the 11.16 engine's, and
-  which version CrossOver's 11.0 wants was not read), Steam's first start on a new engine may bring macOS's
-  microphone question (rule 11), and the menu is his to see. No download and no compile.
+- **Needs:** CX1 passed. D23 to D27. James at the Studio, or watching over Screen Sharing if D26 says so: the
+  first Wine 11.0 start on the new clone may ask about Wine Mono (which version this Wine wants, against the
+  donor's `mono` folder, is read at CX1 step 2; **a question to download it is answered Cancel**, since in the
+  box a download cannot succeed), Steam's first start on a new engine may bring macOS's microphone question
+  (rule 11), and the menu is his to see. No download and no compile.
 - **Steps:**
   0. As every probe begins (section 4's opening): rule 1's check; James is told that nothing else starts a
-     Steam on the Studio. Then `bin/gate.sh runs/CX2-<stamp>`: `GATE: PASS`, with its backup.
+     Steam on the Studio, and is asked, as a request and not a condition (D18), not to play on the MacBook
+     until step 9, so that a `CLOUD: CHANGED` there could only be this probe's. Then `bin/gate.sh
+     runs/CX2-<stamp>`: `GATE: PASS`, with its backup.
+  0a. **Only if D27 says yes: one traced start on Wine 10, on the old `scratch-w10.app`, before step 1 ends
+     it.** In its own run folder `runs/CX2-<stamp>-w10`, on that clone's own engine `wine.w10` (named by its
+     path, 1.6a): `bin/steam.sh check`, `start` with `watch`, three minutes and `status` as in step 4; the
+     game as in step 5 with the same `WINEDEBUG`, **without** the variable, and `game.out` written the same
+     way; James's sentence, the menu left up for a full minute, and the quit, as in step 6 (no colony is
+     loaded); the saves reading, the five minutes, `status` and the stop of step 7. Then
+     `cx1/judge.sh runs/CX2-<stamp>-w10 wine.w10`. **Expected: `UNDECIDED`, with J1 to J4 and J6 holding and 0
+     `client_surface` lines** (that engine's `winemac.so` holds no such text, CX1), and James's "the main menu
+     is drawn". What it gives: J2, J4 and J6 seen to hold on a real good run, in a real log's format; the first
+     reading in a log of the `Loaded libd3dshared.dylib` line on Wine 10 (D25); the time to the menu; and how
+     fast the log grows with `+seh` on a healthy game. It cannot calibrate J5. **Anything else than expected
+     is read before step 1:** it is a finding about the judge, or about what CX1 inferred of Wine 10, and the
+     clones are not ended until it is understood. Its cost: one Steam start and one game start in the box
+     with James, about a quarter of an hour (an estimate).
   1. **The clones, made again:** `bin/end-clone.sh w11`, `bin/end-clone.sh w10` (each keeps its Steam logs in
-     `runs/ended-*`), then `bin/clone.sh runs/CX2-<stamp>`: `CLONE: DONE`, each clone with 0 differences from the
-     backup and 0 unsynced. The build the clones are made from is written down (rule 4).
+     `runs/ended-*` and removes the clone's saved sign-in before the clone goes to the Trash), then
+     `bin/clone.sh runs/CX2-<stamp>`: `CLONE: DONE`, each clone with 0 differences from the backup and 0
+     unsynced. The build the clones are made from is written down (rule 4).
   2. **One controlled prefix update, on the engine that holds every file the game needs** (as M1 step 3):
      `bin/boxed.sh scratch-w11.app engine-cx263-d3dm30 wine64 wineboot -u`, its output in the run folder's
-     `wineboot.txt`, with nothing holding the prefix; James answers what it asks as he chooses, and what it
-     asked and how long it took is written down. Then `bin/boxed.sh --timeout 30 scratch-w11.app
-     engine-cx263-d3dm30 wineserver -w`, and the same with `wineserver -k` if the session is still up (V1 step
-     3); then no process holds the prefix. `engine-cx263` has the same `wine.inf` time (CX1 step 7), so Steam's
-     start there runs no second update.
-  3. `AeDebug`'s `Debugger` in that prefix is set to `winedbg --auto %ld %ld` through `bin/boxed.sh`, the value
-     before and after kept, as M1 step 4: the new clone has the real wrapper's `false` again.
+     `wineboot.txt`, with nothing holding the prefix; James answers what it asks as he chooses (Wine Mono:
+     Cancel), and what it asked and how long it took is written down. Then `bin/boxed.sh --timeout 30
+     scratch-w11.app engine-cx263-d3dm30 wineserver -w`, and the same with `wineserver -k` if the session is
+     still up (V1 step 3). Then **`bin/steam.sh check scratch-w11.app engine-cx263-d3dm30`: `BOX: HOLDS`**, this
+     build's first, so that the time between its first use and its first box reading is the update alone
+     (the kernel's box does not depend on the engine: `bin/env.sh:13-14` refuses outside it and
+     `bin/boxed.sh:11` refuses a holder that is not boxed; `bin/test-box.sh` cannot measure this engine
+     beforehand, its Wine 11 engine being fixed). Anything else is a stop. Then no process holds the prefix.
+     `engine-cx263` has the same `wine.inf` time (CX1 step 7), so Steam's start there runs no second update.
+     **From here on only `engine-cx263` and `engine-cx263-d3dm30` are named for this clone.**
+  3. `AeDebug`'s `Debugger` in that prefix is set to `winedbg --auto %ld %ld` through `bin/boxed.sh
+     scratch-w11.app engine-cx263-d3dm30`, the value before and after kept, as M1 step 4: the new clone has the
+     real wrapper's `false` again. Then again no process holds the prefix.
   4. `bin/steam.sh check scratch-w11.app engine-cx263`: `BOX: HOLDS`, this engine's first; anything else is a
      stop (V1 step 2a). When no process holds the prefix: `RUN=runs/CX2-<stamp> bin/steam.sh start
      scratch-w11.app engine-cx263`, with `watch` beside it. Section 4's opening holds for the wait and for a
-     window. Three minutes, the window list every 30 s, `status`. **If Steam leaves or faults:** its output is
-     kept, Steam is stopped by rule 8 on that engine, and it is started once on `engine-cx263-d3dm30` the same
-     way; the run's note says which engine Steam ran on.
-  5. The game: `CX_APPLEGPTK_LIBD3DSHARED_PATH=<probe-d3d12>/engine-cx263-d3dm30/lib/external/libd3dshared.dylib
-     WINEDEBUG=+timestamp,+loaddll,+module,+macdrv_d3dmtl,+seh,err+all RUN=runs/CX2-<stamp> bin/game.sh
-     scratch-w11.app engine-cx263-d3dm30`, with the click helper, as M1. `bin/env.sh` sets `D3DMETAL=1
-     D3DMETAL_FORCE=1` for an engine that holds the framework, and no sync variables: today's stack runs with
-     msync and this run without, which matters for a later number and not for this question. The variable's
-     value and the engine Steam ran on go into `runs/CX2-<stamp>/note.txt`. The log's size is watched; past 2 GB
-     the run is ended (V1 step 5).
-  6. Three minutes, or until the menu. **James says one of four things, and his words are written down:** the
-     main menu is drawn; a window with a wrong or black picture; a dialog (he reads it aloud); or no window. If
-     the menu is drawn he may load the colony S0b loaded and say what he sees: that is noted and is not part of
-     the verdict. He quits from the menu; a dialog gets its OK.
+     window. Three minutes, the window list every 30 s, `status`. **At most three starts of Steam in all:**
+     - *Steam left while the microphone question was open:* once more on `engine-cx263` (section 4's opening).
+     - *Steam left or faulted otherwise:* its output is kept and Steam is stopped by rule 8 on that engine.
+       The first `watch` is let end; `steam-*`, `watch.txt`, `listeners.txt` and the `*.since-start.txt` files
+       are copied into `runs/CX2-<stamp>/steam-first/`, because a second `start` in the same run folder writes
+       over the first one's notes (`bin/steam.sh:27-30`). Then, with no process holding the prefix, once:
+       `bin/steam.sh check scratch-w11.app engine-cx263-d3dm30`, and
+       `CX_APPLEGPTK_LIBD3DSHARED_PATH=<as in step 5> RUN=runs/CX2-<stamp> bin/steam.sh start scratch-w11.app
+       engine-cx263-d3dm30`, with a new `watch`.
+     `runs/CX2-<stamp>/note.txt` says which engine Steam ran on and whether the variable was set for it:
+     `bin/steam.sh` writes no environment down. Rule 8's stop reads the engine from that note.
+  5. The game, from `<probe-d3d12>`, as one command line:
+     `CX_APPLEGPTK_LIBD3DSHARED_PATH=<probe-d3d12>/engine-cx263-d3dm30/lib/external/libd3dshared.dylib
+     WINEDEBUG=+timestamp,+loaddll,+module,+macdrv_d3dmtl,+seh,err+all RUN=<the full path of runs/CX2-<stamp>>
+     bin/game.sh scratch-w11.app engine-cx263-d3dm30 > runs/CX2-<stamp>/game.out 2>&1`, with the click helper,
+     as M1. **`game.out` exists only through that redirection:** `bin/game.sh` prints its box verdict and its
+     `game exited rc=<n>` line and writes neither to a file, and its own exit code is the box's (0 HOLDS, 1
+     BROKEN, 3 VOID), not the game's. `bin/env.sh` sets `D3DMETAL=1 D3DMETAL_FORCE=1` for an engine that holds
+     the framework, and no sync variables: today's stack runs with msync and this run without, which matters
+     for a later number and not for this question. The variable's value goes into `note.txt`, written with
+     `<probe-d3d12>` in place of the home path (rule 10). The log's size is written every 10 s into
+     `game-log-size.txt` by a loop beside the game, as in M1; past 2 GB the run is ended (V1 step 5).
+  6. **The wait is three minutes from the game's start, or until the menu.** James says one of four things,
+     and his words are written down with the time: the main menu is drawn; a window with a wrong or black
+     picture; a dialog (he reads it aloud); or no window.
+     - *The menu is drawn:* **it is left up for a full minute before anything else is done** (J5 counts over
+       that minute). Then he may load the colony S0b loaded and say what he sees: that is noted and is not
+       part of the verdict. **Before that first load in this new clone he reads the game's autosave option
+       aloud, and it is written down** (rule 6). He quits from the menu.
+     - *A dialog:* it gets its OK, and the game is let leave.
+     - *At three minutes neither a fault, nor a dialog, nor a menu:* the window list and `frame-fix.log` are
+       kept, and on his word the wait goes on once, to ten minutes in all (a first D3DMetal start on a new
+       prefix may still be compiling shaders: not measured). Then the game is ended: he closes its window;
+       if that does nothing, Steam is stopped by rule 8, then `bin/boxed.sh --timeout 45 scratch-w11.app
+       engine-cx263-d3dm30 wineserver -w` and the same with `wineserver -k` (rule 8's last lines), and step
+       7's saves reading follows. **A game ended by us with no fault and no dialog is Void,** whatever its
+       exit code.
   7. At the exit: `RUN=runs/CX2-<stamp> bin/saves.sh scratch-w11.app engine-cx263-d3dm30 runs/CX2-<stamp>
-     b2-after-game`; five minutes with Steam up, then `status` (rule 7); `bin/steam.sh stop` on the engine
-     Steam ran on (rule 8); no process holds the prefix. `CONTROL: NOT HELD` after a game that faulted before
-     it wrote its account files is possible with a clone this new; it is written down and is not a finding.
-  8. `cx1/judge.sh runs/CX2-<stamp>`, and its lines read by eye once.
-  9. **The cloud itself** (rule 7): James starts the real game from its app; at the menu `bin/cloud-after.sh
-     runs/CX2-<stamp>` says `CLOUD: UNCHANGED`.
+     b2-after-game`; five minutes with Steam up, then `status` (rule 7); `bin/steam.sh stop scratch-w11.app
+     <the engine in note.txt>` (rule 8); no process holds the prefix. `CONTROL: NOT HELD` after a game that
+     faulted before it wrote its account files is possible with a clone this new; it is written down and is
+     not a finding.
+  8. `cx1/judge.sh runs/CX2-<stamp> engine-cx263-d3dm30`, and its lines read by eye once.
+  9. **The cloud itself** (rule 7): James starts the real game from its app; it signs in with no login asked
+     and reports `current`; at the menu `bin/cloud-after.sh runs/CX2-<stamp>` says `CLOUD: UNCHANGED`. `NOT
+     YET` is read again a minute later; at `CHANGED`, rule 7's question about the MacBook is put, and its stop.
 - **The judge's rules, each a line count in files written after the start** (rule 9). The game's log holds the
-  account's Steam ID in one line of Steam's own: no line of it is copied into the repository (rule 10), and
-  the judge prints counts and the few lines named here.
-  - **J1, the run is the one meant:** `game-env.txt` says `engine engine-cx263-d3dm30` (the name the judge is
-    given) and `D3DMETAL=1`;
-    `box-check.txt` and `box-after.txt` say `BOX: HOLDS`; `net-outside.txt` says the network was up outside
-    the box before and after; `game.log` holds no `version mismatch`.
-  - **J2, D3DMetal's DLLs were loaded, and they are D3DMetal's:** `game.log` has a `Loaded module` line
-    (`+module`; M1's log has the two) for `system32\dxgi.dll` and for `system32\d3d12.dll`, and CX1 step 7's
-    sums stand for the files behind them. `+loaddll`'s own line says for each whether Wine took it as
-    builtin. Whether `wined3d.dll`, `d3d11.dll` or the game folder's `D3D12Core.dll` is loaded is written down
-    and decides nothing.
+  account's Steam ID in one line of Steam's own, and with `+module` on this build it may hold the home path in
+  the hack's own trace: no line with either is copied into the repository (rule 10); the judge prints counts
+  and the few lines named here, with the home path replaced by `~`.
+  - **J1, the run is the one meant, and it stayed in the box:** `game-env.txt` says `engine <the name the
+    judge is given>` and `D3DMETAL=1`; `box-after.txt` holds `BOX: HOLDS`; `game.out` holds a line that is
+    `BOX: HOLDS` alone, before its `game exited` line; **every dated block of `box-check.txt` holds 4 `BLOCKED
+    (10013)` lines, 2 `tcp 127.0.0.1:45992 CONNECTED` lines and 0 `tcp 1.1.1.1:80 CONNECTED` or `udp SENT`
+    lines** (the counts `bin/env.sh:75-79` takes its verdict from: that file holds nettest's raw lines, and
+    the verdict's words go to the screen); every line of `net-outside.txt` says `before yes, after yes`;
+    `game.log` holds no `version mismatch`.
+  - **J2, D3DMetal's DLLs were loaded, and they are D3DMetal's:** `game.log` has a `load_dll Loaded module`
+    line (`+module`; M1's log has the two) for `dxgi.dll` and for `d3d12.dll` in `system32`. The log doubles
+    each backslash, `L"\\??\\C:\\windows\\system32\\dxgi.dll"`, so the judge's pattern is `load_dll Loaded
+    module .*system32[\\]+dxgi\.dll"` and its like, not the plain path. **And the engine is the one CX1
+    checked:** the judge hashes the files of `probe-d3d12/<the name>` again and compares them with
+    `cx1/sums-<the name>.txt`, and counts `__thread_set_tsd_base` in `nm -u` of its `ntdll.so` again (0). A
+    difference is `VOID`. For an engine with no sums file (the old test folders, `wine.w10`) it prints "sums
+    not read" and goes on; **for `engine-cx263-d3dm30` a missing sums file is `VOID`.** Printed and deciding
+    nothing: `+loaddll`'s own line for each of the two (whether Wine took it as builtin), and whether
+    `wined3d.dll`, `d3d11.dll` or the game folder's `D3D12Core.dll` is loaded.
   - **J3, the framework was found:** no `Failed to dlopen D3DMetal` and no `Assertion failed` (M1's first
     start).
-  - **J4, D3DMetal made a swapchain on a window:** on the channel `macdrv_d3dmtl`, at least one `get_win_data`
-    line followed by `macdrv_create_metal_device`, `macdrv_view_create_metal_view` and
-    `macdrv_view_get_metal_layer` lines. Only D3DMetal calls these here: M0a found the calls in
-    `libd3dshared`'s `InitializeForHWND` alone, and this engine holds no DXMT (CX1 step 5).
-  - **J5, frames:** `client_surface` lines on that channel whose first and last time stamps are at least 30 s
-    apart, and at least 300 of them.
-  - **J6, no fault:** no `Unhandled page fault`, no `Unhandled exception` and no winedbg report for
-    `Mars.exe`, and `game.out` says the game exited with 0.
-  - Read and written down, deciding nothing: the `Loaded libd3dshared.dylib, does ... support non-native code
-    regions` line (D25's effect; absent, or "does not", is noted with the verdict); D3DMetal's own
-    `[D3DMetal:LOG` lines; the MoltenVK version line.
-- **Pass:** J1 to J6 hold, **and** James's word at step 6 was "the main menu is drawn".
-- **Fail:** J1 to J3 hold, and J6 does not, or the game showed its own dialog and left, or it left before J4.
-  The finding is the fault: winedbg's report (the module, the function, the registers), or the dialog's words.
-- **Void, never a pass and never a verdict on route 1:** J1 does not hold; `BOX: VOID`; J2 does not hold (the
-  trace was not on, or the game never reached D3DMetal's DLLs); J3 does not hold (a fault of how the engine was
-  put together); `bin/game.sh` refused; Steam came up on neither engine; the run
-  was ended for the log's size before the menu.
+  - **J4, D3DMetal made a swapchain on a window:** on the channel `macdrv_d3dmtl`, at least one line each of
+    `get_win_data`, `macdrv_create_metal_device`, `macdrv_view_create_metal_view` and
+    `macdrv_view_get_metal_layer`. Their order is printed and decides nothing (a comment in CodeWeavers'
+    source names an order, by one lens of the check; CX1 step 2 reads it). Only D3DMetal calls these here: M0a
+    found the calls in `libd3dshared`'s `InitializeForHWND` alone, and this engine holds no DXMT (CX1 step 5).
+  - **J5, drawables over time:** `client_surface` lines on that channel whose first and last time stamps
+    (`+timestamp`'s `<seconds>.<milliseconds>:` at the head of the line) are at least 30 s apart, and at least
+    300 of them. **300 in 30 s is a floor chosen without a measurement,** and the line is traced only when the
+    window's thread reads its event queue: so the count is at most the number of drawables asked for, never a
+    frame rate, and nothing later quotes it as one. CX2's own count is the first.
+  - **J6, no fault:** 0 `Unhandled page fault`, 0 `Unhandled exception` and 0 `Starting debugger` lines in
+    `game.log` (M1's second start has 1, 0 and 1), and `game.out` holds `game exited rc=0;`.
+  - **J7, Steam was up throughout** (read only where the run folder holds a `watch.txt`; the folder of M1's
+    second start holds none, and the judge prints "J7 not read" for such a folder): every reading of `watch.txt` between
+    `game-env.txt`'s start and exit times says `steam.exe holds prefix: yes`, and there is at least one. On
+    2026-12-19 a boxed Steam left by itself twice (M2), and a game that loses its Steam is not a verdict on
+    D3DMetal. **For `engine-cx263-d3dm30` a missing `watch.txt` is `VOID`.**
+  - Printed and written down, deciding nothing by itself: the `Loaded libd3dshared.dylib, does ... support
+    non-native code regions` line (D25's effect; see Fail); D3DMetal's own `[D3DMetal:LOG` lines; the MoltenVK
+    version line; `frame-fix.log`'s `found hwnd` line with its client size (a second sign that the game's own
+    window existed).
+- **What the judge says, in this order:** `VOID` if J1, J2, J3 or J7 does not hold; else `FAIL` if J6 does not
+  hold; else `LOG-PASS` if J4 and J5 hold; else `UNDECIDED`. So M1's first start, which holds a missing
+  framework and a page fault, is `VOID`.
+- **The verdict of CX2, from the judge's word and James's sentence. Void is tested first, then Pass, then
+  Fail; what is left is Undecided.**
+
+  | The judge | "the main menu is drawn" | "a wrong or black picture" | "a dialog" | "no window" |
+  |---|---|---|---|---|
+  | `VOID` | Void | Void | Void | Void |
+  | `FAIL` | Fail (a fault after the menu) | Fail | Fail | Fail |
+  | `LOG-PASS` | **Pass** | Fail | Fail | Undecided |
+  | `UNDECIDED` | Undecided | Fail | Fail | Fail if the game left by itself |
+
+- **Pass:** the judge says `LOG-PASS`, **and** James's word at step 6 was "the main menu is drawn".
+- **Fail:** as the table says. The finding is the fault (winedbg's report: the module, the function, the
+  registers), or the dialog's words, or James's words about the picture with the judge's counts. **A Fail is a
+  verdict on option B only if `game.log` holds the `Loaded libd3dshared.dylib, does support non-native code
+  regions` line:** with the line absent, or saying "does not", the start was not the like-for-like one D25
+  decides, the fault may be the missing registration, and the run is Void until the reason is read.
+- **Void, never a pass and never a verdict on route 1:** the judge says `VOID` (the run was not the one meant
+  or left the box, J1; the trace was not on, the game never reached D3DMetal's DLLs, or the engine is not the
+  one CX1 checked, J2; a fault of how the engine was put together, J3; Steam was not up throughout, J7);
+  `bin/game.sh` refused or printed `BOX: VOID` (**with the variable set that is first repeated as `bin/steam.sh
+  check` without it**, since the variable reaches the nettest too: Void either way, and the reason is then
+  known); Steam came up on neither engine; the run was ended for the log's size; the game was ended by us with
+  no fault and no dialog (step 6); James's sentence is missing or not one of the four (Screen Sharing dropped);
+  a Fail without D25's line (above).
+- **Undecided, never a pass:** a finding about the rules, in "Decides".
 - **Decides:**
   - **Pass:** route 1 by option B is alive: D3DMetal 3.0 runs this game on Wine 11.0 where `%gs` is left
     alone. **Nothing is built or ported from that.** What a build plan would first need, each its own probe or
@@ -1775,34 +1965,42 @@ swapchain on the game's window, frames, the menu. And if not, what is the new fa
   - **Fail elsewhere:** the named frame is the finding and the next step is a reading of it in `cx1/src/`, not
     a second start. A dialog about the GPU or a shader model would say the game is not on D3DMetal at all:
     J2 and CX1 step 7 are read again.
-  - **J1 to J6 hold and James saw no menu, or he saw the menu and J4 or J5 does not hold:** not a pass. It is a
-    finding about the rules (J5 rests on an inference, CX1), written down with both readings; the rule is
-    mended and the judge's two test runs repeated before a second start.
+  - **Undecided** (the judge says `LOG-PASS` and James saw no window; or he saw the menu and J4 or J5 does not
+    hold): it is a finding about the rules (J5 rests on an inference and on a floor nobody measured, CX1),
+    written down with both readings. The rule is mended, and the judge's three test folders, its fixture and
+    every mutant are run again (CX1 step 8), before a second start, which needs James's word of its own.
   - **Steam comes up on neither engine:** not a verdict. The ways on are a reading first: DXMT's pieces in a
     third engine of this build (the installed `winemetal.so` links `winemac.so` and `ntdll.so` directly and
     names `dxmt_acquire_remote_layer`, which CrossOver's winemac does not have; `otool -L` and `strings`,
     2026-12-19), or the game with no Steam (1.10 item 7).
   - **A finding in `status` or `watch`, or `CLOUD: CHANGED`:** rule 7's stop.
 - **What would make CX2 a false pass, and what rules it out.** The game drawing through Wine's own `d3d12.dll`:
-  the engine's four DLLs are D3DMetal's by their sums before the start (CX1 step 7), and on Wine's own the game
-  stops at its Shader Model 6.6 dialog (V1). D3DMetal never loaded while something else drew a window: J3 and
-  J4. Another engine than the one named: J1, and `bin/env.sh` takes an engine by its folder only. A stale log:
-  rule 9. Steam's window or a dialog taken for the game's: James's four sentences, and J5's 30 s of frames.
-  Frames counted from Steam's processes: the judge reads `game.log` only, and Steam writes elsewhere. A judge
-  that cannot say no: CX1 step 8 saw it say FAIL and VOID first.
+  the engine's four DLLs are D3DMetal's by their sums at CX1 step 7 and again on the day (J2), and on Wine's
+  own the game stops at its Shader Model 6.6 dialog (V1). D3DMetal never loaded while something else drew a
+  window: J3 and J4. Another engine than the one named, or that folder changed since CX1: `bin/env.sh` takes
+  any folder that holds a `wine64` and `bin/game.sh` writes down only its name, so J1's name alone proves
+  little; J2's sums are what holds it. A stale log: rule 9. Steam's window or a dialog taken for the game's:
+  James's four sentences, J5's 30 s, and `frame-fix.log`. Drawables counted from Steam's processes: the judge
+  reads `game.log` only, and Steam writes elsewhere. A judge that cannot say no, or cannot say yes: CX1 step 8
+  saw it say `FAIL`, `VOID`, `UNDECIDED` and, on a typed folder, `LOG-PASS`; on a real good log only if D27's
+  start ran.
 - **Clean-up** (CLAUDE.md, "Clean up after every test"), once the result is written into this file:
   - **to the Trash at once, made by these probes:** `cx1/build/` (the objects; the engines are assembled, and
-    a rebuild is minutes), the empty folder of CX1 step 5, and `game.log` if it is over 200 MB, after the
-    lines the result cites are copied to `runs/CX2-<stamp>/excerpt.txt` without the Steam ID line;
+    a rebuild is minutes), `cx1/empty-prefix/`, and `game.log` if it is over 200 MB, after the lines the result
+    cites are copied to `runs/CX2-<stamp>/excerpt.txt` without the Steam ID line and with the home path
+    written `~`;
   - **kept, with the reason:** `cx1/dl/` and `cx1/src/` until James has decided what follows (a fault is read
     in the source, and a build plan would read it too), then to the Trash, since the archive can be fetched
     again against `m0/sha256.txt`; both engines while a clone may still run on them; the two clones, which end
     only through `bin/end-clone.sh` (exit criterion 9); the gate's backup `d3d12-probe-<stamp>` until the real
-    wrapper has reported `current` after step 9, then offered for the Trash; the run folder's text;
+    wrapper has reported `current` after step 9, then offered for the Trash; the run folders' text;
   - **no process left:** no Steam, wineserver or game on the clone's prefix, and no `.crash` marker of this run;
+  - **asked of James:** to empty the Trash once the clones ended at step 1 are in it (they hold no saved
+    sign-in, `bin/end-clone.sh` removes it first; exit criterion 9 asks it at the end in any case);
   - **listed for James with its size, not removed, because earlier sessions made it:** `engine-1116-vkd3d`
     (2.4 GB by `du`, kept since V1 "until the next step is decided"), `engine-1116-d3dm30` (2.5 GB) and
-    `m1/d3dmu.dll`, `build/` (7.3 GB), and the older backups under `<sm-state>/backup/`.
+    `m1/d3dmu.dll`, `build/` (7.3 GB), the backup `d3d12-probe-20261219-180940` (recorded as kept "until V1 has
+    run", which it has), and the older backups under `<sm-state>/backup/`.
 
 ### Who must be there
 
@@ -1817,10 +2015,10 @@ swapchain on the game's window, frames, the menu. And if not, what is the new fa
 | V4 | yes | as V1 and V2 |
 | M1 | for the `wineboot -u` of step 3, and for Steam's start if S0b passed only with a click; the run itself in hours named under D11 | Wine may ask a question at the update; the rest is logs, and the script ends the run after a fixed time if nothing faults |
 | M2 | yes | an administrator's password at the screen, and a crash to watch |
-| CX1 | no; his word for the download (D21) and for the compile (D22) | reading, one download, one compile and file checks; no clone, prefix, Steam or game is touched. The Studio is busy for the compile's length, and he is told first |
-| CX2 | yes, for steps 0 to 6 and for step 9; steps 7 and 8 need nobody. Over Screen Sharing if D26 says so | his word that nothing else starts a Steam; ending both clones (D23); what the prefix update asks; Steam's first start on a new engine (the microphone question, a window); the menu is his to see and to quit; the real game's start at the end |
+| CX1 | no; his word for the download (D21) and for the compile (D22) | reading, one commit of CLAUDE.md's line (step 0a), one download, one compile and file checks; no clone, prefix, Steam or game is touched, and its only Wine starts are `wine64 --version` under the box's profile on an empty folder. The Studio is busy for the compile's length, and he is told first |
+| CX2 | yes, for steps 0 to 6 (step 0a among them, if D27 says yes) and for step 9; steps 7 and 8 need nobody. Over Screen Sharing if D26 says so | his word that nothing else starts a Steam; the traced start on Wine 10 (D27: Steam's start, the menu, a quit); ending both clones (D23); what the prefix update asks (Wine Mono: Cancel); Steam's first start on a new engine (the microphone question, a window); the autosave option read aloud before a load; the menu is his to see, to leave up for a minute and to quit; the real game's start at the end |
 
-**Watching remotely counts for S0, S0b and V1 (decided 2026-12-05 for S0 and V1; S0b asks the same of him).** Asked whether S0 and V1 could run with James watching the Studio over Screen Sharing, too laggy for play but enough for questions, menus and a look, he answered "sure". Neither needs play: S0 asks answers, the autosave option, a load and a quit; V1 asks whether a picture appears. V2 and V3 still need him in front of the Studio: a laggy share would mislead a judgement of the picture or of the frame rate. The same day, asked the MacBook question of the plan as it then was, he could not say without starting a session there, so its saves folder was to be copied on the MacBook before S0 (rule 4 as it then was); S0b asks that the game and Steam are quit on the MacBook and that Mac is shut down while it runs (rule 1), and no copy of its saves (D18).
+**Watching remotely counts for S0, S0b and V1 (decided 2026-12-05 for S0 and V1; S0b asks the same of him).** Asked whether S0 and V1 could run with James watching the Studio over Screen Sharing, too laggy for play but enough for questions, menus and a look, he answered "sure". Neither needs play: S0 asks answers, the autosave option, a load and a quit; V1 asks whether a picture appears. V2 and V3 still need him in front of the Studio: a laggy share would mislead a judgement of the picture or of the frame rate. **For CX2 it is D26's question** (recommended: yes, it asks answers, whether a menu is drawn, and a quit). The same day, asked the MacBook question of the plan as it then was, he could not say without starting a session there, so its saves folder was to be copied on the MacBook before S0 (rule 4 as it then was); S0b asks that the game and Steam are quit on the MacBook and that Mac is shut down while it runs (rule 1), and no copy of its saves (D18).
 
 **S0's result (2026-12-10, James over Screen Sharing): FAILED at step 7. The moved-out manifest does not stop the upload.**
 Run folder `probe-d3d12/runs/S0-20261210-002745/`, backup `d3d12-probe-20261210-002746`, build 26812332, the Wine 10 clone.
@@ -1929,14 +2127,15 @@ closed lid. The gate failed on both verdicts, as it should, while `unsynced` pri
 | D18 | **Decided 2026-12-11 (James: "Yes"), as recommended; it applies only after S0b has passed.** After S0b has passed: the rules that existed only because a clone's Steam was on the network are made lighter | Yes. **What waits for this answer, and holds until S0b has passed:** James's word about the MacBook before a probe (rule 1), and no save, option or new colony in a clone (rule 6). **What the rework dropped already, with or without this answer,** because the box replaces it: the levelling of a clone before a start (rule 4), the wait for a sign-in with its 60 s stop (section 4's opening), and the copy of the MacBook's saves. That copy is not asked for S0b either: a boxed clone cannot reach the MacBook's saves, and if the box failed, the MacBook's Steam would take the cloud's state as the Studio's does, of which the gate's backup holds every file as it was. **Kept in any case:** nothing on a clone's prefix outside the box (rule 5); the other Steams on the Studio down while a clone runs (rule 1, for three reasons that are not the old one); the gate and backup each probe day (rule 4); the three readings after each run (rule 7) |
 | D19 | **Done 2026-12-11 on James's word ("Yes"):** both clones ended with `bin/end-clone.sh` (rc 0, logs in `runs/ended-w10-20261211-050541` and `runs/ended-w11-20261211-050542`), so no clone exists until S0b step 2 makes them; James empties the Trash before S0b. S0's two clones and the two moved manifests in `probe-d3d12/`. The Wine 10 clone was started on the network and its Steam synced; the Wine 11 clone was never started; neither was made for the box | Both to the Trash through `bin/end-clone.sh`, at S0b step 1 or before, on his word: neither can be used again (rule 5), and the Wine 10 clone is the one copy on this Mac that would do harm if it were started. The script removes each clone's saved sign-in first and keeps its Steam logs; `runs/` keeps S0's outputs. **And James empties the Trash before S0b step 2:** the clones of 1.1.1 that went there on 2026-12-09 were not ended by this script and still hold a live sign-in, and a session can neither list nor empty the Trash. He was told on 2026-12-10 not to put old copies back |
 | D20 | **Decided 2026-12-19 (James: "yes one and 2 and then we take option B and should report the failure to apple's D3D metal team").** After the reading that followed M2 | First a reading, nothing downloaded or posted: (1) whether a newer D3DMetal than 3.0 still calls macOS code from a Windows thread without Wine's gate, and (2) whether WineHQ already has a report or a stated position on D3DMetal and the `%gs` swap of `3a16aabb`. Then option B, an engine for the game built from CrossOver 26.3's Wine (11.0) source, as a probe planned and checked before it runs. And a report of the fault to Apple's D3DMetal team, drafted here and filed by James (Feedback Assistant is his account); before he files it, nothing of it is posted |
-| D21 | **Open.** CX1's download: CodeWeavers' `crossover-sources-26.3.0.tar.gz` again (149 MB; it went to the Trash on 2026-12-05, D15), into `probe-d3d12/cx1/dl/`, and how long it is kept | Fetch it, checked against the SHA-256 M0 kept; only `sources/wine` is unpacked. Keep the archive and the unpacked tree until what follows CX2 is decided (a fault is read in that source), then both to the Trash: the archive can be fetched again |
-| D22 | **Open.** CX1's compile: CrossOver 26.3's Wine (11.0) built as it is, with no patch of this project, x86_64 with the 32-bit Windows side, by the configure line of `build-engine-1116.sh`, into `probe-d3d12/`. An estimate: ten to twenty minutes with every core busy, and about 8 GB | Yes, with no patch: the project's winemac patches are for DXMT, and CX2 asks about D3DMetal only. The compilers are on the Studio; nothing is installed. If the source does not compile with them, that is put to him before anything is installed or changed |
-| D23 | **Open.** CX2's clone. The Wine 11 clone's prefix was updated by 11.16, and CrossOver's engine is 11.0: rule 12 forbids starting it there | End both clones (`bin/end-clone.sh`) and make both again from a new gate (`bin/clone.sh` makes two or none). The new Wine 11 clone goes from Wine 10 up to 11.0; the new Wine 10 clone stays untouched as the control. The other way, using the Wine 10 clone for CX2, spends the control and is not recommended. No change to the scripts either way |
-| D24 | **Open.** Which engine the clone's Steam runs on in CX2. It cannot be `engine-1116-dxmt`: CrossOver's Wine and 11.16 speak different wineserver protocol numbers (1809 and 961) | The same build without D3DMetal (`engine-cx263`) first, so that D3DMetal stays out of Steam's processes as in M1 and M2; if Steam does not come up there, once on the engine with D3DMetal, which is today's arrangement on Wine 10. Which one worked is a result a build plan needs |
-| D25 | **Open.** Whether CX2's game is started with `CX_APPLEGPTK_LIBD3DSHARED_PATH` set, which makes CrossOver's ntdll register the game's code with Rosetta through `libd3dshared` | Set, in the first and only planned start: today's Wine 10 engine does the same with no variable, so this is the like-for-like start. A second start without it would measure D20's note about thread-record fields; it is not needed for the verdict and is asked for only after a pass |
+| D21 | **Open.** CX1's download: CodeWeavers' `crossover-sources-26.3.0.tar.gz` again (149 MB; it went to the Trash on 2026-12-05, D15), into `probe-d3d12/cx1/dl/`, and how long it is kept. With it goes the widening of CLAUDE.md's line for `probe-d3d12/` (CX1 step 0a) | Fetch it, checked against the SHA-256 M0 kept; only `sources/wine` is unpacked. Keep the archive and the unpacked tree until what follows CX2 is decided (a fault is read in that source), then both to the Trash: the archive can be fetched again |
+| D22 | **Open.** CX1's compile: CrossOver 26.3's Wine (11.0) built as it is, with no patch of this project, x86_64 with the 32-bit Windows side, by the configure line of `build-engine-1116.sh`, into `probe-d3d12/`. An estimate: ten to twenty minutes with every core busy, and about 8 GB. The compile runs CodeWeavers' build scripts with the user's rights and the network open, as the 11.16 build did; the archive is pinned to the SHA-256 M0 kept | Yes, with no patch: the project's winemac patches are for DXMT, and CX2 asks about D3DMetal only. The compilers are on the Studio; nothing is installed. If the source does not compile with them, that is put to him before anything is installed or changed |
+| D23 | **Open.** CX2's clone. The Wine 11 clone's prefix was updated by 11.16, and CrossOver's engine is 11.0: rule 12 forbids starting it there | End both clones (`bin/end-clone.sh`) and make both again from a new gate (`bin/clone.sh` makes two or none). The new Wine 11 clone goes from Wine 10 up to 11.0; the new Wine 10 clone stays untouched as the control. The other way, using the Wine 10 clone for CX2, spends the control and is not recommended. No change to the scripts either way. **What it gives up:** the Wine 11 clone that 11.16 updated, so the probe that would confirm the reading after M2, and any repeat of M1 or M2 for the report to Apple, would need the clones made again and a new 11.16 update. D27 is answered before the clones end |
+| D24 | **Open.** Which engine the clone's Steam runs on in CX2. It cannot be `engine-1116-dxmt`: CrossOver's Wine and 11.16 speak different wineserver protocol numbers (1809 and 961) | The same build without D3DMetal (`engine-cx263`) first, so that D3DMetal stays out of Steam's processes as in M1 and M2; if Steam does not come up there, once on the engine with D3DMetal, with `CX_APPLEGPTK_LIBD3DSHARED_PATH` set for that Steam too, which is the nearer to today's arrangement on Wine 10. **The first choice, Steam without D3DMetal beside a game with it, exists nowhere today;** it is first because it keeps D3DMetal's thread out of Steam, as M1 and M2 did. Which one worked is a result a build plan needs |
+| D25 | **Open.** Whether CX2's game is started with `CX_APPLEGPTK_LIBD3DSHARED_PATH` set, which makes CrossOver's ntdll register the game's code with Rosetta through `libd3dshared` | Set, in the first and only planned start: today's Wine 10 engine holds the same hack and opens the library with no variable (**by its strings; not seen in a log**, unless D27's start shows it), so this is the like-for-like start as far as it is known. **A Fail counts as a verdict on option B only if the log shows the hack took effect** (CX2, "Fail"). A second start without it would measure D20's note about thread-record fields; it is not needed for the verdict and is asked for only after a pass |
 | D26 | **Open.** His word for CX2, and from where he watches | Asked when CX1 has passed. Screen Sharing is enough, as for S0, S0b and V1: CX2 asks answers, whether a menu is drawn, and a quit. A later probe of the picture or of speed needs him in front of the Studio |
+| D27 | **Open (added by the check of 2026-12-19).** One traced start of the game on Wine 10, on the old Wine 10 clone, before D23 ends it (CX2 step 0a). No existing run can show the judge's lines for D3DMetal's window calls a yes, and no log has yet shown the code-region hack on Wine 10 | Yes. It costs one Steam start and one game start in the box with James watching, about a quarter of an hour (an estimate), on a clone that is ended straight afterwards. It gives the judge a real good log before the one attended start that matters, the first log reading of D25's line on today's engine, the time to the menu and the log's growth. It cannot calibrate J5: that engine traces no `client_surface`. Without it, the judge's yes rests on a folder typed by hand (CX1 step 8) |
 
-**Answered 2026-11-30 (James: "They all make sense"): D1 to D13 as recommended. D11's hours are not named yet, so no probe that starts Wine runs unattended; M0a and M0 start nothing.** D14 and D15 were decided on 2026-12-05. **D4 was decided again on 2026-12-10. D16 to D19 were put to James on 2026-12-10 (removing S0's two copies, S0b with the box the next time he is at the screen, the lighter rules after a pass) and he said on 2026-12-11: "Yes".**
+**Answered 2026-11-30 (James: "They all make sense"): D1 to D13 as recommended. D11's hours are not named yet, so no probe that starts Wine runs unattended; M0a and M0 start nothing.** D14 and D15 were decided on 2026-12-05. **D4 was decided again on 2026-12-10. D16 to D19 were put to James on 2026-12-10 (removing S0's two copies, S0b with the box the next time he is at the screen, the lighter rules after a pass) and he said on 2026-12-11: "Yes".** D20 was decided on 2026-12-19; **D21 to D27 are open** (D27 was added by the check of that day).
 
 ## 6. What a build would then be (outline only; its plan comes after the probes and is checked)
 
@@ -1956,13 +2155,20 @@ closed lid. The gate failed on both verdicts, as it should, while `unsynced` pri
 - The published engine: today's are fetched from Porting Kit's page. An engine this project builds has no
   publisher yet; that is a question of its own.
 
-**If route 1 is chosen.**
-- A winemac patch that makes the table CrossOver's 24 entries and fills the record as CrossOver does, with
-  the Windows-side callbacks, written from CrossOver's LGPL source and kept as a `.patch` like the others in
-  `cities-skylines-2/scripts/`. Its first step is C83's own test: that winemac running the game.
-- The side DLL and the import rename, from the archive, back into `make-engine.sh`.
-- Two engine folders on one prefix with equal `wine.inf` times, if the wrapper is shared.
-- Steam: on which engine it runs, decided by whether the table's fix also ends Steam's crash.
+**If route 1 is chosen** (rewritten 2026-12-19; after M2 route 1 means option B, and only if CX2 passes. The
+outline that stood here before, a winemac patch for the 11.16 engine with the side DLL, is this file at
+`89acf1b`).
+- The engine: Wine 11.0 from CodeWeavers' CrossOver 26.3 archive, compiled with no patch of this project
+  (CX1's build made into a step), with D3DMetal 3.0 put in by `tools/make-engine.sh`. That script refuses an
+  engine by the export, which this one has; only its comment at `:105-110`, which says a Wine 11 source is
+  refused, is reworded.
+- The launcher: it sets `CX_APPLEGPTK_LIBD3DSHARED_PATH` if CX2 passed with it; who sets it in CrossOver is
+  not known, and the hack asks macOS 14 or later. Its `D3DMETAL` variables stay. msync on or off is measured.
+- Steam: on the engine CX2 step 4 found to work.
+- The installed Mac: a one-way prefix update, 10.0 to 11.0, with a copy of the wrapper kept first (1.7).
+- Who publishes the engine: compiled on the player's Mac, which needs Homebrew's compilers, or published by
+  the project; a question of its own.
+- No wrapper shared with Cities: Skylines II (section 2).
 
 **Either way:** a test for each launcher change with its mutants, a live step on the Studio and one on the
 MacBook, a copy of the wrapper kept from before its prefix is updated, and the saves' gate of rule 4 before
@@ -1979,10 +2185,13 @@ the real wrapper is touched.
 3. Route 2 has a verdict with its evidence: draws correctly or not (V1, V2, and V4 if reached), and two legs
    side by side (V3) if it draws. A finding that V1 calls "not a verdict on route 2" is not counted as one.
 4. James has said which line of "What route 1 buys if route 2 works" applies, and has answered D13.
-5. If route 1's crash probes ran: M1 or M2 names the faulting frame, or says why it could not.
+5. If route 1's crash probes ran: M1 or M2 names the faulting frame, or says why it could not. If CX1 and CX2
+   ran: CX2 has a verdict of Pass, Fail or Void with its evidence, and an Undecided is resolved or written
+   down as left open.
 6. One of four outcomes is written at the head of this file: a build plan for route 2 is to be drafted now;
    route 2 passed and is parked until P1; a build plan for route 1 is to be drafted; or neither, with what
-   section 2 says that costs.
+   section 2 says that costs. Since D20, "a build plan for route 1" means option B with CX2 passed; option B
+   failed, with option A not taken up, is "neither".
 7. #21 has a comment with the outcome and the correction of D12, and #16 has a comment that gives the
    arm64 plan's D5 what route 2 showed (each asked of James first). C83's row is dealt with as D9 says.
 8. The real wrapper's first start after the last probe of every probe day signed in with no login, reported
@@ -1991,8 +2200,8 @@ the real wrapper is touched.
    recorded.
 9. Both scratch wrappers have been ended by `bin/end-clone.sh`, S0's two as well (D19), and James has emptied
    the Trash after the last of them; **no clone is kept past the investigation, since a clone is safe only in
-   the box.** Every probe engine, the rebuilt tree
-   `probe-d3d12/build/` (D14), M0's `m0/dl` and `m0/x` (D15, done 2026-12-05), any throwaway prefix, any other
+   the box.** Every probe engine (`engine-cx263` and `engine-cx263-d3dm30` among them), the rebuilt tree
+   `probe-d3d12/build/` (D14), `probe-d3d12/cx1/` but for its text (D21, D22), M0's `m0/dl` and `m0/x` (D15, done 2026-12-05), any throwaway prefix, any other
    unpacked archive and the two moved manifests have gone to the Trash, or the keeping of each is recorded with
    its reason. `probe-d3d12/` keeps the outputs, `box/` and `bin/`.
 10. Every probe day's record shows that day's gate of rule 4 (the two verdicts, the saves against
@@ -2058,6 +2267,13 @@ the real wrapper is touched.
     the scripts and the box for a Wine program. What an offline Steam does in the box is a hypothesis, marked
     as such, until S0b. The fixes of the fitted re-check were themselves read by their author and
     then by the session that ran the check, which ran the 124 checks again; no fresh agent has read them.
+
+15. **CX1 and CX2 (option B).** The compile may fail on these compilers (CX1 stops and asks). The archive may
+    differ from the mirror the probes were planned from (CX1 step 2 stops on the three points that matter).
+    Steam on an engine without D3DMetal beside a game with it exists nowhere today (D24's fallback). J5 rests
+    on an inference and on a floor nobody measured, and no real log has yet shown the judge's lines a yes (the
+    typed folder of CX1 step 8; D27). A stop of Steam typed from habit with an 11.16 engine would be a hard
+    stop (rule 8). Ending the clones gives up M1's and M2's clone (D23).
 
 ## Review corrections (triple-check 2026-11-30)
 
@@ -2380,6 +2596,66 @@ session that ran the check, which ran the 124 checks again; no fresh agent has r
 | 11 `game.sh` ended with 0 | it ends with the code of the check after the game. Test and mutant on both engines |
 | 12 row C12 | says that C95's title was reworded in `58efe00` |
 
+### Review corrections (check of 2026-12-19, CX1 and CX2)
+
+Four lenses on Fable read CX1, CX2, the status line, D20 to D26 and the CX rows of "Who must be there" at
+`89acf1b`: correctness and platform facts, a builder, safety (cloud, saves, box), and test plan with
+architecture. All four said build-ready-with-fixes; the last called two findings blockers. One agent folded them
+the same day and read these points again in the files first: `box-check.txt` and `box-after.txt` of M1's second
+start, `bin/env.sh:73-79`, `bin/game.sh`, `bin/steam.sh`'s `start` and `stop`, the form of M1's `Loaded module`
+lines and its counts for J6, `watch.txt`'s line in S0b's folder, `nm -n` and `strings` of the Wine 10 engine's
+`winemac.so`, and `tools/make-engine.sh:84-120`. **Not read again by the fold:** anything in the mirror or the
+archive (nothing was fetched); those cites are the lenses' and are marked so where they were added. The fold
+itself is new text and has had no reader but its author.
+
+**Accepted (the lens, the finding, where it went).**
+
+| # | Lens | Finding | Where it landed |
+|---|---|---|---|
+| X1 | all four (a blocker for one) | J1 asked `box-check.txt` for words it never holds | J1 counts nettest's lines per dated block and reads the words in `box-after.txt` and `game.out`; CX1 step 8's mutant |
+| X2 | correctness, builder, safety, tests | `game.out` is judged but no step writes it; its line is `game exited rc=0;` | CX2 step 5's redirection; J1, J6 |
+| X3 | builder | the judge was called with one argument | CX2 step 8 |
+| X4 | builder, tests, correctness | the judge's outputs and CX2's verdicts were not exhaustive and had no order | "What the judge says" (four words, in order) and the verdict table; Pass, Fail, Void, Undecided; CX1 step 8. Folded with a different correction than either lens gave (R5) |
+| X5 | tests (a blocker) | no test shows J4 or J5 a yes before the one attended run | CX1 step 8: a typed folder that must give `LOG-PASS`, and eleven mutants; and D27 with CX2 step 0a for a real good log |
+| X6 | correctness, builder | `nm -n` has no next symbol after `_macdrv_functions` on the Wine 10 engine | CX1 step 5: the size is proven by the source's own assertion; the distance is a record |
+| X7 | correctness | "today's Wine 10 engine does the same" was strings, not a log | CX1 "Measured on the Wine 10 engine"; CX2 item 3; D25; D27 |
+| X8 | correctness | a line reference named the wrong file | CX1, the hack's bullet; step 2 reads it |
+| X9 | correctness (against tests, R1) | J4 asked for an order nobody had read | J4: one line of each, the order printed |
+| X10 | correctness, builder | J2's path does not match the log's doubled backslashes; the export test was a string search | J2's pattern; CX1 step 5 adds `objdump -p` |
+| X11 | builder | J6's "winedbg report" had no text to count | J6: 0 `Starting debugger` |
+| X12 | builder | "two test runs"; the `AeDebug` call named no engine; the archive's size in two units | CX2 "Decides" (Undecided); step 3; 149 MB throughout CX1 and CX2 |
+| X13 | builder | a `configure` in the archive, the top folder, the logs' names, the empty folder and the download command were assumed or unnamed | CX1 "Where it goes", "Not known", steps 1 and 2 |
+| X14 | builder, safety | a second `steam.sh start` writes over the first one's notes | CX2 step 4 (`steam-first/`) |
+| X15 | builder | the log-size watcher is not a script; the library path puts Wine 10's libraries first | CX2 step 5; CX1 "Not known" |
+| X16 | correctness, builder, tests | which Wine Mono this Wine asks for was not read; the answer in the box must be Cancel | CX1 step 2; CX2 "Needs" and step 2 |
+| X17 | correctness | the session's `grep` is a wrapper that miscounts; step 2's list lacked two files; the configure line's fit is not known | CX1 "Steps" opening; step 2; "Not known" |
+| X18 | safety, tests | rules 8 and 11 and the pieces table said Steam runs only on `engine-1116-dxmt` | rules 8, 11 and 12; the table and the line under it; section 4's "Order" |
+| X19 | safety | CLAUDE.md's line was a sentence, not a step, and named no engine | CX1 step 0a; D21; exit criterion 9; "Who must be there" |
+| X20 | safety | CX1 had no clean-up of its own | CX1 "Clean-up if CX1 ends without a pass" |
+| X21 | safety, tests | `wine64 --version` ran outside the box with no rule for a prefix that is not empty; "unattended" against D11 | CX1 "Needs", steps 5 and 6 |
+| X22 | safety | the fallback collided with the microphone rule; no autosave reading before a load; step 9 named one reading of three; the variable's value is a home path | CX2 steps 4, 6, 9 and 0; step 5 and the clean-up |
+| X23 | safety | the CX build's first box reading came after the update and the `AeDebug` call; a `BOX: VOID` with the variable set; an exported variable; a build script copied from one that installs; an old backup and the Trash unnamed | CX2 step 2; "Void"; item 3; CX1 step 3; CX2 clean-up |
+| X24 | tests | Steam leaving by itself was filed as a Fail | J7; "Void" |
+| X25 | tests | no end for a game that neither faults nor shows a menu | CX2 step 6; "Void" |
+| X26 | tests | J5 could fail on a good run quit early; its number is unmeasured | CX2 step 6 (a full minute); J5's text |
+| X27 | tests | the engine was proven by its folder's name only | CX1 steps 5 and 7 (sums files); J2; "false pass" |
+| X28 | tests | a Fail without D25's effect is not the start D25 decides | "Fail"; "Void"; D25 |
+| X29 | tests | the fallback Steam is less like today's than said | CX2 item 1 and step 4; D24 |
+| X30 | tests | minors: `+loaddll`'s line read as a condition; two compile times; the status line; remote watching; `frame-fix.log` | J2; CX1 "Estimates"; line 6; the paragraph under "Who must be there"; the judge's printed lines |
+| X31 | tests | stale text outside CX: route 1's "What it is", option B's porting note, D20's reading, section 6's route-1 outline, sections 7 and 8; what D23 gives up | section 2; "The reading after M2"; D20's reading; section 6; criteria 5, 6 and 9; risk 15; CX2 item 2 and D23 |
+
+**Rejected, or not taken as given.**
+
+| # | Lens | Finding | Why |
+|---|---|---|---|
+| R1 | tests | J4's order can stand, since a comment in CodeWeavers' source names it | the comment is the mirror's and was read by one lens only; another lens found the order unread. A rule that can void a good run on an order nobody measured is not kept. The order is printed (X9) |
+| R2 | safety (optional) | run configure and the compile under the box's profile | the compile touches no clone, and the archive is pinned; a profile around a compile was never measured and would add a way to fail that says nothing about the question. D22 now says what the compile does |
+| R3 | safety | a `--timeout` on step 2's `wineboot` | no change: James is there, and the lens called it acceptable |
+| R4 | tests | J1 reads "the first line of `game.out`" | M1's `game.out` holds a shell's own line between the two; J1 asks for a line that is `BOX: HOLDS` alone before the `game exited` line |
+| R5 | builder | `FAIL` when J6 holds and J4 has 0 lines | the judge cannot tell a game that left at a dialog from one that drew by other means; it says `UNDECIDED`, and the table decides with James's sentence (X4) |
+| R6 | correctness (its second choice) | drop the table's size check | kept as a record beside the source's assertion (X6) |
+| R7 | tests | reword lines 3 and 5 of this file's head too | only line 6 was in the check's scope; it now says that M1 and M2 ran and D20 is decided |
+
 ## Review log
 Key paths: `surviving-mars-relaunched/launch-relaunched.sh`, `surviving-mars-relaunched/tools/split-wrapper.sh`,
 `surviving-mars-relaunched/tools/load-probe.sh`, `surviving-mars-relaunched/tools/make-engine.sh`,
@@ -2397,7 +2673,9 @@ its build tree are in `<sm-workspace>/probe-d3d12/build/` since 2026-12-05. Adde
 `docs/plans/long-game-updates.md` (8.3). Repo line numbers were read at `00b289d`, held at `9124ad1`, and were
 read again at `7aa8e2f`. Added by the rework of 2026-12-10: `<sm-workspace>/probe-d3d12/box/` and `bin/` (outside
 the repo), and `cities-skylines-2/EXPERIMENTS.md` C95; the lines it cites were read at `21620cd`. The fold of
-2026-12-10 read `launch-relaunched.sh:192` and `tools/load-probe.sh:125` at `180bb7e`.
+2026-12-10 read `launch-relaunched.sh:192` and `tools/load-probe.sh:125` at `180bb7e`. Added by CX1 and CX2:
+`<sm-workspace>/probe-d3d12/cx1/` (not made yet) and the third party's mirror `rolling7ho/winecx` at
+`winecx-26.3.0`; the check of 2026-12-19 read the repository's lines at `89acf1b`.
 
 | Date | Pass | Lenses | Method | Model | Verified against | Verdict |
 |---|---|---|---|---|---|---|
@@ -2409,3 +2687,4 @@ the repo), and `cities-skylines-2/EXPERIMENTS.md` C95; the lines it cites were r
 | 2026-12-10 | rework after S0's failure (C95); **not a check** | none | one agent rewrote rules 1, 4 to 8, 11 and 12, 1.6, 1.6a, 1.8 to 1.10, S0b, V1 to V4, M1, M2, D3, D4, D11, D16 to D19, sections 7 and 8; four native measurements for the scripts, no Wine started; a two-sided audit of its own edits | Fable | `21620cd` | **unchecked: no verdict.** A check of the rework comes before S0b |
 | 2026-12-10 | check of the rework, and its fold | builder (typed the scripts in and ran them); safety; consistency | three agents; then one agent built the scripts for real, ran `bin/test-box.sh` and `bin/test-mutants.sh` on fakes on both engines, and folded; a two-sided audit of the fold | Fable | `180bb7e` | build-ready-with-fixes for S0b; folded the same day; its fitted re-check is the next row |
 | 2026-12-10 | fitted re-check of the fold, and its fixes | the fold's edits against the scripts, the tests and the plan itself | one fresh agent; then one agent fixed its twelve findings, added tests, and ran `bin/test-box.sh` (124 checks) and `bin/test-mutants.sh` (43 red of 43) on the final files | Fable | `58efe00` | build-ready-with-fixes for S0b and V1; fixes folded and covered by the tests |
+| 2026-12-19 | check it, CX1 and CX2, pass 1 | correctness and platform facts; builder simulation; safety (cloud, saves, box); test plan and architecture | four agents, workflow; fold by an agent; spot-checks by the coordinator | Fable | `89acf1b` | build-ready-with-fixes for CX1 and CX2; folded the same day (X1 to X31, R1 to R7); D27 added; the fold itself not yet re-checked |

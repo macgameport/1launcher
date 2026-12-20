@@ -1763,6 +1763,31 @@ before James's word (D21 to D27).** They are named CX, not B, because the review
   decided what follows; kept: the logs, `RESULT.md`, `judge.sh`, `build.sh` and the fixture (text). No process
   of this probe is left (`pgrep`).
 
+**CX1's result (2026-12-19, unattended, on James's word "Yes, start CX1"): PASSED** (not a verdict on route 1). Its record
+is `probe-d3d12/cx1/RESULT.md`, with `build.sh`, `judge.sh`, `make-fixture.sh`, `judge-tests.txt` and the two sums files.
+- *Download:* 149,054,023 bytes, SHA-256 equal to M0's. The archive holds `sources/` with sixteen trees (Wine, vkd3d,
+  MoltenVK, DXVK, FreeType, GnuTLS, GStreamer and others); only `sources/wine` was unpacked (332 MB). It has a `configure`.
+- *Read in the archive:* every item step 2 names agrees with the mirror (the export at `ntdll.spec:1773`, its body at
+  `loader.c:4018-4023`, 0 `_thread_set_tsd_base`, CW HACK 22434 at `unix/loader.c:1298`, its variable at `:1323`, the
+  Windows-side call at `loader.c:2361-2362`, protocol 1809, the table's `C_ASSERT` of 192 at `d3dmetal.c:66`, the call
+  order in the comment at `:107-111`, `client_surface` traced at `:427`). It asks for Mono 10.4.1 and Gecko 2.47.4,
+  which `engine-1116-dxmt` carries, so the first start should not ask for either.
+- *Compile:* configure 24 s, `gmake install` 3 min 9 s on 18 cores, no error, no patch (the estimate was 10 to 20
+  minutes); `cx1/build/` 3.3 GB, `engine-cx263` 1.5 GB.
+- *Checks of `engine-cx263` and `engine-cx263-d3dm30` (steps 5 and 7), all held:* `wine-11.0`; `__wine_unix_call` in
+  the export table; 0 `__thread_set_tsd_base` in both engines' `ntdll.so`; the variable's name in `ntdll.so`;
+  `_macdrv_functions` 0xc0 bytes to the next symbol; no `winemetal` or `d3dmu` file; D3DMetal's four DLLs with their
+  pinned hashes, importing `ntdll.dll` and not `d3dmu.dll`; the four unix halves links; framework 3.0; `wine.inf` times
+  equal. `make-engine.sh` ran under the box's profile with rc 0. The empty prefix folder stayed empty after all three
+  `wine64 --version` runs.
+- *Judge (step 8):* M1's second start `FAIL`, M1's first `VOID`, S0b's `VOID`; the hand-typed folder `LOG-PASS`; the
+  twelve mutants each the word named, each breaking one rule (two of them, the J5 pair, first broke both halves of J5
+  and were remade, and all were run again).
+- *Kept, as CX1 says:* `cx1/dl/` and `cx1/src/` until CX2's outcome is decided; `cx1/build/` until CX2 has run; both
+  engines for CX2; the text. Nothing is offered for the Trash yet. No Wine process is left.
+- *So:* CX2 may be asked of James (D26). Its step 0a (D27, decided) comes first: one traced start on the Wine 10 clone
+  before the clones are ended.
+
 ### CX2. Route 1, option B: Steam and the game on that engine, in the box (James at the Studio)
 
 **The question:** does D3DMetal 3.0 run the game on a Wine 11.0 engine built here from CrossOver's source: a

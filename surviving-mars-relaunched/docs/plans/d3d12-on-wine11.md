@@ -1435,6 +1435,45 @@ waited five minutes and was ended by its time limit; the helper it left (`debugs
   reading, not a probe: how Wine 10 and Wine 11 set `%gs` on macOS for a thread that enters unix code without a
   syscall. Nothing of that is built.
 
+**The reading after M2 (2026-12-19, a Fable agent on James's word "Yes, on Fable"; spot-checked here).** Read-only:
+upstream Wine at `wine-10.0` and `wine-11.0` (gitlab.winehq.org), the 11.16 tree in `probe-d3d12/build/`, CrossOver
+26.3.0 from the third-party mirror `rolling7ho/winecx` (not checked against CodeWeavers' archive), and the binaries
+of both engines. Its scratch folder went to the Trash.
+
+- *Measured:* **Wine 10.0 on macOS x86_64 never moves `%gs`**: it stays the macOS thread record, into whose
+  reserved slots Wine writes `Tib.Self` (`0x30`) and the TLS pointer (`0x58`) (`wine-10.0`
+  `dlls/ntdll/unix/signal_x86_64.c:2599-2606`). **Since upstream `3a16aabbf55b` (2025-04-02, first in
+  `wine-10.5`; companion `90a9078eae15`), `%gs` is the TEB while a thread runs PE code**, and the macOS record
+  only inside the syscall and unix-call dispatchers and signal handlers (`wine-11.16` same file: the five
+  `movl $0x3000003` raw `_thread_set_tsd_base` calls at `:1689`, `:3152`, `:3212`, `:3468`, `:3508`, and
+  `_thread_set_tsd_base` at `:795`, `:828`, all seen here). Sikarugir's `ntdll.so` imports no
+  `__thread_set_tsd_base`; the 11.16 engine's does (`nm -u`, checked here). The 64-bit TEB's first field is
+  not written by `init_teb` (`virtual.c:4004-4016`, read here).
+- *Measured, D3DMetal's side:* `libd3dshared.dylib` is a unix library with two unix calls (0 opens the
+  framework and returns a table of entry points; 1 takes a table of Win32 functions). **`dxgi.dll`'s
+  `DllMain` makes both calls and then `CreateThread`s a PE thunk that calls the table's `ThreadCallback`
+  (`libd3dshared` `0x35b0`, the function M2 found) directly, with no dispatcher crossed.** Everything after the
+  two calls is direct calls between PE and macOS code. `libd3dshared` imports no Wine symbol and does not read
+  `%gs` itself.
+- *Inferred:* on 11.16 that thread runs macOS code with `%gs` = TEB, whose first field is 0, so
+  `pthread_setname_np` reads 0; on 10.0 `%gs` is the macOS record and the call works. **`d3dmu.dll` is not the
+  difference**: Sikarugir's `__wine_unix_call` is one `jmp` through `__wine_unix_call_dispatcher`, as `d3dmu`'s is,
+  and the two unix calls work on 11.16. It also explains C83 (2) and (3): any process that loads D3DMetal's
+  `dxgi.dll`, Steam included, starts that thread. **CrossOver 26.3 (an 11.0 base) does not carry the swap** (0
+  `_thread_set_tsd_base` in its `signal_x86_64.c`, the Wine 10 model plus a `Peb` poke at `0x60`) and exports
+  `__wine_unix_call` itself ("CW HACK 22435: Needed by D3DMetal PE DLLs"), which is why D3DMetal runs there.
+- *Not known:* whether Sikarugir carries other patches on this path; why M2's breakpoint did not stop.
+- *What would make route 1 work, as read (nothing built):* **A**, a game-only engine whose ntdll (unix and PE)
+  has the swap taken out, the CrossOver files as the reference: a hand port of about 150 lines of assembly
+  across `3a16aabb`, `90a9078e` and about eleven later commits, with every process at risk from a dispatcher slip;
+  **B**, build CrossOver 26.3's Wine (11.0) for the game's engine, the shipped combination, with the project's
+  winemac patches to port and the mirror unverified; **C**, thunks in `d3dmu.dll` around the tables (not
+  advised: objects returned by the framework are called directly, and a signal outside a syscall puts `%gs`
+  back to the TEB); **D**, editing Apple's binaries (not advised).
+- *The probe that would confirm it (not run):* at the fault, `%gs` base equal to the TEB and `TEB+0` 0, the
+  thread's start address `dxgi.dll + 0x1260`; on the Wine 10 clone at `libd3dshared + 0x3612`, `%gs` base not the
+  TEB; then the A/B of option A in `engine-1116-d3dm30`. Each is new, so it is planned and checked before it runs.
+
 ### Who must be there
 
 | Probe | James at the Studio | Why |

@@ -2056,6 +2056,47 @@ swapchain on the game's window, frames, the menu. And if not, what is the new fa
     `m1/d3dmu.dll`, `build/` (7.3 GB), the backup `d3d12-probe-20261219-180940` (recorded as kept "until V1 has
     run", which it has), and the older backups under `<sm-state>/backup/`.
 
+**CX2's run, 2026-12-19 (D26, James: "Yes, run CX2 now"; James at the Studio).**
+- *Step 0:* no other Steam or prefix holder; `GATE: PASS` (cloud change 228, backup `d3d12-probe-20261219-215042`).
+- *Step 0a (D27), the Wine 10 control:* Steam up in the box with no window and no finding; the game on `wine.w10`, traced,
+  without the variable; James at 21:55: "main menu is drawn, everything looks normal"; the menu left up a full minute,
+  quit from the menu; `game exited rc=0`; saves `CONTROL: HELD`; five minutes, `FINDING: none`; Steam stopped, 0
+  processes left. **The judge said `UNDECIDED`, J1 to J4, J6 and J7 holding, J5 not: 0 `client_surface` lines**, as
+  expected. In the log: the module lines of `dxgi.dll` and `d3d12.dll`, each of the four J4 functions once, three
+  `[D3DMetal:LOG` lines, and **`Loaded libd3dshared.dylib, does support non-native code regions` on Wine 10 with no
+  variable set**, the first sight in a log of what CX1 inferred from strings (D25). 21.7 MB of log for 1 min 36 s.
+- *Step 1:* both clones ended and made again from that gate (build 27381670), 0 differences, 0 unsynced. *Step 2:*
+  `wineboot -u` on `engine-cx263-d3dm30`, 57 s, rc 0, no question asked; `BOX: HOLDS` on that engine. *Step 3:*
+  `AeDebug` `Debugger` `false` → `winedbg --auto %ld %ld`.
+- *Step 4, first start:* Steam on `engine-cx263` came up boxed with no finding, but **showed a window "Sign in to
+  Steam"** by 22:05, which no Wine 10 or 11.16 start of these clones showed. Nothing was typed. Its own login log:
+  `Start offline - 1`, then `SetLoginState: WaitingForCredentials - Password is not set`. James (2026-12-19): "I think
+  we should try and find the source of the problem in the solution to it and then make that what we create." Steam
+  was stopped (22:31, 0 processes left) and CX2 held at step 4.
+
+**The source: CrossOver Hack 12735 (found 2026-12-19, in `cx1/src`).** CrossOver's `GetUserNameA` and `GetUserNameW`
+(`dlls/advapi32/advapi.c:51-59`, `:76-84`) return the fixed name `crossover` unless `CX_REPORT_REAL_USERNAME` is set,
+and its `shellpath.c:2635-2636` writes `crossover` into `%USERPROFILE%` the same way. Wine's DPAPI
+(`dlls/crypt32/protectdata.c:725-741`, the same file in both trees, byte for byte) hashes `GetUserNameA`'s answer into
+the key it derives. So data that Wine 10 or 11.16 protected under the real user name, which both report (neither
+`advapi32.dll` holds the variable's name), cannot be unprotected on CrossOver's build. **That Steam's saved sign-in is
+such data is inferred** from that and from the log's `Password is not set`, and is to be confirmed by the next start.
+On the clone, `whoami` on the unpatched `engine-cx263` printed `<host>\crossover`. No other CrossOver hack in the
+DLLs that could bear on identity or encryption (ntdll, kernelbase, kernel32, advapi32, crypt32, rsaenh, bcrypt,
+iphlpapi, mountmgr, nsiproxy, netapi32, secur32, sechost, wbemprox) was found; their comments name other launchers,
+loaders and Rosetta.
+
+**The fix, built into the engine on James's word (above):** `surviving-mars-relaunched/tools/cx263-real-username.patch`
+takes both halves out, so `advapi.c` equals upstream 11.16's line for line and `shellpath.c` asks `GetUserNameW` as
+upstream does. Applied to `cx1/src/sources/wine`; `advapi32.dll` and `shell32.dll` (x86_64 and i386) rebuilt in
+`cx1/build` in 1 s and copied into both engines (a plain copy equals `gmake install` here: `kernel32.dll` in the build
+and in the engine are equal), the originals kept in `cx1/hack12735-originals/`. Both sums files gained the four DLLs
+(10 and 15 files, all ok); 0 `CX_REPORT_REAL_USERNAME` and 0 UTF-16 `crossover` in the new DLLs; `whoami` on the
+clone now prints the real user on both engines. The judge's fixture and twelve mutants were run again against the new
+sums: all as before. A setting (`CX_REPORT_REAL_USERNAME=1` in `bin/env.sh`) would have done the same without a
+build; the patch was chosen so that the engine itself behaves as the prefix expects, with nothing every launcher must
+remember to set.
+
 ### Who must be there
 
 | Probe | James at the Studio | Why |
@@ -2189,7 +2230,7 @@ closed lid. The gate failed on both verdicts, as it should, while `unsynced` pri
 | D26 | **Open.** His word for CX2, and from where he watches | Asked when CX1 has passed. Screen Sharing is enough, as for S0, S0b and V1: CX2 asks answers, whether a menu is drawn, and a quit. A later probe of the picture or of speed needs him in front of the Studio |
 | D27 | **Open (added by the check of 2026-12-19).** One traced start of the game on Wine 10, on the old Wine 10 clone, before D23 ends it (CX2 step 0a). No existing run can show the judge's lines for D3DMetal's window calls a yes, and no log has yet shown the code-region hack on Wine 10 | Yes. It costs one Steam start and one game start in the box with James watching, about a quarter of an hour (an estimate), on a clone that is ended straight afterwards. It gives the judge a real good log before the one attended start that matters, the first log reading of D25's line on today's engine, the time to the menu and the log's growth. It cannot calibrate J5: that engine traces no `client_surface`. Without it, the judge's yes rests on a folder typed by hand (CX1 step 8) |
 
-**Answered 2026-12-19 (James: "Yes, start CX1"): D21, D22, D23, D24, D25 and D27 as recommended. D26 (his word for CX2) is asked after CX1 passes. CX1 started the same evening.**
+**Answered 2026-12-19 (James: "Yes, start CX1"): D21, D22, D23, D24, D25 and D27 as recommended. D26 (his word for CX2) is asked after CX1 passes. CX1 started the same evening.** **D26 given 2026-12-19 (James: "Yes, run CX2 now"), James at the Studio; CX2 started the same night, step 0a first.**
 
 **Answered 2026-11-30 (James: "They all make sense"): D1 to D13 as recommended. D11's hours are not named yet, so no probe that starts Wine runs unattended; M0a and M0 start nothing.** D14 and D15 were decided on 2026-12-05. **D4 was decided again on 2026-12-10. D16 to D19 were put to James on 2026-12-10 (removing S0's two copies, S0b with the box the next time he is at the screen, the lighter rules after a pass) and he said on 2026-12-11: "Yes".** D20 was decided on 2026-12-19; **D21 to D27 are open** (D27 was added by the check of that day).
 

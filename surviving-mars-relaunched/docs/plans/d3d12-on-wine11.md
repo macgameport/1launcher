@@ -2160,7 +2160,7 @@ excerpt), `cx1/build/` (3.2 GB) and `cx1/empty-prefix/`; no Steam, wineserver or
 `cx1/dl/` and `cx1/src/` (now carrying the user-name patch) and both engines until James has decided what follows;
 the two clones, which end only through `bin/end-clone.sh`; the run folders' text; the control run's `game.log`
 (21.7 MB, under the 200 MB line). Offered for the Trash, since the real wrapper reported `current` at step 9: the
-gate's backup `d3d12-probe-20261219-215042` (358 MB). Listed for James with their sizes, made by earlier sessions:
+gate's backup `d3d12-probe-20261219-215042` (358 MB); to the Trash on 2026-12-20 (James: "Continue", to that offer). Listed for James with their sizes, made by earlier sessions:
 `engine-1116-vkd3d` (2.4 GB), `engine-1116-d3dm30` (2.5 GB), `m1/d3dmu.dll` (8 KB), `build/` (7.3 GB), the backups
 `d3d12-probe-20261219-180940` and `-190852` (358 MB each) and the four older `d3d12-probe-202612*` backups (504 to
 535 MB each), all in Surviving Mars's state folder.

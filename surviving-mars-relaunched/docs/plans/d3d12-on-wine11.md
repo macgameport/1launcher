@@ -2097,6 +2097,37 @@ sums: all as before. A setting (`CX_REPORT_REAL_USERNAME=1` in `bin/env.sh`) wou
 build; the patch was chosen so that the engine itself behaves as the prefix expects, with nothing every launcher must
 remember to set.
 
+**CX2 steps 4 to 9, after the fix (2026-12-19 22:35 to 2026-12-20 12:45).** *Step 4, again:* Steam started on the
+patched `engine-cx263` at 22:35:53 (the second of the three starts allowed), boxed; its log went from `Start offline`
+to `Success`, which confirms the inference above; no wine window, so no sign-in window. *Steps 5 and 6:* the game
+started at 22:39:07 on `engine-cx263-d3dm30`, traced, with the hack's variable for that command only. James, at
+10:42 the next morning: **"main menu is drawn, everything looks normal"**. The menu had then been up about 12 hours,
+unattended, far past step 6's minute. Before the load James read the autosave option as "same as before", which is
+S0b's reading (On, 2 autosaves, every 5 sols); then **"Loaded, then I quit"**: the colony loaded on Wine 11.0 with
+D3DMetal 3.0, and the game exited at 12:33:17 with `rc=0` and its DLLs detached in order. *Step 7:* the saves after
+the game: 14 files, 3 changed (2 of them account files, as in the control; the third is likely an autosave of the
+load), 0 new, 0 gone, 0 unsynced, `CONTROL: HELD`; status at 12:39:48 `FINDING: none`, 39 cloud lines for the game
+and 0 of them a sync or an upload; Steam stopped, 0 processes left; the watch ended itself after 1,400 readings, all
+boxed, 0 connections outside localhost, no finding. *Step 9:* James started the real game from its app; **"Yes to
+both"**: it signed in with no login asked and said `current`; at the menu `bin/cloud-after.sh` said **`CLOUD:
+UNCHANGED`** (change number 228, the gate's).
+
+*Step 8, the judge (25 minutes over a 12.2 GB log):* J1 to J6 hold. J2: `dxgi.dll` and `d3d12.dll` loaded, the
+sums ok, no `wined3d.dll`, `d3d11.dll` or `D3D12Core.dll`. J3: 0 `Failed to dlopen`, 0 assertions. J4: each of the
+four functions once. **J5: 101,760,894 `client_surface` lines over 50,043 s** (the floor was 300 in 30 s; as J5 says,
+a count of drawables asked for, never a frame rate). J6: 0 page faults, 0 exceptions, 0 `Starting debugger`. Printed:
+the non-native line, 3 `[D3DMetal:LOG` lines, frame-fix's window found at 4.5 s. **J7 did not hold, so the judge's
+word is `VOID`:** J7 compares the watch's clock times with the game's start and exit, which carry dates only in
+`game-env.txt`, and by design answers `midnight-or-missing` for a run whose start and exit fall on different days.
+This one started on 2026-12-19 and ended on 2026-12-20. **Read by hand, in the watch's line order, J7 holds:** the
+reading before the start says yes, the 1,384 readings from the start to the exit all say yes, and so does the
+reading after it (`yes 0 yes`, what J7 asks). **So by the plan's table CX2 is Void as run**, a defect of the judge's
+reading of time and not of the run. Every other measurement is what a pass asks for: the judge's rules J1 to J6,
+James's "main menu is drawn", a loaded colony, and the cloud unchanged. What follows is James's: J7 made to read
+the watch by line order between the lines that bracket `game-env.txt`'s start and exit, tested first on the
+fixture, the twelve mutants and a new mutant that crosses midnight, then run once on this unchanged run folder; or
+CX2 run again, inside one day.
+
 ### Who must be there
 
 | Probe | James at the Studio | Why |

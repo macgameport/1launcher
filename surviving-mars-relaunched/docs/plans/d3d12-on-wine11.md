@@ -886,8 +886,8 @@ James and written down, and nothing is typed in it; what it means is in S0b's "D
 
 | Name in `probe-d3d12/` | What it is | Used for |
 |---|---|---|
-| `scratch-w11.app` | a clone of the game's wrapper made for the box (rule 5): manifest in place, offline mode set, `wineskinlauncher` renamed, its own engine folder renamed `wine.w10-unused` | made in S0b; first started in V1; V2, V3's vkd3d leg, V4, M1, M2. **Made again at CX2 step 1** (D23): from then its prefix goes from Wine 10 to CrossOver's 11.0, and no 11.16 engine is started on it |
-| `scratch-w10.app` | a second such clone; its own engine folder is renamed `wine.w10`, and only that engine ever starts on it | S0b, V3's D3DMetal leg; CX2 step 0a if D27 says yes; made again at CX2 step 1 and not started in CX2. |
+| `scratch-w11.app` | a clone of the game's wrapper made for the box (rule 5): manifest in place, offline mode set, `wineskinlauncher` renamed, its own engine folder renamed `wine.w10-unused` | made in S0b; first started in V1; V2, V3's vkd3d leg, V4, M1, M2. **Made again at CX2 step 1** (D23): from then its prefix goes from Wine 10 to CrossOver's 11.0, and no 11.16 engine is started on it; CX2, and CX3's Wine 11.0 leg |
+| `scratch-w10.app` | a second such clone; its own engine folder is renamed `wine.w10`, and only that engine ever starts on it | S0b, V3's D3DMetal leg; CX2 step 0a if D27 says yes; made again at CX2 step 1 and not started in CX2. CX3's Wine 10 leg (its first start). |
 | `box/` | `net.sb`, `nettest.c`, `nettest.exe`, `RESULT.md`, the stand-in `fakeapp.exe`, `lsopen-test.sh` and the kept test output (1.6a) | every start on a clone; the tests |
 | `engine-1116-dxmt` | a `cp -Rc` clone of the 11.16 engine, unchanged | Steam, on the Wine 11 clone |
 | `engine-1116-vkd3d` | a `cp -Rc` clone of the 11.16 engine with the rebuilt tree's `dxgi.dll` and `d3d11.dll` in place of DXMT's, and its `d3d10.dll` and `d3d12.dll` in place of the engine's own (V1 step 2) | `Mars.exe` only, in V1 to V3 |
@@ -2169,7 +2169,7 @@ gate's backup `d3d12-probe-20261219-215042` (358 MB); to the Trash on 2026-12-20
 
 Drafted 2026-12-20 on James's word ("We can check that before moving on"), after CX2 passed. It is V2 and V3 for
 option B: the first item a build plan would need ("CX2's verdict"). **check-it'd 2026-12-20 — build-ready-with-fixes
-(pass 1, two lenses on Fable, folded the same day; "Review corrections (check of 2026-12-20, CX3)").**
+(pass 1, two lenses on Fable, folded the same day, and a fitted re-check of the fold, folded; "Review corrections (check of 2026-12-20, CX3)").**
 
 **The question:** does the game draw the same on CrossOver 26.3's Wine 11.0 as on today's Wine 10, on a colony
 with a landscaping project (the case that blacked out the map on D3DMetal 2.1, 1.1), and how do the two compare in
@@ -2188,8 +2188,8 @@ speed, in one session.
    crossover-sources-26.3.0 (Wine 11.0)`. CrossOver's tree has msync (`dlls/ntdll/unix/msync.c`, and its
    `ntdll.so` names `WINEMSYNC` and not `WINEESYNC`); its wineserver prints `msync: up and running.` at its start
    (`server/msync.c:650`), but `bin/steam.sh` starts the wineserver with its output to `/dev/null`; a process whose
-   msync differs from the server's logs `Server is running with WINEMSYNC but this process is not`
-   (`dlls/ntdll/unix/msync.c:600`). So, as they stand, the Wine 10 leg runs with msync and the Wine 11.0 leg
+   msync differs from the server's logs `Server is running with WINEMSYNC but this process is not` and exits
+   (`dlls/ntdll/unix/msync.c:600-601`). So, as they stand, the Wine 10 leg runs with msync and the Wine 11.0 leg
    without, which says nothing about the picture and biases the number. D29.
 4. **Both clones hold the same eleven saves by name** (read 2026-12-20), but the Wine 11 clone's `thehoarse` was
    rewritten at 12:33 on 2026-12-20, the minute James quit CX2 after loading it. So a save can differ between the
@@ -2205,7 +2205,13 @@ speed, in one session.
    into its run folder under the real state folder's `runs/` (`:84`) and prints the saved display options on its
    `saved before this run:` line (`:110`). It runs outside the box and reads the clone's prefix (`:52`, `:84-85`,
    `:121-122`), so a `watch` reading that lands in that instant can count its child as a process that is not boxed
-   (`bin/env.sh:35`) and stop Steam: hence it runs last in each leg, after the picture.
+   (`bin/env.sh:35`); the watch then stops Steam and ends the prefix's session with `wineserver -k`
+   (`bin/steam.sh:61-64`), which ends the game too: hence it runs last in each leg, after the picture.
+7. **The clones' display options are the same** (read 2026-12-20, the six keys of `tools/load-probe.sh:110` in
+   each clone's `LocalStorage.lua`): `Resolution` 2560 by 1440, `Upscaling` FSR 2, `VideoPreset` Custom; neither
+   sets `MaxFps` or `Vsync`, so both are at the game's defaults (limit 240, Vsync on), under which this Mac ran
+   capped at 60 with FSR 2 on 2026-12-11. So the capture pairs differ by no option, and the frame rate will likely
+   read 60 in both legs: D31.
 
 - **Needs:** CX2 passed. D28 to D30. James in front of the Studio, not over Screen Sharing (a picture and a
   number; V3's note). No download and no compile; `bin/env.sh` changes only if D29 says so.
@@ -2217,11 +2223,15 @@ speed, in one session.
      `mkdir -p runs/CX3-<stamp>-w10`. Then the saves before anything runs, both against that gate:
      `RUN=runs/CX3-<stamp>-w10 bin/saves.sh scratch-w10.app <w10e> runs/CX3-<stamp> before` and
      `RUN=runs/CX3-<stamp> bin/saves.sh scratch-w11.app engine-cx263-d3dm30 runs/CX3-<stamp> before`. **The save of
-     D28 must have one sha256 in both listings,** compared by a command that prints `same` or `differs` and no
-     name; if it differs, James picks another save. If D29 says yes, the change to `bin/env.sh` is made before
+     D28 must have one sha256 in both listings,** column 4 of `runs/CX3-<stamp>-w10/saves-before.tsv` and
+     `runs/CX3-<stamp>/saves-before.tsv`, compared by a command that prints `same` or `differs` and no name; if it
+     differs, James picks another save. **The six display keys of fact 7 are compared again** in both clones'
+     `LocalStorage.lua`, printing `same` or `differs`; if they differ, they are made equal in the game's Options
+     before any number, or the picture pairs are read knowing it. If D29 says yes, the change to `bin/env.sh` is made before
      this step, `bin/test-box.sh` and `bin/test-mutants.sh` are run (they show that nothing else broke: no test of
-     theirs reads `:18-19`), and `bin/boxed.sh scratch-w11.app engine-cx263 /usr/bin/env` and the same with
-     `engine-cx263-d3dm30` print `WINEMSYNC=1` and no `WINEESYNC` (counts kept in the run folder): that, each
+     theirs reads `:18-19`), and `bin/boxed.sh scratch-w11.app engine-cx263 /usr/bin/env | grep -c '^WINEMSYNC=1$'` (1) and `... | grep -c
+     '^WINEESYNC='` (0), and the same with `engine-cx263-d3dm30`, are kept in the run folder as counts: the
+     environment itself is never printed (it holds whatever the shell holds): that, each
      leg's `game-env.txt` and 0 lines of `msync.c:600`'s text in each `game.log` are the evidence that msync was
      as meant.
   1. **The Wine 10 leg, on `scratch-w10.app`, in `runs/CX3-<stamp>-w10`,** everything on `<w10e>` (rule 12), as CX2
@@ -2242,8 +2252,9 @@ speed, in one session.
        if one comes. His word per item is written down with the time. Captures: `bin/winlist` gives the game's
        window and `screencapture -x -o -l <id>` takes it alone (as `tools/load-probe.sh:148`), into the leg's run
        folder; none is taken while a Steam window is in front of the game.
-     - **The number, last (V3's leg):** after the picture, at the game's normal speed and a view he names, camera
-       still: `SM_WRAPPER=<probe-d3d12 full path>/scratch-w10.app SECS=300 bash tools/load-probe.sh --attach
+     - **The number, last (V3's leg):** after the picture; if D31 says so, James first sets Vsync off and the frame
+       limit to Unlimited in the game's Options, the same in both legs; then at the game's normal speed and a view
+       he names, camera still: `SM_WRAPPER=<probe-d3d12 full path>/scratch-w10.app SECS=300 bash tools/load-probe.sh --attach
        cx3-w10` from the repo. **After it, `samples.tsv`'s second column (the game's processor share) is read: if
        it is 0 throughout, the sampler did not find the clone's game (`:76`), the leg has no number, and the next
        leg's number is not taken until that is understood.** The counter's frame rate is read off its captures.
@@ -2256,7 +2267,8 @@ speed, in one session.
      prefix of the game's command line only (CX2 item 3; `bin/game.sh` does not record it), written into
      `note.txt` with `<probe-d3d12>`. **If D29 says yes, Steam's `status` must say `FINDING: none` with no sign-in
      window before the game is started** (msync changes Steam's configuration from CX2's); if Steam or the game
-     faults with msync, the whole leg is run once more without it (`bin/env.sh` put back, Steam restarted), after
+     faults with msync, the whole leg is run once more without it (`bin/env.sh` put back and the box's two tests run again, Steam
+     restarted), after
      the D28 save's sha256 is compared again, and the number says so. The same save, the same pause and captures,
      **the same landmark for the project**, the same view and `SECS=300 ... --attach cx3-w11`, the quit without
      saving, the saves reading, five minutes, `status`, and `bin/steam.sh stop scratch-w11.app engine-cx263`. The
@@ -2281,7 +2293,9 @@ speed, in one session.
   shared between the clones is not known), and the record says so; a small gap between the legs is not read as a
   difference. Compare only these two legs of one session, with nothing in front of the game's window and no Screen
   Sharing viewer (C89's caveat); both run in the box, so a number from here is not compared with the real
-  wrapper's. A `watch` finding at the sampler's start (fact 6) voids that leg's number, not its picture.
+  wrapper's. A `watch` finding at the sampler's start (fact 6) ends Steam and the game: that is not a crash under Fail; it
+  voids that leg's number, not its picture; the after-saves reading still runs; and the number is taken again only
+  after Steam and the game are started again and the D28 save's sha256 is compared again.
 - **Fail:** a difference in the picture that he sees, written down with both captures of the pair and the log
   lines; or an `Unhandled` or a crash in either leg, with its log lines. The next step is a reading of the
   difference in the two Wines (`winemac.drv` first: D3DMetal is the same), not another start.
@@ -2290,14 +2304,14 @@ speed, in one session.
 - **Decides:** pass: the picture is no reason against option B, and the number says what Wine 11.0 costs or
   gains against Wine 10 here; the build plan's next items (who publishes the engine, the prefix update of an
   installed Mac) are James's to weigh with what it would not buy ("CX2's verdict"). Fail: the reading above.
-- **Its cost:** two Steam starts and two game starts in the box, with James for each load and each look; about
-  three quarters of an hour (an estimate).
+- **Its cost:** two Steam starts and two game starts in the box, with James for each load and each look; over an
+  hour (an estimate: about twenty minutes a leg, with steps 0 and 3 besides).
 - **Clean-up:** the hand captures stay in the run folders and `load-probe`'s two run folders under the real state
   folder's `runs/` (its captures and its copy `LocalStorage.lua.before`) until the result is written and James has
   seen them, then all go to the Trash (they may show colony names: never committed); the logs' text kept. The
   gate's backup is offered for the Trash only after step 3 says `CLOUD: UNCHANGED` and the real game said
-  `current` (rule 7's repair needs it otherwise). If D29 changed `bin/env.sh`, the change stays, and the record
-  names it.
+  `current` (rule 7's repair needs it otherwise). If D29 changed `bin/env.sh`, the change stays unless step 2's fallback
+  put it back, and the record names which.
 
 ### Who must be there
 
@@ -2434,7 +2448,8 @@ closed lid. The gate failed on both verdicts, as it should, while `unsynced` pri
 | D27 | **Open (added by the check of 2026-12-19).** One traced start of the game on Wine 10, on the old Wine 10 clone, before D23 ends it (CX2 step 0a). No existing run can show the judge's lines for D3DMetal's window calls a yes, and no log has yet shown the code-region hack on Wine 10 | Yes. It costs one Steam start and one game start in the box with James watching, about a quarter of an hour (an estimate), on a clone that is ended straight afterwards. It gives the judge a real good log before the one attended start that matters, the first log reading of D25's line on today's engine, the time to the menu and the log's growth. It cannot calibrate J5: that engine traces no `client_surface`. Without it, the judge's yes rests on a folder typed by hand (CX1 step 8) |
 | D28 | **Open (CX3).** Which save CX3 loads in both legs | A late colony of James's choosing that he will not mind seeing again, whose sha256 is the same in both clones (step 0 compares it; `thehoarse` differs since CX2). It is paused at once after the load in both legs. If it holds no landscaping project, he places one (RC Dozer: Flatten) in both legs at a spot named by a landmark, and it is never saved (the quit is without saving). Which save holds one is his to say: the files are not read |
 | D29 | **Open (CX3).** msync in the Wine 11.0 leg. As `bin/env.sh` stands (`:18-19`) the Wine 10 leg runs with `WINEESYNC=1 WINEMSYNC=1` and CrossOver's engines with neither, though their tree has msync | Yes: `bin/env.sh` also sets `WINEMSYNC=1` (not `WINEESYNC`, which this build does not read) for an engine whose `version` names `crossover-sources`, for Steam and game alike. The box's two test scripts are run after the change, which shows only that nothing else broke (none reads `:18-19`); the evidence that msync was on is `bin/boxed.sh ... /usr/bin/env` for both engines, each `game-env.txt`, and 0 msync mismatch lines in the game's log (CX3 step 0). Steam must reach `FINDING: none` with no sign-in window before the game. If Steam or the game faults with it, the whole leg is run once more without it, and the number says so |
-| D30 | **Open (CX3).** His word for CX3 | Asked with D28 and D29. In front of the Studio |
+| D30 | **Open (CX3).** His word for CX3 | Asked with D28, D29 and D31. In front of the Studio |
+| D31 | **Open (CX3, added by the fitted re-check of 2026-12-20).** The frame limit for CX3's number. Both clones are at the game's defaults (limit 240, Vsync on), which ran capped at 60 here on 2026-12-11 | Yes: after the picture in each leg James sets Vsync off and the frame limit to Unlimited in the game's Options, the same in both legs (the clones' own options, set in the game as the Cities: Skylines II rule asks, never by hand), so the frame rate can differ; else both legs likely read 60 and only the processor share and graphics load compare |
 
 **Answered 2026-12-19 (James: "Yes, start CX1"): D21, D22, D23, D24, D25 and D27 as recommended. D26 (his word for CX2) is asked after CX1 passes. CX1 started the same evening.** **D26 given 2026-12-19 (James: "Yes, run CX2 now"), James at the Studio; CX2 started the same night, step 0a first.** **CX2 passed on 2026-12-20.**
 
@@ -3008,6 +3023,21 @@ into CX3, D28 and D29:
 | Y11 | safety and tests | an `Unhandled` or a crash was none of Pass, Fail or Void | Fail |
 | Y12 | safety and tests | the backup offered too early; the copy `LocalStorage.lua.before`; no capture over a Steam window | Clean-up; step 1 |
 
+**Fitted re-check of the fold (2026-12-20, one Fable agent, at `13ac4e1`):** build-ready-with-fixes, no blocker;
+every Y landed in the normative text, every command and cite verified. Its findings, folded the same day by the
+coordinator, who read S2's six keys in both clones (the same: fact 7) and `msync.c:598-603` first:
+
+| # | Finding | Where folded |
+|---|---|---|
+| Z1 | `/usr/bin/env` would print the whole environment | step 0: counts only |
+| Z2 | the clones' display options compared too late, and only for the number | fact 7 (read: the same); step 0 compares them again; D31 for the frame limit |
+| Z3 | a `watch` finding ends the game too, not only Steam | fact 6; the number's paragraph |
+| Z4 | the cost understated | "Its cost" |
+| Z5 | the sha256 comparison's files not named | step 0 |
+| Z6 | Clean-up against the fallback; the fallback's tests | step 2; Clean-up |
+| Z7 | an msync mismatch exits, not only logs | fact 3 |
+| Z8 | the clone table did not name CX3 | section 4's table |
+
 ## Review log
 Key paths: `surviving-mars-relaunched/launch-relaunched.sh`, `surviving-mars-relaunched/tools/split-wrapper.sh`,
 `surviving-mars-relaunched/tools/load-probe.sh`, `surviving-mars-relaunched/tools/make-engine.sh`,
@@ -3042,3 +3072,4 @@ the repo), and `cities-skylines-2/EXPERIMENTS.md` C95; the lines it cites were r
 | 2026-12-19 | check it, CX1 and CX2, pass 1 | correctness and platform facts; builder simulation; safety (cloud, saves, box); test plan and architecture | four agents, workflow; fold by an agent; spot-checks by the coordinator | Fable | `89acf1b` | build-ready-with-fixes for CX1 and CX2; folded the same day (X1 to X31, R1 to R7); D27 added; its fitted re-check is the next row |
 | 2026-12-19 | fitted re-check of the CX fold | the fold's edits against the run folders in `probe-d3d12/runs/` and the plan itself | one agent; then one agent folded its nine findings (S1, S2, M1 to M7) after reading S1 and S2 again in the files; a two-sided audit of the fold | Fable | `9a71ca9` | build-ready-with-fixes for CX1 and CX2; folded the same day |
 | 2026-12-20 | check it, CX3, pass 1, and its fold | builder with correctness; saves and cloud safety with the test plan | two agents; the blocker read again by the coordinator; fold by the coordinator (Opus 5.5) | Fable | `3dd9bfb` | build-ready-with-fixes, folded (Y1 to Y12) |
+| 2026-12-20 | fitted re-check of the CX3 fold, and its fold | the fold's edits against the scripts, the source and the plan itself | one agent; S2's options and `msync.c` read by the coordinator; fold by the coordinator (Opus 5.5) | Fable | `13ac4e1` | build-ready-with-fixes, folded (Z1 to Z8); D31 added |

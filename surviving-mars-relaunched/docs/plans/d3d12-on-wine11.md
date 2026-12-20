@@ -1,8 +1,8 @@
 # Surviving Mars on Wine 11: two routes for DirectX 12, and the probes that choose
 
-**Triple-checked 2026-12-10 — build-ready-with-fixes for S0b and V1, fixes folded; later probes follow their results; D16 to D19 decided on 2026-12-11 (James: "Yes"): S0b runs the next time he is at the Studio, after the MacBook is shut down and the Trash emptied.** The plan was reworked on 2026-12-10 and checked the same day: three lenses, a fold, and a fitted re-check of that fold, whose fixes are folded and covered by the tests of 1.6a. No clone is made or started until James has given his word for S0b. S0 ran on 2026-12-10 and failed: a clone's Steam uploads the account files to Steam Cloud although its game manifest is moved out ("S0's result", C95). Asked whether to rework the plan around Steam's offline mode, with the copy keeping its install record, James said the same day: "Yes, rework it". The rework: a clone runs only inside a network box of macOS's, which is the guarantee, with its Steam in offline mode and the game's manifest left in place, which is what should make Steam and a save usable there (rule 5, 1.6a, probe S0b). The box is measured for a Wine program on both engines (`probe-d3d12/box/RESULT.md`), and the scripts that hold a clone in it are built and tested on fakes (1.6a); Steam and the game inside it, and offline mode, are not. D16 to D19 are open.
+**Triple-checked 2026-12-10 — build-ready-with-fixes for S0b and V1, fixes folded; later probes follow their results; D16 to D19 decided on 2026-12-11 (James: "Yes"): S0b runs the next time he is at the Studio, after the MacBook is shut down and the Trash emptied; S0b PASSED on 2026-12-19 (its result is under "S0's result"), and V1 is next.** The plan was reworked on 2026-12-10 and checked the same day: three lenses, a fold, and a fitted re-check of that fold, whose fixes are folded and covered by the tests of 1.6a. No clone is made or started until James has given his word for S0b. S0 ran on 2026-12-10 and failed: a clone's Steam uploads the account files to Steam Cloud although its game manifest is moved out ("S0's result", C95). Asked whether to rework the plan around Steam's offline mode, with the copy keeping its install record, James said the same day: "Yes, rework it". The rework: a clone runs only inside a network box of macOS's, which is the guarantee, with its Steam in offline mode and the game's manifest left in place, which is what should make Steam and a save usable there (rule 5, 1.6a, probe S0b). The box is measured for a Wine program on both engines (`probe-d3d12/box/RESULT.md`), and the scripts that hold a clone in it are built and tested on fakes (1.6a); Steam and the game inside it, and offline mode, are not. D16 to D19 are open.
 
-**Status: Triple-checked 2026-12-10 — build-ready-with-fixes for S0b and V1, fixes folded; later probes follow their results; D16 to D19 decided on 2026-12-11 (James: "Yes"): S0b runs the next time he is at the Studio, after the MacBook is shut down and the Trash emptied.** The three lenses (a builder that typed the scripts in and ran them, a safety lens and a consistency lens) read the rework at `180bb7e`; what they found and where each finding went is at the foot ("Review corrections (check of 2026-12-10)"). One fresh agent then re-checked the fold at `58efe00` and called S0b and V1 build-ready-with-fixes with no blocker; its twelve findings and where each went are in "Fitted re-check of the fold (2026-12-10)" there. The verdict is for S0b and V1 as written; what an offline Steam does in the box is still a hypothesis that S0b measures. What was checked before the rework is history, not a verdict on this text: the plan of 2026-11-30 had its pass 1 and the fitted re-check 1b that day, and on 2026-12-05 a pass 2 of three lenses, a fold and a fitted re-check of that fold (a reader and a builder), which called S0 and V1 build-ready-with-fixes. Those passes read rules 1, 4 to 8, S0 and V1 as they were before the rework. Their findings, and where each was folded, are at the foot ("Review corrections", "Second-pass re-check", "Fitted re-check of the fold"); what the rework changed is in "Rework of 2026-12-10" there.
+**Status: Triple-checked 2026-12-10 — build-ready-with-fixes for S0b and V1, fixes folded; later probes follow their results; D16 to D19 decided on 2026-12-11 (James: "Yes"): S0b runs the next time he is at the Studio, after the MacBook is shut down and the Trash emptied; S0b PASSED on 2026-12-19 (its result is under "S0's result"), and V1 is next.** The three lenses (a builder that typed the scripts in and ran them, a safety lens and a consistency lens) read the rework at `180bb7e`; what they found and where each finding went is at the foot ("Review corrections (check of 2026-12-10)"). One fresh agent then re-checked the fold at `58efe00` and called S0b and V1 build-ready-with-fixes with no blocker; its twelve findings and where each went are in "Fitted re-check of the fold (2026-12-10)" there. The verdict is for S0b and V1 as written; what an offline Steam does in the box is still a hypothesis that S0b measures. What was checked before the rework is history, not a verdict on this text: the plan of 2026-11-30 had its pass 1 and the fitted re-check 1b that day, and on 2026-12-05 a pass 2 of three lenses, a fold and a fitted re-check of that fold (a reader and a builder), which called S0 and V1 build-ready-with-fixes. Those passes read rules 1, 4 to 8, S0 and V1 as they were before the rework. Their findings, and where each was folded, are at the foot ("Review corrections", "Second-pass re-check", "Fitted re-check of the fold"); what the rework changed is in "Rework of 2026-12-10" there.
 Here "build" means running the probes of section 4: this is an investigation, not a plan to build code from.
 Drafted 2026-11-30 by an agent on James's question of that day, from the repo, the two workspaces and the
 three wrappers of the Studio, read only: nothing was opened, no Wine, Steam or game was started, nothing was
@@ -1378,6 +1378,43 @@ Run folder `probe-d3d12/runs/S0-20261210-002745/`, backup `d3d12-probe-20261210-
   run's backup (SHA-256 equal to its listing), which is therefore kept; 1.2.0 does not load saves of 1.1.1.
 - *The clones* are never to be started again: neither was made for the box (rule 5). They are ended at S0b step 1 or
   before, on James's word (D19). The Wine 11 clone has never been started; the Wine 10 clone has (`probe-d3d12/started-w10`).
+
+**S0b's result (2026-12-19, James at the Studio): PASSED.** Run folders `probe-d3d12/runs/S0b-20261219-180939/` (steps 1 to 8
+and 10) and `S0b-20261219-180939-step9/`; backup `d3d12-probe-20261219-180940`; build 27381670 (the game was updated since S0);
+the Wine 10 clone. James's word for step 1 was "Ready, start S0b", given to a message that named the MacBook shut down with the
+game and Steam quit, the Trash emptied, and nothing else to start a Steam.
+
+- *Step 1:* no Steam on the Studio; `GATE: PASS` (last exit upload ok, sign-in current, 0 files unsynced, StateFlags 4, no
+  `downloading/3215050`); the cloud at **change 227** (194 on 2026-12-10, from play since); backup of 14 saves files.
+- *Steps 2 and 3:* `CLONE: DONE`, both clones with 0 differences in saves and userdata and 0 unsynced; by hand, each has
+  `SharedSupport/BOXED-ONLY`, no runnable `wineskinlauncher` (it is `wineskinlauncher.off`), no `SharedSupport/wine`, and
+  `StateFlags` 4.
+- *Step 4:* `test-box.sh all`: 124 checks, 0 not ok, 0 processes left.
+- *Step 5:* `BOX: HOLDS`; Steam held the prefix with **no window** in three minutes of window lists, no microphone or
+  network question; status: every process boxed, 0 connections outside localhost, 0 answers from a server, no cloud line for
+  the game. **Steam did try to connect:** its connection log got failed connectivity tests (an HTTP fetch, and an IPv6 UDP check
+  in the second start), so S0b measured the box, not only offline mode.
+- *Step 6:* the autosave option, read by James: On, 2 autosaves, every 5 sols. The game started with nothing typed; the
+  expansions showed as his, and **the 1.2.0 colony of 2026-12-09 loaded**. The Mod Manager showed the Relaunched Fix Pack
+  subscribed and Disabled (in the real wrapper it was on at S0; whether the box or the copy made it Disabled is not known).
+  The game's window was once resized oddly at the options and came back (a finding about the window in the box; 1.10 item 13).
+  `BOX: HOLDS` before and after the game, which exited with 0.
+- *Step 7:* `CONTROL: HELD`: 2 files changed, both account files; 0 unsynced against the clone's `remotecache.vdf`.
+- *Step 8:* five minutes, the watch running: nothing found. Steam's cloud log for the game got 39 lines (files persisted for a
+  later sync, `Starting sync (init,)`, a local check), none of them a sync or an upload. **Steam ended by itself** at about
+  18:49, 32 minutes after its start, before `stop` (a finding; not explained). `box-after.txt`: `BOX: HOLDS`; the network
+  outside the box was up before and after every script (`net-outside.txt`).
+- *Step 9:* the second start of Steam alone (a first attempt passed its arguments wrongly and started nothing; its folder went
+  to the Trash): `BOX: HOLDS`, no window in five minutes, every process boxed, 0 connections outside localhost, 0 answers, no
+  cloud line for the game; stopped, 0 processes left.
+- *Step 10:* the clone's saves against the gate's: 2 changed (the account files), 0 new, 0 gone.
+- *Step 11:* James started the real game from its app: no sign-in asked; at the menu `bin/cloud-after.sh` read
+  **`CLOUD: UNCHANGED`** (227). At the game's exit the real wrapper's cloud log has "Upload complete, result OK" and no
+  conflict, which the launcher reads as `current`.
+- *So, by "Decides":* both clones are taken as safe **in the box and nowhere else** (rule 5); D18's lighter rules apply from
+  now (James said yes on 2026-12-11); **V1 may run**, with its own box check for its engine. The MacBook may be used again.
+- *Kept:* both clones, for V1; the backup `d3d12-probe-20261219-180940` until V1 has run, then offered for the Trash; the run
+  folders (text only).
 
 **What came before it** (the full record is this file at `180bb7e`, under the same heading). The clones were first made on
 2026-12-05 from build 25579348 and never started. The real wrapper then went to build 26812332 (patch 1.2.0, which refuses

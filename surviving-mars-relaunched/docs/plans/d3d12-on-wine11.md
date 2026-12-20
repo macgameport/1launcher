@@ -1345,8 +1345,8 @@ went up at the game's exit (C95).**
   - No crash at all: C83 does not repeat with Gcenx's pieces, and the game's picture is judged as in V2.
 
 **M1's result (2026-12-19, James at the Studio): C83's crash repeats; no table call comes before it, and winedbg
-could not attach, so M2 is needed.** Run folders `probe-d3d12/runs/M1-20261219-192346/` (Steam, the first game
-start, the saves listing) and `M1-20261219-192346-b/` (the second game start). James's word: "run route 1 M1 now".
+could not attach, so M2 is needed.** Run folders `probe-d3d12/runs/M1-20261219-192317/` (Steam, the first game
+start, the saves listing) and `M1-20261219-192317-b/` (the second game start). James's word: "run route 1 M1 now".
 No gate of its own: V1's gate of the same evening is the reference (`saves.sh` against `runs/V1-20261219-190851/`).
 
 - *Step 1:* `d3dmu.dll` built by the archived line into `probe-d3d12/m1/` (7,301 bytes), then `stamp-builtin`
@@ -1399,6 +1399,41 @@ No gate of its own: V1's gate of the same evening is the reference (`saves.sh` a
 - **Pass:** the faulting frame is named: a library and a function, and above it a D3DMetal or winemac frame.
 - **Decides:** which of 1.3's three differences is the cause, or that it is another one. This is what C83
   asks for before its likely cause may be called proven.
+
+**M2's result (2026-12-19, James at the Studio): the faulting frame is named, and it is none of 1.3's three
+differences.** Run folder `probe-d3d12/runs/M2-20261219-201430/` (its Steam in `steam2/` after a first Steam left at
+20:25, with no crash marker, about a minute after a test attach), the scripts in `probe-d3d12/m2/` (`run.sh`
+starts the game through `bin/game.sh` and attaches `lldb` by pid; the game is never launched under `lldb`). James's
+word: "run M2 now"; he gave the administrator's password at the screen. A first attach, to the box's `steam.exe`,
+waited five minutes and was ended by its time limit; the helper it left (`debugserver`) was ended with a plain
+`kill`; the next attaches went through with no question.
+
+- *Where:* the game faulted at `00007FF8073581E3`, which `lldb` in the game's own process resolves to
+  **`libsystem_pthread.dylib` `pthread_setname_np` + 51** (`xorq (%rbx), %rax`). Two instructions earlier the
+  function loads `%rbx` from `%gs:0`, the macOS thread's own record, and `%rbx` is 0. The address differs from
+  M1's because that start's system libraries sat elsewhere; the offset, `+0x31e3`, is the same, and C83's ends in
+  the same three digits.
+- *Who called it:* winedbg attached this time, and James pasted its report: the frame's saved return address,
+  `0x216797617`, lies in **`libd3dshared.dylib`** (`216794000`-`2167ae000`), at offset `0x3617`. `otool` of that
+  file: `0x360b` loads the string "D3DMetalWineThread" and `0x3612` calls `pthread_setname_np`, at the start of a
+  function whose prologue saves `%rdi`, `%rsi` and `%xmm6` to `%xmm15`, the registers the Windows x64 convention
+  makes the callee save, and takes its argument in `%rcx`. The faulting thread's stack is at `0x13dfe10`, and
+  `%rdx` and `%r14` point at the name string. `D3DMetal` and `libmetalirconverter.dylib` are loaded, so the
+  framework was found.
+- *The breakpoint did not stop:* `lldb` set one at the faulting instruction with the condition `$rbx == 0`; the
+  fault passed it, and Wine's own handler started winedbg. Not explained.
+- *Inferred, not measured:* a thread that entered `libd3dshared` by the Windows calling convention names itself
+  while `%gs` does not point at a macOS thread record, as it would if `%gs` still held Wine 11's TEB (whose first
+  field is 0 on x86_64). So the difference that matters is how Wine 11 enters, or sets up, such a thread on macOS
+  compared with Wine 10, not the window driver's record or table, which M1 showed are never called before it.
+  What Wine 10 does there is not read yet.
+- *Saves:* the clone's against V1's gate: 2 changed (the account files), 0 new, 0 gone; `CONTROL: HELD`. At 20:32 the second Steam had
+  also left by itself (`status`: no `steam.exe` on the prefix, every process boxed, 0 connections outside localhost, 0
+  answers, 41 cloud lines for the game and none a sync or upload); nothing of the run is left running.
+- *So, by "Decides":* it is another difference, outside 1.3's three. C83's likely cause can be rewritten from
+  this: a D3DMetal thread running macOS code on a Wine 11 thread whose `%gs` is not macOS's. The next step is a
+  reading, not a probe: how Wine 10 and Wine 11 set `%gs` on macOS for a thread that enters unix code without a
+  syscall. Nothing of that is built.
 
 ### Who must be there
 

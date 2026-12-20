@@ -2165,6 +2165,97 @@ gate's backup `d3d12-probe-20261219-215042` (358 MB); to the Trash on 2026-12-20
 `d3d12-probe-20261219-180940` and `-190852` (358 MB each) and the four older `d3d12-probe-202612*` backups (504 to
 535 MB each), all in Surviving Mars's state folder.
 
+### CX3. Route 1, option B: is the picture right, against Wine 10, and a first number (James at the Studio, in front of it)
+
+Drafted 2026-12-20 on James's word ("We can check that before moving on"), after CX2 passed. It is V2 and V3 for
+option B: the first item a build plan would need ("CX2's verdict"). Not checked yet.
+
+**The question:** does the game draw the same on CrossOver 26.3's Wine 11.0 as on today's Wine 10, on a colony
+with a landscaping project (the case that blacked out the map on D3DMetal 2.1, 1.1), and how do the two compare in
+speed, in one session.
+
+**What the reading of 2026-12-20 fixes before the run.**
+1. **D3DMetal is the same on both sides, byte for byte:** the Wine 10 clone's engine `wine.w10` and
+   `engine-cx263-d3dm30` hold the same `D3DMetal.framework` (one sha256 over all its files, sorted), the same
+   `libd3dshared.dylib`, and the same `dxgi.dll` and `d3d12.dll` in `x86_64-windows`. So a difference in the
+   picture or in speed can come only from Wine (its `winemac.drv`, `ntdll`, the code-region hack, msync), not
+   from D3DMetal.
+2. **msync differs as the box scripts stand:** `bin/env.sh:19` sets `WINEESYNC=1 WINEMSYNC=1` only for an engine
+   whose `version` says 10, and unsets them otherwise (`:18`). CrossOver's tree has msync (`dlls/ntdll/unix/msync.c`;
+   its `ntdll.so` names `WINEMSYNC`, and not `WINEESYNC`). So, as they stand, the Wine 10 leg runs with msync and
+   the Wine 11.0 leg without, which says nothing about the picture and biases the number. D29.
+3. **Both clones hold the same eleven saves** (names and sizes read 2026-12-20), but the Wine 11 clone's
+   `thehoarse` was rewritten at 12:33 on 2026-12-20, the minute James quit CX2 after loading it: the game writes
+   the loaded colony at a quit to the menu or out, or that save was its autosave slot. Not known which; CX3's
+   saves readings before and after each leg say whether a leg wrote one. Which save holds a landscaping project
+   is not known from here (the files are not read; rule 10): D28.
+4. **The gate's backup of CX2 is in the Trash**, so `bin/saves.sh` needs a new gate: step 0.
+
+- **Needs:** CX2 passed. D28 to D30. James in front of the Studio, not over Screen Sharing (a picture and a
+  number; V3's note). No download and no compile; `bin/env.sh` changes only if D29 says so.
+- **Steps:**
+  0. As every probe begins (section 4's opening): rule 1's check; James is told that nothing else starts a
+     Steam, and asked not to play on the MacBook until step 3. `bin/gate.sh runs/CX3-<stamp>`: `GATE: PASS`.
+     If D29 says yes, the change to `bin/env.sh` is made and `bin/test-box.sh` and `bin/test-mutants.sh` are run
+     before this step (V1's practice for a changed script), with their results in the run folder.
+  1. **The Wine 10 leg, on `scratch-w10.app`, in `runs/CX3-<stamp>-w10`,** everything on `wine.w10` (rule 12),
+     as CX2 step 0a: `bin/steam.sh check scratch-w10.app wine.w10` (`BOX: HOLDS`); `RUN=<that folder> bin/saves.sh
+     scratch-w10.app wine.w10 runs/CX3-<stamp> before`; Steam `start` with `watch`, three minutes, `status`
+     (`FINDING: none`, no sign-in window); then the game as one command line:
+     `MTL_HUD_ENABLED=1 WINEDEBUG=+loaddll,err+all RUN=<that folder> bin/game.sh scratch-w10.app wine.w10 >
+     <that folder>/game.out 2>&1`, with the click helper. (`+loaddll` shows which `dxgi.dll` and `d3d12.dll` were
+     loaded at small cost, the same in both legs; no `+module`, `+seh` or `+macdrv_d3dmtl`: CX2's trace wrote 1 GB
+     an hour and costs speed.) **This clone has not loaded a colony yet: before the first load James reads the
+     autosave option aloud**, and it is written down (rule 6).
+     - **The picture (V2's list):** the save of D28 is loaded. James looks at the map, the domes, the user
+       interface, the overview map and a dust storm if one comes; moves the camera for two minutes; opens the
+       build menu; and, if the save holds no landscaping project, **places one** (RC Dozer: Flatten) where he
+       chooses and looks at the map with it. Three captures of the game's window only (`bin/winlist` gives the
+       window; `screencapture -x -o -l <id>`, as `tools/load-probe.sh:148`): the map with the project, a dome,
+       the overview map. His word per item is written down with the time.
+     - **The number (V3's leg):** a view he names, camera still, then
+       `SM_WRAPPER=<probe-d3d12>/scratch-w10.app SECS=300 bash tools/load-probe.sh --attach cx3-w10` from the
+       repo (`--attach` starts nothing and only samples, `tools/load-probe.sh:5-7`, `:57`; it writes to the real
+       state folder's `runs/`, as V3 does). The counter's frame rate is read off its captures.
+     - He quits to the menu **without saving** and then out of the game. `RUN=<that folder> bin/saves.sh
+       scratch-w10.app wine.w10 runs/CX3-<stamp> after`; five minutes with Steam up, `status`; `bin/steam.sh stop
+       scratch-w10.app wine.w10`; no process holds the prefix.
+  2. **The Wine 11.0 leg, on `scratch-w11.app`, in `runs/CX3-<stamp>`:** the same, with Steam on the patched
+     `engine-cx263` (CX2 step 4: it signed in) and the game on `engine-cx263-d3dm30` with
+     `CX_APPLEGPTK_LIBD3DSHARED_PATH=<probe-d3d12>/engine-cx263-d3dm30/lib/external/libd3dshared.dylib` as a
+     prefix of the game's command line only (CX2 item 3), written into `note.txt` with `<probe-d3d12>`; the same
+     save, the same items and **the same place for the landscaping project**, the same view and
+     `SECS=300 ... --attach cx3-w11`, the quit without saving, the saves readings, five minutes, `status`, and
+     `bin/steam.sh stop scratch-w11.app engine-cx263`. The autosave option is read aloud again: CX2 read it as
+     S0b's, and this leg must not differ from the other by it.
+  3. **The cloud itself** (rule 7), as CX2 step 9: James starts the real game from its app; no login asked,
+     `current`; at the menu `bin/cloud-after.sh runs/CX3-<stamp>`: `CLOUD: UNCHANGED`.
+- **Read:** James's words per item in both legs; the six captures side by side; in each `game.log`, which
+  `dxgi.dll` and `d3d12.dll` were loaded (`system32`, as J2), the count of `err:` lines, and any `Unhandled`; the
+  two `load-probe` summaries (processor share, graphics card load) and the counter's frame rate off the captures;
+  the four saves readings; `watch.txt` and `status` of each leg.
+- **Pass:** in every item James sees nothing black, missing or flickering in the Wine 11.0 leg that the Wine 10
+  leg does not show, the landscaping project included; both legs loaded `system32`'s `dxgi.dll` and `d3d12.dll`;
+  no `Unhandled` in either log; both boxes held and the cloud is unchanged.
+- **The number is not a gate** (D8's reasoning): the two legs side by side, with whether msync was the same in
+  both (D29), and James's word on how the Wine 11.0 leg plays. Compare only these two legs of one session, with
+  nothing in front of the game's window and no Screen Sharing viewer (C89's caveat); both run in the box, so a
+  number from here is not compared with the real wrapper's.
+- **Fail:** a difference in the picture that he sees is written down with both legs' captures and log lines;
+  the next step is a reading of the difference in the two Wines (`winemac.drv` first: D3DMetal is the same), not
+  another start.
+- **Void:** a leg whose box did not hold, whose game did not load `system32`'s D3DMetal DLLs, or that did not
+  load the same save; or a `CLOUD: CHANGED`, which is rule 7's stop.
+- **Decides:** pass: the picture is no reason against option B, and the number says what Wine 11.0 costs or
+  gains against Wine 10 here; the build plan's next items (who publishes the engine, the prefix update of an
+  installed Mac) are James's to weigh with what it would not buy ("CX2's verdict"). Fail: the reading above.
+- **Its cost:** two Steam starts and two game starts in the box, with James for each load and each look; about
+  three quarters of an hour (an estimate).
+- **Clean-up:** the captures stay in the run folders (they may show colony names: never committed; to the Trash
+  when the result is written and James has seen them, as a capture's rule says); `load-probe`'s two run folders
+  under the real state folder's `runs/` likewise; the logs' text kept. No backup is kept past step 3: the gate's
+  is offered for the Trash then.
+
 ### Who must be there
 
 | Probe | James at the Studio | Why |
@@ -2180,6 +2271,7 @@ gate's backup `d3d12-probe-20261219-215042` (358 MB); to the Trash on 2026-12-20
 | M2 | yes | an administrator's password at the screen, and a crash to watch |
 | CX1 | no; his word for the download (D21) and for the compile (D22) | reading, one commit of CLAUDE.md's line (step 0a), one download, one compile and file checks; no clone, prefix, Steam or game is touched, and its only Wine starts are `wine64 --version` under the box's profile on an empty folder. The Studio is busy for the compile's length, and he is told first |
 | CX2 | yes, for steps 0 to 6 (step 0a among them, if D27 says yes) and for step 9; steps 7 and 8 need nobody. Over Screen Sharing if D26 says so | his word that nothing else starts a Steam; the traced start on Wine 10 (D27: Steam's start, the menu, a quit); ending both clones (D23); what the prefix update asks (Wine Mono: Cancel); Steam's first start on a new engine (the microphone question, a window); the autosave option read aloud before a load; the menu is his to see, to leave up for a minute and to quit; the real game's start at the end |
+| CX3 | yes, in front of the Studio, for each Steam start, each load, each look and the numbers' views; step 3 too | the picture and a number are judged by looking at the Studio itself, not over Screen Sharing (V3's note) |
 
 **Watching remotely counts for S0, S0b and V1 (decided 2026-12-05 for S0 and V1; S0b asks the same of him).** Asked whether S0 and V1 could run with James watching the Studio over Screen Sharing, too laggy for play but enough for questions, menus and a look, he answered "sure". Neither needs play: S0 asks answers, the autosave option, a load and a quit; V1 asks whether a picture appears. V2 and V3 still need him in front of the Studio: a laggy share would mislead a judgement of the picture or of the frame rate. **For CX2 it is D26's question** (recommended: yes, it asks answers, whether a menu is drawn, and a quit). The same day, asked the MacBook question of the plan as it then was, he could not say without starting a session there, so its saves folder was to be copied on the MacBook before S0 (rule 4 as it then was); S0b asks that the game and Steam are quit on the MacBook and that Mac is shut down while it runs (rule 1), and no copy of its saves (D18).
 
@@ -2297,6 +2389,9 @@ closed lid. The gate failed on both verdicts, as it should, while `unsynced` pri
 | D25 | **Open.** Whether CX2's game is started with `CX_APPLEGPTK_LIBD3DSHARED_PATH` set, which makes CrossOver's ntdll register the game's code with Rosetta through `libd3dshared` | Set, in the first and only planned start: today's Wine 10 engine holds the same hack and opens the library with no variable (**by its strings; not seen in a log**, unless D27's start shows it), so this is the like-for-like start as far as it is known. **A Fail counts as a verdict on option B only if the log shows the hack took effect** (CX2, "Fail"). A second start without it would measure D20's note about thread-record fields; it is not needed for the verdict and is asked for only after a pass |
 | D26 | **Open.** His word for CX2, and from where he watches | Asked when CX1 has passed. Screen Sharing is enough, as for S0, S0b and V1: CX2 asks answers, whether a menu is drawn, and a quit. A later probe of the picture or of speed needs him in front of the Studio |
 | D27 | **Open (added by the check of 2026-12-19).** One traced start of the game on Wine 10, on the old Wine 10 clone, before D23 ends it (CX2 step 0a). No existing run can show the judge's lines for D3DMetal's window calls a yes, and no log has yet shown the code-region hack on Wine 10 | Yes. It costs one Steam start and one game start in the box with James watching, about a quarter of an hour (an estimate), on a clone that is ended straight afterwards. It gives the judge a real good log before the one attended start that matters, the first log reading of D25's line on today's engine, the time to the menu and the log's growth. It cannot calibrate J5: that engine traces no `client_surface`. Without it, the judge's yes rests on a folder typed by hand (CX1 step 8) |
+| D28 | **Open (CX3).** Which save CX3 loads in both legs | A late colony of James's choosing that he will not mind seeing again; if it holds no landscaping project, he places one (RC Dozer: Flatten) in both legs at the same place, and it is never saved (the quit is without saving). Which save holds one is his to say: the files are not read |
+| D29 | **Open (CX3).** msync in the Wine 11.0 leg. As `bin/env.sh` stands (`:18-19`) the Wine 10 leg runs with `WINEESYNC=1 WINEMSYNC=1` and CrossOver's engine with neither, though its tree has msync | Yes: `bin/env.sh` also sets `WINEMSYNC=1` (not `WINEESYNC`, which this build does not read) for an engine whose `version` names `crossover-sources`, for Steam and game alike, and the box's two test scripts are run after the change; so the number compares the two Wines and not msync with none. The cost: an engine setting never run on this build here before; if Steam or the game faults with it, the leg is run once more without it and the number says so |
+| D30 | **Open (CX3).** His word for CX3 | Asked with D28 and D29. In front of the Studio |
 
 **Answered 2026-12-19 (James: "Yes, start CX1"): D21, D22, D23, D24, D25 and D27 as recommended. D26 (his word for CX2) is asked after CX1 passes. CX1 started the same evening.** **D26 given 2026-12-19 (James: "Yes, run CX2 now"), James at the Studio; CX2 started the same night, step 0a first.** **CX2 passed on 2026-12-20.**
 

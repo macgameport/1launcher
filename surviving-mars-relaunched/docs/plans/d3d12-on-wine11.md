@@ -3,7 +3,7 @@
 **Triple-checked 2026-12-10 — build-ready-with-fixes for S0b and V1, fixes folded; later probes follow their results; D16 to D19 decided on 2026-12-11 (James: "Yes"): S0b runs the next time he is at the Studio, after the MacBook is shut down and the Trash emptied; S0b PASSED on 2026-12-19 (its result is under "S0's result"); V1 ran the same day and route 2 FAILS at it: the game asks for Shader Model 6.6 (its result is under V1).** The plan was reworked on 2026-12-10 and checked the same day: three lenses, a fold, and a fitted re-check of that fold, whose fixes are folded and covered by the tests of 1.6a. No clone is made or started until James has given his word for S0b. S0 ran on 2026-12-10 and failed: a clone's Steam uploads the account files to Steam Cloud although its game manifest is moved out ("S0's result", C95). Asked whether to rework the plan around Steam's offline mode, with the copy keeping its install record, James said the same day: "Yes, rework it". The rework: a clone runs only inside a network box of macOS's, which is the guarantee, with its Steam in offline mode and the game's manifest left in place, which is what should make Steam and a save usable there (rule 5, 1.6a, probe S0b). The box is measured for a Wine program on both engines (`probe-d3d12/box/RESULT.md`), and the scripts that hold a clone in it are built and tested on fakes (1.6a); Steam and the game inside it, and offline mode, are not. D16 to D19 are open.
 
 **Status: Triple-checked 2026-12-10 — build-ready-with-fixes for S0b and V1, fixes folded; later probes follow their results; D16 to D19 decided on 2026-12-11 (James: "Yes"): S0b runs the next time he is at the Studio, after the MacBook is shut down and the Trash emptied; S0b PASSED on 2026-12-19 (its result is under "S0's result"); V1 ran the same day and route 2 FAILS at it: the game asks for Shader Model 6.6 (its result is under V1).** The three lenses (a builder that typed the scripts in and ran them, a safety lens and a consistency lens) read the rework at `180bb7e`; what they found and where each finding went is at the foot ("Review corrections (check of 2026-12-10)"). One fresh agent then re-checked the fold at `58efe00` and called S0b and V1 build-ready-with-fixes with no blocker; its twelve findings and where each went are in "Fitted re-check of the fold (2026-12-10)" there. The verdict is for S0b and V1 as written; what an offline Steam does in the box is still a hypothesis that S0b measures. What was checked before the rework is history, not a verdict on this text: the plan of 2026-11-30 had its pass 1 and the fitted re-check 1b that day, and on 2026-12-05 a pass 2 of three lenses, a fold and a fitted re-check of that fold (a reader and a builder), which called S0 and V1 build-ready-with-fixes. Those passes read rules 1, 4 to 8, S0 and V1 as they were before the rework. Their findings, and where each was folded, are at the foot ("Review corrections", "Second-pass re-check", "Fitted re-check of the fold"); what the rework changed is in "Rework of 2026-12-10" there.
-**2026-12-19: M1 and M2 ran (their results are under each) and D20 is decided. Probes CX1 and CX2 (option B of D20: an engine built from CrossOver 26.3's Wine source, and the game on it) are in section 4, after M2's results: check-it'd 2026-12-19 — build-ready-with-fixes (pass 1, folded), for CX1 and CX2 only; the verdict above does not cover them. Four lenses read them at `89acf1b`; what they found and where each finding went is "Review corrections (check of 2026-12-19, CX1 and CX2)" at the foot. The fold is new text read by its author only: a fitted re-check of it is owed before CX1 step 8 writes the judge and before CX2. D21 to D27 are open (D27 was added by the check). Nothing of CX1 or CX2 runs before James's word on them.**
+**2026-12-19: M1 and M2 ran (their results are under each) and D20 is decided. Probes CX1 and CX2 (option B of D20: an engine built from CrossOver 26.3's Wine source, and the game on it) are in section 4, after M2's results: check-it'd 2026-12-19 — build-ready-with-fixes (pass 2, fitted re-check folded), for CX1 and CX2 only; the verdict above does not cover them. Four lenses read them at `89acf1b`; what they found and where each finding went is "Review corrections (check of 2026-12-19, CX1 and CX2)" at the foot. One fresh agent then re-checked that fold at `9a71ca9` against the run folders and called CX1 and CX2 build-ready-with-fixes with no blocker; its nine findings and where each went are in "Fitted re-check of the fold (2026-12-19)" there. D21 to D27 are open (D27 was added by the check). Nothing of CX1 or CX2 runs before James's word on D21 to D27.**
 Here "build" means running the probes of section 4: this is an investigation, not a plan to build code from.
 Drafted 2026-11-30 by an agent on James's question of that day, from the repo, the two workspaces and the
 three wrappers of the Studio, read only: nothing was opened, no Wine, Steam or game was started, nothing was
@@ -887,7 +887,7 @@ James and written down, and nothing is typed in it; what it means is in S0b's "D
 | Name in `probe-d3d12/` | What it is | Used for |
 |---|---|---|
 | `scratch-w11.app` | a clone of the game's wrapper made for the box (rule 5): manifest in place, offline mode set, `wineskinlauncher` renamed, its own engine folder renamed `wine.w10-unused` | made in S0b; first started in V1; V2, V3's vkd3d leg, V4, M1, M2. **Made again at CX2 step 1** (D23): from then its prefix goes from Wine 10 to CrossOver's 11.0, and no 11.16 engine is started on it |
-| `scratch-w10.app` | a second such clone; its own engine folder is renamed `wine.w10`, and only that engine ever starts on it | S0b, V3's D3DMetal leg |
+| `scratch-w10.app` | a second such clone; its own engine folder is renamed `wine.w10`, and only that engine ever starts on it | S0b, V3's D3DMetal leg; CX2 step 0a if D27 says yes; made again at CX2 step 1 and not started in CX2. |
 | `box/` | `net.sb`, `nettest.c`, `nettest.exe`, `RESULT.md`, the stand-in `fakeapp.exe`, `lsopen-test.sh` and the kept test output (1.6a) | every start on a clone; the tests |
 | `engine-1116-dxmt` | a `cp -Rc` clone of the 11.16 engine, unchanged | Steam, on the Wine 11 clone |
 | `engine-1116-vkd3d` | a `cp -Rc` clone of the 11.16 engine with the rebuilt tree's `dxgi.dll` and `d3d11.dll` in place of DXMT's, and its `d3d10.dll` and `d3d12.dll` in place of the engine's own (V1 step 2) | `Mars.exe` only, in V1 to V3 |
@@ -1575,8 +1575,10 @@ before James's word (D21 to D27).** They are named CX, not B, because the review
   already runs with the game's code registered. **That is read from strings, not seen in a log:** no run on Wine 10
   has had `+module` on (S0b ran with `fixme-all`), so whether that open succeeds in today's stack, and whether the
   library answers yes, is not measured; CX2 step 0a (D27) would be the first measurement. That engine's
-  `winemac.so` holds the channel name `macdrv_d3dmtl` and the texts `get_win_data`, `macdrv_create_metal_device`
-  and `macdrv_view_get_metal_layer`, and 0 `client_surface` (`strings`, counted at the fold of the check); and
+  `winemac.so` holds the channel name `macdrv_d3dmtl` and the texts `get_win_data`, `macdrv_create_metal_device`,
+  `macdrv_view_create_metal_view` and `macdrv_view_get_metal_layer`, and 0 `client_surface` (`strings`, counted at
+  the fold of the check; the third text counted by the fitted re-check, where each is one string, in the form
+  `macdrv_view_create_metal_view %p %p`, beside the wrapper's own name, `my_macdrv_view_create_metal_view`); and
   `_macdrv_functions` is the last symbol `nm -n` lists there, with no next one. So D20's note that a CrossOver tree shows a program macOS data
   for every field but three is true only where the hack is off. What reads `D3DMETAL` and `D3DMETAL_FORCE` was not
   found: 0 hits in that engine's `ntdll.so`, `ntdll.dll`, `wine64`, `wineserver`, `winemac.so` and
@@ -1687,8 +1689,9 @@ before James's word (D21 to D27).** They are named CX, not B, because the review
        both `ntdll.dll`.
   6. **`engine-cx263-d3dm30`, by the repository's own script and nothing typed by hand:** `ENGINE_SRC=<engine-cx263>
      CX_GPTK=<the Wine 10 clone's wine.w10/lib> WINEPREFIX=<cx1/empty-prefix>
-     WINEDLLOVERRIDES="winemenubuilder.exe=d;mscoree,mshtml=d" /usr/bin/sandbox-exec -f box/net.sb bash
-     surviving-mars-relaunched/tools/make-engine.sh <probe-d3d12/engine-cx263-d3dm30>` (`:86-87`, `:90-95`). That
+     WINEDLLOVERRIDES="winemenubuilder.exe=d;mscoree,mshtml=d" /usr/bin/sandbox-exec -f <probe-d3d12>/box/net.sb bash
+     <repo>/surviving-mars-relaunched/tools/make-engine.sh <probe-d3d12>/engine-cx263-d3dm30` (`:86-87`, `:90-95`).
+     **Both files are written as full paths,** so the line does not depend on the folder it is typed in. That
      `CX_GPTK` folder has the shape the script asks (`external/`, `wine/x86_64-windows/`), and is only read.
      The script clones the engine (`:122`), puts in the framework, `libd3dshared.dylib` and the four DLLs, and
      **makes the four unix halves links** (`:128-132`), which is what M1's hand copy got wrong; it checks the
@@ -1712,22 +1715,34 @@ before James's word (D21 to D27).** They are named CX, not B, because the review
        `runs/M1-20261219-192317/` with the same engine (the framework was not found: 2 lines of the failed
        `dlopen` and its assertion; that log holds a page fault too, so this shows that J3 is tested before
        J6); and **`VOID`** for `runs/S0b-20261219-180939/` with `wine.w10` (a good start on Wine 10, but with
-       no trace switched on, so J2 cannot be read). For these three the engine's sums are printed as "not
-       read", and so is J7 where the folder holds no `watch.txt` (CX2, J2 and J7). They exercise J1, J2, J3 and
-       J6 only.
+       no trace switched on, so J2 cannot be read). None of the three engines has a `cx1/sums-<the name>.txt`, so
+       for all three the judge prints "sums and nm not read" and J2 rests on the two `Loaded module` lines
+       (CX2, J2): `engine-1116-d3dm30`'s `ntdll.so` names `__thread_set_tsd_base` once, and the folder of M1's
+       second start must still give `FAIL`, not `VOID`; and `wine.w10` is inside the Wine 10 clone, not at
+       `probe-d3d12/wine.w10`. **J7 is read, and holds, in two of the three folders** (M1's first start and
+       S0b's: each `watch.txt` has a `yes` before the start, a `yes` after the exit and no `no` between; read
+       2026-12-19); the folder of M1's second start holds no `watch.txt`, and for it the judge prints "J7 not
+       read". So these three exercise J1, J2, J3, J6 and J7's holding; J7's failing is the fixture's.
      - **A run folder typed by hand, on which it must say `LOG-PASS`:** `cx1/fixture-pass/`, with `game-env.txt`
        (the engine line, `D3DMETAL=1`, a start and an exit time), `box-check.txt` (two whole blocks),
-       `box-after.txt`, `net-outside.txt`, `game.out`, `watch.txt`, and a `game.log` whose lines have the form
+       `box-after.txt`, `net-outside.txt`, `game.out`, `watch.txt` (a `yes` reading before the start, one or
+       more inside the run, and one after the exit), and a `game.log` whose lines have the form
        `<seconds>.<milliseconds>:<thread>:trace:<channel>:<function> <text>` with the trace texts step 2 read.
        **This shows that the judge's lines can say yes to the format we believe a log has. It does not show
        that a real log has that format:** only a real run can (CX2 step 0a, if D27 says yes; else CX2's own).
+       **`cx1/fixture-pass/game-env.txt` says `engine engine-cx263-d3dm30`, and the judge is called with that
+       name,** so J2 hashes the real engine against `cx1/sums-engine-cx263-d3dm30.txt` and counts its `nm -u`:
+       that is why step 8 follows step 7.
      - **Mutants of that folder, each a copy with one change, each seen to give the word named:** no
        `get_win_data` line, `UNDECIDED`; 299 `client_surface` lines, `UNDECIDED`; first and last of them 29 s
        apart, `UNDECIDED`; another name in the `engine` line, `VOID`; one `Unhandled page fault` line, `FAIL`;
        `game exited rc=5`, `FAIL`; one `Failed to dlopen D3DMetal` line, `VOID`; a block of `box-check.txt`
        with three `BLOCKED (10013)` lines, `VOID`; one `version mismatch` line, `VOID`; a reading of
-       `watch.txt` between the start and the exit that says `steam.exe holds prefix: no`, `VOID`; and a copy of
-       the sums file with one digit changed (given to the judge by a variable for this test), `VOID`.
+       `watch.txt` between the start and the exit that says `steam.exe holds prefix: no`, `VOID`; a copy of
+       the sums file with one digit changed (given to the judge by a variable for this test), `VOID`; **and a
+       twelfth: a run of 10 s (the exit time 10 s after the start) with no reading of `watch.txt` inside it,
+       a `yes` before and a `yes` after, and one `Unhandled page fault` line, `FAIL`** (a quick fault is a
+       fault, not a Void: `watch` writes about every 36 s, and M1's second start lasted 13 s).
      A judge that says another word for any of these is mended first, and all of them are run again.
 - **Pass:** not a verdict on route 1. Steps 5, 7 and 8 hold in every line.
 - **Decides:**
@@ -1890,17 +1905,23 @@ swapchain on the game's window, frames, the menu. And if not, what is the new fa
     line (`+module`; M1's log has the two) for `dxgi.dll` and for `d3d12.dll` in `system32`. The log doubles
     each backslash, `L"\\??\\C:\\windows\\system32\\dxgi.dll"`, so the judge's pattern is `load_dll Loaded
     module .*system32[\\]+dxgi\.dll"` and its like, not the plain path. **And the engine is the one CX1
-    checked:** the judge hashes the files of `probe-d3d12/<the name>` again and compares them with
-    `cx1/sums-<the name>.txt`, and counts `__thread_set_tsd_base` in `nm -u` of its `ntdll.so` again (0). A
-    difference is `VOID`. For an engine with no sums file (the old test folders, `wine.w10`) it prints "sums
-    not read" and goes on; **for `engine-cx263-d3dm30` a missing sums file is `VOID`.** Printed and deciding
+    checked. Only when `cx1/sums-<the name>.txt` exists** (the two CX engines) the judge hashes the files of
+    `probe-d3d12/<the name>` again and compares them with that file, and counts `__thread_set_tsd_base` in
+    `nm -u` of its `ntdll.so` again (0). A difference, or a count that is not 0, is `VOID`. For an engine with
+    no sums file (the old test folders) it does neither, prints "sums and nm not read", and J2 rests on the two
+    `Loaded module` lines: `engine-1116-d3dm30` counts 1 and M1's second start must give `FAIL`, and `wine.w10`
+    is inside the Wine 10 clone, not at `probe-d3d12/wine.w10`. **For `engine-cx263-d3dm30` a missing sums file
+    is `VOID`.** Printed and deciding
     nothing: `+loaddll`'s own line for each of the two (whether Wine took it as builtin), and whether
     `wined3d.dll`, `d3d11.dll` or the game folder's `D3D12Core.dll` is loaded.
   - **J3, the framework was found:** no `Failed to dlopen D3DMetal` and no `Assertion failed` (M1's first
     start).
   - **J4, D3DMetal made a swapchain on a window:** on the channel `macdrv_d3dmtl`, at least one line each of
     `get_win_data`, `macdrv_create_metal_device`, `macdrv_view_create_metal_view` and
-    `macdrv_view_get_metal_layer`. Their order is printed and decides nothing (a comment in CodeWeavers'
+    `macdrv_view_get_metal_layer`. **The judge's pattern is `trace:macdrv_d3dmtl:` followed anywhere on the
+    line by the text, never `trace:macdrv_d3dmtl:<text>`:** what follows the channel is the name of the
+    function that traces (in the Wine 10 engine's `winemac.so`, `my_macdrv_view_create_metal_view` and its
+    like), and the text comes after it. Their order is printed and decides nothing (a comment in CodeWeavers'
     source names an order, by one lens of the check; CX1 step 2 reads it). Only D3DMetal calls these here: M0a
     found the calls in `libd3dshared`'s `InitializeForHWND` alone, and this engine holds no DXMT (CX1 step 5).
   - **J5, drawables over time:** `client_surface` lines on that channel whose first and last time stamps
@@ -1911,8 +1932,14 @@ swapchain on the game's window, frames, the menu. And if not, what is the new fa
   - **J6, no fault:** 0 `Unhandled page fault`, 0 `Unhandled exception` and 0 `Starting debugger` lines in
     `game.log` (M1's second start has 1, 0 and 1), and `game.out` holds `game exited rc=0;`.
   - **J7, Steam was up throughout** (read only where the run folder holds a `watch.txt`; the folder of M1's
-    second start holds none, and the judge prints "J7 not read" for such a folder): every reading of `watch.txt` between
-    `game-env.txt`'s start and exit times says `steam.exe holds prefix: yes`, and there is at least one. On
+    second start holds none, and the judge prints "J7 not read" for such a folder): **it holds when no reading
+    of `watch.txt` between `game-env.txt`'s start and exit times says `steam.exe holds prefix: no`, and the
+    last reading at or before the start and the first reading at or after the exit both say `yes`.** No
+    reading inside the run is asked for: `watch` writes about every 36 s (35 to 51 s between the lines of
+    M1's and S0b's files), M1's second start lasted 13 s, and a rule that wanted a reading inside the run
+    would call a quick fault `VOID` where it is a `FAIL`. A missing reading before the start or after the
+    exit is `VOID`. **A line of `watch.txt` carries a time of day and no date** (`game-env.txt`'s two lines
+    carry both), so the judge compares times of day, and a run across midnight is not handled: `VOID`. On
     2026-12-19 a boxed Steam left by itself twice (M2), and a game that loses its Steam is not a verdict on
     D3DMetal. **For `engine-cx263-d3dm30` a missing `watch.txt` is `VOID`.**
   - Printed and written down, deciding nothing by itself: the `Loaded libd3dshared.dylib, does ... support
@@ -1930,7 +1957,9 @@ swapchain on the game's window, frames, the menu. And if not, what is the new fa
   | `VOID` | Void | Void | Void | Void |
   | `FAIL` | Fail (a fault after the menu) | Fail | Fail | Fail |
   | `LOG-PASS` | **Pass** | Fail | Fail | Undecided |
-  | `UNDECIDED` | Undecided | Fail | Fail | Fail if the game left by itself |
+  | `UNDECIDED` | Undecided | Fail | Fail | Fail if the game left by itself (ended by us: Void) |
+
+  The Void list is tested before the table, whatever the judge's word.
 
 - **Pass:** the judge says `LOG-PASS`, **and** James's word at step 6 was "the main menu is drawn".
 - **Fail:** as the table says. The finding is the fault (winedbg's report: the module, the function, the
@@ -2120,7 +2149,7 @@ closed lid. The gate failed on both verdicts, as it should, while `unsynced` pri
 | D12 | #21's public text says "likely a winemac per-window layout mismatch" | Correct it after M0, with a comment that says what was read and from which file. Asked of James before it is posted |
 | D13 | If route 2 passes: build it now, or park it until the arm64 plan's P1 | Parked. A pass changes nothing for players before P1 (section 2), today's stack works, and the result is written into #16 as an input to the arm64 plan's D5. Build it now only if leaving Wine 10 is wanted for itself |
 | D14 | V1's stock 11.16 DLLs came from a tree that went to the Trash on 2026-12-03: restore it, or rebuild | **Decided 2026-12-05 (James: "No, rebuild"):** `build-1116-unify` is not in the Trash, so the stock tree was rebuilt into `<sm-workspace>/probe-d3d12/build/` the same day (`CS2_BUILD_ONLY=1`, one download of the pinned wine-11.16 tarball, one compile; no wrapper changed). So D1's "no compile" no longer describes route 2's probes, and D5's side DLL is no longer their only compile. The folder goes to the Trash when the investigation ends (exit criterion 9) |
-| D15 | **Decided 2026-12-05: both to the Trash (James: "Trash both"); done the same day, `m0/RESULT.md` and `m0/sha256.txt` stay.** M0's leftovers: `probe-d3d12/m0/dl` (the CodeWeavers archive, 142 MB) and `m0/x` (what was unpacked of it, 9.0 MB by `du -sh` on 2026-12-05) are kept with no reason recorded | `m0/dl` to the Trash now, on James's word: M0's result and the archive's SHA-256 are in `m0/RESULT.md` and `m0/sha256.txt`, and the archive can be fetched again from the address in M0. `m0/x` stays until M1 is decided, because M1 may read CrossOver's ntdll export from it (D5), and goes to the Trash then. **Both now is open to James too:** `m0/x`'s reason holds only if M1 goes CrossOver's ntdll way, which D5 as answered (the side DLL) does not take, and the archive it came from can be fetched again |
+| D15 | **Decided 2026-12-05: both to the Trash (James: "Trash both"); done the same day, `m0/RESULT.md` and `m0/sha256.txt` stay.** M0's leftovers: `probe-d3d12/m0/dl` (the CodeWeavers archive, 142 MB (the same 149 MB file, in MiB)) and `m0/x` (what was unpacked of it, 9.0 MB by `du -sh` on 2026-12-05) are kept with no reason recorded | `m0/dl` to the Trash now, on James's word: M0's result and the archive's SHA-256 are in `m0/RESULT.md` and `m0/sha256.txt`, and the archive can be fetched again from the address in M0. `m0/x` stays until M1 is decided, because M1 may read CrossOver's ntdll export from it (D5), and goes to the Trash then. **Both now is open to James too:** `m0/x`'s reason holds only if M1 goes CrossOver's ntdll way, which D5 as answered (the side DLL) does not take, and the archive it came from can be fetched again |
 
 | D16 | **Decided 2026-12-11 (James: "Yes"), as recommended.** The network box (1.6a) as what keeps a clone off the cloud, with offline mode as what makes Steam usable inside it. James said yes to a rework around offline mode; the box was not put to him in detail | Yes, both. Offline mode alone is a setting of Steam's that would have to be trusted, and one sign-in by mistake would send what the clone kept. The box is the kernel's and was measured on 2026-12-10 for a Wine program. Its costs: every start goes through the probe's scripts, a clone can never be mended by signing it in, and graphics and speed in the box are not measured yet |
 | D17 | **Given 2026-12-11 (James: "Yes"), for the next time he is at the Studio**; he says first that the MacBook is shut down and the Trash emptied. His word for S0b (the fold of 2026-12-10 is re-checked since that day) | Asked when he is at the Studio for it. S0b needs the game and Steam quit on the MacBook and that Mac shut down for its length, and him at the screen for four of its steps (1, 5, 6 and 11) |
@@ -2398,7 +2427,7 @@ fold: a phrase in it may be one the fold replaced. Where each item went is in th
   copies (which hold the account number and are never quoted); give rule 1's command; say when `winlist` is built
   into `probe-d3d12/bin/`; read `cloud_log.previous.txt` if Steam rotated the log; note `wine.d3dm21-BAK` in the
   clones beside rule 12; `build-engine-1116.sh:105` names `scripts/wine-ntdll-unix-call-export.patch`, which is not
-  in the repo (re-derive from M0's CrossOver source if D5 takes that route); `probe-d3d12/m0/dl` (142 MB) and `m0/x`
+  in the repo (re-derive from M0's CrossOver source if D5 takes that route); `probe-d3d12/m0/dl` (142 MB (the same 149 MB file, in MiB)) and `m0/x`
   are kept with no reason recorded: name a reason or offer them for the Trash.
 - **Unchanged:** the game's wrapper and engine, game build 25579348, the 11.16 engine in the Cities: Skylines II
   wrapper (`d3d12.dll` 742,528), C89, C92, M0a and M0's results, the 11.23 and vkd3d 2.2 facts; the clone volume
@@ -2606,7 +2635,8 @@ start, `bin/env.sh:73-79`, `bin/game.sh`, `bin/steam.sh`'s `start` and `stop`, t
 lines and its counts for J6, `watch.txt`'s line in S0b's folder, `nm -n` and `strings` of the Wine 10 engine's
 `winemac.so`, and `tools/make-engine.sh:84-120`. **Not read again by the fold:** anything in the mirror or the
 archive (nothing was fetched); those cites are the lenses' and are marked so where they were added. The fold
-itself is new text and has had no reader but its author.
+itself was new text with no reader but its author until the same day's fitted re-check, which is the last
+block of this section.
 
 **Accepted (the lens, the finding, where it went).**
 
@@ -2616,7 +2646,7 @@ itself is new text and has had no reader but its author.
 | X2 | correctness, builder, safety, tests | `game.out` is judged but no step writes it; its line is `game exited rc=0;` | CX2 step 5's redirection; J1, J6 |
 | X3 | builder | the judge was called with one argument | CX2 step 8 |
 | X4 | builder, tests, correctness | the judge's outputs and CX2's verdicts were not exhaustive and had no order | "What the judge says" (four words, in order) and the verdict table; Pass, Fail, Void, Undecided; CX1 step 8. Folded with a different correction than either lens gave (R5) |
-| X5 | tests (a blocker) | no test shows J4 or J5 a yes before the one attended run | CX1 step 8: a typed folder that must give `LOG-PASS`, and eleven mutants; and D27 with CX2 step 0a for a real good log |
+| X5 | tests (a blocker) | no test shows J4 or J5 a yes before the one attended run | CX1 step 8: a typed folder that must give `LOG-PASS`, and eleven mutants (twelve since the fitted re-check, S1); and D27 with CX2 step 0a for a real good log |
 | X6 | correctness, builder | `nm -n` has no next symbol after `_macdrv_functions` on the Wine 10 engine | CX1 step 5: the size is proven by the source's own assertion; the distance is a record |
 | X7 | correctness | "today's Wine 10 engine does the same" was strings, not a log | CX1 "Measured on the Wine 10 engine"; CX2 item 3; D25; D27 |
 | X8 | correctness | a line reference named the wrong file | CX1, the hack's bullet; step 2 reads it |
@@ -2656,6 +2686,32 @@ itself is new text and has had no reader but its author.
 | R6 | correctness (its second choice) | drop the table's size check | kept as a record beside the source's assertion (X6) |
 | R7 | tests | reword lines 3 and 5 of this file's head too | only line 6 was in the check's scope; it now says that M1 and M2 ran and D20 is decided |
 
+#### Fitted re-check of the fold (2026-12-19)
+
+One fresh agent on Fable read the fold at `9a71ca9` against the run folders in `probe-d3d12/runs/` and the plan
+itself, and called CX1 and CX2 build-ready-with-fixes with no blocker. Its nine findings were folded the same
+day by one agent on Fable, none rejected; that agent read S1 and S2 again in the files first: `watch.txt` of
+M1's first start, S0b and M2 (35 to 51 s between lines, a time of day and no date), `game-env.txt` of M1's
+second start (20:02:04 to 20:02:17), `nm -u` of `engine-1116-d3dm30`'s `ntdll.so` (1), where `wine.w10` is, and
+`strings` of the Wine 10 engine's `winemac.so`. Nothing was started. The judge is not written yet, so each
+fix is a rule or a test of CX1 step 8, to be seen red there.
+
+| # | Weight | Finding | Where it landed |
+|---|---|---|---|
+| S1 | should-fix | J7 asked for a reading of `watch.txt` inside the run; a fault within 36 s of the start would be `VOID`, not `FAIL` | J7: no `no` between, a `yes` before and a `yes` after; times of day, a run across midnight `VOID`; CX1 step 8's twelfth mutant and the fixture's `watch.txt` |
+| S2 | should-fix | J2's hashing and `nm -u` count would void M1's second start (its engine counts 1) and could not find `wine.w10` | J2: both only where `cx1/sums-<the name>.txt` exists, else "sums and nm not read"; CX1 step 8's three folders |
+| M1 | minor | which engine the fixture names was not said | CX1 step 8: `engine engine-cx263-d3dm30`, and why step 8 follows step 7 |
+| M2 | minor | J4's pattern could be typed as `trace:macdrv_d3dmtl:<text>`; CX1's measured list named three of the four texts | J4; CX1 "Measured on the Wine 10 engine" |
+| M3 | minor | CX1 step 6 named `box/net.sb` and `make-engine.sh` by relative paths | CX1 step 6: full paths |
+| M4 | minor | the verdict table and the Void list could be read in either order; one cell left out a game ended by us | the line under the table; the cell |
+| M5 | minor | the pieces table's row for `scratch-w10.app` did not name CX2 | the row |
+| M6 | minor | CX1 step 8 said the three folders leave J7 out; two of them hold a `watch.txt` | CX1 step 8 |
+| M7 | minor | 142 MB at D15 and in the second-pass re-check, 149 MB elsewhere | both places say it is the same file, in MiB |
+
+**On the commit `9a71ca9`:** the fold it holds was written by an agent on Fable and committed by the coordinator,
+which ran on Opus 5.5; that is why that commit's trailer names Opus. The Review log's row for the fold says Fable,
+and is right.
+
 ## Review log
 Key paths: `surviving-mars-relaunched/launch-relaunched.sh`, `surviving-mars-relaunched/tools/split-wrapper.sh`,
 `surviving-mars-relaunched/tools/load-probe.sh`, `surviving-mars-relaunched/tools/make-engine.sh`,
@@ -2687,4 +2743,5 @@ the repo), and `cities-skylines-2/EXPERIMENTS.md` C95; the lines it cites were r
 | 2026-12-10 | rework after S0's failure (C95); **not a check** | none | one agent rewrote rules 1, 4 to 8, 11 and 12, 1.6, 1.6a, 1.8 to 1.10, S0b, V1 to V4, M1, M2, D3, D4, D11, D16 to D19, sections 7 and 8; four native measurements for the scripts, no Wine started; a two-sided audit of its own edits | Fable | `21620cd` | **unchecked: no verdict.** A check of the rework comes before S0b |
 | 2026-12-10 | check of the rework, and its fold | builder (typed the scripts in and ran them); safety; consistency | three agents; then one agent built the scripts for real, ran `bin/test-box.sh` and `bin/test-mutants.sh` on fakes on both engines, and folded; a two-sided audit of the fold | Fable | `180bb7e` | build-ready-with-fixes for S0b; folded the same day; its fitted re-check is the next row |
 | 2026-12-10 | fitted re-check of the fold, and its fixes | the fold's edits against the scripts, the tests and the plan itself | one fresh agent; then one agent fixed its twelve findings, added tests, and ran `bin/test-box.sh` (124 checks) and `bin/test-mutants.sh` (43 red of 43) on the final files | Fable | `58efe00` | build-ready-with-fixes for S0b and V1; fixes folded and covered by the tests |
-| 2026-12-19 | check it, CX1 and CX2, pass 1 | correctness and platform facts; builder simulation; safety (cloud, saves, box); test plan and architecture | four agents, workflow; fold by an agent; spot-checks by the coordinator | Fable | `89acf1b` | build-ready-with-fixes for CX1 and CX2; folded the same day (X1 to X31, R1 to R7); D27 added; the fold itself not yet re-checked |
+| 2026-12-19 | check it, CX1 and CX2, pass 1 | correctness and platform facts; builder simulation; safety (cloud, saves, box); test plan and architecture | four agents, workflow; fold by an agent; spot-checks by the coordinator | Fable | `89acf1b` | build-ready-with-fixes for CX1 and CX2; folded the same day (X1 to X31, R1 to R7); D27 added; its fitted re-check is the next row |
+| 2026-12-19 | fitted re-check of the CX fold | the fold's edits against the run folders in `probe-d3d12/runs/` and the plan itself | one agent; then one agent folded its nine findings (S1, S2, M1 to M7) after reading S1 and S2 again in the files; a two-sided audit of the fold | Fable | `9a71ca9` | build-ready-with-fixes for CX1 and CX2; folded the same day |

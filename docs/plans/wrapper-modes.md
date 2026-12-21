@@ -1,7 +1,7 @@
 # A wrapper only its owner can use — closing it to the Mac's other accounts (#29)
 
 **Status: check-it'd 2026-12-21 — build-ready-with-fixes (pass 1), corrections folded; the fold was
-re-checked the same day and that pass's corrections folded too.** Probes KP1 to KP4 ran on 2026-12-21 and passed (4.1, "What the probes read"); KP5a and KP5b are open. Nothing is built: exit criterion 2 asks for one more pass
+re-checked the same day and that pass's corrections folded too.** Probes KP1 to KP4 ran on 2026-12-21 and passed, and so did KP5a and KP5b, which James typed (4.1, "What the probes read"). Nothing is built: exit criterion 2 asks for one more pass
 before any code. Tracking: #29 (refs #29). Commits go to `main` (CLAUDE.md, "Branches: only when required").
 Written on Fable 5.2.
 
@@ -395,8 +395,8 @@ program).
 #### What the probes read (2026-12-21, the Studio, at `094d27d`; James: "Run the probes")
 
 Outputs are in `<workspace>/wrapper-modes/` (Cities: Skylines II's workspace). KP2 ran before KP5a, against the
-order above, so KP5a now needs the as-made modes put back first (they are kept, entry by entry, in
-`kp1-all-modes.txt`).
+order above, so before KP5a the as-made modes were put back from `kp1-all-modes.txt`, which holds them entry by
+entry.
 
 - **KP1, passed.** Made in 42 s from the two copies on this Mac, nothing downloaded. 8,306 entries, 213 of
   them links; 2,038 writable by group or others (1,847 files and 187 folders of mode 777, 4 files of 666); none
@@ -429,11 +429,21 @@ order above, so KP5a now needs the as-made modes put back first (they are kept, 
   in under 0.01 s; the closed-door form of step 5 (`+022`, `go-w`) took 0.06 s, exit 0. After it: 0 writable
   entries, the door 700, an empty quick look, and Wine answered. The 2,036 entries keep their read bits (755
   and 644), behind the closed door.
-- **KP5a and KP5b: open.** They are James's to type (KD5). Before KP5a the scratch wrapper is put back to its
-  as-made modes from `kp1-all-modes.txt`; after it, the open form closes it again, and KP5b follows.
-- **Kept:** `~/Applications/l1-kp1-scratch.app` (1.3 GB, closed, its program back at `/nothing.exe`), until KP5
-  and KL0; and the text outputs. It holds no `kp5-probe` yet, so KL0's `not-yours` line waits for KP5a or for a
-  file made another way. To the Trash: the copy of its `Info.plist` made before KP4b.
+- **KP5a, passed: the exposure is real** (James: "Give me the lines"; then "Done, all three ran"). The as-made
+  modes were put back first (8,092 entries; the door 755, 2,037 entries writable by group or others). Read by
+  the session afterwards: `Contents/kp5-probe` exists and belongs to `nobody`; `/tmp/kp5-link` is a second name
+  of the wrapper's `Info.plist` (the same inode, 2 links). The `ls` line's output was not seen by the session:
+  it rests on James's word.
+- **The closing between them,** the open form of 3.2's step 5: exit 0, the door 700. The one entry left with a
+  bit for group or others is `kp5-probe` (644), which is not the player's and is not touched. `Info.plist` is
+  600, and so is `/tmp/kp5-link`, being the same file.
+- **KP5b, passed** (James: "All three were denied"). The session did not see the three messages; it read that
+  no `kp5-probe-2` was made. The third line is 3.1's third part at work: a link made while the door was open
+  does not read the file after the first closing. `/tmp/kp5-link` then went to the Trash, where it stays a
+  second name of the scratch wrapper's `Info.plist` until the Trash is emptied.
+- **Kept:** `~/Applications/l1-kp1-scratch.app` (1.3 GB, closed, its program back at `/nothing.exe`, with
+  `Contents/kp5-probe` in it), until KL0; and the text outputs. To the Trash: the copy of its `Info.plist`
+  made before KP4b, and `/tmp/kp5-link`.
 
 **What follows for the design.** Nothing in 3 changes. KP4b confirms 3.1's reason for the door: a wrapper
 that is opened directly with a program has its inside made writable again every time, and keeps its door closed. For KB8's
@@ -547,7 +557,7 @@ ships. The real mixed case, some entries the player's and one not, is KL0's.
 | KD2 | Where the closing runs | (a) when a wrapper is made, in the installer, at every setup, and at every start of a game and of the Windows Steam; (b) without the starts | (a). A start's closing costs a quarter of a second to about a second (1.5), and it is the only thing that closes a wrapper the template's program opened again |
 | KD3 | Something in a wrapper that belongs to another account | (a) the installer, setup and the launcher stop, with S2; (b) they say S2's first sentences and go on | (a). No such entry exists in the three real wrappers. When one is met, another account wrote there, and starting Wine from that folder is the thing not to do. The cost: the player cannot play until it is gone, which can mean installing again, or an administrator's hand for a folder another account made; and on a Mac being updated the old launcher stays and still starts the game, with the update offered again until then |
 | KD4 | `make-wrapper.sh:215-216`, the two lines that copy the template's modes | (a) removed, with their mutants 18 and 19; (b) kept, and closed over | (a) |
-| KD5 | The probes that write: KP1's scratch wrapper in `~/Applications` (no download: the copies on this Mac); KP2 to KP4 on it; the `sudo` lines of KP5a and KP5b, which he types | yes to each, or struck | **Decided 2026-12-21 for KP1 to KP4: James, "Run the probes".** KP5a and KP5b stay open: they are his to type. Recommended was: yes to KP1 to KP4. KP5a with KP5b is the one test at the Studio that another account truly cannot read, write or follow a link, so yes if he is at the Studio |
+| KD5 | The probes that write: KP1's scratch wrapper in `~/Applications` (no download: the copies on this Mac); KP2 to KP4 on it; the `sudo` lines of KP5a and KP5b, which he types | yes to each, or struck | **Decided 2026-12-21: yes to all. James, "Run the probes" (KP1 to KP4), then "Give me the lines" (KP5a and KP5b, which he typed).** Recommended was: yes to KP1 to KP4. KP5a with KP5b is the one test at the Studio that another account truly cannot read, write or follow a link, so yes if he is at the Studio |
 | KD6 | The release's number | (a) the third (a fix); (b) the second | (b). The second number is for a change a player notices: S1 is said in every update's output, another account's Finder can no longer open a wrapper, and S2 can ask a player to act |
 | KD7 | Whether KL3 is wanted on the iMac | (a) at the release, with AP1; (b) not at all, KP5b stands for it | (a) if a game is installed there by then |
 | KD8 | The door: reading, which #29 does not ask for | (a) in this plan, as 3.1's first part: the wrapper's folder 700; (b) not here: the inside only, and the reading as its own issue | (a). It is one more `chmod` in the same function, it is what keeps Steam's sign-in files from another account's path, and it covers the entries Windows programs keep making group-writable between two starts (1.2) |
@@ -558,7 +568,7 @@ ships. The real mixed case, some entries the player's and one not, is KL0's.
 ## 7. Exit criteria
 
 1. KP1 to KP4 are run and written into section 1 and 3.6 in place of each "[inferred, not measured]" they
-   settle (**done 2026-12-21**); KP5a and KP5b run or struck on James's word (open).
+   settle (**done 2026-12-21**); KP5a and KP5b run or struck on James's word (**run 2026-12-21, passed**).
 2. This plan carries a dated `check it` verdict of build-ready, or build-ready-with-fixes with the fixes
    folded, from a pass made after the probes.
 3. KB1 to KB7 are built; every test file is green; each mutant of section 5 was applied and seen red.

@@ -2349,7 +2349,8 @@ Run folders `runs/CX3-20261220-174005-w10` (the Wine 10 leg, first, the cold one
   on); its second in daylight and the other's at night (the Wine 10 leg had been unpaused longer); the project a
   little larger and further west in the Wine 11.0 leg; the overview map's scan of one sector a little further.
 - **Step 3:** James started the real game at about 21:24, while the Wine 11.0 clone's Steam was still in its five
-  minutes, and quit it when asked; `bin/cloud-after.sh`: change number 232 at the gate, `CLOUD: UNCHANGED`.
+  minutes, and quit it when asked; `bin/cloud-after.sh`: change number 232 at the gate, `CLOUD: UNCHANGED`; James:
+  "No login, current".
 
 **The number (Void by its own rule, and read anyway as a first look).** The `saved before this run:` lines differ:
 the Wine 10 leg's Vsync-off sample had no `MaxFps` (240), the Wine 11.0 leg's `MaxFps = "Unlimited"`. That cannot

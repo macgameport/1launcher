@@ -2381,6 +2381,42 @@ captures, msync, or CrossOver's `winemac.drv`; only one of them was on in one le
 picture is no reason against option B. What Wine 11.0 costs or gains in frames is not known yet; the hold at 60 is
 the first thing to read before a build plan counts on a frame rate.
 
+
+### CX3b. Is Wine 11.0's hold at 60 FPS made by the sampler's window captures? (James at the Studio)
+
+**Asked 2026-12-20 after CX3 (James chose "No-capture FPS sample (Recommended)", then "ok, let's go").** Not
+check-it'd: it repeats CX3's Wine 11.0 leg command for command and adds one read-only sampler with no capture. It
+reads one thing: whether the hold at 60 FPS (CX3's number) comes when nothing captures the game's window.
+
+- **Run folder** `runs/CX3b-<stamp>`; every command from `<probe-d3d12>` as in CX3.
+- **The sampler,** `runs/CX3b-<stamp>/sample.sh <secs>`: every 5 s, the processor share of the clone's `Mars.exe`
+  and the graphics card's utilisation, by `tools/load-probe.sh`'s own `cpu_of` and `gpu_util` (`:77-82`), into
+  `samples.tsv`. No window list, no `screencapture`, no file of the game read or written. It runs outside the box,
+  as `load-probe.sh` did (fact 6), so a `watch` finding at its start would void the number, not the leg.
+- **Steps:**
+  0. Rule 1's check; `bin/gate.sh runs/CX3b-<stamp>`: `GATE: PASS`; `RUN=runs/CX3b-<stamp> bin/saves.sh
+     scratch-w11.app engine-cx263-d3dm30 runs/CX3b-<stamp> before`; the loaded save's sha256 (column 4) compared
+     with CX3's Wine 11.0 `saves-before.tsv`, printing `same` or `differs` (that leg did not rewrite it).
+  1. Steam on `engine-cx263`: `start` first and `watch` after it (CX3: a waiting watch made `start` refuse), three
+     minutes, `status`: `FINDING: none`, no sign-in window.
+  2. The game with CX3's Wine 11.0 command line (`MTL_HUD_ENABLED=1`, `WINEDEBUG=+loaddll,err+all`, the
+     `CX_APPLEGPTK_LIBD3DSHARED_PATH` prefix). James checks Options > Display reads Vsync Off and the limit Unlimited
+     (as CX3's Wine 11.0 leg saved), loads the same save, unpauses at normal speed, puts the camera on the ridge,
+     and leaves camera and mouse still.
+  3. `sample.sh 300`: **James reads the counter's FPS and GPU ms aloud at each minute, 1 to 5.** Then **one window
+     capture** (`screencapture -x -o -l <id>`, as `tools/load-probe.sh:148`), and `sample.sh 120` with his readings
+     at 1 and 2 minutes. Nothing else is in front of the game.
+  4. He quits without saving and out of the game; saves `after`; five minutes with Steam up; `status`;
+     `bin/steam.sh stop scratch-w11.app engine-cx263`; he starts the real game (no login, `current`);
+     `bin/cloud-after.sh runs/CX3b-<stamp>`: `CLOUD: UNCHANGED`.
+- **Decides:** no hold in the five minutes and a hold after the capture: the captures made it, and Wine 11.0's
+  number is its uncapped one (read against CX3's Wine 10 sample, knowing that one had captures and did not hold).
+  A hold with no capture: it is in Wine 11.0 or msync, and the next probe runs the same with msync off. No hold in
+  either part: the capture is not the trigger by itself, and the hold stays unexplained.
+- **Void:** the box did not hold, the save's sha256 differs, or `CLOUD: CHANGED` (rule 7's stop).
+- **Clean-up:** the one capture to the Trash once read; the gate's backup after `CLOUD: UNCHANGED` and `current`, on
+  James's word; `sample.sh` and the tables kept in the run folder.
+
 ### Who must be there
 
 | Probe | James at the Studio | Why |

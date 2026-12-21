@@ -609,7 +609,7 @@ ships. The real mixed case, some entries the player's and one not, is KL0's.
 
 **All decided on 2026-12-21.** James, after the probes: "Use your recommendations". So each row's recommended
 option holds: KD1 (a), KD2 (a), KD3 (a), KD4 (a), KD6 (b), KD7 (a), KD8 (a), KD9 (a), KD10 (a) and KD11 (a).
-KD5 was decided earlier the same day (its row). On KD9: the comment is still shown to him before it is posted.
+KD5 was decided earlier the same day (its row). On KD9: the comment was shown to him and posted the same day on his word ("Yes"): https://github.com/macgameport/1launcher/issues/29#issuecomment-7930650840.
 On KD11 he asked "why kd11?" first and was answered with section 2's reasons and the probes' finding that a
 direct open leaves the door closed (KP4b); the move under `~/Library` stays a possible later plan.
 

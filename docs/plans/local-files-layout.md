@@ -1,6 +1,6 @@
 # Local files — out of the home folder, into the places macOS sets aside
 
-> **🔧 As-built (2026-11-16, 2026-11-17): L1 built, steps 0.9 to 1.8, its exit criteria met; L2 built on the Studio through step 7 (the folder moved; merged as `9c2cf7a`; `v0.2.0` published); L3, the MacBook, done 2026-11-17; step 8 (`release`, on James's word) not yet.**
+> **🔧 As-built (2026-11-16, 2026-11-17): L1 built, steps 0.9 to 1.8, its exit criteria met; L2 built on the Studio through step 7 (the folder moved; merged as `9c2cf7a`; `v0.2.0` published); L3, the MacBook, done 2026-11-17; step 8 (`release`, on James's word) done 2026-11-25 with `v0.3.1` (item 8 of the steps below).**
 > On `main`: step 0.9, the release gate (`e240d84`); step 1.0, `CHANGELOG.md` and `v0.1.0` at `ce2fcd0`, with its
 > page, and `release` moved there under ON2 (recorded in `42233be`). On the branch `local-files-layout`, not merged:
 > steps 1.1 to 1.6 (`c61d743`) and 1.7 (`ddce307`), then `main` merged in (`422c1b5`). All 41 test files exit 0 on

@@ -4,8 +4,9 @@
 said needs-rework and was folded the same day; the fitted re-check of that fold (pass 1b) found no blocker,
 and its fixes are folded too. Of the probes only Q6 has run (2026-12-03, section 3a: a sign-in window came),
 and of the build only option N's words are written (below); candidate A's build begins at its step O0, on James's word. Tracking: #27 (refs #27). Commits go to `main` (CLAUDE.md, "Branches: only when required").
-> **🔧 As-built (2026-12-03): option N built, candidate A not started.** On James's word ("Now"), after Q6
-> (3a). The words of 5.4 that N needs, on `main`, unreleased (under "Unreleased" in `CHANGELOG.md`):
+> **🔧 As-built (2026-12-03): option N built, candidate A not started.** **Option N was released in `v0.5.0`
+> (2026-12-17), and #27 was closed on 2026-12-03.** On James's word ("Now"), after Q6
+> (3a). The words of 5.4 that N needs, written on `main` that day (in `v0.5.0`'s section of `CHANGELOG.md` since):
 > - **The four messages.** Cities: Skylines II's sign-in die (`launch-cs2-dxmt11.sh:341`) now says to sign in in
 >   Steam's own sign-in window, ticking "Remember me", then relaunch, or to relaunch and sign in when it opens;
 >   Surviving Mars's (`launch-relaunched.sh:405`) to start the game again and sign in when that window opens. Both

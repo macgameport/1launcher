@@ -1,7 +1,7 @@
 # A wrapper only its owner can use — closing it to the Mac's other accounts (#29)
 
 **Status: check-it'd 2026-12-21 — build-ready-with-fixes (pass 1), corrections folded; the fold was
-re-checked the same day and that pass's corrections folded too.** Probes KP1 to KP4 ran on 2026-12-21 and passed, and so did KP5a and KP5b, which James typed (4.1, "What the probes read"). **check-it'd 2026-12-21 — build-ready-with-fixes (the pass after the probes), corrections folded;** that fold changes 3.2's step 5 and is re-checked before any code (exit criterion 2). Nothing is built. Tracking: #29 (refs #29). Commits go to `main` (CLAUDE.md, "Branches: only when required").
+re-checked the same day and that pass's corrections folded too.** Probes KP1 to KP4 ran on 2026-12-21 and passed, and so did KP5a and KP5b, which James typed (4.1, "What the probes read"). **check-it'd 2026-12-21 — build-ready-with-fixes (the pass after the probes), corrections folded;** that fold changed 3.2's step 5, and its re-check the same day found nothing that stops the build (its corrections are folded too). Nothing is built. Tracking: #29 (refs #29). Commits go to `main` (CLAUDE.md, "Branches: only when required").
 Written on Fable 5.2.
 
 Facts are marked **[measured]** (read on the Studio on 2026-12-21, at `0cf000c`, unless a date is given),
@@ -61,7 +61,10 @@ again, with `/usr/bin/find`, got the same numbers.
 - **The template's program sets the mass of them in a wrapper the installer made.** `Contents/MacOS/wineskinlauncher` (199,536 bytes, the same
   file in all three real wrappers) holds 18 `chmod` commands as text **[measured, `strings`]**, among them
   `chmod -R 777 "%@"`, `chmod -R 777 "%@/drive_c"`, `chmod 666 "%@/Info.plist"`, `chmod 666 "%@/%@.reg"`,
-  `chmod -R 777 "%@/Logs"` and `chmod -h 777 "%@/dosdevices"`. Which of them a given run executes:
+  `chmod -R 777 "%@/Logs"` and `chmod -h 777 "%@/dosdevices"`. **All 18 were read on 2026-12-21** (the same
+  file, by its sha256, in the scratch wrapper and the Windows Steam's): seventeen set 777 or 666, and one sets
+  700 on a folder under `/tmp`. None sets a mode that group or others can read and not write, which is what
+  3.1's second part rests on: whatever this program reopens, a `+022` test finds. Which of them a given run executes:
   **[measured on the scratch wrapper, in one run each: KP1 and KP4b]** a run that starts a program sets 777 on everything under `drive_c`, on `dosdevices`
   and on `Logs`, and 666 on `Info.plist` and the three registry files; it does not touch the wrapper's own
   folder, `Contents`, `Contents/Frameworks` or the `prefix` folder itself. A run that only shows the settings
@@ -142,7 +145,8 @@ account is in `staff` too is **[inferred, not measured]**. The Studio has one ac
 
 **[measured]** One walk of the largest wrapper (84,802 entries) takes 0.13 to 0.25 s; Surviving Mars's takes
 0.16 s. All were read with the disk's cache warm; a cold walk is not measured. A start that finds nothing to
-close walks once. One that finds something walks five times (3.2), so about a second, and by 1.2 most starts
+close walks once. One that finds something walks five times (3.2), six at a first closing (the count of `closed <n>` is then a
+walk of its own), so about a second, and by 1.2 most starts
 will find a few entries.
 
 ## 2. What is wanted, and what is not
@@ -159,11 +163,16 @@ wrapper that belongs to another account is noticed and said.
 - **A file another account already holds open.** A hard link it made beforehand and a process of its that is
   already inside the wrapper are closed by 3.1's third part, but for the window of the next line.
 - **The time between a direct open and the next closing.** A direct open that starts a program sets 666 and
-  777 on files and folders that already exist (KP4b), behind the closed door. Until the next start through
-  the game's app, or the next setup, a link or a process another account arranged before the first closing
-  reads and writes those again. No new link can be made in that time: the door is closed.
-  `wrapper-opened-directly.md`'s candidate A is what ends the window; this plan closes it at the next closing
-  (3.1's second part).
+  777 on files and folders that already exist (KP4b), behind the closed door. Until the next closing (a start
+  through the game's app or `S734M.app`, a setup, an install or an update), a link another account made before
+  the first closing reads and writes its file again, and a process of its whose working folder is in a
+  reopened folder reads, writes and makes links below it. Nobody else can make a link in that time: the door
+  is closed. The next closing takes every bit for group and others from what it finds writable (3.1's second
+  part) and so cuts that process off again; a file that is not writable then (one a Windows program wrote at
+  644 in that time) keeps its read bits, and a link that process made to it goes on reading it
+  **[inferred, not measured: when in a run the template's program sets its modes was not read; the closing's
+  side was executed on a fixture by the fold's re-check]**. `wrapper-opened-directly.md`'s candidate A is what
+  ends the window.
 - **An administrator of the Mac.** One can become any user. This is about ordinary accounts.
 - **Wrappers shared between accounts.** Each account installs its own games
   (`docs/plans/launcher-all-accounts.md`, section 2); Wine does not run in a prefix another user owns
@@ -202,7 +211,7 @@ wrapper that belongs to another account is noticed and said.
    account's process; after this, such a link opens nothing and such a process can enter no folder
    **[measured, pass 1: a folder set to no access cut off a process whose working folder was inside; the
    other name of a hard-linked file shows the new mode, measured 2026-12-21]**. Entries made later, behind a
-   closed door, keep their read bits: nobody could have linked to them. An entry found writable again behind
+   closed door, keep their read bits: nobody could have linked to them by their path (section 2 names the one exception). An entry found writable again behind
    a closed door is not such an entry: the template's program sets 666 and 777 on files that were there
    before (KP4b), so the second part treats it as one that could have been linked to, and takes its read
    bits too.
@@ -338,13 +347,15 @@ argument (`on run a`), never as source, so a name cannot run anything **[record:
 `make-steam-shortcut.sh:177`]**. While a Wine or a Steam of the wrapper runs, a first closing can count in S3 any ordinary file (644) written
 between its walk and its reading, which tests every bit for group and others: S3 then says the wrapper could
 not be closed while its door is 700. S3 goes on, and the next closing, with the door found closed, finds
-nothing.
+nothing. A later closing can count the same way an entry a Windows program makes group-writable in that
+moment; the next closing closes it.
 
 ### 3.5 Security of the closing itself
 
 - It only ever clears bits, and only on entries the player owns. The worst a race or a planted hard link can do
   is clear group and others bits on another file the player owns: through a hard link inside the wrapper to a
-  file of the player's outside it **[measured, pass 1: the outside file went from 666 to 644]**, or through a
+  file of the player's outside it **[measured, pass 1: the outside file went from 666 to 644, with the form of that time; it is 600 now under
+  both forms, measured by the fold's re-check, and KT1's fixture E holds it]**, or through a
   folder higher in a path exchanged for a link in mid-walk by a process already inside
   **[inferred, not measured]**. It never grants anything.
 - It never follows a link (`find -P`, `chmod -h`), so `dosdevices/z:` cannot lead it to `/` (KT2).
@@ -356,7 +367,7 @@ nothing.
 - It does not make a wrapper trusted. `l1w_fails` still decides what is a candidate, as before.
 - **The stop can be used against the player** while a wrapper's door is open: another account that plants an
   entry stops the game (KD3 (a)). That is the hole of #29 shown, not a new one; after the first closing only a
-  process already inside could do it, and 3.1's third part ends that.
+  process already inside could do it, and 3.1's third part ends that, but for section 2's window.
 
 ### 3.6 What a closed door could break
 
@@ -572,9 +583,9 @@ to the real source, seen red, and restored. The modes below are for KD10 (a), de
 
 | # | File | What it holds | Mutants |
 |---|---|---|---|
-| KT1 | `common/test-wrappers.sh` | **Fixture A,** shaped as 1.1's installer-made wrapper: door 755; `Contents`, `Frameworks`, the prefix and `drive_c` 777; one folder 775; `Info.plist` 666; `Logs` 777; files of 777, 666, 775, 664, 700, 444 and 644 three folders deep; names with a space, braces and a leading dash; one name that holds a line break followed by `closed-folder`. After `l1w_close`: the door is 700; no entry has a bit for group or others, and every owner's bits are as before (777 to 700, 666 to 600, 644 to 600, 444 to 400); exit 0; the output is the two lines `closed-folder` and `closed <n>`, n the fixture's count of open entries, and its paths; no other line starts with a fixed word; the test's own working folder is unchanged. A second run prints nothing, exit 0. **Fixture B:** door 700, inside one 664 file, one 777 folder and one 644 file: `closed 2` alone; the modes are 600, 700 and 644. **Fixture E,** KP4b's shape: door 700, inside one 666 file that has a second name outside the wrapper: `closed 1` alone, and both names are 600. **Fixture C:** door 755, nothing inside writable: `closed-folder` alone. **Fixture D:** door 700, the one open entry a file whose name holds a line break followed by `closed-folder`: the output is exactly `closed 1` and one path line that ends `?closed-folder`. The counts the test expects are numbers written in it, not taken from a `find` of its own. The door's `chmod` stands after the walk in the function (read from the source) | (a) the closing walk removed: B's file stays 664 (b) `go-rwx` made `o-rwx`: B's file is 660 (c) `+022` made `+002` in the walk's test: the same (d) the quick look made to say clean always (e) the door's `chmod` removed (f) the door's test dropped from the quick look: C stays 755 (g) the choice of test removed, `+022` always: A's 644 file stays 644 (l) the bits made `go-w`: B's file is 644 and E's outside name is 644 (h) `closed`'s count taken after the closing only: no `closed` line (i) the list taken without `-print0` and `tr`: D gives `closed 2` and two path lines (j) the work taken out of its subshell: the working folder changes (k) the door's `chmod` moved before the walk |
+| KT1 | `common/test-wrappers.sh` | **Fixture A,** shaped as 1.1's installer-made wrapper: door 755; `Contents`, `Frameworks`, the prefix and `drive_c` 777; one folder 775; `Info.plist` 666; `Logs` 777; files of 777, 666, 775, 664, 700, 444 and 644 three folders deep; names with a space, braces and a leading dash; one name that holds a line break followed by `closed-folder`. After `l1w_close`: the door is 700; no entry has a bit for group or others, and every owner's bits are as before (777 to 700, 666 to 600, 644 to 600, 444 to 400); exit 0; the output is the two lines `closed-folder` and `closed <n>`, n the fixture's count of open entries, and its paths; no other line starts with a fixed word; the test's own working folder is unchanged. A second run prints nothing, exit 0. **Fixture B:** door 700, inside one 664 file, one 777 folder and one 644 file: `closed 2` alone; the modes are 600, 700 and 644. **Fixture E,** KP4b's shape: door 700, inside one 666 file that has a second name outside the wrapper: `closed 1` alone, and both names are 600. **Fixture C:** door 755, nothing inside writable: `closed-folder` alone. **Fixture D:** door 700, the one open entry a file whose name holds a line break followed by `closed-folder`: the output is exactly `closed 1` and one path line that ends `?closed-folder`. The counts the test expects are numbers written in it, not taken from a `find` of its own. The door's `chmod` stands after the walk in the function (read from the source) | (a) the closing walk removed: B's file stays 664 (b) the walk's `go-rwx` made `o-rwx`: B's file is 660 (c) `+022` made `+002` in the walk's test: B's file stays 664 (d) the quick look made to say clean always (e) the door's `chmod` removed (f) the door's test dropped from the quick look: C stays 755 (g) the choice of test removed, `+022` always: A's 644 file stays 644 (l) the walk's bits made `go-w`: B's file is 644 and E's outside name is 644 (the output and the exit code do not change: the modes are what the case asserts) (h) `closed`'s count taken after the closing only: no `closed` line (i) the list taken without `-print0` and `tr`: D gives `closed 2` and two path lines (j) the work taken out of its subshell: the working folder changes (k) the door's `chmod` moved before the walk |
 | KT2 | the same | Links are neither followed nor changed: the fixture's `dosdevices/z:` points at a folder outside the wrapper that is 777 and holds a 666 file, another link points at a 666 file outside, and one link's own mode is 777 (`chmod -h`). After the closing every outside mode and the links' own modes are as before, and no link is counted as open. A hard link inside the wrapper to a 666 file of the player's outside it: that file is closed with the rest (3.5; a recorded choice). Every `chmod` line of the function carries `-h` (read from the source) | (a) `-P` made `-L` in the closing walk: the 666 file in the outside folder changes (b) `! -type l` dropped from the closing walk: the 777 link's own mode changes (c) `-h` dropped from one `chmod` |
-| KT3 | the same | `_l1w_close <app> <another uid>` on a fixture already closed (door 700, nothing open): one line `not-yours <n>`, n every entry and `.`, with five paths; exit 1. On fixture A: `closed-folder` (the door's `chmod` is not tied to the uid, and the test owns the folder), `still-open <n>` and `not-yours <n>`, n every entry with `.` and the links, exit 1; the door is 700 and no mode inside changed. `l1w_close --check` on fixture A: `open-folder` and `open <n>`, exit 2, and every mode as before (modes are compared, not names) | (a) the `not-yours` return made 0 (b) `--check` ignored: modes change (c) `--check`'s return 2 made 0 (d) `-user <uid>` dropped from the closing walk: A's inside changes under the other uid |
+| KT3 | the same | `_l1w_close <app> <another uid>` on a fixture already closed (door 700, nothing open): one line `not-yours <n>`, n every entry and `.`, with five paths; exit 1. On fixture A: `closed-folder` (the door's `chmod` is not tied to the uid, and the test owns the folder), `still-open <m>`, m the entries inside that have a bit for group or others, links apart, and `not-yours <n>`, n every entry with `.` and the links, exit 1; the door is 700 and no mode inside changed. `l1w_close --check` on fixture A: `open-folder` and `open <n>`, exit 2, and every mode as before (modes are compared, not names) | (a) the `not-yours` return made 0 (b) `--check` ignored: modes change (c) `--check`'s return 2 made 0 (d) `-user <uid>` dropped from the closing walk: A's inside changes under the other uid |
 | KT4 | the same | `still-open`: a fixture file with the user-immutable flag (`chflags uchg`), open: the line names it, exit 2, the rest is closed (the test's exit trap runs `chflags -R nouchg`). The same with a locked 644 file behind an open door: `still-open 1`, since a first closing reads every bit for group and others. `unread`: a folder of mode 000 holding a 666 file: the line, exit 2. `not-a-wrapper`, exit 3 and nothing changed, for each of: a folder with no `Contents/SharedSupport/prefix` that holds a 777 file; a folder with no `Contents/Info.plist`; a symbolic link to fixture A, named with and without a trailing slash; a plain file; an empty path. The command line: `bash wrappers.sh close <app>` gives the function's lines and exit. A stub `find` and `chmod` first in `PATH`, and an exported shell function `find`, change nothing | (a) the `still-open` reading removed: exit 0 (b) the wrapper test removed: the folder with no prefix is closed (c) its link test removed (d) a reading walk's failure ignored: the 000 case exits 0 (e) `/usr/bin/find` made `find`: the exported function answers (f) the reading after a first closing made `+022`: the locked 644 file gives exit 0 (g) `pipefail` removed: the 000 case exits 0 |
 | KT5 | the same | `l1w_close_say`: S1 with the count, and its form for 0; S2 with n and the first path, a control character in that path shown as `?`; S3 and its `unread` form; S4 under `--check`; S2 alone when the door was also open; nothing for `closed <n>` alone or for `not-a-wrapper`; `<wrapper>` written with `~`; the return is `l1w_close`'s; `bash wrappers.sh close-say` the same | (a) S1 said for `closed <n>` alone (b) the return made 0 always (c) S1 said beside S2 |
 | KT6 | `common/test-make-wrapper.sh` | A made wrapper has a 700 door and no entry with a bit for group or others, in both branches of step 7 (the template's stub ends by itself; the script ends it), the stub opening what 1.1 lists. A closing that does not return 0 (the stub leaves a locked file): exit 1, the two sentences, and nothing at the target (the case asserts on the target only, and the test's exit trap runs `chflags -R nouchg` on the scratch home: `make-wrapper.sh`'s own cleanup cannot remove a locked file). The file's umask is 022 | (a) the closing call removed: both branches red (b) its failure ignored: the wrapper is moved into place |
@@ -622,7 +633,7 @@ direct open leaves the door closed (KP4b); the move under `~/Library` stays a po
    settle (**done 2026-12-21**); KP5a and KP5b run or struck on James's word (**run 2026-12-21, passed**).
 2. This plan carries a dated `check it` verdict of build-ready, or build-ready-with-fixes with the fixes
    folded, from a pass made after the probes (**the pass of 2026-12-21: build-ready-with-fixes, folded**), and
-   that fold's own re-check found nothing that stops the build.
+   that fold's own re-check found nothing that stops the build (**done 2026-12-21**).
 3. KB1 to KB7 are built; every test file is green; each mutant of section 5 was applied and seen red.
 4. KL0 and KL1 passed on the Studio: each real wrapper's door 700 and 0 entries not the player's; 0 entries
    writable by group or others when read directly after a closing with every Steam closed; boot-verify PASS,
@@ -641,7 +652,7 @@ direct open leaves the door closed (KP4b); the move under `~/Library` stays a po
   that takes the door back must also open it: it sets each wrapper's folder to 755 at setup and at a start,
   since a closed door stays closed otherwise.
 - **The modes.** A closing loses nothing but mode bits. KL1 saves each door's mode and the list of entries
-  with their modes first; `chmod` from that list puts a wrapper back as it was. If the door or 3.1's third
+  with their modes first; `chmod` from that list puts a wrapper back as it was. If the door or 3.1's second or third
   part breaks something no probe saw, `chmod 755 <wrapper>` and `chmod -R go+rX <wrapper>` open it again, and
   KD10 (b) and KD8 (b) are the fallbacks.
 - **A stop that should not have been one** (KD3 (a) met where no one else wrote anything, a file the player's
@@ -724,6 +735,22 @@ against the probe outputs before it was accepted.
 - **A gap it named, measured the same day (KP3b):** Wine writes a registry file that has a second name in
   place and keeps its mode, so a link made beforehand names the live file at mode 600.
 
+### The re-check of that fold (2026-12-21)
+
+One agent on Fable 5.2, at `d9def04`. It typed 3.2 as a function in a scratch folder and ran KT1's fixtures A
+to E, the mutants (b), (g) and (l), and KL0's three runs: every output, count, exit code and mode the plan
+states is what the function gives. **Nothing that stops the build.** Folded:
+
+- **Section 2's window said too little:** a process already inside can make links from a reopened folder, and a
+  file at 644 at the next closing keeps its read bits. Reworded there, in 3.1 and in 3.5. It offered a wider
+  mechanism (the `+077` test whenever a folder is found writable by others); not taken, since the window is
+  conceded in section 2 and candidate A is what ends it.
+- **The `+022` test's premise was unread:** all 18 `chmod` commands of the template's program were read by the
+  session; none sets a mode that group or others can read and not write (1.2).
+- **Details:** KT1 (c)'s outcome; which `go-rwx` mutants (b) and (l) change; KT3's two counts; a sixth walk at a
+  first closing (1.5); a measured value of 3.5 that the function no longer gives; S3 at a later closing (3.4);
+  section 8.
+
 ## Review log
 
 | Date | Pass | Lenses | Method | Model | Verified against | Verdict |
@@ -731,6 +758,7 @@ against the probe outputs before it was accepted.
 | 2026-12-21 | 1 | architecture with rollout; security with platform facts; correctness; builder simulation with test-plan audit | four agents; both blockers and every placement read again inline; three shell details measured inline | Fable 5.2 | `57ca728` | build-ready-with-fixes, folded |
 | 2026-12-21 | 1, the fold's re-check | the fold: 3.2 executed, 3.3's placements, two-sided consistency, the added facts | one agent, fitted | Fable 5.2 | `57ca728` and the working tree | build-ready-with-fixes, folded |
 | 2026-12-21 | the pass after the probes | the probe block against its outputs; the plan against the probes' findings; thirty `file:line` references; the decisions | one agent; the blocker read again inline; KP3b run for a gap it named | Fable 5.2 | `1eb7105` (no key path moved since `57ca728`) | build-ready-with-fixes, folded |
+| 2026-12-21 | the re-check of that fold | 3.2 typed and run on KT1's fixtures, three mutants, KL0's runs; two-sided consistency; what the change could break | one agent, fitted; the template's 18 `chmod` commands read inline | Fable 5.2 | `d9def04` | nothing that stops the build; corrections folded |
 
 Key paths: `common/wrappers.sh`, `common/make-wrapper.sh`, `common/install-core.sh`, `common/test-wrappers.sh`,
 `common/test-make-wrapper.sh`, `common/test-launcher-parity.sh`, `common/test-game-contract.sh`,

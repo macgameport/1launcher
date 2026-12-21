@@ -2,7 +2,8 @@
 
 One repository, one folder per game. A game may keep its own `CLAUDE.md` (Cities: Skylines II does,
 Surviving Mars does not yet); the rules in this file hold for all of them. Personal-tier project: **no phases, no SPEC.md**; GitHub Issues are enabled and used
-for umbrella work.
+for umbrella work. The label `parked` (since 2026-12-21, James: "Do all of it") marks an issue that is still real and not being worked
+on: the Steam UI family #1, #6, #7, #11, #12 and #13. Work on one starts with a plan, and the label comes off.
 
 ## Layout
 

@@ -2438,7 +2438,8 @@ rewritten, unsynced 0. **The wait with Steam up after the game was cut from five
 ("Cut the wait to one minute", for this probe and later ones; it was asked why Steam takes so long to stop):
 `status` at one minute: `FINDING: none`, all boxed, 0 outside; the watch 18 of 18 none; Steam stopped, 0 holders.
 James started the real game: "menu is up, no login, current"; `bin/cloud-after.sh`: `CLOUD: UNCHANGED`. The gate's
-backup `d3d12-probe-20261220-213439` then went to the Trash on James's word ("Trash it").
+backup `d3d12-probe-20261220-213439` then went to the Trash on James's word ("Trash it"). A status comment on #21 (the
+cause, route 2's limit, CX1 to CX3b) was posted the same night on James's word ("Post it"): issuecomment-7900133897.
 
 **CX3b's verdict (2026-12-20): with nothing capturing the window, Wine 11.0 does not hold at 60 FPS.** It ran at
 180 FPS with Vsync off, steady, at 5.4 ms of GPU per frame, past the point where both CX3 samples had locked. So the

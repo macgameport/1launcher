@@ -28,7 +28,7 @@ on: the Steam UI family #1, #6, #7, #11, #12 and #13. Work on one starts with a 
 | `docs/plans/simple-install.md` | the pasted line published 2026-11-16 (ND1) | NL4 and NL5, each on James's word |
 | `docs/plans/first-run-findings.md` | F1 to F7 built, F8 passed; slice F became `patch-outcomes` | slice E, which waited on ND1, not built |
 | `docs/plans/built-in-update.md` (#34, closed) | built, in `v0.3.1`; UL4 passed 2026-12-03 | the findings "Seen and not changed, for James to decide" at its foot |
-| `docs/plans/long-game-updates.md` (#17) | G1 to G6 built, in `v0.5.0`; G7 (the guide) done; GL0 and GL2 passed | GL1 at the next real game update; #17's post on what was built, on James's word |
+| `docs/plans/long-game-updates.md` (#17) | G1 to G6 built, in `v0.5.0`; G7 (the guide) done; GL0 and GL2 passed | GL1 at the next real game update (#17 stays open for it) |
 | `docs/plans/launcher-first-install.md` (#35, closed) | built, in `v0.4.0` | LFL2c (its account is LFD16, James's) and the guides' change; LFL6 with the third game |
 | `docs/plans/launcher-all-accounts.md` | checked, AD1 and AD2 decided; no code | AP1 at the next release on the family iMac, then the guides' paragraph |
 | `docs/plans/wrapper-opened-directly.md` (#27, closed) | option N in `v0.5.0` | candidate A, after the probes (OD1) |

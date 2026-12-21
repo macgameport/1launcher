@@ -1,8 +1,7 @@
 # A wrapper only its owner can use — closing it to the Mac's other accounts (#29)
 
 **Status: check-it'd 2026-12-21 — build-ready-with-fixes (pass 1), corrections folded; the fold was
-re-checked the same day and that pass's corrections folded too.** Probes KP1 to KP4 ran on 2026-12-21 and passed, and so did KP5a and KP5b, which James typed (4.1, "What the probes read"). Nothing is built: exit criterion 2 asks for one more pass
-before any code. Tracking: #29 (refs #29). Commits go to `main` (CLAUDE.md, "Branches: only when required").
+re-checked the same day and that pass's corrections folded too.** Probes KP1 to KP4 ran on 2026-12-21 and passed, and so did KP5a and KP5b, which James typed (4.1, "What the probes read"). **check-it'd 2026-12-21 — build-ready-with-fixes (the pass after the probes), corrections folded;** that fold changes 3.2's step 5 and is re-checked before any code (exit criterion 2). Nothing is built. Tracking: #29 (refs #29). Commits go to `main` (CLAUDE.md, "Branches: only when required").
 Written on Fable 5.2.
 
 Facts are marked **[measured]** (read on the Studio on 2026-12-21, at `0cf000c`, unless a date is given),
@@ -18,8 +17,8 @@ files are. That is #29. The measurements for this plan found a second thing #29 
 can **read** everything in a wrapper, among it Steam's own configuration files, where its sign-in is kept. This
 plan closes both: the wrapper's folder becomes one only its owner can enter, and nothing inside stays writable
 by group or others. It is done when a wrapper is made, by the installer, at every setup, and at every start. It
-also says what happens when something in a wrapper belongs to someone else. Nothing is built; the probes and
-every decision of section 6 are James's.
+also says what happens when something in a wrapper belongs to someone else. Nothing is built; the probes are run and
+section 6's decisions are made (2026-12-21).
 
 ## 1. What is true now
 
@@ -59,14 +58,18 @@ again, with `/usr/bin/find`, got the same numbers.
 
 ### 1.2 What sets the modes
 
-- **The template's program sets the mass of them.** `Contents/MacOS/wineskinlauncher` (199,536 bytes, the same
+- **The template's program sets the mass of them in a wrapper the installer made.** `Contents/MacOS/wineskinlauncher` (199,536 bytes, the same
   file in all three real wrappers) holds 18 `chmod` commands as text **[measured, `strings`]**, among them
   `chmod -R 777 "%@"`, `chmod -R 777 "%@/drive_c"`, `chmod 666 "%@/Info.plist"`, `chmod 666 "%@/%@.reg"`,
   `chmod -R 777 "%@/Logs"` and `chmod -h 777 "%@/dosdevices"`. Which of them a given run executes:
-  **[measured, KP1 and KP4]** a run that starts a program sets 777 on everything under `drive_c`, on `dosdevices`
+  **[measured on the scratch wrapper, in one run each: KP1 and KP4b]** a run that starts a program sets 777 on everything under `drive_c`, on `dosdevices`
   and on `Logs`, and 666 on `Info.plist` and the three registry files; it does not touch the wrapper's own
   folder, `Contents`, `Contents/Frameworks` or the `prefix` folder itself. A run that only shows the settings
-  window changes no mode (4.1, "What the probes read"). Of the entries of the three real wrappers born in
+  window changes no mode (KP4; the tools inside that window were not tried). The three real wrappers do not
+  carry KP4b's footprint: in the Windows Steam's, `drive_c`, `dosdevices` and `Logs` are 755 and the registry
+  files 644 **[measured, the pass after the probes]**, while thousands of its files are writable (1.1). Which
+  run of which program gave a Porting Kit wrapper its writable files stays **[inferred, not measured]**
+  (4.1, "What the probes read"). Of the entries of the three real wrappers born in
   July 2026, the month they were made with Porting Kit, 14,235 of 14,965 are writable by group or others.
 - **`common/make-wrapper.sh:215-216`** **[record]** sets 666 on the three registry files and `Info.plist` and 777
   on `Logs`, in the branch where it ended the template's program itself. It copies what that program does after
@@ -153,8 +156,14 @@ wrapper that belongs to another account is noticed and said.
 - **Finding out whether a file was read or changed before the closing.** Modes say who can now, not who did. A
   player who wants certainty installs again (each guide's "Uninstall") and signs Steam out of its other
   devices in Steam's own settings.
-- **A file another account already holds open,** and under KD10 (b) also a hard link it made beforehand and a
-  process of its that is already inside the wrapper: 3.1's third part is what closes the last two.
+- **A file another account already holds open.** A hard link it made beforehand and a process of its that is
+  already inside the wrapper are closed by 3.1's third part, but for the window of the next line.
+- **The time between a direct open and the next closing.** A direct open that starts a program sets 666 and
+  777 on files and folders that already exist (KP4b), behind the closed door. Until the next start through
+  the game's app, or the next setup, a link or a process another account arranged before the first closing
+  reads and writes those again. No new link can be made in that time: the door is closed.
+  `wrapper-opened-directly.md`'s candidate A is what ends the window; this plan closes it at the next closing
+  (3.1's second part).
 - **An administrator of the Mac.** One can become any user. This is about ordinary accounts.
 - **Wrappers shared between accounts.** Each account installs its own games
   (`docs/plans/launcher-all-accounts.md`, section 2); Wine does not run in a prefix another user owns
@@ -184,24 +193,27 @@ wrapper that belongs to another account is noticed and said.
 
 1. **The door.** The wrapper's own folder (the `.app`) is mode 700. No other account can open anything in it
    by its path, whatever the modes inside are at that moment.
-2. **Inside, at every closing.** Every entry inside, symbolic links excepted, has its group-write and
-   others-write bits cleared. Nothing else of a mode changes (777 becomes 755, 666 becomes 644, 775 becomes
-   755, 664 becomes 644, 700 stays 700).
+2. **Inside, at every closing.** Every entry inside, symbolic links excepted, that is writable by group or
+   others loses all its bits for group and others (777 and 775 become 700, 666 and 664 become 600). An entry
+   that is not writable by them keeps its mode (644, 755 and 700 stay).
 3. **Inside, when the door is found open** (KD10 (a)). Every entry inside, links excepted, loses all its bits
    for group and others (777 and 755 become 700, 666 and 644 become 600, 444 becomes 400). Whatever was in the
    wrapper while its door was open could be linked to from outside, or be the working folder of another
    account's process; after this, such a link opens nothing and such a process can enter no folder
    **[measured, pass 1: a folder set to no access cut off a process whose working folder was inside; the
    other name of a hard-linked file shows the new mode, measured 2026-12-21]**. Entries made later, behind a
-   closed door, keep their read bits: nobody could have linked to them.
+   closed door, keep their read bits: nobody could have linked to them. An entry found writable again behind
+   a closed door is not such an entry: the template's program sets 666 and 777 on files that were there
+   before (KP4b), so the second part treats it as one that could have been linked to, and takes its read
+   bits too.
 
 A symbolic link is never changed and never followed. An owner's bits never change.
 
 **Why all three.** The door alone rests on one folder's mode, and leaves what another account arranged
 beforehand as it was. The second alone leaves everything readable, and leaves the entries Windows programs
 keep making group-writable (1.2) reachable until the next start. The third is what makes "closed" true for a
-wrapper that stood open for months. KD8 puts the door to James, since #29 as written asks only for the second
-part; KD10 puts the third.
+wrapper that stood open for months. #29 as written asks only for the second
+part; KD8 (a) added the door and KD10 (a) the third, both decided on 2026-12-21.
 
 ### 3.2 `l1w_close`, in `common/wrappers.sh`
 
@@ -230,11 +242,11 @@ branch without being root. No environment variable changes whose entries count a
    `find -P . -mindepth 1 ! -type l -perm +022`.
 5. **The closing** (skipped under `--check`), the inside first and the door last:
    - inside, one walk, which reaches a folder before what is in it:
-     `find -P . -mindepth 1 ! -type l -user <uid> -perm <test> -exec chmod -h <bits> {} +`, where `<test>` and
-     `<bits>` are `+077` and `go-rwx` when step 4 found the door open (3.1's third part), and `+022` and
-     `go-w` when it found it closed;
+     `find -P . -mindepth 1 ! -type l -user <uid> -perm <test> -exec chmod -h go-rwx {} +`, where `<test>` is
+     `+077` when step 4 found the door open (3.1's third part: every entry with any bit for group or others),
+     and `+022` when it found it closed (3.1's second part: the entries writable by them);
    - then the door: `chmod -h go-rwx .`.
-   The open door is the only record that 3.1's third part is still owed, so it is closed last: a closing cut
+   The open door is the only record that 3.1's third part is still owed for every entry, so it is closed last: a closing cut
    short (Control-C, a power cut) is found open at the next run and done again from the start.
    `-h` makes `chmod` act on a link itself if an entry was exchanged for one between the test and the change
    **[measured for the last part of a path: `chmod -h go-w` on a link left its target at 666]**.
@@ -250,8 +262,8 @@ branch without being root. No environment variable changes whose entries count a
    cannot write a line that starts with a fixed word **[measured 2026-12-21]**. `find`'s own exit status is
    read through that pipe (`set -o pipefail` in the subshell): without it a failed walk reads as a clean one.
    - `closed-folder`: the door was open and is 700 now;
-   - `closed <n>`: the count of step 4 less the count, in step 6's walk, of entries writable by group or
-     others, when above 0, with the first five of step 4;
+   - `closed <n>`: the count of step 4 less the count of entries still writable by group or others after the
+     closing (a `+022` test, whichever `<test>` step 5 used), when above 0, with the first five of step 4;
    - `open-folder` and `open <n>`: under `--check`, what a closing would close;
    - `still-open <n>`: what the closing could not close, the door counted and listed as `.` (a volume that
      keeps no modes, a locked file; an entry that is open and not the player's is counted here and under
@@ -287,8 +299,9 @@ Steam's wrapper in Cities: Skylines II's setup, and the clone makers). Any other
   Cities: Skylines II's setup the closing comes before the rename (`:467`), so S1 can name a wrapper by its
   old name.
 - **S1 is said only when the door was open,** which is a wrapper's first closing or one after something
-  reopened it. The few entries a later closing finds inside (1.2) were behind a closed door, and a sentence
-  about them would alarm for nothing.
+  reopened it. What a later closing finds inside were behind a closed door: a few entries after a session of Windows
+  programs (1.2), some two thousand after a direct open that started a program (KP4b). A sentence about them
+  would alarm for nothing.
 - **`--mac-only` closes nothing:** both setups leave before the look. `install-core.sh:360` reads an exit 1
   from that run as "Rosetta is missing", so nothing of this plan may sit above it.
 - **A stop in setup or in the installer** is an exit 1. Under an update, `common/update-games.sh:139-145`
@@ -322,8 +335,10 @@ A path inside a wrapper can hold a Steam account's number (`userdata/<number>`):
 player's screen and to nothing else. A path under S2 was written by another account, which is why 3.2 strips
 it of control characters and cuts it. Both launchers and `S734M.app` pass an alert's text to `osascript` as an
 argument (`on run a`), never as source, so a name cannot run anything **[record: `launch-cs2-dxmt11.sh:62-64`,
-`make-steam-shortcut.sh:177`]**. While a Steam of the wrapper runs, an entry born between the closing and the
-reading can be counted in S3; S3 goes on.
+`make-steam-shortcut.sh:177`]**. While a Wine or a Steam of the wrapper runs, a first closing can count in S3 any ordinary file (644) written
+between its walk and its reading, which tests every bit for group and others: S3 then says the wrapper could
+not be closed while its door is 700. S3 goes on, and the next closing, with the door found closed, finds
+nothing.
 
 ### 3.5 Security of the closing itself
 
@@ -400,16 +415,16 @@ entry.
 
 - **KP1, passed.** Made in 42 s from the two copies on this Mac, nothing downloaded. 8,306 entries, 213 of
   them links; 2,038 writable by group or others (1,847 files and 187 folders of mode 777, 4 files of 666); none
-  of another user, no ACL. The door is 755. Open outside the prefix: `Contents` (777), `Contents/Frameworks`
+  of another user, no ACL (both read then and not kept in the output files; the wrapper holds no ACL now). The door is 755. Open outside the prefix: `Contents` (777), `Contents/Frameworks`
   (777), `Contents/SharedSupport/Logs` (777) with its one log, and `Info.plist` (666). Inside the prefix: the
-  `prefix` folder itself, `drive_c` and everything of `windows` (1,948 entries), `users`, both `Program Files`
+  `prefix` folder itself and its `.update-timestamp`, `drive_c` and everything of `windows` (1,948 entries), `users`, both `Program Files`
   and `ProgramData`, `dosdevices`, and the three registry files. `Contents/MacOS`, `Contents/SharedSupport` and
   everything of `wine/` are 755 or 644.
 - **KP2, passed.** The open form of 3.2's step 5 took 0.20 s, exit 0. After it: the door 700; 0 entries with a
   bit for group or others (4,810 of mode 600, 3,283 of 700); `wine64 --version` answered `wine-11.0
-  (PortingKit)`; `mdls` read the bundle's type and name. `chmod -h` left the 213 links' own modes (755 and 777)
+  (PortingKit)`; `mdls` read the bundle's type and name (Wine's exit code was not kept; its answer was). `chmod -h` left the 213 links' own modes (755 and 777)
   as they were, as 3.2 expects. Not done: `open -R`, which would have put a Finder window in front of James;
-  KL1 looks at Finder.
+  KL1 looks at Finder (its last step).
 - **KP3, passed.** `wine64 cmd /c` exit 0, `wineserver -w` exit 0. The file made is 644, the folder 755, the
   file in it 644, as expected. **Not expected:** Wine wrote the three registry files again as 644, so a first
   closing's "no read bit inside" lasts until the first session of Wine. Nothing became writable (0 entries),
@@ -417,18 +432,24 @@ entry.
   other accounts from reading after the first session.
 - **KP4, passed.** `Program Name and Path` read `/nothing.exe`. The wrapper was opened with `open` and showed
   Wineskin's settings window; Quit was pressed by the session through the screen. No mode changed, while the
-  window was up or after it (the two lists of 8,096 entries are equal), and no process was left.
+  window was up or after it (the three lists of 8,096 entries, before, while open and after, are equal), and
+  no process was left.
 - **KP4b, added: a direct open that starts a program,** as a Porting Kit wrapper's does. `Program Name and
   Path` was set to `/windows/system32/hostname.exe` for one run and put back. The template's program ran Wine
-  (the registry was written at the time of the run) and ended within 10 s. After it 2,036 entries were writable
+  (`system.reg` was written six seconds after the open; read then, not kept in the output files) and had
+  ended at the second look, ten seconds after the open. This is one run, of one program, on one engine. After it 2,036 entries were writable
   by group or others again: everything under `drive_c` (777, the three entries KP3 made among them),
   `dosdevices` and `Logs` (777), `Info.plist` and the three registry files (666). **Not reopened:** the door
   (700), `Contents`, `Contents/Frameworks` and the `prefix` folder, so no other account could reach what was
-  reopened. It also removed `Logs/LastRunX11.log`.
+  reopened by its path. It also removed `Logs/LastRunX11.log` and made one symbolic link,
+  `drive_c/users/crossover`, which points at `Wineskin` (the wrapper has 214 links since). The `.update-timestamp`
+  file, 777 as made, was not reopened. (`kp4b.txt`'s own table of changes lists 17 more lines at mode 700:
+  they are an artefact of that probe's comparison, and a sorted comparison of the two lists shows 2,036.)
 - **KP4c, added: the ordinary closing after that.** The quick look of 3.2's step 3 stopped at its first find
-  in under 0.01 s; the closed-door form of step 5 (`+022`, `go-w`) took 0.06 s, exit 0. After it: 0 writable
+  in under 0.01 s; the closed-door form of step 5 as it was then written (`+022`, `go-w`) took 0.06 s, exit 0. After it: 0 writable
   entries, the door 700, an empty quick look, and Wine answered. The 2,036 entries keep their read bits (755
-  and 644), behind the closed door.
+  and 644), behind the closed door. **That is the defect the pass after the probes found** (below): this form
+  now takes those bits too.
 - **KP5a, passed: the exposure is real** (James: "Give me the lines"; then "Done, all three ran"). The as-made
   modes were put back first (8,092 entries; the door 755, 2,037 entries writable by group or others). Read by
   the session afterwards: `Contents/kp5-probe` exists and belongs to `nobody`; `/tmp/kp5-link` is a second name
@@ -441,14 +462,28 @@ entry.
   no `kp5-probe-2` was made. The third line is 3.1's third part at work: a link made while the door was open
   does not read the file after the first closing. `/tmp/kp5-link` then went to the Trash, where it stays a
   second name of the scratch wrapper's `Info.plist` until the Trash is emptied.
+- **KP3b, added after the pass: a registry file that has a second name.** With the wrapper closed (the three
+  registry files 600), the session made a second name for `system.reg` and for `user.reg` in the workspace,
+  then had Wine add one key to each (`reg add`, exit 0) and waited for `wineserver`. Each file kept its inode,
+  its two links and its mode 600, and the new key was read through the outside name. So Wine writes a
+  registry file that has several names in place and keeps its mode, where KP3 saw it replace one that has a
+  single name with a new file of mode 644. A link made before the first closing therefore still names the
+  live file, at mode 600: closed to its maker, until a direct open sets 666 on it (KP4b). The two names went
+  to the Trash.
 - **Kept:** `~/Applications/l1-kp1-scratch.app` (1.3 GB, closed, its program back at `/nothing.exe`, with
   `Contents/kp5-probe` in it), until KL0; and the text outputs. To the Trash: the copy of its `Info.plist`
   made before KP4b, and `/tmp/kp5-link`.
 
-**What follows for the design.** Nothing in 3 changes. KP4b confirms 3.1's reason for the door: a wrapper
-that is opened directly with a program has its inside made writable again every time, and keeps its door closed. For KB8's
-sentence in the guides: opening a wrapper directly does not open it to other accounts; the next start of the
-game through its app closes the inside again.
+**What follows for the design.** One thing in 3 changes, found by the pass after the probes: 3.1's second
+part and the closed-door form of 3.2's step 5. KP4b set 666 and 777 on entries that already existed, with the
+door closed; the closing that follows such a run finds the door closed, and as first written it cleared write
+bits only, which left a file another account had linked to beforehand readable through that link for good
+(`Info.plist`, the file KP5a linked, went from 600 to 666 in KP4b and to 644 in KP4c). So an entry found
+writable behind a closed door now loses every bit for group and others. Until that closing the link reads
+and writes (section 2, "Not a target"). KP4b also confirms 3.1's reason for the door: in the one run
+measured, a wrapper opened directly with a program had its inside made writable again and kept its door
+closed. For KB8's sentence in the guides: "Opening a wrapper directly does not let another account open it by
+its path; the next start of the game through its app closes the inside again."
 
 **What a probe can change.** KP2 or KP3 failing (Wine does not answer) stops the plan for a rework: the
 fallbacks are KD10 (b), then KD8 (b). KP4 changes no code: whatever it opens, the next start closes. It decides
@@ -482,7 +517,8 @@ one sentence of the guides (KB8), and it says in 1.2 whether a direct open reope
   `CHANGELOG.md` under "Unreleased" from the first code commit, its bold sentence being "Other accounts of the
   same Mac can no longer read or change your games' files. Nothing to do: the next update or the next start
   closes them, and says so once."; one row in each guide's Troubleshooting for S2, which says what S2 says;
-  one sentence where each guide speaks of opening the wrapper directly, as KP4 read it.
+  one sentence where each guide speaks of opening the wrapper directly, as KP4 and KP4b read it (the sentence
+  is at the foot of 4.1's "What the probes read").
 - **KB9. The record:** an as-built header here; the root `CLAUDE.md`'s table row and its line on
   `common/wrappers.sh`; one line each in `wrapper-names.md` and `wrapper-opened-directly.md` where they say
   #29 is unchanged; #29 closed with the commit and the release named.
@@ -492,22 +528,32 @@ scratch file in the tree that spells an old wrapper name fails WT12's census in 
 
 ### 4.3 Live steps, after the build
 
-- **KL0. The scratch wrapper,** Studio. `bash common/wrappers.sh close <scratch>` on the wrapper as KP4 left
-  it. Expected: lines for what KP4 opened again, `not-yours 1` with `Contents/kp5-probe`, exit 1; and
-  `close-say` gives S2. Then the file is removed (the player owns `Contents`), the command run again: exit 0
-  and no line. Then the wrapper goes to the Trash.
+- **KL0. The scratch wrapper,** Studio, as the probes left it: closed, nothing run in it since, holding
+  `Contents/kp5-probe` (644, the user `nobody`'s). Three runs of `bash common/wrappers.sh close <scratch>`:
+  (1) as it is. Expected: exactly `not-yours 1` and `  Contents/kp5-probe`, exit 1; `close-say` gives S2.
+  (2) the real mixed case: the door is set to 755 and one file inside to 666 by hand first. Expected:
+  `closed-folder`, `closed 1` with that file, `still-open 1` and `not-yours 1`, both with
+  `Contents/kp5-probe` (it has read bits and is not the player's), exit 1; the door 700, the file 600;
+  `close-say` gives S2 alone.
+  (3) KP4b's shape: one file inside is given a second name in the workspace and set to 666, the door left
+  700. Expected: `closed 1` and `not-yours 1`, exit 1; both names 600.
+  Then `kp5-probe` is removed (the player owns `Contents`) and the command run again: exit 0 and no line. The
+  second name goes to the Trash, and then the wrapper.
 - **KL1. The Studio's three real wrappers.** Before anything, with the games and every Steam closed, each
   door's mode and the list of every entry that has a bit for group or others, with its mode, are saved to
   `<workspace>/wrapper-modes/kl1-before.txt` (section 8). Then
   `bash cities-skylines-2/scripts/setup.sh` and `bash surviving-mars-relaunched/scripts/setup.sh` from the
-  checkout. Expected: three S1 lines whose counts are within a few of 1.1's, and after them each door 700, 0
-  entries with a bit for group or others and 0 not the player's. Then: `scripts/boot-verify.sh` PASS for
+  checkout. Expected: three S1 lines whose counts are within a few of 1.1's. Read directly after each setup, before
+  anything is started: each door 700, 0 entries writable by group or others, 0 not the player's, and every
+  entry that has a read bit for group or others was born or written after that setup began (Cities: Skylines
+  II's setup runs `repatch.sh` after its closing, `setup.sh:542`, and what that writes is 644). Then: `scripts/boot-verify.sh` PASS for
   Cities: Skylines II; Surviving Mars started from its app and seen at its menu by James; `S734M.app` opens
   Steam's window; 14unch3r lists both games and starts one.
-  **Then a launcher's own closing, from the app:** with the game closed, one door is set to 755 and one file
+  **Then a launcher's own closing, from the app:** with the game and that wrapper's Steam closed, one door is set to 755 and one file
   inside to 664 by hand, the game is started from its app, and after it the door is 700 and the file 600. (A
   closing from Terminal says nothing about whether macOS lets the game's app change a bundle in
-  `~/Applications`.) The Studio is put back on `release` afterwards, as after every live step: the doors stay
+  `~/Applications`.) **Last, Finder:** each wrapper shows in `~/Applications` with its icon, and `open -R <wrapper>` reveals it
+  (3.6 left this to KL1). The Studio is put back on `release` afterwards, as after every live step: the doors stay
   closed.
 - **KL1b. The other two Macs, read before `release` moves.** On the MacBook and on the family iMac, for each
   wrapper: `/usr/bin/find -P <wrapper> ! -user "$(id -u)" -print -quit`. It changes nothing. Expected: no
@@ -522,12 +568,11 @@ scratch file in the tree that spells an old wrapper name fails WT12's census in 
 ## 5. Tests
 
 Scratch homes and fixture wrappers, as `common/test-wrappers.sh` builds them (`mkw`). Every mutant is applied
-to the real source, seen red, and restored. The modes below are for KD10 (a); under (b), 3.1's third part and
-its mutant KT1 (g) are struck and the first closing's modes are the second part's.
+to the real source, seen red, and restored. The modes below are for KD10 (a), decided on 2026-12-21.
 
 | # | File | What it holds | Mutants |
 |---|---|---|---|
-| KT1 | `common/test-wrappers.sh` | **Fixture A,** shaped as 1.1's installer-made wrapper: door 755; `Contents`, `Frameworks`, the prefix and `drive_c` 777; one folder 775; `Info.plist` 666; `Logs` 777; files of 777, 666, 775, 664, 700, 444 and 644 three folders deep; names with a space, braces and a leading dash; one name that holds a line break followed by `closed-folder`. After `l1w_close`: the door is 700; no entry has a bit for group or others, and every owner's bits are as before (777 to 700, 666 to 600, 644 to 600, 444 to 400); exit 0; the output is the two lines `closed-folder` and `closed <n>`, n the fixture's count of open entries, and its paths; no other line starts with a fixed word; the test's own working folder is unchanged. A second run prints nothing, exit 0. **Fixture B:** door 700, inside one 664 file, one 777 folder and one 644 file: `closed 2` alone; the modes are 644, 755 and 644. **Fixture C:** door 755, nothing inside writable: `closed-folder` alone. **Fixture D:** door 700, the one open entry a file whose name holds a line break followed by `closed-folder`: the output is exactly `closed 1` and one path line that ends `?closed-folder`. The counts the test expects are numbers written in it, not taken from a `find` of its own. The door's `chmod` stands after the walk in the function (read from the source) | (a) the closing walk removed: B's file stays 664 (b) `go-w` made `o-w`: B's file stays 664 (c) `+022` made `+002` in the walk's test: the same (d) the quick look made to say clean always (e) the door's `chmod` removed (f) the door's test dropped from the quick look: C stays 755 (g) the choice of bits removed, `go-w` always: A's 644 file stays 644 (h) `closed`'s count taken after the closing only: no `closed` line (i) the list taken without `-print0` and `tr`: D gives `closed 2` and two path lines (j) the work taken out of its subshell: the working folder changes (k) the door's `chmod` moved before the walk |
+| KT1 | `common/test-wrappers.sh` | **Fixture A,** shaped as 1.1's installer-made wrapper: door 755; `Contents`, `Frameworks`, the prefix and `drive_c` 777; one folder 775; `Info.plist` 666; `Logs` 777; files of 777, 666, 775, 664, 700, 444 and 644 three folders deep; names with a space, braces and a leading dash; one name that holds a line break followed by `closed-folder`. After `l1w_close`: the door is 700; no entry has a bit for group or others, and every owner's bits are as before (777 to 700, 666 to 600, 644 to 600, 444 to 400); exit 0; the output is the two lines `closed-folder` and `closed <n>`, n the fixture's count of open entries, and its paths; no other line starts with a fixed word; the test's own working folder is unchanged. A second run prints nothing, exit 0. **Fixture B:** door 700, inside one 664 file, one 777 folder and one 644 file: `closed 2` alone; the modes are 600, 700 and 644. **Fixture E,** KP4b's shape: door 700, inside one 666 file that has a second name outside the wrapper: `closed 1` alone, and both names are 600. **Fixture C:** door 755, nothing inside writable: `closed-folder` alone. **Fixture D:** door 700, the one open entry a file whose name holds a line break followed by `closed-folder`: the output is exactly `closed 1` and one path line that ends `?closed-folder`. The counts the test expects are numbers written in it, not taken from a `find` of its own. The door's `chmod` stands after the walk in the function (read from the source) | (a) the closing walk removed: B's file stays 664 (b) `go-rwx` made `o-rwx`: B's file is 660 (c) `+022` made `+002` in the walk's test: the same (d) the quick look made to say clean always (e) the door's `chmod` removed (f) the door's test dropped from the quick look: C stays 755 (g) the choice of test removed, `+022` always: A's 644 file stays 644 (l) the bits made `go-w`: B's file is 644 and E's outside name is 644 (h) `closed`'s count taken after the closing only: no `closed` line (i) the list taken without `-print0` and `tr`: D gives `closed 2` and two path lines (j) the work taken out of its subshell: the working folder changes (k) the door's `chmod` moved before the walk |
 | KT2 | the same | Links are neither followed nor changed: the fixture's `dosdevices/z:` points at a folder outside the wrapper that is 777 and holds a 666 file, another link points at a 666 file outside, and one link's own mode is 777 (`chmod -h`). After the closing every outside mode and the links' own modes are as before, and no link is counted as open. A hard link inside the wrapper to a 666 file of the player's outside it: that file is closed with the rest (3.5; a recorded choice). Every `chmod` line of the function carries `-h` (read from the source) | (a) `-P` made `-L` in the closing walk: the 666 file in the outside folder changes (b) `! -type l` dropped from the closing walk: the 777 link's own mode changes (c) `-h` dropped from one `chmod` |
 | KT3 | the same | `_l1w_close <app> <another uid>` on a fixture already closed (door 700, nothing open): one line `not-yours <n>`, n every entry and `.`, with five paths; exit 1. On fixture A: `closed-folder` (the door's `chmod` is not tied to the uid, and the test owns the folder), `still-open <n>` and `not-yours <n>`, n every entry with `.` and the links, exit 1; the door is 700 and no mode inside changed. `l1w_close --check` on fixture A: `open-folder` and `open <n>`, exit 2, and every mode as before (modes are compared, not names) | (a) the `not-yours` return made 0 (b) `--check` ignored: modes change (c) `--check`'s return 2 made 0 (d) `-user <uid>` dropped from the closing walk: A's inside changes under the other uid |
 | KT4 | the same | `still-open`: a fixture file with the user-immutable flag (`chflags uchg`), open: the line names it, exit 2, the rest is closed (the test's exit trap runs `chflags -R nouchg`). The same with a locked 644 file behind an open door: `still-open 1`, since a first closing reads every bit for group and others. `unread`: a folder of mode 000 holding a 666 file: the line, exit 2. `not-a-wrapper`, exit 3 and nothing changed, for each of: a folder with no `Contents/SharedSupport/prefix` that holds a 777 file; a folder with no `Contents/Info.plist`; a symbolic link to fixture A, named with and without a trailing slash; a plain file; an empty path. The command line: `bash wrappers.sh close <app>` gives the function's lines and exit. A stub `find` and `chmod` first in `PATH`, and an exported shell function `find`, change nothing | (a) the `still-open` reading removed: exit 0 (b) the wrapper test removed: the folder with no prefix is closed (c) its link test removed (d) a reading walk's failure ignored: the 000 case exits 0 (e) `/usr/bin/find` made `find`: the exported function answers (f) the reading after a first closing made `+022`: the locked 644 file gives exit 0 (g) `pipefail` removed: the 000 case exits 0 |
@@ -568,7 +613,7 @@ direct open leaves the door closed (KP4b); the move under `~/Library` stays a po
 | KD7 | Whether KL3 is wanted on the iMac | (a) at the release, with AP1; (b) not at all, KP5b stands for it | (a) if a game is installed there by then |
 | KD8 | The door: reading, which #29 does not ask for | (a) in this plan, as 3.1's first part: the wrapper's folder 700; (b) not here: the inside only, and the reading as its own issue | (a). It is one more `chmod` in the same function, it is what keeps Steam's sign-in files from another account's path, and it covers the entries Windows programs keep making group-writable between two starts (1.2) |
 | KD9 | What is said on #29, and when | (a) a comment with the measurements of section 1 and this plan's link, now that the plan is checked; (b) nothing until it is built | (a), drafted for him to read first, as every public post is |
-| KD10 | What another account arranged while the door was open: a hard link to a file, a process already inside | (a) 3.1's third part: when the door is found open, everything inside loses all its bits for group and others; (b) not closed, and section 2 says so | (a). Without it "closed" is not true for a wrapper that stood open, and a hard link to a sign-in file would go on reading it. Its cost is one changed mode per entry, once; KP2 and KP3 measure that Wine runs so |
+| KD10 | What another account arranged while the door was open: a hard link to a file, a process already inside | (a) 3.1's third part: when the door is found open, everything inside loses all its bits for group and others; (b) not closed, and section 2 says so | (a). Without it "closed" is not true for a wrapper that stood open, and a hard link to a sign-in file would go on reading it. Its cost is one changed mode per entry at the first closing, and again for whatever a later closing finds writable; KP2 and KP3 measured that Wine runs so |
 | KD11 | Where wrappers live | (a) they stay in `~/Applications`, closed by this plan; (b) a later plan moves them under `~/Library` | (a) now. (b) gives a door nothing can reopen, and is a move on every installed Mac; this plan's closing is needed until then and harmless after |
 
 ## 7. Exit criteria
@@ -576,10 +621,12 @@ direct open leaves the door closed (KP4b); the move under `~/Library` stays a po
 1. KP1 to KP4 are run and written into section 1 and 3.6 in place of each "[inferred, not measured]" they
    settle (**done 2026-12-21**); KP5a and KP5b run or struck on James's word (**run 2026-12-21, passed**).
 2. This plan carries a dated `check it` verdict of build-ready, or build-ready-with-fixes with the fixes
-   folded, from a pass made after the probes.
+   folded, from a pass made after the probes (**the pass of 2026-12-21: build-ready-with-fixes, folded**), and
+   that fold's own re-check found nothing that stops the build.
 3. KB1 to KB7 are built; every test file is green; each mutant of section 5 was applied and seen red.
-4. KL0 and KL1 passed on the Studio: each real wrapper's door 700, 0 entries with a bit for group or others
-   and 0 not the player's, boot-verify PASS, the other starts seen, a launcher's closing seen from the app.
+4. KL0 and KL1 passed on the Studio: each real wrapper's door 700 and 0 entries not the player's; 0 entries
+   writable by group or others when read directly after a closing with every Steam closed; boot-verify PASS,
+   the other starts seen, a launcher's closing seen from the app, Finder looked at.
 5. A wrapper not closed yet is still found by `l1w_find` (WT5 and its mutant 10 unchanged and green).
 6. KL1b read on the MacBook and the iMac before `release` moves.
 7. Released, with `CHANGELOG.md`'s section and the guides' lines (KB8); KL2 passed; KL3 passed or struck.
@@ -650,12 +697,40 @@ One agent verified the fold: it ran 3.2 as written on fixtures, read every place
 - **Details:** `pipefail` for the walks' status (KT4 (g)); trailing slashes; standard error dropped in the
   launchers' call; two sentences of 3.3 that overstated; KD2's cost; KB4's list of files, which was a guess.
 
+### The pass after the probes (2026-12-21)
+
+One agent on Fable 5.2, at `1eb7105`: the probe block against its output files, the plan against the two
+findings no one predicted, thirty `file:line` references, and the decisions paragraph. Verdict:
+**build-ready-with-fixes.** Every number of the probe block held. Its blocker was read again by the session
+against the probe outputs before it was accepted.
+
+- **Blocker: 3.1's third part was undone by a direct open, with the door never opening.** KP4b set 666 and 777
+  on entries that already existed; the closing after it found the door closed and cleared write bits only, so
+  a file linked to beforehand stayed readable through the link. Folded: 3.1's second part and the
+  closed-door form of 3.2's step 5 now take every bit for group and others from an entry found writable;
+  section 2 names the window between a direct open and the next closing; KT1's fixture B (600, 700, 644), its
+  new fixture E and mutant (l), and mutants (b) and (g) reworded; KL0's third run; KD10's cost; the guides'
+  sentence. This stays inside KD1 (a) and KD10 (a) as decided, and costs a player nothing; James is told of it
+  in the same turn.
+- **Live steps that expected what cannot be:** KL0 named a state the scratch wrapper is not in; KL1 and exit
+  criterion 4 expected no read bit at a time when Wine, Steam or `repatch.sh` has written files (KP3). Folded:
+  KL0's three runs; KL1 read directly after each setup; criterion 4. KL1 gains the look at Finder that 3.6 and
+  KP2 left to it.
+- **Claims wider than their measurement:** 1.2 (the footprint is the scratch wrapper's, one run each, and the
+  real wrappers do not carry it); "every time"; S3 while a Wine runs (3.4).
+- **Decided things still worded as open:** section 0, section 2, 3.1, section 5's first paragraph.
+- **Details:** `.update-timestamp`; the link KP4b made; numbers read during the probes and not kept in a file;
+  `closed <n>`'s count; KB8's pointer.
+- **A gap it named, measured the same day (KP3b):** Wine writes a registry file that has a second name in
+  place and keeps its mode, so a link made beforehand names the live file at mode 600.
+
 ## Review log
 
 | Date | Pass | Lenses | Method | Model | Verified against | Verdict |
 |---|---|---|---|---|---|---|
 | 2026-12-21 | 1 | architecture with rollout; security with platform facts; correctness; builder simulation with test-plan audit | four agents; both blockers and every placement read again inline; three shell details measured inline | Fable 5.2 | `57ca728` | build-ready-with-fixes, folded |
 | 2026-12-21 | 1, the fold's re-check | the fold: 3.2 executed, 3.3's placements, two-sided consistency, the added facts | one agent, fitted | Fable 5.2 | `57ca728` and the working tree | build-ready-with-fixes, folded |
+| 2026-12-21 | the pass after the probes | the probe block against its outputs; the plan against the probes' findings; thirty `file:line` references; the decisions | one agent; the blocker read again inline; KP3b run for a gap it named | Fable 5.2 | `1eb7105` (no key path moved since `57ca728`) | build-ready-with-fixes, folded |
 
 Key paths: `common/wrappers.sh`, `common/make-wrapper.sh`, `common/install-core.sh`, `common/test-wrappers.sh`,
 `common/test-make-wrapper.sh`, `common/test-launcher-parity.sh`, `common/test-game-contract.sh`,

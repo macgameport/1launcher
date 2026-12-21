@@ -33,7 +33,7 @@ on: the Steam UI family #1, #6, #7, #11, #12 and #13. Work on one starts with a 
 | `docs/plans/launcher-all-accounts.md` | checked, AD1 and AD2 decided; no code | AP1 at the next release on the family iMac, then the guides' paragraph |
 | `docs/plans/wrapper-opened-directly.md` (#27, closed) | option N in `v0.5.0` | candidate A, after the probes (OD1) |
 | `surviving-mars-relaunched/docs/plans/d3d12-on-wine11.md` (#21) | option B (D20) probed: CX1 to CX3b passed; nothing built | what follows is James's; the report to Apple waits for him to file |
-| `docs/plans/wrapper-modes.md` (#29) | checked 2026-12-21 (pass 1, and its fold re-checked); every probe (KP1 to KP5b) passed the same day and KD1 to KD11 are decided; nothing built | one more check (exit criterion 2), then the build; the comment on #29 waits for James's read (KD9) |
+| `docs/plans/wrapper-modes.md` (#29) | checked 2026-12-21 (pass 1, and its fold re-checked); every probe (KP1 to KP5b) passed the same day, KD1 to KD11 are decided, and the pass after the probes is folded; nothing built | the build (KB1 to KB9); the comment on #29 waits for James's read (KD9) |
 | `docs/plans/workers-and-resources.md` | investigation; WP1 run, WP4 in part | its probes, after Surviving Mars's Utopia update is tested (its header's order) |
 | `docs/plans/surviving-the-aftermath.md` | investigation; first probes 2026-11-29 | after Workers & Resources; needs a person at the Studio |
 | `cities-skylines-2/docs/plans/arm64-migration.md` (#16) | P0, watching; Wine 11.23 brought ARM64 macOS (W1) | re-check P1 to P4 before P1 |

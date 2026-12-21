@@ -406,9 +406,25 @@ silently, runs the game, and shuts Steam down when you quit, so Steam's schedule
 never arrives — while mods keep updating to the newest game version. So the launcher checks for
 you: once Steam has signed in, if a game update is waiting it asks **Update first** or **Play
 anyway** (a dialog from the app shortcut, a `[Y/n]` prompt in a terminal). *Update first* has Steam
-verify and update the game (several minutes; it shows progress), then re-applies the fixes and
-launches. No answer within 2 minutes, or no one to ask, launches the installed build with a
-warning. `CS2_UPDATE=apply` updates without asking; `CS2_UPDATE=skip` never does.
+verify and update the game, then re-applies the fixes and launches. No answer within 2 minutes, or
+no one to ask, launches the installed build with a warning. `CS2_UPDATE=apply` updates without
+asking; `CS2_UPDATE=skip` never does.
+
+**A large update can take over an hour.** While it runs, the progress window shows how long it has
+run and how much has been written, and the app waits for as long as the update is moving, up to a
+day. The app keeps the Mac from falling asleep by itself, but not a closed lid: keep a laptop plugged
+in with its lid open. If Steam closes before the update is finished, start the game again and choose
+*Update first*. If the app sees no progress for an hour, it stops waiting, the game does not start
+that time, and Steam is left open:
+
+1. Look at the Downloads page in Steam's window: the update may be paused, waiting behind another
+   download, or stopped because the disk is full or the internet connection is gone.
+2. Once it runs again, leave Steam open and keep the Mac awake.
+3. When Cities: Skylines II shows a **Play** button in Steam's library, do not press it: quit Steam
+   (Steam > Exit), then start the game again from its app.
+
+(So far this has been seen on short updates of Surviving Mars, not yet on an update of over an
+hour, nor on Cities: Skylines II.)
 
 To check by hand — for example if a mod suddenly errors after a Paradox update:
 

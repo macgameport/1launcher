@@ -1,8 +1,8 @@
 # A wrapper only its owner can use — closing it to the Mac's other accounts (#29)
 
 **Status: check-it'd 2026-12-21 — build-ready-with-fixes (pass 1), corrections folded; the fold was
-re-checked the same day and that pass's corrections folded too.** The probes of 4.1 come before any code, and exit criterion 2 asks for one more pass
-after them. Tracking: #29 (refs #29). Commits go to `main` (CLAUDE.md, "Branches: only when required").
+re-checked the same day and that pass's corrections folded too.** Probes KP1 to KP4 ran on 2026-12-21 and passed (4.1, "What the probes read"); KP5a and KP5b are open. Nothing is built: exit criterion 2 asks for one more pass
+before any code. Tracking: #29 (refs #29). Commits go to `main` (CLAUDE.md, "Branches: only when required").
 Written on Fable 5.2.
 
 Facts are marked **[measured]** (read on the Studio on 2026-12-21, at `0cf000c`, unless a date is given),
@@ -36,6 +36,7 @@ again, with `/usr/bin/find`, got the same numbers.
 | Cities: Skylines II's (`wrapper-949230.app`) | Porting Kit | 84,802 | 8,326 | 19 | 0 |
 | `probe-wr-d3dm30.app` (the third game's workspace) | `common/make-wrapper.sh` | 73,930 | 1,996 | 189 | 0 |
 | `probe-wr-dxmt.app` (the same) | `common/make-wrapper.sh` | 70,980 | 3,787 | 191 | 0 |
+| KP1's scratch wrapper, as made on 2026-12-21, no Steam in it | `common/make-wrapper.sh` | 8,306 | 2,038 | 187 | 0 |
 
 - **An installer-made wrapper** (`probe-wr-d3dm30.app`, and #29's own reading of 2026-11-18: 2,043 entries): the
   bundle folder is 755; `Contents` is 777; `Contents/Info.plist` is 666; `Contents/Frameworks` is writable;
@@ -61,8 +62,11 @@ again, with `/usr/bin/find`, got the same numbers.
 - **The template's program sets the mass of them.** `Contents/MacOS/wineskinlauncher` (199,536 bytes, the same
   file in all three real wrappers) holds 18 `chmod` commands as text **[measured, `strings`]**, among them
   `chmod -R 777 "%@"`, `chmod -R 777 "%@/drive_c"`, `chmod 666 "%@/Info.plist"`, `chmod 666 "%@/%@.reg"`,
-  `chmod -R 777 "%@/Logs"` and `chmod -h 777 "%@/dosdevices"`. Which of them a given run executes is
-  **[inferred, not measured]**: probes KP1 and KP4 read it. Of the entries of the three real wrappers born in
+  `chmod -R 777 "%@/Logs"` and `chmod -h 777 "%@/dosdevices"`. Which of them a given run executes:
+  **[measured, KP1 and KP4]** a run that starts a program sets 777 on everything under `drive_c`, on `dosdevices`
+  and on `Logs`, and 666 on `Info.plist` and the three registry files; it does not touch the wrapper's own
+  folder, `Contents`, `Contents/Frameworks` or the `prefix` folder itself. A run that only shows the settings
+  window changes no mode (4.1, "What the probes read"). Of the entries of the three real wrappers born in
   July 2026, the month they were made with Porting Kit, 14,235 of 14,965 are writable by group or others.
 - **`common/make-wrapper.sh:215-216`** **[record]** sets 666 on the three registry files and `Info.plist` and 777
   on `Logs`, in the branch where it ended the template's program itself. It copies what that program does after
@@ -341,7 +345,8 @@ reading can be counted in S3; S3 goes on.
 
 ### 3.6 What a closed door could break
 
-**[inferred, not measured: KP2 and KL1 measure each]** Everything that uses a wrapper runs as the player: Wine,
+**[measured for Wine, Spotlight's attributes and the template's program: KP2 to KP4, 2026-12-21; KL1 measures the
+real wrappers, and Finder's window was not looked at]** Everything that uses a wrapper runs as the player: Wine,
 our launchers, Finder, Launch Services and Spotlight's workers. Rosetta's translator runs as its own user,
 `_oahd`, and an Intel program inside a 700 folder, itself of mode 700, ran **[measured, pass 1]**; the probe
 wrappers under `~/Library` already run Wine behind a 700 folder. What runs as root (Spotlight's server, Time
@@ -386,6 +391,54 @@ program).
   session through the screen if he says so. Read: the door's mode, and which entries are open again.
 - **Kept after the probes:** the scratch wrapper, with `kp5-probe` in it, until KL0, which needs a wrapper
   holding a file of another user. Then it goes to the Trash (`/usr/bin/trash`), and the text outputs stay.
+
+#### What the probes read (2026-12-21, the Studio, at `094d27d`; James: "Run the probes")
+
+Outputs are in `<workspace>/wrapper-modes/` (Cities: Skylines II's workspace). KP2 ran before KP5a, against the
+order above, so KP5a now needs the as-made modes put back first (they are kept, entry by entry, in
+`kp1-all-modes.txt`).
+
+- **KP1, passed.** Made in 42 s from the two copies on this Mac, nothing downloaded. 8,306 entries, 213 of
+  them links; 2,038 writable by group or others (1,847 files and 187 folders of mode 777, 4 files of 666); none
+  of another user, no ACL. The door is 755. Open outside the prefix: `Contents` (777), `Contents/Frameworks`
+  (777), `Contents/SharedSupport/Logs` (777) with its one log, and `Info.plist` (666). Inside the prefix: the
+  `prefix` folder itself, `drive_c` and everything of `windows` (1,948 entries), `users`, both `Program Files`
+  and `ProgramData`, `dosdevices`, and the three registry files. `Contents/MacOS`, `Contents/SharedSupport` and
+  everything of `wine/` are 755 or 644.
+- **KP2, passed.** The open form of 3.2's step 5 took 0.20 s, exit 0. After it: the door 700; 0 entries with a
+  bit for group or others (4,810 of mode 600, 3,283 of 700); `wine64 --version` answered `wine-11.0
+  (PortingKit)`; `mdls` read the bundle's type and name. `chmod -h` left the 213 links' own modes (755 and 777)
+  as they were, as 3.2 expects. Not done: `open -R`, which would have put a Finder window in front of James;
+  KL1 looks at Finder.
+- **KP3, passed.** `wine64 cmd /c` exit 0, `wineserver -w` exit 0. The file made is 644, the folder 755, the
+  file in it 644, as expected. **Not expected:** Wine wrote the three registry files again as 644, so a first
+  closing's "no read bit inside" lasts until the first session of Wine. Nothing became writable (0 entries),
+  and the door stayed 700. This is what 3.1's second part assumes; the door, not the inside, is what keeps
+  other accounts from reading after the first session.
+- **KP4, passed.** `Program Name and Path` read `/nothing.exe`. The wrapper was opened with `open` and showed
+  Wineskin's settings window; Quit was pressed by the session through the screen. No mode changed, while the
+  window was up or after it (the two lists of 8,096 entries are equal), and no process was left.
+- **KP4b, added: a direct open that starts a program,** as a Porting Kit wrapper's does. `Program Name and
+  Path` was set to `/windows/system32/hostname.exe` for one run and put back. The template's program ran Wine
+  (the registry was written at the time of the run) and ended within 10 s. After it 2,036 entries were writable
+  by group or others again: everything under `drive_c` (777, the three entries KP3 made among them),
+  `dosdevices` and `Logs` (777), `Info.plist` and the three registry files (666). **Not reopened:** the door
+  (700), `Contents`, `Contents/Frameworks` and the `prefix` folder, so no other account could reach what was
+  reopened. It also removed `Logs/LastRunX11.log`.
+- **KP4c, added: the ordinary closing after that.** The quick look of 3.2's step 3 stopped at its first find
+  in under 0.01 s; the closed-door form of step 5 (`+022`, `go-w`) took 0.06 s, exit 0. After it: 0 writable
+  entries, the door 700, an empty quick look, and Wine answered. The 2,036 entries keep their read bits (755
+  and 644), behind the closed door.
+- **KP5a and KP5b: open.** They are James's to type (KD5). Before KP5a the scratch wrapper is put back to its
+  as-made modes from `kp1-all-modes.txt`; after it, the open form closes it again, and KP5b follows.
+- **Kept:** `~/Applications/l1-kp1-scratch.app` (1.3 GB, closed, its program back at `/nothing.exe`), until KP5
+  and KL0; and the text outputs. It holds no `kp5-probe` yet, so KL0's `not-yours` line waits for KP5a or for a
+  file made another way. To the Trash: the copy of its `Info.plist` made before KP4b.
+
+**What follows for the design.** Nothing in 3 changes. KP4b confirms 3.1's reason for the door: a wrapper
+that is opened directly with a program has its inside made writable again every time, and keeps its door closed. For KB8's
+sentence in the guides: opening a wrapper directly does not open it to other accounts; the next start of the
+game through its app closes the inside again.
 
 **What a probe can change.** KP2 or KP3 failing (Wine does not answer) stops the plan for a rework: the
 fallbacks are KD10 (b), then KD8 (b). KP4 changes no code: whatever it opens, the next start closes. It decides
@@ -494,7 +547,7 @@ ships. The real mixed case, some entries the player's and one not, is KL0's.
 | KD2 | Where the closing runs | (a) when a wrapper is made, in the installer, at every setup, and at every start of a game and of the Windows Steam; (b) without the starts | (a). A start's closing costs a quarter of a second to about a second (1.5), and it is the only thing that closes a wrapper the template's program opened again |
 | KD3 | Something in a wrapper that belongs to another account | (a) the installer, setup and the launcher stop, with S2; (b) they say S2's first sentences and go on | (a). No such entry exists in the three real wrappers. When one is met, another account wrote there, and starting Wine from that folder is the thing not to do. The cost: the player cannot play until it is gone, which can mean installing again, or an administrator's hand for a folder another account made; and on a Mac being updated the old launcher stays and still starts the game, with the update offered again until then |
 | KD4 | `make-wrapper.sh:215-216`, the two lines that copy the template's modes | (a) removed, with their mutants 18 and 19; (b) kept, and closed over | (a) |
-| KD5 | The probes that write: KP1's scratch wrapper in `~/Applications` (no download: the copies on this Mac); KP2 to KP4 on it; the `sudo` lines of KP5a and KP5b, which he types | yes to each, or struck | Yes to KP1 to KP4. KP5a with KP5b is the one test at the Studio that another account truly cannot read, write or follow a link, so yes if he is at the Studio |
+| KD5 | The probes that write: KP1's scratch wrapper in `~/Applications` (no download: the copies on this Mac); KP2 to KP4 on it; the `sudo` lines of KP5a and KP5b, which he types | yes to each, or struck | **Decided 2026-12-21 for KP1 to KP4: James, "Run the probes".** KP5a and KP5b stay open: they are his to type. Recommended was: yes to KP1 to KP4. KP5a with KP5b is the one test at the Studio that another account truly cannot read, write or follow a link, so yes if he is at the Studio |
 | KD6 | The release's number | (a) the third (a fix); (b) the second | (b). The second number is for a change a player notices: S1 is said in every update's output, another account's Finder can no longer open a wrapper, and S2 can ask a player to act |
 | KD7 | Whether KL3 is wanted on the iMac | (a) at the release, with AP1; (b) not at all, KP5b stands for it | (a) if a game is installed there by then |
 | KD8 | The door: reading, which #29 does not ask for | (a) in this plan, as 3.1's first part: the wrapper's folder 700; (b) not here: the inside only, and the reading as its own issue | (a). It is one more `chmod` in the same function, it is what keeps Steam's sign-in files from another account's path, and it covers the entries Windows programs keep making group-writable between two starts (1.2) |
@@ -505,7 +558,7 @@ ships. The real mixed case, some entries the player's and one not, is KL0's.
 ## 7. Exit criteria
 
 1. KP1 to KP4 are run and written into section 1 and 3.6 in place of each "[inferred, not measured]" they
-   settle; KP5a and KP5b run or struck on James's word.
+   settle (**done 2026-12-21**); KP5a and KP5b run or struck on James's word (open).
 2. This plan carries a dated `check it` verdict of build-ready, or build-ready-with-fixes with the fixes
    folded, from a pass made after the probes.
 3. KB1 to KB7 are built; every test file is green; each mutant of section 5 was applied and seen red.

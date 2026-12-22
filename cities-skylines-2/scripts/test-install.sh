@@ -84,6 +84,9 @@
 # An install from 14unch3r, its parts joined (the same plan, 3.8; LFT8); each must exit 1:
 #   88 the written file made to run update     89 the lock left behind (in the fetched tree's core)
 #   90 the setup's launcher stamp dropped
+# The wrapper closed to the Mac's other accounts (docs/plans/wrapper-modes.md, KB3; KT8); each must exit 1:
+#   91 the call removed                        92 the stop made a go-on
+#   93 the installer stops on any return but 0  94 --check closes it all the same
 # The transcript (docs/plans/shared-installer.md, ST1): every case's name, result and whole output, with the
 # scratch folder's name and process numbers replaced, is compared with test-install.golden, which holds what
 # the installer printed when it was last recorded on purpose: on the branch first-run-findings, after the
@@ -95,6 +98,7 @@
 #                                                 refused under a mutant and from a run with a failure
 # The transcript is compared under mutants 26, 27, 28 and 58 only: every other one must be caught by its own case.
 set -u
+umask 022   # what the fixtures' files are open to is told in the transcript (docs/plans/wrapper-modes.md)
 export L1_APPLICATIONS=/var/empty/Applications   # never this Mac's own signed 14unch3r (docs/plans/signed-app.md, 3.6; ST21)
 unset L1_UPDATE_DIR L1_UPDATE L1_UPDATE_NOW L1_FETCHED_COMMIT   # the record of versions is the cases' own
 HERE="$(cd "$(dirname "$0")" && pwd)"
@@ -102,7 +106,7 @@ REPO="$(cd "$HERE/../.." && pwd)"
 LAUNCHER="$REPO/cities-skylines-2/launchers/launch-cs2-dxmt11.sh"
 T="$(mktemp -d /tmp/install-test.XXXX)"
 LIVE=""
-trap '[ -n "$LIVE" ] && { kill "$LIVE" 2>/dev/null; wait "$LIVE" 2>/dev/null; }; rm -rf "$T"' EXIT
+trap '[ -n "$LIVE" ] && { kill "$LIVE" 2>/dev/null; wait "$LIVE" 2>/dev/null; }; chflags -R nouchg "$T"; rm -rf "$T"' EXIT
 R="$T/repo"; mkdir -p "$R/cities-skylines-2/scripts" "$R/cities-skylines-2/patches" "$R/common"
 S="$R/cities-skylines-2/scripts/install.sh"; cp "$HERE/install.sh" "$S"
 C="$R/common/install-core.sh"; cp "$REPO/common/install-core.sh" "$C"   # the shared stages: mutants apply in either file
@@ -225,6 +229,10 @@ PY
       ;;
   86) mutate 's#^\[ "\$CHECK" = 0 \] \&\& install_lock #install_lock #' '^install_lock   \# after the refusals' ;;
   87) mutate 's#^  if \[ "\${L1_UPDATE:-}" = 1 \] \&\& l1u_lock_live updating; then return 0; fi$#  if [ "${L1_UPDATE:-}" = 1 ]; then return 0; fi#' '^  if \[ "\${L1_UPDATE:-}" = 1 \]; then return 0; fi$' ;;
+  91) mutate 's#^  if \[ "\$CHECK" = 1 \]; then _cl="\$(l1w_close_say .*#  _cl=""#' '^  _cl=""$' ;;
+  92) mutate 's#The installer stops here\."; exit 1; }$#The installer stops here."; }#' 'The installer stops here\."; }$' ;;
+  93) mutate 's#^  \[ "\$_cl_rc" != 1 \] || { say#  [ "$_cl_rc" = 0 ] || { say#' '^  \[ "\$_cl_rc" = 0 \] || { say' ;;
+  94) mutate 's#l1w_close_say "\$W" --check)#l1w_close_say "$W")#' '= 1 \]; then _cl="\$(l1w_close_say "\$W")"' ;;
   79) tmutate 's#^  xcode-select --install > /dev/null 2>&1 || rc=\$?$#  xcode-select --install > /dev/null 2>\&1 || true#' '^  xcode-select --install > /dev/null 2>&1 || true$' ;;
 esac
 
@@ -297,6 +305,7 @@ X
 export MKW="$T/mkw.sh" FIXBIN="$T/fixbin" FIX_BOOT="$HERE/fixtures/bootstrap-ml2-failed-start.txt"
 cat > "$T/fixbin/wine64" << 'X'
 #!/bin/bash
+[ -e "$ST/door" ] || stat -f %Lp "${0%/Contents/*}" > "$ST/door"   # the wrapper's own folder as the first Wine process finds it (KT8)
 echo "WINE $* dll=${WINEDLLOVERRIDES:-}" >> "$CALLS"
 P="$WINEPREFIX/drive_c/Program Files (x86)/Steam"
 case "$*" in
@@ -990,8 +999,8 @@ case "${MUTANT:-0}" in
       grep -q '^  /bin/bash -c "\$S" 1launcher-install update; rc=\$?$' "$R2/common/updates.sh" || { echo "REFUSED: mutant did not apply"; exit 2; } ;;
   89) sed -i '' 's#^  \[ "\${INSTALL_LOCK:-0}" = 1 \] && l1u_lock_release installing .*#  : not released#' "$R2/common/install-core.sh"
       grep -q '^  : not released$' "$R2/common/install-core.sh" || { echo "REFUSED: mutant did not apply"; exit 2; } ;;
-  90) sed -i '' '/^    launcher_stamp$/d' "$G2/scripts/setup.sh"
-      grep -q '^    launcher_stamp$' "$G2/scripts/setup.sh" && { echo "REFUSED: mutant did not apply"; exit 2; } ;;
+  90) sed -i '' 's/^ *launcher_stamp$/: no launcher stamp/' "$G2/scripts/setup.sh"
+      grep -q '^: no launcher stamp$' "$G2/scripts/setup.sh" || { echo "REFUSED: mutant did not apply"; exit 2; } ;;
 esac
 mkdir -p "$T/lft8bin" "$T/lft8tmp"; ( cd "$T" && tar -czf "$T/lft8.tar.gz" repo2 )
 cat > "$T/lft8bin/curl" << X
@@ -1025,6 +1034,31 @@ check "LFT8 ...the game's stamp and the launcher's stamp both hold release and t
   "$(cut -f1,2 "$UD/installed/949230" 2>/dev/null):$(cut -f1,2 "$UD/launcher" 2>/dev/null):$(state)" "release${TAB}v0.1.0:release${TAB}v0.1.0:current${TAB}v0.1.0${TAB}v0.1.0"
 check "LFT8 ...no lock is left, no file names a game, the game's app is there, and the temporary folders are empty" \
   "$([ -e "$UD/installing" ] || [ -L "$UD/installing" ] && echo left || echo none):$([ -e "$UD/installing-game" ] && echo left || echo none):$([ -e "$H/Applications/Cities Skylines II.app" ] && echo app):$(ls -A "$T/lft8tmp" | wc -l | tr -d ' ')" "none:none:app:0"
+
+# --- KT8 (docs/plans/wrapper-modes.md, KB3): a wrapper that is there is closed to the Mac's other accounts before
+#     any Wine runs in it, and only an entry that is not the player's stops the installer
+S1='^  Closed to the other accounts of this Mac: ~/Applications/'
+newh; bash "$MKW" "$WR" mark steam; chmod 666 "$SD/Steam.exe"; dl installed
+check "KT8 an open wrapper: exit 0, its door is 700 at the first Wine process, and it says so once, with the count" \
+  "$(run):$(cat "$ST/door"):$(said "$S1"):$(said "$S1$NEWNAME\. Until now they could read what is in it and write to 1 files and folders in it\.$"):$(stat -f %Lp "$SD/Steam.exe")" "0:700:1:1:600"
+newh; done_all
+check "KT8 through the real setup: said once in the whole output, setup's part silent" "$(run2 --):$(said "$S1"):$(stat -f %Lp "$WR")" "0:1:700"
+check "  ...and a second run says nothing of it" "$(run2 --):$(said 'other accounts of this Mac')" "0:0"
+newh; done_all; bash "$MKW" "$WR" mark steam game 4
+check "KT8 --check: says it would, and changes nothing" "$(run --check):$(said "^  Would close ~/Applications/$NEWNAME to the other accounts of this Mac: they can read what is in it\.$"):$(stat -f %Lp "$WR")" "0:1:755"
+newh; bash "$MKW" "$WR" mark steam; chmod 666 "$SD/Steam.exe"; chflags uchg "$SD/Steam.exe"; dl installed
+check "KT8 a file that cannot be closed: said, and the installer goes on" \
+  "$(run):$(said "^  ~/Applications/$NEWNAME could not be closed to the other accounts of this Mac: 1 files and folders stay open, the first is Contents/.*/Steam\.exe\.$"):$(calls '^SETUP  via=1')" "0:1:1"
+chflags nouchg "$SD/Steam.exe"
+# the same tree with a wrappers.sh that asks for another account's number: every entry is then somebody else's
+cp "$R/common/wrappers.sh" "$T/w.keep"
+sed 's|_l1w_close "\$1" "\$(/usr/bin/id -u)"|_l1w_close "$1" '"$(( $(/usr/bin/id -u) + 1 ))"'|' "$T/w.keep" > "$R/common/wrappers.sh"
+cmp -s "$T/w.keep" "$R/common/wrappers.sh" && { echo "REFUSED: the wrappers.sh for another account was not made"; exit 2; }
+newh; bash "$MKW" "$WR" mark steam; dl installed
+check "KT8 something in it that is not the player's: exit 1, said with what to do, no Wine and no setup" \
+  "$(run):$(said "^  !! Something in ~/Applications/$NEWNAME does not belong to your account: .* The installer stops here\.$"):$(calls '^WINE'):$(calls '^SETUP  via=1')" "1:1:0:0"
+cp "$T/w.keep" "$R/common/wrappers.sh"
+
 H="$HWT"
 check "no run reached the runaway guard" "$(cat "$T/runaway" 2>/dev/null | wc -l | tr -d ' ')" 0
 # --- the transcript: what the installer printed in every case above, against what it printed when last recorded

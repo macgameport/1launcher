@@ -408,6 +408,12 @@ esac
 core_wine() {
 stage "$1" "Wine, which runs Windows programs ($WORDS_WINE)"
 if [ -d "$W" ]; then say "OK: $(tilde "$W")"
+  # closed to the Mac's other accounts before anything of Wine or Steam runs in it (docs/plans/wrapper-modes.md, 3.3);
+  # make-wrapper.sh closes a new one. Only an entry that is not the player's stops the installer
+  _cl_rc=0
+  if [ "$CHECK" = 1 ]; then _cl="$(l1w_close_say "$W" --check)" || _cl_rc=$?; else _cl="$(l1w_close_say "$W")" || _cl_rc=$?; fi
+  [ "$_cl_rc" != 1 ] || { say "!! $_cl The installer stops here."; exit 1; }
+  [ -z "$_cl" ] || printf '%s\n' "$_cl" | sed 's/^/  /'
 elif [ "$CHECK" = 1 ]; then bash "$MAKE_WRAPPER" $(engine_opts) --wrapper "$W" --mark game "$GAME_APPID" --check; rc=$?; [ "$rc" = 3 ] && exit 3
 else
   bash "$MAKE_WRAPPER" $(engine_opts) --wrapper "$W" --mark game "$GAME_APPID"; rc=$?

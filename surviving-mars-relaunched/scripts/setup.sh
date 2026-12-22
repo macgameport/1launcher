@@ -161,6 +161,15 @@ $(printf '%s\n' "$WM_OUT" | grep -E '^  (stop|skip): ')"; fi ;;
 $WM_OUT" ;;
 esac
 
+# --- the wrapper, closed to the Mac's other accounts (docs/plans/wrapper-modes.md, 3.3): looked at here, and closed
+# below, after --check has stopped. An entry in it that is not the player's stops setup.
+CL_RC=0; CL_OUT=""
+closing_said() {   # says what l1w_close_say said, and stops on its 1
+  [ "$CL_RC" != 1 ] || { echo "  !! $CL_OUT"; echo "     Setup stops here, before it moves or copies anything."; exit 1; }
+  [ -z "$CL_OUT" ] || printf '%s\n' "$CL_OUT" | sed 's/^/  /'
+}
+CL_OUT="$(l1w_close_say "$WRAPPER" --check)" || CL_RC=$?; closing_said
+
 # --- the state folder: the user's own, and nobody else may write to it
 STATE="${SM_STATE:-$HOME/Library/Application Support/1launcher/surviving-mars-relaunched}"
 APP="${SM_APP:-$HOME/Applications/Surviving Mars Relaunched.app}"
@@ -188,6 +197,7 @@ if [ "$CHECK" = 1 ]; then
   echo "(--check: stopping before making changes)"
   exit 0
 fi
+CL_RC=0; CL_OUT="$(l1w_close_say "$WRAPPER")" || CL_RC=$?; closing_said
 # the record: its tool is read (the l1u_* functions), and its folder, the one that holds it, and installed/ in it
 # are each the user's own too, tested before anything is copied (docs/plans/built-in-update.md, 3.3 items 1 and 2)
 . "$REPO/common/updates.sh"

@@ -35,14 +35,18 @@
 #    33 it is taken for a window that was not built
 #    34 an old stamp of 14unch3r's left beside it
 #    35 the record touched with SM_APP set
+# The wrapper closed to the Mac's other accounts (docs/plans/wrapper-modes.md, KB4; KT7):
+#    36 the closing removed                              37 its stop made a go-on
+#    38 --check dropped from the look (it closes under --check)
 set -u
+umask 022
 export L1_APPLICATIONS=/var/empty/Applications   # never this Mac's own signed 14unch3r (docs/plans/signed-app.md, 3.6; ST21)
 unset L1_UPDATE_DIR L1_UPDATE_NOW L1_FETCHED_REF L1_FETCHED_COMMIT L1_DATA_ROOT CS2_WRAPPER   # the record's variables are the cases' own
 HERE="$(cd "$(dirname "$0")/.." && pwd)"
 REPO="$(cd "$HERE/.." && pwd)"
 T="$(mktemp -d /tmp/sm-setup-test.XXXX)"
 OTHER=""
-trap '[ -n "$OTHER" ] && kill "$OTHER" 2>/dev/null; rm -rf "$T"' EXIT
+trap '[ -n "$OTHER" ] && kill "$OTHER" 2>/dev/null; chflags -R nouchg "$T"; rm -rf "$T"' EXIT
 M="${MUTANT:-0}"
 fails=0
 check() {  # <name> <got> <want>
@@ -167,6 +171,9 @@ s = s.replace(a, ' is used"\n')
 open(p, "w").write(s)
 PY
      ;;
+  36) sed -i '' 's#^CL_RC=0; CL_OUT="\$(l1w_close_say "\$WRAPPER")" || CL_RC=\$?; closing_said$#: not closed#' "$S" ;;
+  37) sed -i '' 's#^\(  \[ "\$CL_RC" != 1 \] || { .*copies anything\."\); exit 1; }$#\1; }#' "$S" ;;
+  38) sed -i '' 's#^CL_OUT="\$(l1w_close_say "\$WRAPPER" --check)"#CL_OUT="$(l1w_close_say "$WRAPPER")"#' "$S" ;;
   *) echo "REFUSED: no mutant $M"; exit 2 ;;
 esac
 if [ "$M" != 0 ]; then
@@ -508,6 +515,32 @@ check "ST13 ...nothing is said of a window not built or of one that stays, and s
 mk3 s2; mkdir -p "$H/sys"; mksigned "$H/sys" 0.5.0; older v0.0.9; old="$(lsum)"
 check "ST13 with SM_APP set: the same line, and 14unch3r's old stamp is not touched" \
   "$(WINDOW_RC=4 L1_APPLICATIONS="$H/sys" run):$(o '14unch3r  *the signed copy at ~/sys/14unch3r.app is used$'):$([ "$(lsum)" = "$old" ] && echo same)" "0:1:same"
+
+# --- KT7 (docs/plans/wrapper-modes.md, KB4): the wrapper closed to the Mac's other accounts
+S1='^  Closed to the other accounts of this Mac: ~/Applications/'
+kfix() { KW="$H/Applications/wrapper-3215050.app"; KE="$KW/Contents/SharedSupport/prefix/drive_c/Program Files (x86)/Steam/steamapps/common/Project Spark/Mars.exe"; chmod 666 "$KE"; }
+kmodes() { stat -f %Lp "$KW" "$KE" | tr '\n' ' '; }
+mk3 k1; kfix
+check "KT7 --check: says it would close the wrapper, exit 0, and changes no mode" \
+  "$(run --check):$(o '^  Would close ~/Applications/wrapper-3215050\.app to the other accounts of this Mac: they can read what is in it and write to 1 files and folders in it\.$'):$(o "$S1"):$(kmodes)" "0:1:0:755 666 "
+check "KT7 --mac-only closes nothing and says nothing of it" "$(run --mac-only):$(o 'other accounts of this Mac'):$(kmodes)" "0:0:755 666 "
+check "KT7 a run closes it, and says so once, the count with it" \
+  "$(run):$(o "${S1}wrapper-3215050\.app\. Until now they could read what is in it and write to 1 files and folders in it\.$"):$(o "$S1"):$(kmodes)" "0:1:1:700 600 "
+check "  ...a second run says nothing of it" "$(run):$(o 'other accounts of this Mac')" "0:0"
+mk3 k2; kfix; chflags uchg "$KE"
+check "KT7 a file that cannot be closed: said, and setup completes" \
+  "$(run):$(o 'could not be closed to the other accounts of this Mac: 1 files and folders stay open'):$(o '^=== setup complete ===$')" "0:1:1"
+chflags nouchg "$KE"
+# the same tree with a wrappers.sh that asks for another account's number: every entry is then somebody else's
+cp "$T/repo/common/wrappers.sh" "$T/w.keep"
+sed 's|_l1w_close "\$1" "\$(/usr/bin/id -u)"|_l1w_close "$1" '"$(( $(/usr/bin/id -u) + 1 ))"'|' "$T/w.keep" > "$T/repo/common/wrappers.sh"
+cmp -s "$T/w.keep" "$T/repo/common/wrappers.sh" && { echo "REFUSED: the wrappers.sh for another account was not made"; exit 2; }
+for a in "" --check; do
+  mk3 "k3$a"
+  check "KT7 something in the wrapper that is not the player's${a:+, $a}: exit 1, both sentences, and nothing copied" \
+    "$(run $a):$(o '^  !! Something in ~/Applications/wrapper-3215050\.app does not belong to your account: '):$(o '^     Setup stops here, before it moves or copies anything\.$'):$(has "$STATE")" "1:1:1:no"
+done
+cp "$T/w.keep" "$T/repo/common/wrappers.sh"
 H="$H1"; APP="$A1"; STATE="$T/state"
 
 echo "$fails failure(s)"

@@ -280,6 +280,15 @@ if [ "$MAC_ONLY" = 1 ]; then   # scripts/install.sh, stage 1: this Mac alone
   exit 0
 fi
 
+# --- the wrapper, closed to the Mac's other accounts (docs/plans/wrapper-modes.md, 3.3): looked at here, before any
+# Wine runs, and closed below, after --check has stopped. An entry in it that is not the player's stops setup.
+CL_RC=0; CL_OUT=""
+closing_said() {   # says what l1w_close_say said, and stops on its 1
+  [ "$CL_RC" != 1 ] || { echo "  !! $CL_OUT"; echo "     Setup stops here, before it moves or copies anything."; exit 1; }
+  [ -z "$CL_OUT" ] || printf '%s\n' "$CL_OUT" | sed 's/^/  /'
+}
+CL_OUT="$(l1w_close_say "$WRAPPER" --check)" || CL_RC=$?; closing_said
+
 # --- the wrapper (found above the header, by find_wrapper)
 if [ -n "$WRAPPER" ]; then good "Wine wrapper ($(basename "$WRAPPER"))"
 else fail "Wine wrapper" "INSTALL.md step 1 — install the Porting Kit Wine 11 + DXMT wrapper, or set CS2_WRAPPER=/path/to/Wrapper.app, or run bash scripts/install.sh, which does this for you"; fi
@@ -313,6 +322,13 @@ echo "All $ok checks passed."
 [ "$cautions" -gt 0 ] && caution_note
 [ "$CHECK_ONLY" = 1 ] && { echo "(--check: stopping before making changes)"; exit 0; }
 caution_ask
+
+# ---------------------------------------------------------------- the wrappers closed to the Mac's other accounts
+CL_RC=0; CL_OUT="$(l1w_close_say "$WRAPPER")" || CL_RC=$?; closing_said
+if CL_STEAM="$(l1w_find steam 2>/dev/null)"; then   # the Windows Steam's: the game does not use it, so it never stops setup
+  CL_RC=0; CL_OUT="$(l1w_close_say "$CL_STEAM")" || CL_RC=$?
+  if [ "$CL_RC" = 1 ]; then echo "  !! $CL_OUT Setup goes on: the game does not use that folder."; else closing_said; fi
+fi
 
 # ---------------------------------------------------------------- a wrapper that cannot be renamed now
 # Before anything is changed, and before the folder move: a stop after the folder had moved and before the app was

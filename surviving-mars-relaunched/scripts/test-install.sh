@@ -40,14 +40,18 @@
 #    An install from 14unch3r, its parts joined (the same plan, 3.8; LFT8):
 #    44 the written file made to run update      45 the lock left behind (in the fetched tree's core)
 #    46 the setup's launcher stamp dropped
+#    The wrapper closed to the Mac's other accounts (docs/plans/wrapper-modes.md, KB3; KT8):
+#    47 the call removed                         48 the stop made a go-on
+#    49 the installer stops on any return but 0  50 --check closes it all the same
 set -u
+umask 022
 export L1_APPLICATIONS=/var/empty/Applications   # never this Mac's own signed 14unch3r (docs/plans/signed-app.md, 3.6; ST21)
 HERE="$(cd "$(dirname "$0")/.." && pwd)"
 REPO="$(cd "$HERE/.." && pwd)"
 LAUNCHER="$HERE/launch-relaunched.sh"
 T="$(mktemp -d /tmp/sm-install-test.XXXX)"; T="$(cd "$T" && pwd -P)"   # resolved: the core resolves the wrapper's path
 HOLD=""
-trap '[ -n "$HOLD" ] && kill "$HOLD" 2>/dev/null; rm -rf "$T"' EXIT
+trap '[ -n "$HOLD" ] && kill "$HOLD" 2>/dev/null; chflags -R nouchg "$T"; rm -rf "$T"' EXIT
 M="${MUTANT:-0}"
 fails=0
 check() {  # <name> <got> <want>
@@ -137,6 +141,10 @@ PY
   38) sed -i '' 's#^if prefix_known; then case "\$(game_state)" in installed|update) return 0 ;; esac; fi$#case "$(game_state)" in installed|update) return 0 ;; esac#' "$CORE" ;;
   39) sed -i '' 's|^for f in "\$GAME_ROOT/\.\./common/paths\.sh" "\$GAME_ROOT/\.\./common/updates\.sh" .*|for f in; do|' "$S" ;;
   42) sed -i '' 's|^\[ "\$CHECK" = 0 \] \&\& install_lock .*|: no lock|' "$CORE" ;;
+  47) sed -i '' 's#^  if \[ "\$CHECK" = 1 \]; then _cl="\$(l1w_close_say .*#  _cl=""#' "$CORE" ;;
+  48) sed -i '' 's#The installer stops here\."; exit 1; }$#The installer stops here."; }#' "$CORE" ;;
+  49) sed -i '' 's#^  \[ "\$_cl_rc" != 1 \] || { say#  [ "$_cl_rc" = 0 ] || { say#' "$CORE" ;;
+  50) sed -i '' 's#l1w_close_say "\$W" --check)#l1w_close_say "$W")#' "$CORE" ;;
   43) py "$CORE" << 'PY'
 import sys
 p = sys.argv[1]; s = open(p).read()
@@ -166,6 +174,7 @@ mkwine() {   # <wine folder> <version, or none> [<tag for its wine64's record>]
   mkdir -p "$1/bin" "$1/lib/external" "$1/lib/wine/x86_64-windows"
   cat > "$1/bin/wine64" << X
 #!/bin/sh
+[ -e "\$ST/door" ] || stat -f %Lp "\${0%/Contents/*}" > "\$ST/door"   # the wrapper's own folder as the first Wine process finds it (KT8)
 echo "${3:-WINE64} \$*" >> "\$CALLS"
 case "\$*" in *SteamSetup.exe*) d="\$WINEPREFIX/drive_c/Program Files (x86)/Steam"; mkdir -p "\$d"; : > "\$d/steam.exe" ;; esac
 exit 0
@@ -368,6 +377,29 @@ mkwine "$T/elsewhere" 3.0 OTHERWINE
 fresh 3.0
 rc=$(run STUB_CURL_FILE="$T/SteamSetup.exe" SM_ENGINE="$T/elsewhere" -- --yes)
 check "  ...and with a Wine at SM_ENGINE, still the wrapper's own" "$(c '^OTHERWINE'):$(grep -c '^WINE64 .*/SteamSetup\.exe /S$' "$CALLS")" "0:1"
+
+# --- KT8 (docs/plans/wrapper-modes.md, KB3): a wrapper that is there is closed to the Mac's other accounts before
+#     the lock, step 4 and any Wine, and only an entry that is not the player's stops the installer
+DN="$(basename "$D")"; S1="^  Closed to the other accounts of this Mac: ~/Applications/$DN\\. "
+fresh 3.0; chmod 666 "$DS/wine/lib/external/libd3dshared.dylib"; rm -f "$ST/door"; rc=$(run STUB_CURL_FILE="$T/SteamSetup.exe" -- --yes)
+check "KT8 an open wrapper: its door is 700 at the first Wine process, and it says so once, with the count" \
+  "$(cat "$ST/door"):$(o "$S1"):$(o "${S1}Until now they could read what is in it and write to 1 files and folders in it\.$"):$(stat -f %Lp "$DS/wine/lib/external/libd3dshared.dylib")" "700:1:1:600"
+fresh 2.1 steam game; rc=$(run -- --yes)
+check "  ...with D3DMetal still to come it is closed before step 4 begins" "$rc:$(sed -n '/^Step 4 of 7/q;p' "$T/out" | grep -c "$S1"):$(o "$S1"):$(c '^FETCH')" "0:1:1:1"
+fresh 3.0 steam game; rc=$(run -- --check)
+check "KT8 --check: says it would, and changes nothing" "$rc:$(o "^  Would close ~/Applications/$DN to the other accounts of this Mac: they can read what is in it\.$"):$(stat -f %Lp "$D")" "0:1:755"
+fresh 3.0 steam game; chmod 666 "$DS/wine/lib/external/libd3dshared.dylib"; chflags uchg "$DS/wine/lib/external/libd3dshared.dylib"; rc=$(run --)
+check "KT8 a file that cannot be closed: said, and the installer goes on" \
+  "$rc:$(o "^  ~/Applications/$DN could not be closed to the other accounts of this Mac: 1 files and folders stay open, the first is Contents/.*/libd3dshared\.dylib\.$"):$(c '^SETUP')" "0:1:1"
+chflags nouchg "$DS/wine/lib/external/libd3dshared.dylib"
+# the same tree with a wrappers.sh that asks for another account's number: every entry is then somebody else's
+cp "$R/common/wrappers.sh" "$T/w.keep"
+sed 's|_l1w_close "\$1" "\$(/usr/bin/id -u)"|_l1w_close "$1" '"$(( $(/usr/bin/id -u) + 1 ))"'|' "$T/w.keep" > "$R/common/wrappers.sh"
+cmp -s "$T/w.keep" "$R/common/wrappers.sh" && { echo "REFUSED: the wrappers.sh for another account was not made"; exit 2; }
+fresh 2.1; rc=$(run STUB_CURL_FILE="$T/SteamSetup.exe" -- --yes)
+check "KT8 something in it that is not the player's: exit 1, said with what to do, no lock left, no fetch, no Wine and no setup" \
+  "$rc:$(o "^  !! Something in ~/Applications/$DN does not belong to your account: .* The installer stops here\.$"):$(lockof "$D"):$(c '^FETCH\|^MAKE-ENGINE\|^WINE64\|^SETUP')" "1:1::0"
+cp "$T/w.keep" "$R/common/wrappers.sh"
 fresh 3.0 steam game
 rc=$(run -- --check); check "the game is found by Project Spark/Mars.exe and manifest 3215050 at StateFlags 4" "$rc:$(grep -A1 '^Step 6 of 7' "$T/out" | grep -c '^  OK$')" "0:1"
 fresh 3.0 steam othergame
@@ -505,6 +537,9 @@ TAB="$(printf '\t')"
 oldw; rc=$(run2 L1_FETCHED_REF=release L1_FETCHED_COMMIT=0123456789abcdef0123456789abcdef01234567 L1_UPDATE_NOW=1800000000)
 check "UT5 through the installer and the real setup: the stamp holds the line, no version (this tree has no changelog), the commit and the time" \
   "$rc:$(cat "$(HOME="$HOME" bash "$R2/common/paths.sh" | sed -n 's/^L1_UPDATE_DIR=//p')/installed/3215050" 2>/dev/null)" "0:release${TAB}-${TAB}0123456789abcdef0123456789abcdef01234567${TAB}1800000000"
+# KT8 (docs/plans/wrapper-modes.md, KB3), its joined half: the installer closes the wrapper, and the real setup has nothing to say
+oldw; rc=$(run2)
+check "KT8 through the real setup: said once in the whole output, and closed" "$rc:$(o '^  Closed to the other accounts of this Mac: ~/Applications/'):$(stat -f %Lp "$NEWW")" "0:1:700"
 oldw; rc=$(run2 STUB_WHOLDERS=4242)
 check "WT11 a holder reported by the probe: exit 0, one skip line, nothing renamed" "$rc:$(o 'skip: something of the wrapper'):$([ -d "$OLDW" ] && echo kept)" "0:1:kept"
 rm -rf "$HOME/Applications"/*.app "$HOME/Library"

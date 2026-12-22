@@ -58,6 +58,7 @@ Step 2 of 6: Apple's Command Line Tools
 
 Step 3 of 6: Wine, which runs Windows programs (about 235 MB)
   OK: ~/Applications/wrapper-949230.app
+  Would close ~/Applications/wrapper-949230.app to the other accounts of this Mac: they can read what is in it.
 
 Step 4 of 6: Steam for Windows
   OK
@@ -79,6 +80,7 @@ Step 2 of 6: Apple's Command Line Tools
 
 Step 3 of 6: Wine, which runs Windows programs (about 235 MB)
   OK: ~/Applications/CS2dxmt11.app
+  Would close ~/Applications/CS2dxmt11.app to the other accounts of this Mac: they can read what is in it.
 
 Step 4 of 6: Steam for Windows
   OK
@@ -100,6 +102,7 @@ Step 2 of 6: Apple's Command Line Tools
 
 Step 3 of 6: Wine, which runs Windows programs (about 235 MB)
   OK: ~/Applications/CS2dxmt11.app
+  Would close ~/Applications/CS2dxmt11.app to the other accounts of this Mac: they can read what is in it.
 
 Step 4 of 6: Steam for Windows
   OK
@@ -122,6 +125,7 @@ Step 2 of 6: Apple's Command Line Tools
 
 Step 3 of 6: Wine, which runs Windows programs (about 235 MB)
   OK: ~/Applications/CS2.app
+  Would close ~/Applications/CS2.app to the other accounts of this Mac: they can read what is in it.
 
 Step 4 of 6: Steam for Windows
   OK
@@ -144,6 +148,7 @@ Step 2 of 6: Apple's Command Line Tools
 
 Step 3 of 6: Wine, which runs Windows programs (about 235 MB)
   OK: ~/Applications/CS2.app
+  Would close ~/Applications/CS2.app to the other accounts of this Mac: they can read what is in it.
 
 Step 4 of 6: Steam for Windows
   OK
@@ -165,6 +170,7 @@ Step 2 of 6: Apple's Command Line Tools
 
 Step 3 of 6: Wine, which runs Windows programs (about 235 MB)
   OK: ~/Applications/CS2.app
+  Would close ~/Applications/CS2.app to the other accounts of this Mac: they can read what is in it.
 
 Step 4 of 6: Steam for Windows
   would be downloaded from Valve and installed in the wrapper
@@ -186,6 +192,7 @@ Step 2 of 6: Apple's Command Line Tools
 
 Step 3 of 6: Wine, which runs Windows programs (about 235 MB)
   OK: ~/Applications/CS2.app
+  Would close ~/Applications/CS2.app to the other accounts of this Mac: they can read what is in it.
 
 Step 4 of 6: Steam for Windows
   would be downloaded from Valve and installed in the wrapper
@@ -245,6 +252,7 @@ Step 2 of 6: Apple's Command Line Tools
 
 Step 3 of 6: Wine, which runs Windows programs (about 235 MB)
   OK: ~/Applications/Other.app
+  Would close ~/Applications/Other.app to the other accounts of this Mac: they can read what is in it.
 
 Step 4 of 6: Steam for Windows
   OK
@@ -267,6 +275,7 @@ Step 2 of 6: Apple's Command Line Tools
 
 Step 3 of 6: Wine, which runs Windows programs (about 235 MB)
   OK: ~/Applications/A.app
+  Would close ~/Applications/A.app to the other accounts of this Mac: they can read what is in it.
 
 Step 4 of 6: Steam for Windows
   OK
@@ -328,6 +337,7 @@ Step 2 of 6: Apple's Command Line Tools
 
 Step 3 of 6: Wine, which runs Windows programs (about 235 MB)
   OK: ~/Applications/wrapper-949230.app
+  Closed to the other accounts of this Mac: ~/Applications/wrapper-949230.app. Until now they could read what is in it.
 
 Step 4 of 6: Steam for Windows
   OK
@@ -351,6 +361,7 @@ Step 2 of 6: Apple's Command Line Tools
 
 Step 3 of 6: Wine, which runs Windows programs (about 235 MB)
   OK: ~/Applications/wrapper-949230.app
+  Closed to the other accounts of this Mac: ~/Applications/wrapper-949230.app. Until now they could read what is in it.
 
 Step 4 of 6: Steam for Windows
   OK
@@ -374,6 +385,7 @@ Step 2 of 6: Apple's Command Line Tools
 
 Step 3 of 6: Wine, which runs Windows programs (about 235 MB)
   OK: ~/Applications/wrapper-949230.app
+  Closed to the other accounts of this Mac: ~/Applications/wrapper-949230.app. Until now they could read what is in it.
 
 Step 4 of 6: Steam for Windows
   OK
@@ -397,6 +409,7 @@ Step 2 of 6: Apple's Command Line Tools
 
 Step 3 of 6: Wine, which runs Windows programs (about 235 MB)
   OK: ~/Applications/wrapper-949230.app
+  Closed to the other accounts of this Mac: ~/Applications/wrapper-949230.app. Until now they could read what is in it.
 
 Step 4 of 6: Steam for Windows
   OK
@@ -420,6 +433,7 @@ Step 2 of 6: Apple's Command Line Tools
 
 Step 3 of 6: Wine, which runs Windows programs (about 235 MB)
   OK: ~/Applications/wrapper-949230.app
+  Closed to the other accounts of this Mac: ~/Applications/wrapper-949230.app. Until now they could read what is in it.
 
 Step 4 of 6: Steam for Windows
   OK
@@ -443,6 +457,7 @@ Step 2 of 6: Apple's Command Line Tools
 
 Step 3 of 6: Wine, which runs Windows programs (about 235 MB)
   OK: ~/Applications/wrapper-949230.app
+  Closed to the other accounts of this Mac: ~/Applications/wrapper-949230.app. Until now they could read what is in it.
 
 Step 4 of 6: Steam for Windows
   OK
@@ -466,6 +481,7 @@ Step 2 of 6: Apple's Command Line Tools
 
 Step 3 of 6: Wine, which runs Windows programs (about 235 MB)
   OK: ~/Applications/wrapper-949230.app
+  Closed to the other accounts of this Mac: ~/Applications/wrapper-949230.app. Until now they could read what is in it.
 
 Step 4 of 6: Steam for Windows
   OK
@@ -489,6 +505,7 @@ Step 2 of 6: Apple's Command Line Tools
 
 Step 3 of 6: Wine, which runs Windows programs (about 235 MB)
   OK: ~/Applications/wrapper-949230.app
+  Closed to the other accounts of this Mac: ~/Applications/wrapper-949230.app. Until now they could read what is in it.
 
 Step 4 of 6: Steam for Windows
   OK
@@ -512,6 +529,7 @@ Step 2 of 6: Apple's Command Line Tools
 
 Step 3 of 6: Wine, which runs Windows programs (about 235 MB)
   OK: ~/Applications/wrapper-949230.app
+  Closed to the other accounts of this Mac: ~/Applications/wrapper-949230.app. Until now they could read what is in it.
 
 Step 4 of 6: Steam for Windows
   OK
@@ -535,6 +553,7 @@ Step 2 of 6: Apple's Command Line Tools
 
 Step 3 of 6: Wine, which runs Windows programs (about 235 MB)
   OK: ~/Applications/wrapper-949230.app
+  Closed to the other accounts of this Mac: ~/Applications/wrapper-949230.app. Until now they could read what is in it.
 
 Step 4 of 6: Steam for Windows
   OK
@@ -558,6 +577,7 @@ Step 2 of 6: Apple's Command Line Tools
 
 Step 3 of 6: Wine, which runs Windows programs (about 235 MB)
   OK: ~/Applications/wrapper-949230.app
+  Closed to the other accounts of this Mac: ~/Applications/wrapper-949230.app. Until now they could read what is in it.
 
 Step 4 of 6: Steam for Windows
   OK
@@ -581,6 +601,7 @@ Step 2 of 6: Apple's Command Line Tools
 
 Step 3 of 6: Wine, which runs Windows programs (about 235 MB)
   OK: ~/Applications/wrapper-949230.app
+  Closed to the other accounts of this Mac: ~/Applications/wrapper-949230.app. Until now they could read what is in it.
 
 Step 4 of 6: Steam for Windows
   OK
@@ -675,6 +696,7 @@ Step 2 of 6: Apple's Command Line Tools
 
 Step 3 of 6: Wine, which runs Windows programs (about 235 MB)
   OK: ~/Applications/wrapper-949230.app
+  Closed to the other accounts of this Mac: ~/Applications/wrapper-949230.app. Until now they could read what is in it.
 
 Step 4 of 6: Steam for Windows
   OK
@@ -742,6 +764,7 @@ Step 2 of 6: Apple's Command Line Tools
 
 Step 3 of 6: Wine, which runs Windows programs (about 235 MB)
   OK: ~/Applications/wrapper-949230.app
+  Closed to the other accounts of this Mac: ~/Applications/wrapper-949230.app. Until now they could read what is in it.
 
 Step 4 of 6: Steam for Windows
   OK
@@ -767,6 +790,7 @@ Step 2 of 6: Apple's Command Line Tools
 
 Step 3 of 6: Wine, which runs Windows programs (about 235 MB)
   OK: ~/Applications/wrapper-949230.app
+  Closed to the other accounts of this Mac: ~/Applications/wrapper-949230.app. Until now they could read what is in it.
 
 Step 4 of 6: Steam for Windows
   OK
@@ -818,6 +842,7 @@ Step 2 of 6: Apple's Command Line Tools
 
 Step 3 of 6: Wine, which runs Windows programs (about 235 MB)
   OK: ~/Applications/wrapper-949230.app
+  Closed to the other accounts of this Mac: ~/Applications/wrapper-949230.app. Until now they could read what is in it.
 
 Step 4 of 6: Steam for Windows
   OK
@@ -856,6 +881,7 @@ Step 2 of 6: Apple's Command Line Tools
 
 Step 3 of 6: Wine, which runs Windows programs (about 235 MB)
   OK: ~/Applications/wrapper-949230.app
+  Closed to the other accounts of this Mac: ~/Applications/wrapper-949230.app. Until now they could read what is in it.
 
 Step 4 of 6: Steam for Windows
   OK
@@ -880,6 +906,7 @@ Step 2 of 6: Apple's Command Line Tools
 
 Step 3 of 6: Wine, which runs Windows programs (about 235 MB)
   OK: ~/Applications/wrapper-949230.app
+  Closed to the other accounts of this Mac: ~/Applications/wrapper-949230.app. Until now they could read what is in it.
 
 Step 4 of 6: Steam for Windows
   OK
@@ -905,6 +932,7 @@ Step 2 of 6: Apple's Command Line Tools
 
 Step 3 of 6: Wine, which runs Windows programs (about 235 MB)
   OK: ~/Applications/wrapper-949230.app
+  Closed to the other accounts of this Mac: ~/Applications/wrapper-949230.app. Until now they could read what is in it.
 
 Step 4 of 6: Steam for Windows
   OK
@@ -929,6 +957,7 @@ Step 2 of 6: Apple's Command Line Tools
 
 Step 3 of 6: Wine, which runs Windows programs (about 235 MB)
   OK: ~/Applications/wrapper-949230.app
+  Closed to the other accounts of this Mac: ~/Applications/wrapper-949230.app. Until now they could read what is in it.
 
 Step 4 of 6: Steam for Windows
   OK
@@ -955,6 +984,7 @@ Step 2 of 6: Apple's Command Line Tools
 
 Step 3 of 6: Wine, which runs Windows programs (about 235 MB)
   OK: ~/Applications/wrapper-949230.app
+  Closed to the other accounts of this Mac: ~/Applications/wrapper-949230.app. Until now they could read what is in it.
 
 Step 4 of 6: Steam for Windows
   OK
@@ -1109,6 +1139,7 @@ Step 2 of 6: Apple's Command Line Tools
 
 Step 3 of 6: Wine, which runs Windows programs (about 235 MB)
   OK: ~/Applications/wrapper-949230.app
+  Closed to the other accounts of this Mac: ~/Applications/wrapper-949230.app. Until now they could read what is in it.
 
 Step 4 of 6: Steam for Windows
   Steam's installer: 2100013 bytes, sha256 42966ab47ab6ad0303a44a1d014e7d3b43f80ef7f7c7acf05de6f4c7b390fb19
@@ -1147,6 +1178,7 @@ Step 2 of 6: Apple's Command Line Tools
 
 Step 3 of 6: Wine, which runs Windows programs (about 235 MB)
   OK: ~/Applications/wrapper-949230.app
+  Closed to the other accounts of this Mac: ~/Applications/wrapper-949230.app. Until now they could read what is in it.
 
 Step 4 of 6: Steam for Windows
   Steam's installer: 2100013 bytes, sha256 42966ab47ab6ad0303a44a1d014e7d3b43f80ef7f7c7acf05de6f4c7b390fb19
@@ -1185,6 +1217,7 @@ Step 2 of 6: Apple's Command Line Tools
 
 Step 3 of 6: Wine, which runs Windows programs (about 235 MB)
   OK: ~/Applications/wrapper-949230.app
+  Closed to the other accounts of this Mac: ~/Applications/wrapper-949230.app. Until now they could read what is in it.
 
 Step 4 of 6: Steam for Windows
   Steam's installer: 2100013 bytes, sha256 42966ab47ab6ad0303a44a1d014e7d3b43f80ef7f7c7acf05de6f4c7b390fb19
@@ -1223,6 +1256,7 @@ Step 2 of 6: Apple's Command Line Tools
 
 Step 3 of 6: Wine, which runs Windows programs (about 235 MB)
   OK: ~/Applications/wrapper-949230.app
+  Closed to the other accounts of this Mac: ~/Applications/wrapper-949230.app. Until now they could read what is in it.
 
 Step 4 of 6: Steam for Windows
   Steam's installer: 2100013 bytes, sha256 42966ab47ab6ad0303a44a1d014e7d3b43f80ef7f7c7acf05de6f4c7b390fb19
@@ -1261,6 +1295,7 @@ Step 2 of 6: Apple's Command Line Tools
 
 Step 3 of 6: Wine, which runs Windows programs (about 235 MB)
   OK: ~/Applications/wrapper-949230.app
+  Closed to the other accounts of this Mac: ~/Applications/wrapper-949230.app. Until now they could read what is in it.
 
 Step 4 of 6: Steam for Windows
   Steam's installer: 2100013 bytes, sha256 42966ab47ab6ad0303a44a1d014e7d3b43f80ef7f7c7acf05de6f4c7b390fb19
@@ -1299,6 +1334,7 @@ Step 2 of 6: Apple's Command Line Tools
 
 Step 3 of 6: Wine, which runs Windows programs (about 235 MB)
   OK: ~/Applications/wrapper-949230.app
+  Closed to the other accounts of this Mac: ~/Applications/wrapper-949230.app. Until now they could read what is in it.
 
 Step 4 of 6: Steam for Windows
   !! Steam's installer could not be downloaded from Valve. Check the network, then open the installer again.
@@ -1319,6 +1355,7 @@ Step 2 of 6: Apple's Command Line Tools
 
 Step 3 of 6: Wine, which runs Windows programs (about 235 MB)
   OK: ~/Applications/wrapper-949230.app
+  Closed to the other accounts of this Mac: ~/Applications/wrapper-949230.app. Until now they could read what is in it.
 
 Step 4 of 6: Steam for Windows
   !! Steam's installer could not be downloaded from Valve. Check the network, then open the installer again.
@@ -1339,6 +1376,7 @@ Step 2 of 6: Apple's Command Line Tools
 
 Step 3 of 6: Wine, which runs Windows programs (about 235 MB)
   OK: ~/Applications/wrapper-949230.app
+  Closed to the other accounts of this Mac: ~/Applications/wrapper-949230.app. Until now they could read what is in it.
 
 Step 4 of 6: Steam for Windows
   !! the file downloaded from Valve is not Steam's installer (a cut download, or an error page)
@@ -1357,6 +1395,7 @@ Step 2 of 6: Apple's Command Line Tools
 
 Step 3 of 6: Wine, which runs Windows programs (about 235 MB)
   OK: ~/Applications/wrapper-949230.app
+  Closed to the other accounts of this Mac: ~/Applications/wrapper-949230.app. Until now they could read what is in it.
 
 Step 4 of 6: Steam for Windows
   !! the file downloaded from Valve is not Steam's installer (a cut download, or an error page)
@@ -1375,6 +1414,7 @@ Step 2 of 6: Apple's Command Line Tools
 
 Step 3 of 6: Wine, which runs Windows programs (about 235 MB)
   OK: ~/Applications/wrapper-949230.app
+  Closed to the other accounts of this Mac: ~/Applications/wrapper-949230.app. Until now they could read what is in it.
 
 Step 4 of 6: Steam for Windows
   !! the file downloaded from Valve is not Steam's installer (a cut download, or an error page)
@@ -1393,6 +1433,7 @@ Step 2 of 6: Apple's Command Line Tools
 
 Step 3 of 6: Wine, which runs Windows programs (about 235 MB)
   OK: ~/Applications/wrapper-949230.app
+  Closed to the other accounts of this Mac: ~/Applications/wrapper-949230.app. Until now they could read what is in it.
 
 Step 4 of 6: Steam for Windows
   Steam's installer: 2100013 bytes, sha256 42966ab47ab6ad0303a44a1d014e7d3b43f80ef7f7c7acf05de6f4c7b390fb19
@@ -1413,6 +1454,7 @@ Step 2 of 6: Apple's Command Line Tools
 
 Step 3 of 6: Wine, which runs Windows programs (about 235 MB)
   OK: ~/Applications/wrapper-949230.app
+  Closed to the other accounts of this Mac: ~/Applications/wrapper-949230.app. Until now they could read what is in it.
 
 Step 4 of 6: Steam for Windows
   Steam's installer: 2100013 bytes, sha256 42966ab47ab6ad0303a44a1d014e7d3b43f80ef7f7c7acf05de6f4c7b390fb19
@@ -1434,6 +1476,7 @@ Step 2 of 6: Apple's Command Line Tools
 
 Step 3 of 6: Wine, which runs Windows programs (about 235 MB)
   OK: ~/Applications/wrapper-949230.app
+  Closed to the other accounts of this Mac: ~/Applications/wrapper-949230.app. Until now they could read what is in it.
 
 Step 4 of 6: Steam for Windows
   OK
@@ -1458,6 +1501,7 @@ Step 2 of 6: Apple's Command Line Tools
 
 Step 3 of 6: Wine, which runs Windows programs (about 235 MB)
   OK: ~/Applications/wrapper-949230.app
+  Closed to the other accounts of this Mac: ~/Applications/wrapper-949230.app. Until now they could read what is in it.
 
 Step 4 of 6: Steam for Windows
   OK
@@ -1482,6 +1526,7 @@ Step 2 of 6: Apple's Command Line Tools
 
 Step 3 of 6: Wine, which runs Windows programs (about 235 MB)
   OK: ~/Applications/wrapper-949230.app
+  Closed to the other accounts of this Mac: ~/Applications/wrapper-949230.app. Until now they could read what is in it.
 
 Step 4 of 6: Steam for Windows
   OK
@@ -1519,6 +1564,7 @@ Step 2 of 6: Apple's Command Line Tools
 
 Step 3 of 6: Wine, which runs Windows programs (about 235 MB)
   OK: ~/Applications/wrapper-949230.app
+  Closed to the other accounts of this Mac: ~/Applications/wrapper-949230.app. Until now they could read what is in it.
 
 Step 4 of 6: Steam for Windows
   OK
@@ -1555,6 +1601,7 @@ Step 2 of 6: Apple's Command Line Tools
 
 Step 3 of 6: Wine, which runs Windows programs (about 235 MB)
   OK: ~/Applications/wrapper-949230.app
+  Closed to the other accounts of this Mac: ~/Applications/wrapper-949230.app. Until now they could read what is in it.
 
 Step 4 of 6: Steam for Windows
   OK
@@ -1591,6 +1638,7 @@ Step 2 of 6: Apple's Command Line Tools
 
 Step 3 of 6: Wine, which runs Windows programs (about 235 MB)
   OK: ~/Applications/wrapper-949230.app
+  Closed to the other accounts of this Mac: ~/Applications/wrapper-949230.app. Until now they could read what is in it.
 
 Step 4 of 6: Steam for Windows
   OK
@@ -1627,6 +1675,7 @@ Step 2 of 6: Apple's Command Line Tools
 
 Step 3 of 6: Wine, which runs Windows programs (about 235 MB)
   OK: ~/Applications/wrapper-949230.app
+  Closed to the other accounts of this Mac: ~/Applications/wrapper-949230.app. Until now they could read what is in it.
 
 Step 4 of 6: Steam for Windows
   OK
@@ -1663,6 +1712,7 @@ Step 2 of 6: Apple's Command Line Tools
 
 Step 3 of 6: Wine, which runs Windows programs (about 235 MB)
   OK: ~/Applications/wrapper-949230.app
+  Closed to the other accounts of this Mac: ~/Applications/wrapper-949230.app. Until now they could read what is in it.
 
 Step 4 of 6: Steam for Windows
   OK
@@ -1699,6 +1749,7 @@ Step 2 of 6: Apple's Command Line Tools
 
 Step 3 of 6: Wine, which runs Windows programs (about 235 MB)
   OK: ~/Applications/wrapper-949230.app
+  Closed to the other accounts of this Mac: ~/Applications/wrapper-949230.app. Until now they could read what is in it.
 
 Step 4 of 6: Steam for Windows
   OK
@@ -1735,6 +1786,7 @@ Step 2 of 6: Apple's Command Line Tools
 
 Step 3 of 6: Wine, which runs Windows programs (about 235 MB)
   OK: ~/Applications/wrapper-949230.app
+  Closed to the other accounts of this Mac: ~/Applications/wrapper-949230.app. Until now they could read what is in it.
 
 Step 4 of 6: Steam for Windows
   OK
@@ -1771,6 +1823,7 @@ Step 2 of 6: Apple's Command Line Tools
 
 Step 3 of 6: Wine, which runs Windows programs (about 235 MB)
   OK: ~/Applications/wrapper-949230.app
+  Closed to the other accounts of this Mac: ~/Applications/wrapper-949230.app. Until now they could read what is in it.
 
 Step 4 of 6: Steam for Windows
   OK
@@ -1807,6 +1860,7 @@ Step 2 of 6: Apple's Command Line Tools
 
 Step 3 of 6: Wine, which runs Windows programs (about 235 MB)
   OK: ~/Applications/wrapper-949230.app
+  Closed to the other accounts of this Mac: ~/Applications/wrapper-949230.app. Until now they could read what is in it.
 
 Step 4 of 6: Steam for Windows
   OK
@@ -1832,6 +1886,7 @@ Step 2 of 6: Apple's Command Line Tools
 
 Step 3 of 6: Wine, which runs Windows programs (about 235 MB)
   OK: ~/Applications/wrapper-949230.app
+  Closed to the other accounts of this Mac: ~/Applications/wrapper-949230.app. Until now they could read what is in it.
 
 Step 4 of 6: Steam for Windows
   OK
@@ -1857,6 +1912,7 @@ Step 2 of 6: Apple's Command Line Tools
 
 Step 3 of 6: Wine, which runs Windows programs (about 235 MB)
   OK: ~/Applications/wrapper-949230.app
+  Closed to the other accounts of this Mac: ~/Applications/wrapper-949230.app. Until now they could read what is in it.
 
 Step 4 of 6: Steam for Windows
   OK
@@ -1882,6 +1938,7 @@ Step 2 of 6: Apple's Command Line Tools
 
 Step 3 of 6: Wine, which runs Windows programs (about 235 MB)
   OK: ~/Applications/wrapper-949230.app
+  Closed to the other accounts of this Mac: ~/Applications/wrapper-949230.app. Until now they could read what is in it.
 
 Step 4 of 6: Steam for Windows
   OK
@@ -1907,6 +1964,7 @@ Step 2 of 6: Apple's Command Line Tools
 
 Step 3 of 6: Wine, which runs Windows programs (about 235 MB)
   OK: ~/Applications/wrapper-949230.app
+  Closed to the other accounts of this Mac: ~/Applications/wrapper-949230.app. Until now they could read what is in it.
 
 Step 4 of 6: Steam for Windows
   OK
@@ -1932,6 +1990,7 @@ Step 2 of 6: Apple's Command Line Tools
 
 Step 3 of 6: Wine, which runs Windows programs (about 235 MB)
   OK: ~/Applications/wrapper-949230.app
+  Closed to the other accounts of this Mac: ~/Applications/wrapper-949230.app. Until now they could read what is in it.
 
 Step 4 of 6: Steam for Windows
   OK
@@ -1956,6 +2015,7 @@ Step 2 of 6: Apple's Command Line Tools
 
 Step 3 of 6: Wine, which runs Windows programs (about 235 MB)
   OK: ~/Applications/wrapper-949230.app
+  Closed to the other accounts of this Mac: ~/Applications/wrapper-949230.app. Until now they could read what is in it.
 
 Step 4 of 6: Steam for Windows
   OK
@@ -1980,6 +2040,7 @@ Step 2 of 6: Apple's Command Line Tools
 
 Step 3 of 6: Wine, which runs Windows programs (about 235 MB)
   OK: ~/Applications/wrapper-949230.app
+  Closed to the other accounts of this Mac: ~/Applications/wrapper-949230.app. Until now they could read what is in it.
 
 Step 4 of 6: Steam for Windows
   OK
@@ -2004,6 +2065,7 @@ Step 2 of 6: Apple's Command Line Tools
 
 Step 3 of 6: Wine, which runs Windows programs (about 235 MB)
   OK: ~/Applications/wrapper-949230.app
+  Closed to the other accounts of this Mac: ~/Applications/wrapper-949230.app. Until now they could read what is in it.
 
 Step 4 of 6: Steam for Windows
   OK
@@ -2028,6 +2090,7 @@ Step 2 of 6: Apple's Command Line Tools
 
 Step 3 of 6: Wine, which runs Windows programs (about 235 MB)
   OK: ~/Applications/wrapper-949230.app
+  Closed to the other accounts of this Mac: ~/Applications/wrapper-949230.app. Until now they could read what is in it.
 
 Step 4 of 6: Steam for Windows
   OK
@@ -2064,6 +2127,7 @@ Step 2 of 6: Apple's Command Line Tools
 
 Step 3 of 6: Wine, which runs Windows programs (about 235 MB)
   OK: ~/Applications/wrapper-949230.app
+  Closed to the other accounts of this Mac: ~/Applications/wrapper-949230.app. Until now they could read what is in it.
 
 Step 4 of 6: Steam for Windows
   OK
@@ -2088,6 +2152,7 @@ Step 2 of 6: Apple's Command Line Tools
 
 Step 3 of 6: Wine, which runs Windows programs (about 235 MB)
   OK: ~/Applications/wrapper-949230.app
+  Closed to the other accounts of this Mac: ~/Applications/wrapper-949230.app. Until now they could read what is in it.
 
 Step 4 of 6: Steam for Windows
   OK
@@ -2124,6 +2189,7 @@ Step 2 of 6: Apple's Command Line Tools
 
 Step 3 of 6: Wine, which runs Windows programs (about 235 MB)
   OK: ~/Applications/wrapper-949230.app
+  Closed to the other accounts of this Mac: ~/Applications/wrapper-949230.app. Until now they could read what is in it.
 
 Step 4 of 6: Steam for Windows
   OK
@@ -2148,6 +2214,7 @@ Step 2 of 6: Apple's Command Line Tools
 
 Step 3 of 6: Wine, which runs Windows programs (about 235 MB)
   OK: ~/Applications/wrapper-949230.app
+  Closed to the other accounts of this Mac: ~/Applications/wrapper-949230.app. Until now they could read what is in it.
 
 Step 4 of 6: Steam for Windows
   OK
@@ -2184,6 +2251,7 @@ Step 2 of 6: Apple's Command Line Tools
 
 Step 3 of 6: Wine, which runs Windows programs (about 235 MB)
   OK: ~/Applications/wrapper-949230.app
+  Closed to the other accounts of this Mac: ~/Applications/wrapper-949230.app. Until now they could read what is in it.
 
 Step 4 of 6: Steam for Windows
   OK
@@ -2208,6 +2276,7 @@ Step 2 of 6: Apple's Command Line Tools
 
 Step 3 of 6: Wine, which runs Windows programs (about 235 MB)
   OK: ~/Applications/wrapper-949230.app
+  Closed to the other accounts of this Mac: ~/Applications/wrapper-949230.app. Until now they could read what is in it.
 
 Step 4 of 6: Steam for Windows
   OK
@@ -2232,6 +2301,7 @@ Step 2 of 6: Apple's Command Line Tools
 
 Step 3 of 6: Wine, which runs Windows programs (about 235 MB)
   OK: ~/Applications/wrapper-949230.app
+  Closed to the other accounts of this Mac: ~/Applications/wrapper-949230.app. Until now they could read what is in it.
 
 Step 4 of 6: Steam for Windows
   OK
@@ -2256,6 +2326,7 @@ Step 2 of 6: Apple's Command Line Tools
 
 Step 3 of 6: Wine, which runs Windows programs (about 235 MB)
   OK: ~/Applications/wrapper-949230.app
+  Closed to the other accounts of this Mac: ~/Applications/wrapper-949230.app. Until now they could read what is in it.
 
 Step 4 of 6: Steam for Windows
   OK
@@ -2280,6 +2351,7 @@ Step 2 of 6: Apple's Command Line Tools
 
 Step 3 of 6: Wine, which runs Windows programs (about 235 MB)
   OK: ~/Applications/wrapper-949230.app
+  Closed to the other accounts of this Mac: ~/Applications/wrapper-949230.app. Until now they could read what is in it.
 
 Step 4 of 6: Steam for Windows
   OK
@@ -2304,6 +2376,7 @@ Step 2 of 6: Apple's Command Line Tools
 
 Step 3 of 6: Wine, which runs Windows programs (about 235 MB)
   OK: ~/Applications/wrapper-949230.app
+  Closed to the other accounts of this Mac: ~/Applications/wrapper-949230.app. Until now they could read what is in it.
 
 Step 4 of 6: Steam for Windows
   OK
@@ -2328,6 +2401,7 @@ Step 2 of 6: Apple's Command Line Tools
 
 Step 3 of 6: Wine, which runs Windows programs (about 235 MB)
   OK: ~/Applications/wrapper-949230.app
+  Closed to the other accounts of this Mac: ~/Applications/wrapper-949230.app. Until now they could read what is in it.
 
 Step 4 of 6: Steam for Windows
   OK
@@ -2352,6 +2426,7 @@ Step 2 of 6: Apple's Command Line Tools
 
 Step 3 of 6: Wine, which runs Windows programs (about 235 MB)
   OK: ~/Applications/wrapper-949230.app
+  Closed to the other accounts of this Mac: ~/Applications/wrapper-949230.app. Until now they could read what is in it.
 
 Step 4 of 6: Steam for Windows
   OK
@@ -2376,6 +2451,7 @@ Step 2 of 6: Apple's Command Line Tools
 
 Step 3 of 6: Wine, which runs Windows programs (about 235 MB)
   OK: ~/Applications/wrapper-949230.app
+  Closed to the other accounts of this Mac: ~/Applications/wrapper-949230.app. Until now they could read what is in it.
 
 Step 4 of 6: Steam for Windows
   OK
@@ -2400,6 +2476,7 @@ Step 2 of 6: Apple's Command Line Tools
 
 Step 3 of 6: Wine, which runs Windows programs (about 235 MB)
   OK: ~/Applications/wrapper-949230.app
+  Closed to the other accounts of this Mac: ~/Applications/wrapper-949230.app. Until now they could read what is in it.
 
 Step 4 of 6: Steam for Windows
   OK
@@ -2436,6 +2513,7 @@ Step 2 of 6: Apple's Command Line Tools
 
 Step 3 of 6: Wine, which runs Windows programs (about 235 MB)
   OK: ~/Applications/wrapper-949230.app
+  Closed to the other accounts of this Mac: ~/Applications/wrapper-949230.app. Until now they could read what is in it.
 
 Step 4 of 6: Steam for Windows
   OK
@@ -2472,6 +2550,7 @@ Step 2 of 6: Apple's Command Line Tools
 
 Step 3 of 6: Wine, which runs Windows programs (about 235 MB)
   OK: ~/Applications/wrapper-949230.app
+  Closed to the other accounts of this Mac: ~/Applications/wrapper-949230.app. Until now they could read what is in it.
 
 Step 4 of 6: Steam for Windows
   OK
@@ -2496,6 +2575,7 @@ Step 2 of 6: Apple's Command Line Tools
 
 Step 3 of 6: Wine, which runs Windows programs (about 235 MB)
   OK: ~/Applications/wrapper-949230.app
+  Closed to the other accounts of this Mac: ~/Applications/wrapper-949230.app. Until now they could read what is in it.
 
 Step 4 of 6: Steam for Windows
   OK
@@ -2532,6 +2612,7 @@ Step 2 of 6: Apple's Command Line Tools
 
 Step 3 of 6: Wine, which runs Windows programs (about 235 MB)
   OK: ~/Applications/wrapper-949230.app
+  Closed to the other accounts of this Mac: ~/Applications/wrapper-949230.app. Until now they could read what is in it.
 
 Step 4 of 6: Steam for Windows
   OK
@@ -2568,6 +2649,7 @@ Step 2 of 6: Apple's Command Line Tools
 
 Step 3 of 6: Wine, which runs Windows programs (about 235 MB)
   OK: ~/Applications/wrapper-949230.app
+  Closed to the other accounts of this Mac: ~/Applications/wrapper-949230.app. Until now they could read what is in it.
 
 Step 4 of 6: Steam for Windows
   OK
@@ -2597,6 +2679,7 @@ Step 2 of 6: Apple's Command Line Tools
 
 Step 3 of 6: Wine, which runs Windows programs (about 235 MB)
   OK: ~/Applications/wrapper-949230.app
+  Closed to the other accounts of this Mac: ~/Applications/wrapper-949230.app. Until now they could read what is in it.
 
 Step 4 of 6: Steam for Windows
   OK
@@ -2626,6 +2709,7 @@ Step 2 of 6: Apple's Command Line Tools
 
 Step 3 of 6: Wine, which runs Windows programs (about 235 MB)
   OK: ~/Applications/wrapper-949230.app
+  Closed to the other accounts of this Mac: ~/Applications/wrapper-949230.app. Until now they could read what is in it.
 
 Step 4 of 6: Steam for Windows
   OK
@@ -2662,6 +2746,7 @@ Step 2 of 6: Apple's Command Line Tools
 
 Step 3 of 6: Wine, which runs Windows programs (about 235 MB)
   OK: ~/Applications/wrapper-949230.app
+  Closed to the other accounts of this Mac: ~/Applications/wrapper-949230.app. Until now they could read what is in it.
 
 Step 4 of 6: Steam for Windows
   OK
@@ -2698,6 +2783,7 @@ Step 2 of 6: Apple's Command Line Tools
 
 Step 3 of 6: Wine, which runs Windows programs (about 235 MB)
   OK: ~/Applications/wrapper-949230.app
+  Closed to the other accounts of this Mac: ~/Applications/wrapper-949230.app. Until now they could read what is in it.
 
 Step 4 of 6: Steam for Windows
   OK
@@ -2732,6 +2818,7 @@ Step 2 of 6: Apple's Command Line Tools
 
 Step 3 of 6: Wine, which runs Windows programs (about 235 MB)
   OK: ~/Applications/wrapper-949230.app
+  Closed to the other accounts of this Mac: ~/Applications/wrapper-949230.app. Until now they could read what is in it.
 
 Step 4 of 6: Steam for Windows
   OK
@@ -2768,6 +2855,7 @@ Step 2 of 6: Apple's Command Line Tools
 
 Step 3 of 6: Wine, which runs Windows programs (about 235 MB)
   OK: ~/Applications/wrapper-949230.app
+  Closed to the other accounts of this Mac: ~/Applications/wrapper-949230.app. Until now they could read what is in it.
 
 Step 4 of 6: Steam for Windows
   OK
@@ -2805,6 +2893,7 @@ Step 2 of 6: Apple's Command Line Tools
 
 Step 3 of 6: Wine, which runs Windows programs (about 235 MB)
   OK: ~/Applications/wrapper-949230.app
+  Closed to the other accounts of this Mac: ~/Applications/wrapper-949230.app. Until now they could read what is in it.
 
 Step 4 of 6: Steam for Windows
   OK
@@ -2842,6 +2931,7 @@ Step 2 of 6: Apple's Command Line Tools
 
 Step 3 of 6: Wine, which runs Windows programs (about 235 MB)
   OK: ~/Applications/wrapper-949230.app
+  Closed to the other accounts of this Mac: ~/Applications/wrapper-949230.app. Until now they could read what is in it.
 
 Step 4 of 6: Steam for Windows
   OK
@@ -2875,6 +2965,7 @@ Step 2 of 6: Apple's Command Line Tools
 
 Step 3 of 6: Wine, which runs Windows programs (about 235 MB)
   OK: ~/Applications/wrapper-949230.app
+  Closed to the other accounts of this Mac: ~/Applications/wrapper-949230.app. Until now they could read what is in it.
 
 Step 4 of 6: Steam for Windows
   OK
@@ -2911,6 +3002,7 @@ Step 2 of 6: Apple's Command Line Tools
 
 Step 3 of 6: Wine, which runs Windows programs (about 235 MB)
   OK: ~/Applications/wrapper-949230.app
+  Closed to the other accounts of this Mac: ~/Applications/wrapper-949230.app. Until now they could read what is in it.
 
 Step 4 of 6: Steam for Windows
   OK
@@ -2947,6 +3039,7 @@ Step 2 of 6: Apple's Command Line Tools
 
 Step 3 of 6: Wine, which runs Windows programs (about 235 MB)
   OK: ~/Applications/wrapper-949230.app
+  Closed to the other accounts of this Mac: ~/Applications/wrapper-949230.app. Until now they could read what is in it.
 
 Step 4 of 6: Steam for Windows
   OK
@@ -2983,6 +3076,7 @@ Step 2 of 6: Apple's Command Line Tools
 
 Step 3 of 6: Wine, which runs Windows programs (about 235 MB)
   OK: ~/Applications/wrapper-949230.app
+  Closed to the other accounts of this Mac: ~/Applications/wrapper-949230.app. Until now they could read what is in it.
 
 Step 4 of 6: Steam for Windows
   OK
@@ -3013,6 +3107,7 @@ Step 2 of 6: Apple's Command Line Tools
 
 Step 3 of 6: Wine, which runs Windows programs (about 235 MB)
   OK: ~/Applications/wrapper-949230.app
+  Closed to the other accounts of this Mac: ~/Applications/wrapper-949230.app. Until now they could read what is in it.
 
 Step 4 of 6: Steam for Windows
   OK
@@ -3043,6 +3138,7 @@ Step 2 of 6: Apple's Command Line Tools
 
 Step 3 of 6: Wine, which runs Windows programs (about 235 MB)
   OK: ~/Applications/wrapper-949230.app
+  Closed to the other accounts of this Mac: ~/Applications/wrapper-949230.app. Until now they could read what is in it.
 
 Step 4 of 6: Steam for Windows
   OK
@@ -3073,6 +3169,7 @@ Step 2 of 6: Apple's Command Line Tools
 
 Step 3 of 6: Wine, which runs Windows programs (about 235 MB)
   OK: ~/Applications/wrapper-949230.app
+  Closed to the other accounts of this Mac: ~/Applications/wrapper-949230.app. Until now they could read what is in it.
 
 Step 4 of 6: Steam for Windows
   OK
@@ -3103,6 +3200,7 @@ Step 2 of 6: Apple's Command Line Tools
 
 Step 3 of 6: Wine, which runs Windows programs (about 235 MB)
   OK: ~/Applications/wrapper-949230.app
+  Closed to the other accounts of this Mac: ~/Applications/wrapper-949230.app. Until now they could read what is in it.
 
 Step 4 of 6: Steam for Windows
   OK
@@ -3131,6 +3229,7 @@ Step 2 of 6: Apple's Command Line Tools
 
 Step 3 of 6: Wine, which runs Windows programs (about 235 MB)
   OK: ~/Applications/wrapper-949230.app
+  Closed to the other accounts of this Mac: ~/Applications/wrapper-949230.app. Until now they could read what is in it.
 
 Step 4 of 6: Steam for Windows
   OK
@@ -3161,6 +3260,7 @@ Step 2 of 6: Apple's Command Line Tools
 
 Step 3 of 6: Wine, which runs Windows programs (about 235 MB)
   OK: ~/Applications/wrapper-949230.app
+  Closed to the other accounts of this Mac: ~/Applications/wrapper-949230.app. Until now they could read what is in it.
 
 Step 4 of 6: Steam for Windows
   OK
@@ -3189,6 +3289,7 @@ Step 2 of 6: Apple's Command Line Tools
 
 Step 3 of 6: Wine, which runs Windows programs (about 235 MB)
   OK: ~/Applications/wrapper-949230.app
+  Closed to the other accounts of this Mac: ~/Applications/wrapper-949230.app. Until now they could read what is in it.
 
 Step 4 of 6: Steam for Windows
   OK
@@ -3219,6 +3320,7 @@ Step 2 of 6: Apple's Command Line Tools
 
 Step 3 of 6: Wine, which runs Windows programs (about 235 MB)
   OK: ~/Applications/wrapper-949230.app
+  Closed to the other accounts of this Mac: ~/Applications/wrapper-949230.app. Until now they could read what is in it.
 
 Step 4 of 6: Steam for Windows
   OK
@@ -3242,6 +3344,7 @@ Step 2 of 6: Apple's Command Line Tools
 
 Step 3 of 6: Wine, which runs Windows programs (about 235 MB)
   OK: ~/Applications/wrapper-949230.app
+  Closed to the other accounts of this Mac: ~/Applications/wrapper-949230.app. Until now they could read what is in it.
 
 Step 4 of 6: Steam for Windows
   OK
@@ -3265,6 +3368,7 @@ Step 2 of 6: Apple's Command Line Tools
 
 Step 3 of 6: Wine, which runs Windows programs (about 235 MB)
   OK: ~/Applications/wrapper-949230.app
+  Closed to the other accounts of this Mac: ~/Applications/wrapper-949230.app. Until now they could read what is in it.
 
 Step 4 of 6: Steam for Windows
   OK
@@ -3335,6 +3439,7 @@ Step 2 of 6: Apple's Command Line Tools
 
 Step 3 of 6: Wine, which runs Windows programs (about 235 MB)
   OK: ~/Applications/wrapper-949230.app
+  Closed to the other accounts of this Mac: ~/Applications/wrapper-949230.app. Until now they could read what is in it.
 
 Step 4 of 6: Steam for Windows
   OK
@@ -3365,6 +3470,7 @@ Step 2 of 6: Apple's Command Line Tools
 
 Step 3 of 6: Wine, which runs Windows programs (about 235 MB)
   OK: ~/Applications/wrapper-949230.app
+  Closed to the other accounts of this Mac: ~/Applications/wrapper-949230.app. Until now they could read what is in it.
 
 Step 4 of 6: Steam for Windows
   OK
@@ -3388,6 +3494,7 @@ Step 2 of 6: Apple's Command Line Tools
 
 Step 3 of 6: Wine, which runs Windows programs (about 235 MB)
   OK: ~/Applications/wrapper-949230.app
+  Closed to the other accounts of this Mac: ~/Applications/wrapper-949230.app. Until now they could read what is in it.
 
 Step 4 of 6: Steam for Windows
   OK
@@ -3410,6 +3517,7 @@ Step 2 of 6: Apple's Command Line Tools
 
 Step 3 of 6: Wine, which runs Windows programs (about 235 MB)
   OK: ~/Applications/wrapper-949230.app
+  Would close ~/Applications/wrapper-949230.app to the other accounts of this Mac: they can read what is in it.
 
 Step 4 of 6: Steam for Windows
   OK
@@ -3446,6 +3554,7 @@ Step 2 of 6: Apple's Command Line Tools
 
 Step 3 of 6: Wine, which runs Windows programs (about 235 MB)
   OK: ~/Applications/wrapper-949230.app
+  Closed to the other accounts of this Mac: ~/Applications/wrapper-949230.app. Until now they could read what is in it.
 
 Step 4 of 6: Steam for Windows
   OK
@@ -3483,6 +3592,7 @@ Step 2 of 6: Apple's Command Line Tools
 
 Step 3 of 6: Wine, which runs Windows programs (about 235 MB)
   OK: ~/Applications/wrapper-949230.app
+  Closed to the other accounts of this Mac: ~/Applications/wrapper-949230.app. Until now they could read what is in it.
 
 Step 4 of 6: Steam for Windows
   OK
@@ -3511,6 +3621,7 @@ Step 2 of 6: Apple's Command Line Tools
 
 Step 3 of 6: Wine, which runs Windows programs (about 235 MB)
   OK: ~/Applications/wrapper-949230.app
+  Closed to the other accounts of this Mac: ~/Applications/wrapper-949230.app. Until now they could read what is in it.
 
 Step 4 of 6: Steam for Windows
   OK
@@ -3535,6 +3646,7 @@ Step 2 of 6: Apple's Command Line Tools
 
 Step 3 of 6: Wine, which runs Windows programs (about 235 MB)
   OK: ~/Applications/wrapper-949230.app
+  Closed to the other accounts of this Mac: ~/Applications/wrapper-949230.app. Until now they could read what is in it.
 
 Step 4 of 6: Steam for Windows
   OK
@@ -3559,6 +3671,7 @@ Step 2 of 6: Apple's Command Line Tools
 
 Step 3 of 6: Wine, which runs Windows programs (about 235 MB)
   OK: ~/Applications/wrapper-949230.app
+  Closed to the other accounts of this Mac: ~/Applications/wrapper-949230.app. Until now they could read what is in it.
 
 Step 4 of 6: Steam for Windows
   OK
@@ -3583,6 +3696,7 @@ Step 2 of 6: Apple's Command Line Tools
 
 Step 3 of 6: Wine, which runs Windows programs (about 235 MB)
   OK: ~/Applications/wrapper-949230.app
+  Closed to the other accounts of this Mac: ~/Applications/wrapper-949230.app. Until now they could read what is in it.
 
 Step 4 of 6: Steam for Windows
   OK
@@ -3605,6 +3719,7 @@ Step 2 of 6: Apple's Command Line Tools
 
 Step 3 of 6: Wine, which runs Windows programs (about 235 MB)
   OK: ~/Applications/wrapper-949230.app
+  Would close ~/Applications/wrapper-949230.app to the other accounts of this Mac: they can read what is in it.
 
 Step 4 of 6: Steam for Windows
   OK
@@ -3626,6 +3741,7 @@ Step 2 of 6: Apple's Command Line Tools
 
 Step 3 of 6: Wine, which runs Windows programs (about 235 MB)
   OK: ~/Applications/wrapper-949230.app
+  Would close ~/Applications/wrapper-949230.app to the other accounts of this Mac: they can read what is in it.
 
 Step 4 of 6: Steam for Windows
   OK
@@ -3647,6 +3763,7 @@ Step 2 of 6: Apple's Command Line Tools
 
 Step 3 of 6: Wine, which runs Windows programs (about 235 MB)
   OK: ~/Applications/wrapper-949230.app
+  Would close ~/Applications/wrapper-949230.app to the other accounts of this Mac: they can read what is in it.
 
 Step 4 of 6: Steam for Windows
   OK
@@ -3668,6 +3785,7 @@ Step 2 of 6: Apple's Command Line Tools
 
 Step 3 of 6: Wine, which runs Windows programs (about 235 MB)
   OK: ~/Applications/wrapper-949230.app
+  Would close ~/Applications/wrapper-949230.app to the other accounts of this Mac: they can read what is in it.
 
 Step 4 of 6: Steam for Windows
   OK
@@ -3694,6 +3812,7 @@ Step 2 of 6: Apple's Command Line Tools
 
 Step 3 of 6: Wine, which runs Windows programs (about 235 MB)
   OK: ~/Applications/wrapper-949230.app
+  Would close ~/Applications/wrapper-949230.app to the other accounts of this Mac: they can read what is in it.
 
 Step 4 of 6: Steam for Windows
   OK
@@ -3820,6 +3939,7 @@ Step 2 of 6: Apple's Command Line Tools
 
 Step 3 of 6: Wine, which runs Windows programs (about 235 MB)
   OK: ~/Applications/wrapper-949230.app
+  Closed to the other accounts of this Mac: ~/Applications/wrapper-949230.app. Until now they could read what is in it.
 
 Step 4 of 6: Steam for Windows
   OK
@@ -3841,6 +3961,7 @@ Step 2 of 6: Apple's Command Line Tools
 
 Step 3 of 6: Wine, which runs Windows programs (about 235 MB)
   OK: ~/Applications/wrapper-949230.app
+  Would close ~/Applications/wrapper-949230.app to the other accounts of this Mac: they can read what is in it.
 
 Step 4 of 6: Steam for Windows
   OK
@@ -3864,6 +3985,7 @@ Step 2 of 6: Apple's Command Line Tools
 
 Step 3 of 6: Wine, which runs Windows programs (about 235 MB)
   OK: ~/Applications/wrapper-949230.app
+  Closed to the other accounts of this Mac: ~/Applications/wrapper-949230.app. Until now they could read what is in it.
 
 Step 4 of 6: Steam for Windows
   OK
@@ -3887,6 +4009,7 @@ Step 2 of 6: Apple's Command Line Tools
 
 Step 3 of 6: Wine, which runs Windows programs (about 235 MB)
   OK: ~/Applications/wrapper-949230.app
+  Closed to the other accounts of this Mac: ~/Applications/wrapper-949230.app. Until now they could read what is in it.
 
 Step 4 of 6: Steam for Windows
   OK
@@ -3931,6 +4054,7 @@ Step 2 of 6: Apple's Command Line Tools
 
 Step 3 of 6: Wine, which runs Windows programs (about 235 MB)
   OK: ~/Applications/CS2dxmt11.app
+  Closed to the other accounts of this Mac: ~/Applications/CS2dxmt11.app. Until now they could read what is in it.
 
 Step 4 of 6: Steam for Windows
   OK
@@ -4032,6 +4156,7 @@ Step 2 of 6: Apple's Command Line Tools
 
 Step 3 of 6: Wine, which runs Windows programs (about 235 MB)
   OK: ~/Applications/CS2dxmt11.app
+  Closed to the other accounts of this Mac: ~/Applications/CS2dxmt11.app. Until now they could read what is in it.
 
 Step 4 of 6: Steam for Windows
   OK
@@ -4133,6 +4258,7 @@ Step 2 of 6: Apple's Command Line Tools
 
 Step 3 of 6: Wine, which runs Windows programs (about 235 MB)
   OK: ~/Applications/CS2dxmt11.app
+  Closed to the other accounts of this Mac: ~/Applications/CS2dxmt11.app. Until now they could read what is in it.
 
 Step 4 of 6: Steam for Windows
   OK
@@ -4169,7 +4295,7 @@ Installing launcher + patches into ~/Library/Application Support/1launcher/citie
   wrappers.sh (how the launcher finds the game's wrapper)
 
 The Wine wrappers' names:
-  skip: CS2_WRAPPER names a wrapper (T/h127/Applications/CS2dxmt11.app): it is used as it is and keeps its name
+  skip: CS2_WRAPPER names a wrapper (~/Applications/CS2dxmt11.app): it is used as it is and keeps its name
 Nothing was renamed.
 
 Applying binary patches (idempotent — safe to re-run after every game update):
@@ -4224,6 +4350,7 @@ Preflight:
   Apple Silicon                                        OK
   Rosetta 2                                            OK
   macOS 27.2                                           OK (tested)
+  Would close ~/Applications/CS2dxmt11.app to the other accounts of this Mac: they can read what is in it.
   Wine wrapper (CS2dxmt11.app)                         OK
   wine64 in the wrapper ()                             OK
   Steam inside the wrapper                             OK
@@ -4231,6 +4358,7 @@ Preflight:
   python3 (patches + icon extraction)                  OK
 
 All 8 checks passed.
+  Closed to the other accounts of this Mac: ~/Applications/CS2dxmt11.app. Until now they could read what is in it.
 
 Installing launcher + patches into ~/Library/Application Support/1launcher/cities-skylines-2
   launcher:  launch-cs2-dxmt11.sh
@@ -4303,6 +4431,7 @@ Step 2 of 6: Apple's Command Line Tools
 
 Step 3 of 6: Wine, which runs Windows programs (about 235 MB)
   OK: ~/Applications/CS2dxmt11.app
+  Closed to the other accounts of this Mac: ~/Applications/CS2dxmt11.app. Until now they could read what is in it.
 
 Step 4 of 6: Steam for Windows
   OK
@@ -4404,6 +4533,7 @@ Step 2 of 6: Apple's Command Line Tools
 
 Step 3 of 6: Wine, which runs Windows programs (about 235 MB)
   OK: ~/Applications/CS2dxmt11.app
+  Closed to the other accounts of this Mac: ~/Applications/CS2dxmt11.app. Until now they could read what is in it.
 
 Step 4 of 6: Steam for Windows
   OK
@@ -4509,6 +4639,7 @@ Step 2 of 6: Apple's Command Line Tools
 
 Step 3 of 6: Wine, which runs Windows programs (about 235 MB)
   OK: ~/Applications/wrapper-949230.app
+  Closed to the other accounts of this Mac: ~/Applications/wrapper-949230.app. Until now they could read what is in it.
 
 Step 4 of 6: Steam for Windows
   OK
@@ -4613,6 +4744,7 @@ Step 2 of 6: Apple's Command Line Tools
 
 Step 3 of 6: Wine, which runs Windows programs (about 235 MB)
   OK: ~/Applications/wrapper-949230.app
+  Closed to the other accounts of this Mac: ~/Applications/wrapper-949230.app. Until now they could read what is in it.
 
 Step 4 of 6: Steam for Windows
   OK
@@ -4722,6 +4854,7 @@ Step 2 of 6: Apple's Command Line Tools
 
 Step 3 of 6: Wine, which runs Windows programs (about 235 MB)
   OK: ~/Applications/wrapper-949230.app
+  Closed to the other accounts of this Mac: ~/Applications/wrapper-949230.app. Until now they could read what is in it.
 
 Step 4 of 6: Steam for Windows
   OK
@@ -4823,6 +4956,7 @@ Step 2 of 6: Apple's Command Line Tools
 
 Step 3 of 6: Wine, which runs Windows programs (about 235 MB)
   OK: ~/Applications/wrapper-949230.app
+  Closed to the other accounts of this Mac: ~/Applications/wrapper-949230.app. Until now they could read what is in it.
 
 Step 4 of 6: Steam for Windows
   OK
@@ -4924,6 +5058,7 @@ Step 2 of 6: Apple's Command Line Tools
 
 Step 3 of 6: Wine, which runs Windows programs (about 235 MB)
   OK: ~/Applications/wrapper-949230.app
+  Closed to the other accounts of this Mac: ~/Applications/wrapper-949230.app. Until now they could read what is in it.
 
 Step 4 of 6: Steam for Windows
   OK
@@ -5001,6 +5136,311 @@ Troubleshooting: INSTALL.md, then GOTCHAS.md.
 Done. Start the game from Applications: Cities Skylines II, or 14unch3r.
 
 Installed. Open 14unch3r to play. You can close this window.
+== KT8 an open wrapper: exit 0, its door is 700 at the first Wine process, and it says so once, with the count :: 0:700:1:1:600
+Cities: Skylines II for Apple Silicon Macs: the installer
+You need a Steam account that owns the game, about 105 GB free, and time for a download of about 100 GB.
+You can open the installer again at any point: it carries on from where it stopped.
+  The Mac is kept awake while this runs.
+
+Step 1 of 6: This Mac
+
+Step 2 of 6: Apple's Command Line Tools
+  OK
+
+Step 3 of 6: Wine, which runs Windows programs (about 235 MB)
+  OK: ~/Applications/wrapper-949230.app
+  Closed to the other accounts of this Mac: ~/Applications/wrapper-949230.app. Until now they could read what is in it and write to 1 files and folders in it.
+
+Step 4 of 6: Steam for Windows
+  OK
+
+Step 5 of 6: The game
+  Steam for Windows is starting. The first time, a small window that says "Updating Steam..." shows
+  Steam downloading its own update: leave it, and do not press its Cancel. A box headed
+  "Steam - Fatal Error" can also appear once or twice and close again: click nothing in it.
+  When Steam's sign-in window appears:
+    1. Sign in with the Steam account that owns Cities: Skylines II. Tick "Remember me".
+       Steam may ask for a code from your email or the Steam app on your phone.
+    2. Click Library, then Cities: Skylines II, then the blue Install button, then Install.
+       The download is about 100 GB and takes hours.
+    3. When it finishes Steam shows a green Play button. Do not press it: it does not work from
+       inside Steam. This window sees the download finish, closes Steam, and goes on to step 6.
+  Leave this window open. The Mac is kept awake while it runs.
+  Waiting for you to choose Install in Steam
+  The game is installed. Closing Steam.
+  OK
+
+Step 6 of 6: The Mac fixes and the game's app
+
+Done. Start the game from Applications: Cities Skylines II, or 14unch3r.
+== KT8 through the real setup: said once in the whole output, setup's part silent :: 0:1:700
+Cities: Skylines II for Apple Silicon Macs: the installer
+You need a Steam account that owns the game, about 105 GB free, and time for a download of about 100 GB.
+You can open the installer again at any point: it carries on from where it stopped.
+  The Mac is kept awake while this runs.
+
+Step 1 of 6: This Mac
+=== Cities: Skylines II on macOS — setup ===
+repo: T/repo2/cities-skylines-2
+
+Preflight:
+  Apple Silicon                                        OK
+  Rosetta 2                                            OK
+  macOS 27.2                                           OK (tested)
+
+
+Step 2 of 6: Apple's Command Line Tools
+  OK
+
+Step 3 of 6: Wine, which runs Windows programs (about 235 MB)
+  OK: ~/Applications/wrapper-949230.app
+  Closed to the other accounts of this Mac: ~/Applications/wrapper-949230.app. Until now they could read what is in it.
+
+Step 4 of 6: Steam for Windows
+  OK
+
+Step 5 of 6: The game
+  OK
+
+Step 6 of 6: The Mac fixes and the game's app
+=== Cities: Skylines II on macOS — setup ===
+repo: T/repo2/cities-skylines-2
+data: ~/Library/Application Support/1launcher/cities-skylines-2
+work: ~/Library/Developer/1launcher/cities-skylines-2
+move: a new install
+wrapper: nothing to rename
+
+Preflight:
+  Apple Silicon                                        OK
+  Rosetta 2                                            OK
+  macOS 27.2                                           OK (tested)
+  Wine wrapper (wrapper-949230.app)                    OK
+  wine64 in the wrapper ()                             OK
+  Steam inside the wrapper                             OK
+  Cities: Skylines II installed                        OK
+  python3 (patches + icon extraction)                  OK
+
+All 8 checks passed.
+
+Installing launcher + patches into ~/Library/Application Support/1launcher/cities-skylines-2
+  launcher:  launch-cs2-dxmt11.sh
+  repatch.sh
+  cs2-display-profile.sh (home/mobile display profiles)
+  patches:   16 scripts
+  patches/_vendor (dnfile and pefile, which the patch scripts use)
+  wrappers.sh (how the launcher finds the game's wrapper)
+
+The Wine wrappers' names:
+  nothing to rename
+
+Applying binary patches (idempotent — safe to re-run after every game update):
+Target game dir: T/h135/Applications/wrapper-949230.app/Contents/SharedSupport/prefix/drive_c/Program Files (x86)/Steam/steamapps/common/Cities Skylines II
+== Re-applying the Cities: Skylines II patches ==
+  (the six errno-tolerance patches are off; CS2_ERRNO_PATCHES=1 applies them)
+10 of 10 patch scripts finished without error
+JetBrains Toolbox stub: written
+== Finished ==
+  every patch script finished without error.
+
+Building the double-clickable app:
+=== building T/h135/Applications/Cities Skylines II.app ===
+    launcher: T/h135/Library/Application Support/1launcher/cities-skylines-2/launch-cs2-dxmt11.sh
+    icon:     skipped (generic icon) — game exe or python3 not found; the app still works
+    progress: skipped (swiftc is missing: install the Xcode Command Line Tools) — notifications only
+=== done ===
+Double-click: T/h135/Applications/Cities Skylines II.app
+Log:          ~/Library/Logs/cs2-launcher.log
+
+Building 14unch3r, the window that lists the games:
+
+=== setup complete ===
+
+Play:      double-click  ~/Applications/Cities Skylines II.app
+           or open 14unch3r, which lists every game set up on this Mac
+Log:       ~/Library/Logs/cs2-launcher.log
+
+First run: Steam signs in inside the wrapper, waits ~15s for the licence to sync, then the game
+           starts. That wait only happens when Steam was not already running.
+
+In-game:   Options -> Graphics -> Display Mode -> FULLSCREEN WINDOW.
+           Exclusive Fullscreen has an alt-tab presentation bug on this stack (dxmt#206) —
+           borderless looks identical and is immune.
+
+After a game update: open the installer again (updates reset the patched DLLs).
+Troubleshooting: INSTALL.md, then GOTCHAS.md.
+
+Done. Start the game from Applications: Cities Skylines II, or 14unch3r.
+==   ...and a second run says nothing of it :: 0:0
+Cities: Skylines II for Apple Silicon Macs: the installer
+You need a Steam account that owns the game, about 105 GB free, and time for a download of about 100 GB.
+You can open the installer again at any point: it carries on from where it stopped.
+  The Mac is kept awake while this runs.
+
+Step 1 of 6: This Mac
+=== Cities: Skylines II on macOS — setup ===
+repo: T/repo2/cities-skylines-2
+
+Preflight:
+  Apple Silicon                                        OK
+  Rosetta 2                                            OK
+  macOS 27.2                                           OK (tested)
+
+
+Step 2 of 6: Apple's Command Line Tools
+  OK
+
+Step 3 of 6: Wine, which runs Windows programs (about 235 MB)
+  OK: ~/Applications/wrapper-949230.app
+
+Step 4 of 6: Steam for Windows
+  OK
+
+Step 5 of 6: The game
+  OK
+
+Step 6 of 6: The Mac fixes and the game's app
+=== Cities: Skylines II on macOS — setup ===
+repo: T/repo2/cities-skylines-2
+data: ~/Library/Application Support/1launcher/cities-skylines-2
+work: ~/Library/Developer/1launcher/cities-skylines-2
+wrapper: nothing to rename
+
+Preflight:
+  Apple Silicon                                        OK
+  Rosetta 2                                            OK
+  macOS 27.2                                           OK (tested)
+  Wine wrapper (wrapper-949230.app)                    OK
+  wine64 in the wrapper ()                             OK
+  Steam inside the wrapper                             OK
+  Cities: Skylines II installed                        OK
+  python3 (patches + icon extraction)                  OK
+
+All 8 checks passed.
+
+Installing launcher + patches into ~/Library/Application Support/1launcher/cities-skylines-2
+  launcher:  launch-cs2-dxmt11.sh
+  repatch.sh
+  cs2-display-profile.sh (home/mobile display profiles)
+  patches:   16 scripts
+  patches/_vendor (dnfile and pefile, which the patch scripts use)
+  wrappers.sh (how the launcher finds the game's wrapper)
+
+The Wine wrappers' names:
+  nothing to rename
+
+Applying binary patches (idempotent — safe to re-run after every game update):
+Target game dir: T/h135/Applications/wrapper-949230.app/Contents/SharedSupport/prefix/drive_c/Program Files (x86)/Steam/steamapps/common/Cities Skylines II
+== Re-applying the Cities: Skylines II patches ==
+  (the six errno-tolerance patches are off; CS2_ERRNO_PATCHES=1 applies them)
+10 of 10 patch scripts finished without error
+JetBrains Toolbox stub: written
+== Finished ==
+  every patch script finished without error.
+
+Building the double-clickable app:
+=== building T/h135/Applications/Cities Skylines II.app ===
+    launcher: T/h135/Library/Application Support/1launcher/cities-skylines-2/launch-cs2-dxmt11.sh
+    icon:     skipped (generic icon) — game exe or python3 not found; the app still works
+    progress: skipped (swiftc is missing: install the Xcode Command Line Tools) — notifications only
+=== done ===
+Double-click: T/h135/Applications/Cities Skylines II.app
+Log:          ~/Library/Logs/cs2-launcher.log
+
+Building 14unch3r, the window that lists the games:
+
+=== setup complete ===
+
+Play:      double-click  ~/Applications/Cities Skylines II.app
+           or open 14unch3r, which lists every game set up on this Mac
+Log:       ~/Library/Logs/cs2-launcher.log
+
+First run: Steam signs in inside the wrapper, waits ~15s for the licence to sync, then the game
+           starts. That wait only happens when Steam was not already running.
+
+In-game:   Options -> Graphics -> Display Mode -> FULLSCREEN WINDOW.
+           Exclusive Fullscreen has an alt-tab presentation bug on this stack (dxmt#206) —
+           borderless looks identical and is immune.
+
+After a game update: open the installer again (updates reset the patched DLLs).
+Troubleshooting: INSTALL.md, then GOTCHAS.md.
+
+Done. Start the game from Applications: Cities Skylines II, or 14unch3r.
+== KT8 --check: says it would, and changes nothing :: 0:1:755
+Cities: Skylines II for Apple Silicon Macs: the installer
+You need a Steam account that owns the game, about 105 GB free, and time for a download of about 100 GB.
+You can open the installer again at any point: it carries on from where it stopped.
+
+Step 1 of 6: This Mac
+
+Step 2 of 6: Apple's Command Line Tools
+  OK
+
+Step 3 of 6: Wine, which runs Windows programs (about 235 MB)
+  OK: ~/Applications/wrapper-949230.app
+  Would close ~/Applications/wrapper-949230.app to the other accounts of this Mac: they can read what is in it.
+
+Step 4 of 6: Steam for Windows
+  OK
+
+Step 5 of 6: The game
+  OK
+
+Step 6 of 6: The Mac fixes and the game's app
+  would run setup.sh
+== KT8 a file that cannot be closed: said, and the installer goes on :: 0:1:1
+Cities: Skylines II for Apple Silicon Macs: the installer
+You need a Steam account that owns the game, about 105 GB free, and time for a download of about 100 GB.
+You can open the installer again at any point: it carries on from where it stopped.
+  The Mac is kept awake while this runs.
+
+Step 1 of 6: This Mac
+
+Step 2 of 6: Apple's Command Line Tools
+  OK
+
+Step 3 of 6: Wine, which runs Windows programs (about 235 MB)
+  OK: ~/Applications/wrapper-949230.app
+  Closed to the other accounts of this Mac: ~/Applications/wrapper-949230.app. Until now they could read what is in it.
+  ~/Applications/wrapper-949230.app could not be closed to the other accounts of this Mac: 1 files and folders stay open, the first is Contents/SharedSupport/prefix/drive_c/Program Files (x86)/Steam/Steam.exe.
+
+Step 4 of 6: Steam for Windows
+  OK
+
+Step 5 of 6: The game
+  Steam for Windows is starting. The first time, a small window that says "Updating Steam..." shows
+  Steam downloading its own update: leave it, and do not press its Cancel. A box headed
+  "Steam - Fatal Error" can also appear once or twice and close again: click nothing in it.
+  When Steam's sign-in window appears:
+    1. Sign in with the Steam account that owns Cities: Skylines II. Tick "Remember me".
+       Steam may ask for a code from your email or the Steam app on your phone.
+    2. Click Library, then Cities: Skylines II, then the blue Install button, then Install.
+       The download is about 100 GB and takes hours.
+    3. When it finishes Steam shows a green Play button. Do not press it: it does not work from
+       inside Steam. This window sees the download finish, closes Steam, and goes on to step 6.
+  Leave this window open. The Mac is kept awake while it runs.
+  Waiting for you to choose Install in Steam
+  The game is installed. Closing Steam.
+  OK
+
+Step 6 of 6: The Mac fixes and the game's app
+
+Done. Start the game from Applications: Cities Skylines II, or 14unch3r.
+== KT8 something in it that is not the player's: exit 1, said with what to do, no Wine and no setup :: 1:1:0:0
+Cities: Skylines II for Apple Silicon Macs: the installer
+You need a Steam account that owns the game, about 105 GB free, and time for a download of about 100 GB.
+You can open the installer again at any point: it carries on from where it stopped.
+  The Mac is kept awake while this runs.
+
+Step 1 of 6: This Mac
+
+Step 2 of 6: Apple's Command Line Tools
+  OK
+
+Step 3 of 6: Wine, which runs Windows programs (about 235 MB)
+  OK: ~/Applications/wrapper-949230.app
+  !! Something in ~/Applications/wrapper-949230.app does not belong to your account: 14 in all, the first is .. If you put it there yourself, take it out and try again. If you did not, another account of this Mac wrote into this folder while it was open to them, and may have changed other files in it too: to be safe, remove the game and install it again (the guide, "Uninstall"). Removing what another account put there may need an administrator. The installer stops here.
+
+The install stopped. The lines above say why. Open the installer again to carry on from that step.
 == no run reached the runaway guard :: 0
 Cities: Skylines II for Apple Silicon Macs: the installer
 You need a Steam account that owns the game, about 105 GB free, and time for a download of about 100 GB.
@@ -5022,6 +5462,7 @@ Step 2 of 6: Apple's Command Line Tools
 
 Step 3 of 6: Wine, which runs Windows programs (about 235 MB)
   OK: ~/Applications/CS2dxmt11.app
+  Closed to the other accounts of this Mac: ~/Applications/CS2dxmt11.app. Until now they could read what is in it.
 
 Step 4 of 6: Steam for Windows
   OK

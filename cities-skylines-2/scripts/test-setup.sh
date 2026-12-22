@@ -82,12 +82,19 @@
 #   MUTANT=68 ...  it is taken for a window that was not built; must exit 1
 #   MUTANT=69 ...  an old stamp of 14unch3r's left beside it; must exit 1
 #   MUTANT=70 ...  --desktop points at the usual place; must exit 1
+# (71 to 75: the wrappers closed to the Mac's other accounts, docs/plans/wrapper-modes.md, KB4; KT7.)
+#   MUTANT=71 ...  the closing removed; must exit 1
+#   MUTANT=72 ...  its stop made a go-on; must exit 1
+#   MUTANT=73 ...  --check dropped from the look (it closes under --check); must exit 1
+#   MUTANT=74 ...  the look moved below the report's Wine line; must exit 1
+#   MUTANT=75 ...  the Windows Steam's wrapper not closed; must exit 1
 # The window builder is a recording stub beside the scratch repo, at $T/common, where setup.sh looks for it.
 set -u
+umask 022
 export L1_APPLICATIONS=/var/empty/Applications   # never this Mac's own signed 14unch3r (docs/plans/signed-app.md, 3.6; ST21)
 REPO="$(cd "$(dirname "$0")/.." && pwd)"
 T="$(mktemp -d /tmp/setup-test.XXXX)"
-trap 'rm -rf "$T"' EXIT
+trap 'chflags -R nouchg "$T"; rm -rf "$T"' EXIT
 R="$T/repo"; mkdir -p "$R/patches" "$T/bin"
 cp -R "$REPO/scripts" "$REPO/launchers" "$REPO/repatch.sh" "$R/"
 S="$R/scripts/setup.sh"
@@ -174,6 +181,18 @@ case "${MUTANT:-0}" in
   68) mutate 's#^    elif \[ "\$_rc" = 4 \] .*#    elif false; then#' '^    elif false; then$' ;;
   69) mutate 's#^  ready="\$(l1u_signed_ready)"$#  ready=ready#' '^  ready=ready$' ;;
   70) mutate 's#^  WINDOW_APP="\${SIGNED_APP:-.*#  WINDOW_APP="$HOME/Applications/14unch3r.app"#' '^  WINDOW_APP="\$HOME/Applications/14unch3r.app"$' ;;
+  71) mutate 's#^CL_RC=0; CL_OUT="\$(l1w_close_say "\$WRAPPER")" || CL_RC=\$?; closing_said$#: not closed#' '^: not closed$' ;;
+  72) mutate 's#^\(  \[ "\$CL_RC" != 1 \] || { .*copies anything\."\); exit 1; }$#\1; }#' 'before it moves or copies anything\."; }$' ;;
+  73) mutate 's#^CL_OUT="\$(l1w_close_say "\$WRAPPER" --check)"#CL_OUT="$(l1w_close_say "$WRAPPER")"#' '^CL_OUT="\$(l1w_close_say "\$WRAPPER")"' ;;
+  74) python3 -I - "$S" << 'PY' || { echo "REFUSED: mutant did not apply"; exit 2; }
+import sys
+p = sys.argv[1]; s = open(p).read()
+a = 'CL_OUT="$(l1w_close_say "$WRAPPER" --check)" || CL_RC=$?; closing_said\n'; b = "# --- steam + game\n"
+assert s.count(a) == 1 and s.count(b) == 1 and s.index(a) < s.index(b)
+open(p, "w").write(s.replace(a, "").replace(b, a + b))
+PY
+      ;;
+  75) mutate 's#^if CL_STEAM="\$(l1w_find steam 2>/dev/null)"; then .*#if false; then#' '^if false; then$' ;;
   43) perl -0pi -e 's/\nclose_modes\(\) \{[^\n]*\n/\nclose_modes() { chmod go-w "\$DATA" 2>\/dev\/null; [ -d "\$DATA\/patches" ] \&\& chmod go-w "\$DATA\/patches"; return 0; }\n/' "$R/scripts/move-install.sh"
       grep -q '^close_modes() { chmod go-w "\$DATA" 2' "$R/scripts/move-install.sh" || { echo "REFUSED: mutant did not apply"; exit 2; } ;;
 esac
@@ -866,6 +885,42 @@ check "ST13 ...--desktop asks the signed copy's own program, for a shortcut to i
 H="$T/s2"; home "$H"; mkdir -p "$H/sys"; mksigned "$H/sys" 0.5.0; older "$H" v0.0.9; old="$(lsum "$H")"
 check "ST13 with --dest, a trial: the same line, and the record is not touched" \
   "$(RUN_ENV="STUB_WINDOW_RC=4 L1_APPLICATIONS=$H/sys" run "$H" --dest "$H/other"):$(said "$H" '^  14unch3r: the signed copy at ~/sys/14unch3r.app is used$'):$([ "$(lsum "$H")" = "$old" ] && echo same)" "0:1:same"
+
+# --- KT7 (docs/plans/wrapper-modes.md, KB4): the wrappers closed to the Mac's other accounts
+S1='^  Closed to the other accounts of this Mac: ~/Applications/'
+H="$T/kt7-k1"; home "$H" wrapper-949230.app; KW="$H/Applications/wrapper-949230.app"; chmod 666 "$KW/$GAME/Cities2.exe"
+KS="$H/Applications/wrapper-0.app"; mkdir -p "$KS/Contents/SharedSupport/prefix/drive_c" "$KS/Contents/SharedSupport/wine/bin"
+cp "$KW/Contents/SharedSupport/wine/bin/wine64" "$KS/Contents/SharedSupport/wine/bin/"
+printf '%s\n' '<?xml version="1.0" encoding="UTF-8"?>' '<plist version="1.0"><dict><key>L1Role</key><string>steam-wrapper</string></dict></plist>' > "$KS/Contents/Info.plist"
+kmodes() { stat -f %Lp "$KW" "$KW/$GAME/Cities2.exe" "$KS" | tr '\n' ' '; }
+check "KT7 --check: says it would close the game's wrapper, exit 0, and changes no mode" \
+  "$(run "$H" --check):$(said "$H" '^  Would close ~/Applications/wrapper-949230\.app to the other accounts of this Mac: they can read what is in it and write to 1 files and folders in it\.$'):$(said "$H" "$S1"):$(kmodes)" "0:1:0:755 666 755 "
+check "KT7 --mac-only closes nothing and says nothing of it" "$(run "$H" --mac-only):$(said "$H" 'other accounts of this Mac'):$(kmodes)" "0:0:755 666 755 "
+check "KT7 a run closes the game's wrapper and the Windows Steam's, and says each once, the count with it" \
+  "$(run "$H"):$(said "$H" "${S1}wrapper-949230\.app\. Until now they could read what is in it and write to 1 files and folders in it\.$"):$(said "$H" "${S1}wrapper-0\.app\. Until now they could read what is in it\.$"):$(said "$H" "$S1"):$(kmodes)" "0:1:1:2:700 600 700 "
+check "  ...a second run says nothing of it" "$(run "$H"):$(said "$H" 'other accounts of this Mac')" "0:0"
+H="$T/kt7-k2"; home "$H" wrapper-949230.app; chmod 666 "$H/Applications/wrapper-949230.app/$GAME/Cities2.exe"; chflags uchg "$H/Applications/wrapper-949230.app/$GAME/Cities2.exe"
+check "KT7 a file that cannot be closed: said, and setup completes" \
+  "$(run "$H"):$(said "$H" 'could not be closed to the other accounts of this Mac: 1 files and folders stay open'):$(said "$H" '^=== setup complete ===$')" "0:1:1"
+chflags nouchg "$H/Applications/wrapper-949230.app/$GAME/Cities2.exe"
+# the same tree with a wrappers.sh that asks for another account's number, for every wrapper or for one: its entries are then somebody else's
+cp "$T/common/wrappers.sh" "$T/w.keep"; OUID=$(( $(/usr/bin/id -u) + 1 ))
+foreign() {   # <what follows the wrapper's path in the call>
+  sed 's|^l1w_close() { _l1w_close "\$1" "\$(/usr/bin/id -u)"|l1w_close() { _l1w_close "$1" '"$1"'|' "$T/w.keep" > "$T/common/wrappers.sh"
+  cmp -s "$T/w.keep" "$T/common/wrappers.sh" && { echo "REFUSED: the wrappers.sh for another account was not made"; exit 2; }
+}
+foreign "$OUID"
+kwine() { printf '#!/bin/bash\necho ran >> "%s.wine"\necho wine-11.0\n' "$H" > "$H/Applications/wrapper-949230.app/Contents/SharedSupport/wine/bin/wine64"; }
+for a in "" --check; do
+  H="$T/kt7-k3$a"; home "$H" wrapper-949230.app; kwine
+  check "KT7 something in the game's wrapper that is not the player's${a:+, $a}: exit 1, both sentences, no Wine run and nothing copied" \
+    "$(run "$H" $a):$(said "$H" '^  !! Something in ~/Applications/wrapper-949230\.app does not belong to your account: '):$(said "$H" '^     Setup stops here, before it moves or copies anything\.$'):$(has "$H.wine"):$(has "$H/$INST")" "1:1:1:no:no"
+done
+foreign '"$(case "$1" in (*wrapper-0.app) echo '"$OUID"' ;; (*) /usr/bin/id -u ;; esac)"'
+H="$T/kt7-k4"; home "$H" wrapper-949230.app; cp -R "$KS" "$H/Applications/"; chmod 755 "$H/Applications/wrapper-0.app"
+check "KT7 the same in the Windows Steam's wrapper: said, and setup goes on to the end" \
+  "$(run "$H"):$(said "$H" '^  !! Something in ~/Applications/wrapper-0\.app does not belong to your account: .* Setup goes on: the game does not use that folder\.$'):$(said "$H" '^=== setup complete ===$')" "0:1:1"
+cp "$T/w.keep" "$T/common/wrappers.sh"
 
 echo "$fails failure(s)"
 [ "$fails" = 0 ]

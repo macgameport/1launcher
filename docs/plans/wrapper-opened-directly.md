@@ -552,7 +552,7 @@ The file runs as the player when the player opens the wrapper.
   constants.
 - **What stays open:** in an installer-made wrapper another account can replace `l1-open` itself, as it can
   replace `wineskinlauncher` today. The redirect adds no new kind of exposure and fixes none. #29 stays its
-  own issue.
+  own issue (built 2026-12-21 on `main`, `wrapper-modes.md`, not released yet).
 
 ## 6. Decisions for James
 

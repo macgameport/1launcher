@@ -1217,7 +1217,7 @@ rename nor a `.noindex` folder clears what Spotlight learned, which W3 step 6 no
 - **The game's app as Spotlight's Top Hit** (P1). Not a target (target 3): what else is on the Mac decides it.
   #28.
 - **Modes inside an installer-made wrapper** (P3: `Contents` and the prefix writable by all). As today; #29
-  (3.1).
+  (3.1). Closed since 2026-12-21 on `main` by `wrapper-modes.md`, not released yet.
 - **Renaming `S734M.app`, the game apps or 14unch3r.** They are the things meant to be clicked.
 - **Porting Kit's own records.** Not readable under this project's rule; James looks, at W2 step 8.
 - **Spotlight's Search Privacy list** as a fix. It is a per-Mac system setting the owner changes by hand; #26

@@ -1,8 +1,32 @@
 # A wrapper only its owner can use — closing it to the Mac's other accounts (#29)
 
 **Status: check-it'd 2026-12-21 — build-ready-with-fixes (pass 1), corrections folded; the fold was
-re-checked the same day and that pass's corrections folded too.** Probes KP1 to KP4 ran on 2026-12-21 and passed, and so did KP5a and KP5b, which James typed (4.1, "What the probes read"). **check-it'd 2026-12-21 — build-ready-with-fixes (the pass after the probes), corrections folded;** that fold changed 3.2's step 5, and its re-check the same day found nothing that stops the build (its corrections are folded too). Nothing is built. Tracking: #29 (refs #29). Commits go to `main` (CLAUDE.md, "Branches: only when required").
+re-checked the same day and that pass's corrections folded too.** Probes KP1 to KP4 ran on 2026-12-21 and passed, and so did KP5a and KP5b, which James typed (4.1, "What the probes read"). **check-it'd 2026-12-21 — build-ready-with-fixes (the pass after the probes), corrections folded;** that fold changed 3.2's step 5, and its re-check the same day found nothing that stops the build (its corrections are folded too). **Built 2026-12-21 (KB1 to KB7), and KL0 passed the same day; not released.** Tracking: #29 (refs #29). Commits go to `main` (CLAUDE.md, "Branches: only when required").
 Written on Fable 5.2.
+
+> **🔧 As-built (2026-12-21): KB1 to KB7 built on `main`, not released.** `d7bf206` (KB1), `a9bbc52` (KB2), `93be55a`
+> (KB3 and KB4, one commit since they share the installer's transcript), `0de0224` (KB5), `3a557cd` and `c25cf23` (KB6),
+> `5b6ef11` (KB7). All 54 test files green on `c25cf23`; every mutant of section 5 applied and seen red, with some
+> more. KL0 passed (4.3). `CHANGELOG.md` has its line under "Unreleased". **Open:** KL1 (needs James at the
+> Studio), KL1b, the guides' lines (KB8) at the release, KL2, KL3, and #29's closing.
+> **Differs from the plan:**
+> - **The source of a clone is closed and looked at first** (`c25cf23` and the commit of this line, found by the
+>   security review of the commits): a copy is the player's in every entry, so it would hide what another account wrote
+>   into its source. Both clone makers stop when a source holds something that is not the player's (S2) or is not
+>   a whole wrapper. The builder of `S734M.app` runs no Wine
+>   from such a wrapper; it still builds the app, which itself says S2 and starts nothing.
+> - Every closing that finds something makes six walks (1.5 says five, and six at a first closing), and `still-open`
+>   counts the door, as `.`, when the door itself stays open.
+> - In S1 to S4 a C1 control character of a path is not replaced, and the cut at 200 is in bytes. `--check` also says
+>   S3 for `unread`. The home folder prints as `~` in its resolved form too, as the installer passes it.
+> - KT9's cases run the real launchers to their next stop, in place of the block cut out and run alone.
+> - **One test is intermittent, and was before this build:** `cities-skylines-2/scripts/test-install.sh`, the cases of a
+>   Steam start that ends with no network ("no network (7), a tunnel", "the transfer cut (18)" and the like) now and
+>   then count 2 starts where 1 is wanted. Several copies at once: 2 of 3 runs with the build, 2 of 4 at `2227f1b`,
+>   before it. Not looked into.
+>
+> **Verify against:** `common/wrappers.sh` (`_l1w_close`, `l1w_close`, `l1w_close_say`), the block `close-wrapper` of both
+> launchers, `core_wine` in `common/install-core.sh`, both `scripts/setup.sh`.
 
 Facts are marked **[measured]** (read on the Studio on 2026-12-21, at `0cf000c`, unless a date is given),
 **[measured, pass 1]** (read the same day by a lens of the review), **[record]** (a file of this repository,
@@ -17,7 +41,7 @@ files are. That is #29. The measurements for this plan found a second thing #29 
 can **read** everything in a wrapper, among it Steam's own configuration files, where its sign-in is kept. This
 plan closes both: the wrapper's folder becomes one only its owner can enter, and nothing inside stays writable
 by group or others. It is done when a wrapper is made, by the installer, at every setup, and at every start. It
-also says what happens when something in a wrapper belongs to someone else. Nothing is built; the probes are run and
+also says what happens when something in a wrapper belongs to someone else. KB1 to KB7 are built (2026-12-21); the probes are run and
 section 6's decisions are made (2026-12-21).
 
 ## 1. What is true now
@@ -301,7 +325,7 @@ Steam's wrapper in Cities: Skylines II's setup, and the clone makers). Any other
 | each game's `scripts/setup.sh`: **the closing** | directly after the `--check` exit (Cities: Skylines II `:314-315`, after `caution_ask`; Surviving Mars `:190`), before anything is moved, copied or renamed | `l1w_close_say "$WRAPPER"`. On 1 (an entry that appeared since the look): as the look. Cities: Skylines II's then does the same for the Windows Steam's wrapper (`l1w_find steam`; none found or two marked: skipped), where a 1 is said with "Setup goes on: the game does not use that folder." and does not stop |
 | each game's launcher | a block `close-wrapper`, the same in both, directly after the line `[ -n "$APP" ] \|\| die …` (`launch-cs2-dxmt11.sh:135`, `launch-relaunched.sh:189`): before `rosetta-preflight`, whose `wine64 --version` is Cities: Skylines II's first Wine process (`:153`), and before `game_running` and the lock in both | `l1w_close_say "$APP"`, its output kept and its standard error dropped (an older `wrappers.sh` would print bash's "command not found"). On 1: `die` with the sentence and "The game is not started from this folder." Else the output, if any, is printed with `printf` (not `note`: no pop-up) |
 | `S734M.app`'s `launch` file | after its test that the wrapper is whole (`make-steam-shortcut.sh:176-179`), before either line that starts Wine | `bash "$WRAPPERS_SH" close-say "$WRAPPER"`, standard error dropped. On 1: its alert with the sentence and "Steam is not started from this folder.", exit 1 |
-| the two clone makers | after `l1w_mark` (`make-steam-shortcut.sh:128`, `surviving-mars-relaunched/tools/split-wrapper.sh:132`) | `l1w_close`. A return but 0 is said and the script goes on: the next setup or start closes or stops. (`split-wrapper.sh` runs under `set -eu`, `:23`: there the call is written `l1w_close "$CLONE" \|\| …`, or a return of 2 would end the script) |
+| the two clone makers | after `l1w_mark` (`make-steam-shortcut.sh:128`, `surviving-mars-relaunched/tools/split-wrapper.sh:132`) | Before the clone, `l1w_close_say <source>`: any return but 0 or 2 stops the script (as built). After it, `l1w_close`. A return but 0 is said and the script goes on: the next setup or start closes or stops. (`split-wrapper.sh` runs under `set -eu`, `:23`: there the call is written `l1w_close "$CLONE" \|\| …`, or a return of 2 would end the script) |
 
 - **Who says S1.** Whichever caller closes first: under an update or an install that is the installer
   (`core_wine`), and setup then finds the wrapper closed and says nothing; from a checkout it is setup. In
@@ -550,6 +574,9 @@ scratch file in the tree that spells an old wrapper name fails WT12's census in 
   700. Expected: `closed 1` and `not-yours 1`, exit 1; both names 600.
   Then `kp5-probe` is removed (the player owns `Contents`) and the command run again: exit 0 and no line. The
   second name goes to the Trash, and then the wrapper.
+  **Passed 2026-12-21** (`<workspace>/wrapper-modes/kl0.txt`): every line, count, exit code and mode of the three
+  runs as expected, and exit 0 with no line once the probe's file was gone. A closing of this wrapper (no Steam or
+  game in it) took 0.18 s, and one with nothing to do 0.04 s. The second name and the wrapper are in the Trash.
 - **KL1. The Studio's three real wrappers.** Before anything, with the games and every Steam closed, each
   door's mode and the list of every entry that has a bit for group or others, with its mode, are saved to
   `<workspace>/wrapper-modes/kl1-before.txt` (section 8). Then
@@ -634,8 +661,9 @@ direct open leaves the door closed (KP4b); the move under `~/Library` stays a po
 2. This plan carries a dated `check it` verdict of build-ready, or build-ready-with-fixes with the fixes
    folded, from a pass made after the probes (**the pass of 2026-12-21: build-ready-with-fixes, folded**), and
    that fold's own re-check found nothing that stops the build (**done 2026-12-21**).
-3. KB1 to KB7 are built; every test file is green; each mutant of section 5 was applied and seen red.
-4. KL0 and KL1 passed on the Studio: each real wrapper's door 700 and 0 entries not the player's; 0 entries
+3. KB1 to KB7 are built; every test file is green; each mutant of section 5 was applied and seen red (**done
+   2026-12-21**).
+4. KL0 (**passed 2026-12-21**) and KL1 passed on the Studio: each real wrapper's door 700 and 0 entries not the player's; 0 entries
    writable by group or others when read directly after a closing with every Steam closed; boot-verify PASS,
    the other starts seen, a launcher's closing seen from the app, Finder looked at.
 5. A wrapper not closed yet is still found by `l1w_find` (WT5 and its mutant 10 unchanged and green).

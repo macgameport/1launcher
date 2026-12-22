@@ -20,10 +20,11 @@ Written on Fable 5.2.
 > - In S1 to S4 a C1 control character of a path is not replaced, and the cut at 200 is in bytes. `--check` also says
 >   S3 for `unread`. The home folder prints as `~` in its resolved form too, as the installer passes it.
 > - KT9's cases run the real launchers to their next stop, in place of the block cut out and run alone.
-> - **One test is intermittent, and was before this build:** `cities-skylines-2/scripts/test-install.sh`, the cases of a
+> - **One test was intermittent, before this build too (fixed 2026-12-21):** `cities-skylines-2/scripts/test-install.sh`, the cases of a
 >   Steam start that ends with no network ("no network (7), a tunnel", "the transfer cut (18)" and the like) now and
 >   then count 2 starts where 1 is wanted. Several copies at once: 2 of 3 runs with the build, 2 of 4 at `2227f1b`,
->   before it. Not looked into.
+>   before it. The cause was the test, not the installer: its stand-in for a poll lasts 0.15 s, and on a busy Mac three
+>   passed before the stand-in for Steam had run (`cities-skylines-2/GOTCHAS.md`, 2026-12-21). A poll now waits for it.
 >
 > **Verify against:** `common/wrappers.sh` (`_l1w_close`, `l1w_close`, `l1w_close_say`), the block `close-wrapper` of both
 > launchers, `core_wine` in `common/install-core.sh`, both `scripts/setup.sh`.

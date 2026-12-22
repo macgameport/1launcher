@@ -341,6 +341,14 @@ exit 0
 X
 cat > "$B/sleep" << 'X'
 #!/bin/bash
+# The installer starts Steam in the background and looks for it after each poll. A real poll is 5 s, this one
+# 0.15 s: on a busy Mac three passed before the stand-in for Steam had run its first line, and the installer,
+# seeing no Steam three times, rightly started another. So a poll ends only once every program the installer has
+# running beside this one (the shell a start of Steam is forked as is there before start_steam returns) is done.
+_w=0; while /usr/bin/pgrep -P "$PPID" | grep -qvx "$$"; do
+  _w=$((_w + 1)); [ "$_w" -gt 200 ] && { echo "WAITED 10 s at tick $(wc -l < "$ST/ticks" | tr -d ' ')" >> "$ST/../runaway"; break; }
+  /bin/sleep 0.05
+done
 /bin/sleep 0.15
 echo "$1 lock=$([ -L "${WINEPREFIX:-/nowhere}/.launcher.lock" ] && echo yes || echo no)" >> "$ST/ticks"
 [ "$(wc -l < "$ST/ticks")" -gt 400 ] && { echo "RUNAWAY" >> "$ST/../runaway"; kill -TERM "$PPID"; exit 0; }

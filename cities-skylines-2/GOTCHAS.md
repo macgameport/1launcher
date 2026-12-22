@@ -3462,3 +3462,19 @@ after `caf=$!` nothing is printed.
   update is in (`2d85128`). Mutant 51 of `scripts/test-update-check.sh` (50 of Surviving Mars's) removes the
   `disown`, and the real-time case `gt32rt` turns red.
 - **Rule:** a helper started with `&` that the script will `kill` later is disowned at once.
+
+## A test that shortens the waits must still let the background program run (2026-12-21)
+
+**`scripts/test-install.sh` now and then counted two starts of Steam where one is right, and the installer was not at
+fault.** The installer starts Steam in the background, looks for it every 5 s, and starts another when three looks in a
+row find none. The test's stand-in for `sleep` made each look 0.15 s, so on a busy Mac three looks passed before the
+stand-in for Steam had run its first line: "gone" was the right answer to what the installer saw. On a real Mac the
+same three looks take 15 s.
+
+- **Measured** with one case in 24 copies at once: 114 of 576 runs counted wrong before the change, 0 of 576 after;
+  six copies at once gave 0 of 540, so a quiet rerun proved nothing. A stand-in for Steam delayed by 0.7 s or 1.2 s
+  gave a wrong count in 6 and 7 of 8 runs under the old poll, and in none of 8 under the new one.
+- **The change:** the stand-in for `sleep` ends only once the installer has no other program running beside it
+  (`pgrep -P`), for at most 10 s; reaching that limit is written to the runaway file, which the last case checks.
+- **Rule:** a stand-in that cuts a wait short waits for what the real wait was there for. An intermittent test is
+  reproduced under load, or by delaying the stand-in, before anyone says which side is wrong.

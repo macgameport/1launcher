@@ -1,14 +1,14 @@
 # A wrapper only its owner can use — closing it to the Mac's other accounts (#29)
 
 **Status: check-it'd 2026-12-21 — build-ready-with-fixes (pass 1), corrections folded; the fold was
-re-checked the same day and that pass's corrections folded too.** Probes KP1 to KP4 ran on 2026-12-21 and passed, and so did KP5a and KP5b, which James typed (4.1, "What the probes read"). **check-it'd 2026-12-21 — build-ready-with-fixes (the pass after the probes), corrections folded;** that fold changed 3.2's step 5, and its re-check the same day found nothing that stops the build (its corrections are folded too). **Built 2026-12-21 (KB1 to KB7), and KL0 passed the same day; not released.** Tracking: #29 (refs #29). Commits go to `main` (CLAUDE.md, "Branches: only when required").
+re-checked the same day and that pass's corrections folded too.** Probes KP1 to KP4 ran on 2026-12-21 and passed, and so did KP5a and KP5b, which James typed (4.1, "What the probes read"). **check-it'd 2026-12-21 — build-ready-with-fixes (the pass after the probes), corrections folded;** that fold changed 3.2's step 5, and its re-check the same day found nothing that stops the build (its corrections are folded too). **Built 2026-12-21 (KB1 to KB7), and KL0 passed the same day; KL1 passed on the Studio 2026-12-22; not released.** Tracking: #29 (refs #29). Commits go to `main` (CLAUDE.md, "Branches: only when required").
 Written on Fable 5.2.
 
 > **🔧 As-built (2026-12-21): KB1 to KB7 built on `main`, not released.** `d7bf206` (KB1), `a9bbc52` (KB2), `93be55a`
 > (KB3 and KB4, one commit since they share the installer's transcript), `0de0224` (KB5), `3a557cd` and `c25cf23` (KB6),
 > `5b6ef11` (KB7). All 54 test files green on `c25cf23`; every mutant of section 5 applied and seen red, with some
-> more. KL0 passed (4.3). `CHANGELOG.md` has its line under "Unreleased". **Open:** KL1 (needs James at the
-> Studio), KL1b, the guides' lines (KB8) at the release, KL2, KL3, and #29's closing.
+> more. KL0 passed (4.3). `CHANGELOG.md` has its line under "Unreleased". KL1 passed on
+> 2026-12-22 (4.3). **Open:** KL1b, the guides' lines (KB8) at the release, KL2, KL3, and #29's closing.
 > **Differs from the plan:**
 > - **The source of a clone is closed and looked at first** (`c25cf23` and the commit of this line, found by the
 >   security review of the commits): a copy is the player's in every entry, so it would hide what another account wrote
@@ -594,6 +594,24 @@ scratch file in the tree that spells an old wrapper name fails WT12's census in 
   `~/Applications`.) **Last, Finder:** each wrapper shows in `~/Applications` with its icon, and `open -R <wrapper>` reveals it
   (3.6 left this to KL1). The Studio is put back on `release` afterwards, as after every live step: the doors stay
   closed.
+  **Passed 2026-12-22**, with James at the Studio, from `dd4c410` (`<workspace>/wrapper-modes/kl1-*.txt`):
+
+  | Wrapper | Door before | Writable by others before | Entries | Read directly after its setup |
+  |---|---|---|---|---|
+  | `wrapper-0.app` | 755 | 10,373 | 28,205 | door 700; 0 with any bit for group or others; 0 not the player's |
+  | `wrapper-3215050.app` | 755 | 9,827 | 40,221 | the same |
+  | `wrapper-949230.app` | 755 | 8,326 | 84,802 | the same |
+
+  The two setups took 12 s and 4 s in all. Boot-verify PASS (`20261222-012150`). James saw Surviving Mars's menu,
+  Steam's window from `S734M.app`, the three wrappers with their icons in Finder, and both games in 14unch3r;
+  Surviving Mars was started from 14unch3r (its launcher's log, 12:33:56).
+  The launcher's own closing: door 755 and `windows/win.ini` 664 set by hand, the game started from its app, 700
+  and 600 one second later; its log has the S1 line, "write to 1 files and folders".
+  **Differs from the step:** that closing and the first look at the menu were one start, not two; the start from
+  14unch3r came after the Studio was back on `release` (`v0.5.0`, both stamps), whose launchers do not close.
+  **What a run leaves:** Steam and the games write entries open again (after one run each: 1,474 with a bit for group
+  or others in Cities: Skylines II's, 86 in Surviving Mars's, 351 in the Windows Steam's; 11 writable in each). The door stayed
+  700 through every run, and the next closing takes them back.
 - **KL1b. The other two Macs, read before `release` moves.** On the MacBook and on the family iMac, for each
   wrapper: `/usr/bin/find -P <wrapper> ! -user "$(id -u)" -print -quit`. It changes nothing. Expected: no
   line. A line there is an S2 waiting for that Mac, to be looked at before a release carries the stop.
@@ -664,7 +682,7 @@ direct open leaves the door closed (KP4b); the move under `~/Library` stays a po
    that fold's own re-check found nothing that stops the build (**done 2026-12-21**).
 3. KB1 to KB7 are built; every test file is green; each mutant of section 5 was applied and seen red (**done
    2026-12-21**).
-4. KL0 (**passed 2026-12-21**) and KL1 passed on the Studio: each real wrapper's door 700 and 0 entries not the player's; 0 entries
+4. KL0 (**passed 2026-12-21**) and KL1 (**passed 2026-12-22**) on the Studio: each real wrapper's door 700 and 0 entries not the player's; 0 entries
    writable by group or others when read directly after a closing with every Steam closed; boot-verify PASS,
    the other starts seen, a launcher's closing seen from the app, Finder looked at.
 5. A wrapper not closed yet is still found by `l1w_find` (WT5 and its mutant 10 unchanged and green).

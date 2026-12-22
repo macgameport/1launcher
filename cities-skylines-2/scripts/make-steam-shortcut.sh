@@ -116,9 +116,9 @@ fi
 if [ ! -d "$SS/prefix" ]; then
   DSS="$DONOR/Contents/SharedSupport"
   [ -d "$DSS/prefix" ] || { echo "ERROR: no storefront wrapper at $WRAPPER and no donor at $DONOR — install the base stack first (INSTALL.md), or pass --from"; exit 1; }
-  # a clone is the player's in every entry, so it would hide what another account wrote into the donor: looked for first
-  _rc=0; _say="$(l1w_close_say "$DONOR" --check)" || _rc=$?
-  [ "$_rc" != 1 ] || { echo "ERROR: $_say Nothing was cloned."; exit 1; }
+  # a clone is the player's in every entry, so it would hide what another account wrote into the donor: the donor is closed and looked at first
+  _rc=0; _say="$(l1w_close_say "$DONOR")" || _rc=$?
+  case "$_rc" in 0|2) [ -z "$_say" ] || echo "$_say" ;; *) echo "ERROR: ${_say:-$DONOR is not a whole wrapper.} Nothing was cloned."; exit 1 ;; esac
   # refuse to clone out from under a live Steam — cmdline pgrep misses Windows-argv steam, so
   # attribute by open files against the donor prefix (measured 2026-08-24)
   for _p in $(pgrep -f "steam" 2>/dev/null); do
@@ -150,8 +150,11 @@ STEAM_EXE="$SS/prefix/drive_c/Program Files (x86)/Steam/steam.exe"
 # no Wine is run from a wrapper that holds something of another account's; the app is built all the same, since the app
 # built here is the one that says so and does not start Steam from it (docs/plans/wrapper-modes.md, 3.3)
 _rc=0; l1w_close "$WRAPPER" --check > /dev/null || _rc=$?
-if [ "$_rc" = 1 ]; then WV="its Wine was not run: something in it does not belong to your account"
-else WV="$("$WINE64" --version 2>/dev/null)"; fi
+case "$_rc" in
+  0|2) WV="$("$WINE64" --version 2>/dev/null)" ;;
+  1) WV="its Wine was not run: something in it does not belong to your account" ;;
+  *) WV="its Wine was not run: the wrapper is not whole" ;;
+esac
 case "$WV" in
   *11.16*) echo "WARNING: this wrapper runs $WV — Steam's storefront is known BLACK on the 11.16 engine (that's the whole reason for the wrapper split). Point --wrapper at a wine 11.0 wrapper." ;;
 esac

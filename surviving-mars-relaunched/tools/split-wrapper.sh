@@ -82,8 +82,10 @@ for w in "$DONOR" "$STORE"; do
   [ -d "$(pfx "$w")" ] || die "no prefix in $w"
   h=$(held_by "$(pfx "$w")"); [ -z "$h" ] || die "Wine/Steam processes hold $(basename "$w") (pids: $(echo $h)); quit them first"
   [ ! -L "$(pfx "$w")/.launcher.lock" ] || die "$(basename "$w") has a launcher lock (pid $(readlink "$(pfx "$w")/.launcher.lock")); a launch is running"
-  # a clone is the player's in every entry, so it would hide what another account wrote into its donor (docs/plans/wrapper-modes.md)
-  rc=0; say="$(l1w_close_say "$w" --check)" || rc=$?; [ "$rc" != 1 ] || die "$say"
+  # a clone is the player's in every entry, so it would hide what another account wrote into its donor: each source is
+  # closed and looked at first (docs/plans/wrapper-modes.md)
+  rc=0; say="$(l1w_close_say "$w")" || rc=$?
+  case "$rc" in 0|2) [ -z "$say" ] || echo "  $say" ;; *) die "${say:-$w is not a whole wrapper}" ;; esac
 done
 [ -d "$SS/$GAMEDIR" ] && [ ! -L "$SS/$GAMEDIR" ] && [ -f "$SS/$GAMEDIR/Mars.exe" ] || die "the store wrapper has no real game folder at $GAMEDIR"
 [ "$(acf StateFlags "$SM")" = 4 ] || die "the store's appmanifest_$APPID.acf is not StateFlags 4 (mid-update?)"

@@ -38,7 +38,7 @@ case "${MUTANT:-0}" in
   5) sed 's/^l1w_close "\$CLONE" || .*/l1w_close "$CLONE"/' "$SCRIPT" > "$MS"
      grep -q '^l1w_close "\$CLONE"$' "$MS" || { echo "REFUSED: mutant did not apply"; exit 2; }
      SCRIPT="$MS" ;;
-  6) sed 's/^  rc=0; say="\$(l1w_close_say "\$w" --check)".*/  : not looked at/' "$SCRIPT" > "$MS"
+  6) sed 's/^  case "\$rc" in 0|2) \[ -z "\$say" \].*/  : not looked at/' "$SCRIPT" > "$MS"
      grep -q '^  : not looked at$' "$MS" || { echo "REFUSED: mutant did not apply"; exit 2; }
      SCRIPT="$MS" ;;
 esac
@@ -93,7 +93,7 @@ check "clone lost CS2 tree, manifest, shader cache, userdata" "$(yes_no "[ ! -e 
 check "clone keeps 228980, its SM manifest, saves, cloud cache" "$(yes_no "[ -f \"$CS/steamapps/appmanifest_228980.acf\" ] && [ -f \"$CS/steamapps/appmanifest_3215050.acf\" ] && [ -f \"$D/Game.app/Contents/SharedSupport/prefix/drive_c/users/Wineskin/Saved Games/Surviving Mars Relaunched/111/Archibald.savegame.sav\" ] && [ -f \"$CS/userdata/111/3215050/remotecache.vdf\" ]")" yes
 check "clone has no .crash marker" "$(yes_no "[ ! -e \"$CS/.crash\" ]")" yes
 check "clone is marked as the game's wrapper, the donor's marker gone (WT16)" "$(plutil -extract L1Role raw -o - "$D/Game.app/Contents/Info.plist" 2>/dev/null):$(plutil -extract L1SteamAppID raw -o - "$D/Game.app/Contents/Info.plist" 2>/dev/null)" "game-wrapper:3215050"
-check "KT12 the clone is closed to the Mac's other accounts, and the donor left as it was" "$(stat -f %Lp "$D/Game.app"):$(stat -f %Lp "$D/Donor.app")" "700:755"
+check "KT12 the clone is closed to the Mac's other accounts, and both its sources before it" "$(stat -f %Lp "$D/Game.app"):$(stat -f %Lp "$D/Donor.app"):$(stat -f %Lp "$D/Store.app")" "700:700:700"
 check "backups: 2 manifests, saves, userdata, buildid" "$(ls "$D/backup" | sort | tr '\n' ' ')" "appmanifest_3215050.acf.s734m appmanifest_3215050.acf.store buildid saved-games.tgz userdata-3215050 "
 
 # --- A0 refusals: each on a fresh fixture, each must change nothing

@@ -31,7 +31,7 @@ umask 022
 REPO="$(cd "$(dirname "$0")/.." && pwd)"
 MAKE="$REPO/scripts/make-steam-shortcut.sh"
 T="$(mktemp -d /tmp/make-steam-shortcut-test.XXXX)"
-trap 'rm -rf "$T"' EXIT
+trap 'chflags -R nouchg "$T"; rm -rf "$T"' EXIT
 M="${MUTANT:-0}"
 mutated() { echo "REFUSED: mutant did not apply"; exit 2; }
 case "$M" in 0|1|2|3|4|5|6|7|8|9|10|11|12|13|14|15|16) ;; *) echo "REFUSED: no mutant $M"; exit 2 ;; esac
@@ -60,8 +60,8 @@ case "$M" in
   12) sed -i '' 's/^_cl_rc=0; _cl="\$(bash "\$WRAPPERS_SH" close-say .*/_cl_rc=0; _cl=""/' "$MAKE"; grep -q '^_cl_rc=0; _cl=""$' "$MAKE" || mutated ;;
   13) perl -0pi -e 's/(Steam is not started from this folder\."[^\n]*\n)  exit 1\n/$1  :\n/' "$MAKE"; grep -A1 'Steam is not started from this folder' "$MAKE" | grep -q '^  :$' || mutated ;;
   14) sed -i '' 's/^  l1w_close "\$WRAPPER" || echo .*/  : not closed/' "$MAKE"; grep -q '^  : not closed$' "$MAKE" || mutated ;;
-  15) sed -i '' 's/^  \[ "\$_rc" != 1 \] || { echo "ERROR: \$_say Nothing was cloned.*/  : not looked at/' "$MAKE"; grep -q '^  : not looked at$' "$MAKE" || mutated ;;
-  16) sed -i '' 's/^if \[ "\$_rc" = 1 \]; then WV=.*/if false; then :/' "$MAKE"; grep -q '^if false; then :$' "$MAKE" || mutated ;;
+  15) sed -i '' 's/^  case "\$_rc" in 0|2) \[ -z "\$_say" \].*/  : not looked at/' "$MAKE"; grep -q '^  : not looked at$' "$MAKE" || mutated ;;
+  16) sed -i '' 's/^  0|2) WV=/  0|1|2) WV=/' "$MAKE"; grep -q '^  0|1|2) WV=' "$MAKE" || mutated ;;
   8) awk '/^check_name "\$APPNAME"$/ { next } { print } /^rm -rf "\$APP"$/ { print "check_name \"$APPNAME\"" }' "$MAKE" > "$MAKE.new" && cat "$MAKE.new" > "$MAKE"
      [ "$(grep -n '^check_name "\$APPNAME"$' "$MAKE" | cut -d: -f1)" -gt "$(grep -n '^rm -rf "\$APP"$' "$MAKE" | cut -d: -f1)" ] 2>/dev/null || mutated ;;
 esac
@@ -212,7 +212,7 @@ rc=$( ( cd "$T/cwd" && HOME="$T/home" PATH="$T/bin:$PATH" bash "$MAKE" --wrapper
 check "WT16 a clone of a marked donor: built, and the clone carries steam-wrapper, no app ID, no L1RenamePending" \
   "$rc:$(key "$T/w16/Store2.app" L1Role):$(key "$T/w16/Store2.app" L1SteamAppID):$(key "$T/w16/Store2.app" L1RenamePending)" "0:steam-wrapper:(none):(none)"
 check "  ...and the donor keeps its own marker" "$(key "$T/w16/Daily.app" L1Role)" game-wrapper
-check "KT10 the clone is closed to the Mac's other accounts, and its donor left as it was" "$(stat -f %Lp "$T/w16/Store2.app"):$(stat -f %Lp "$T/w16/Daily.app")" "700:755"
+check "KT10 the clone is closed to the Mac's other accounts, and its donor before it" "$(stat -f %Lp "$T/w16/Store2.app"):$(stat -f %Lp "$T/w16/Daily.app"):$(grep -c 'Closed to the other accounts of this Mac: .*/Daily\.app' "$T/mk.out")" "700:700:1"
 rc=$( ( cd "$T/cwd" && HOME="$T/home" PATH="$T/bin:$PATH" bash "$MAKE" --wrapper "$T/w16/None.app" --from "$T/w16/Daily.app" --dest "$T/d17" --no-clone ) > "$T/mk.out" 2>&1; echo $?)
 check "WT14 --no-clone with no store wrapper: exit 0, it says so, nothing built and nothing cloned" \
   "$rc:$(grep -c '^S734M: not built: there is no storefront wrapper' "$T/mk.out"):$([ -e "$T/d17/S734M.app" ] && echo built):$([ -e "$T/w16/None.app" ] && echo cloned)" "0:1::"
@@ -254,6 +254,14 @@ sed 's|_l1w_close "\$1" "\$(/usr/bin/id -u)"|_l1w_close "$1" '"$(( $(/usr/bin/id
 ou() { ( cd "$T/cwd" && HOME="$T/home" PATH="$T/bin:$PATH" bash "$OU/game/scripts/make-steam-shortcut.sh" "$@" ) > "$T/mk.out" 2>&1; echo $?; }
 check "KT10 a donor holding something that is not the player's: exit 1, said, nothing cloned and nothing built" \
   "$(ou --wrapper "$T/w16/Store3.app" --from "$T/w16/Daily.app" --dest "$T/d19"):$(grep -c '^ERROR: Something in .*/Daily\.app does not belong to your account: .* Nothing was cloned\.$' "$T/mk.out"):$([ -e "$T/w16/Store3.app" ] && echo cloned):$([ -e "$T/d19/S734M.app" ] && echo built)" "1:1::"
+echo x > "$T/w16/Daily.app/Contents/locked"; chmod 666 "$T/w16/Daily.app/Contents/locked"; chflags uchg "$T/w16/Daily.app/Contents/locked"
+( cd "$T/cwd" && HOME="$T/home" PATH="$T/bin:$PATH" bash "$MAKE" --wrapper "$T/w16/Store4.app" --from "$T/w16/Daily.app" --dest "$T/d21" ) > "$T/mk.out" 2>&1; rc=$?
+check "KT10 a donor with a file that cannot be closed: said of the donor and of its clone, and the app is built" \
+  "$rc:$(grep -c 'Daily\.app could not be closed to the other accounts' "$T/mk.out"):$(grep -c '^ *NOTE: the clone could not be closed' "$T/mk.out"):$([ -e "$T/d21/S734M.app" ] && echo built)" "0:1:1:built"
+chflags -R nouchg "$T/w16"; rm -f "$T/w16/Daily.app/Contents/locked"
+mkdir -p "$T/w16/Bare.app/Contents/SharedSupport"; cp -R "$T/w16/Daily.app/Contents/SharedSupport/" "$T/w16/Bare.app/Contents/SharedSupport/"
+check "KT10 a donor that is not whole (no Info.plist, so it cannot be looked at): exit 1, nothing cloned" \
+  "$(ou --wrapper "$T/w16/Store3.app" --from "$T/w16/Bare.app" --dest "$T/d19"):$(grep -c '^ERROR: .*/Bare\.app is not a whole wrapper\. Nothing was cloned\.$' "$T/mk.out"):$([ -e "$T/w16/Store3.app" ] && echo cloned)" "1:1:"
 : > "$T/w16/Daily.app.calls"
 check "KT10 the app built for a wrapper holding something that is not the player's: its Wine not run, said, the app built with the check in it" \
   "$(ou --wrapper "$T/w16/Daily.app" --from "$T/no-such-donor.app" --dest "$T/d20"):$(wc -l < "$T/w16/Daily.app.calls" | tr -d ' '):$(grep -c 'its Wine was not run: something in it does not belong to your account' "$T/mk.out"):$(grep -c 'close-say' "$T/d20/S734M.app/Contents/MacOS/launch")" "0:0:1:1"

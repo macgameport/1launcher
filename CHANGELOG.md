@@ -9,6 +9,11 @@ the pasted line installs it.
 
 - **The install guides now lead with the download: 14unch3r.dmg, dragged into Applications, then a click on the
   game.** The pasted line still works and does the same install.
+- **Other accounts of the same Mac can no longer read or change your games' files. Nothing to do: the next update or
+  the next start closes them, and says so once.** The folder a game's Wine lives in (its wrapper, in Applications in
+  your home folder) used to be readable by every account of the Mac, and much of it writable. If something in it was
+  written by another account, the game does not start and the message says what to do
+  (docs/plans/wrapper-modes.md, issue #29).
 
 ## v0.5.0 (2026-12-17)
 

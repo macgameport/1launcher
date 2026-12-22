@@ -1,7 +1,9 @@
 #!/bin/bash
 # test-wrappers.sh -- common/wrappers.sh, the resolver of a game's Wine wrapper (docs/plans/wrapper-names.md,
-# section 6: WT1 to WT5c, and WT12, the census of old names; and OT15 of docs/plans/wrapper-opened-directly.md, the
-# census of the words that sent a player to the Steam inside a wrapper). No game, no Wine; scratch homes only.
+# section 6: WT1 to WT5c, and WT12, the census of old names; OT15 of docs/plans/wrapper-opened-directly.md, the
+# census of the words that sent a player to the Steam inside a wrapper; and KT1 to KT5 of
+# docs/plans/wrapper-modes.md, the closing of a wrapper to the Mac's other accounts). No game, no Wine; scratch
+# homes only.
 #   bash common/test-wrappers.sh    exit 0 = every case passed
 #   MUTANT=1  step 2 (the marker) removed                          WT1
 #   MUTANT=2  step 1 (the player's wrapper) moved after step 2     WT2
@@ -32,11 +34,42 @@
 #   MUTANT=27 an old sentence put back into a guide                       OT15 (a)
 #   MUTANT=28 a new sentence removed from the CS2 launcher                OT15 (c)
 #   MUTANT=29 the line of an allow-list entry gone from a guide           OT15 (b)
+#   MUTANT=30 the closing walk removed                                    KT1 (a)
+#   MUTANT=31 the walk's go-rwx made o-rwx                                KT1 (b)
+#   MUTANT=32 +022 made +002 in the walk's test                           KT1 (c)
+#   MUTANT=33 the quick look says clean always                            KT1 (d)
+#   MUTANT=34 the door's chmod removed                                    KT1 (e)
+#   MUTANT=35 the door's test dropped from the quick look                 KT1 (f)
+#   MUTANT=36 the choice of test removed, +022 always                     KT1 (g)
+#   MUTANT=37 closed's count taken after the closing only                 KT1 (h)
+#   MUTANT=38 the list taken without -print0 and tr                       KT1 (i)
+#   MUTANT=39 the work taken out of its subshell                          KT1 (j)
+#   MUTANT=40 the door's chmod moved before the walk                      KT1 (k)
+#   MUTANT=41 the walk's bits made go-w                                   KT1 (l)
+#   MUTANT=42 -P made -L in the closing walk                              KT2 (a)
+#   MUTANT=43 ! -type l dropped from the closing walk                     KT2 (b)
+#   MUTANT=44 -h dropped from the door's chmod                            KT2 (c)
+#   MUTANT=45 the not-yours return made 0                                 KT3 (a)
+#   MUTANT=46 --check ignored                                             KT3 (b)
+#   MUTANT=47 --check's return 2 made 0                                   KT3 (c)
+#   MUTANT=48 -user dropped from the closing walk                         KT3 (d)
+#   MUTANT=49 the still-open reading removed                              KT4 (a)
+#   MUTANT=50 the wrapper test removed                                    KT4 (b)
+#   MUTANT=51 its link test removed                                       KT4 (c)
+#   MUTANT=52 a reading walk's failure ignored                            KT4 (d)
+#   MUTANT=53 /usr/bin/find made find                                     KT4 (e)
+#   MUTANT=54 the reading after a first closing made +022                 KT4 (f)
+#   MUTANT=55 pipefail removed                                            KT4 (g)
+#   MUTANT=56 S1 said for "closed" alone                                  KT5 (a)
+#   MUTANT=57 close_say's return made 0 always                            KT5 (b)
+#   MUTANT=58 S1 said beside S2                                           KT5 (c)
 # Each must exit 1.
 set -u
 export L1_APPLICATIONS=/var/empty/Applications   # never this Mac's own signed 14unch3r (docs/plans/signed-app.md, 3.6; ST21)
 REPO="$(CDPATH= cd -- "$(dirname -- "$0")/.." && pwd)"
-T="$(mktemp -d /tmp/test-wrappers.XXXXXX)"; trap 'rm -rf "$T"' EXIT
+T="$(mktemp -d /tmp/test-wrappers.XXXXXX)"
+trap 'chflags -R nouchg "$T" 2> /dev/null; chmod -R u+rwx "$T" 2> /dev/null; rm -rf "$T"' EXIT   # KT4 locks files
+umask 022
 W="$T/wrappers.sh"; cp "$REPO/common/wrappers.sh" "$W"
 # the deployed readers (WT15, WT4b): a scratch runtime folder and a scratch state folder, each with wrappers.sh
 # beside the launcher, and no checkout around them
@@ -78,6 +111,35 @@ case "${MUTANT:-0}" in
   26) mutate 's/Otherwise start the game again and sign in when Steam\x27s own sign-in window opens/Otherwise open Steam in the SM wrapper, sign in, then launch again. Was/' 'open Steam in the SM wrapper' "$C/surviving-mars-relaunched/launch-relaunched.sh" ;;
   27) printf '%s\n' 'In the Steam inside the wrapper, right-click the game.' >> "$C/surviving-mars-relaunched/INSTALL.md" ;;
   28) mutate 's/ To go on with it, start the game again and choose Update first\./ Relaunch./' 'finished. Relaunch.' "$C/cities-skylines-2/launchers/launch-cs2-dxmt11.sh" ;;
+  30) mutate 's{\n      /usr/bin/find -P \. -mindepth 1 ! -type l -user [^\n]*\n}{\n      : # MUTANT-30\n}' 'MUTANT-30' "$W" ;;
+  31) mutate 's{chmod -h go-rwx \{\} \+}{chmod -h o-rwx {} +}' 'chmod -h o-rwx {} +' "$W" ;;
+  32) mutate 's{-user "\$uid" -perm "\$bits"}{-user "\$uid" -perm "\${bits/022/002}"}' 'bits/022/002' "$W" ;;
+  33) mutate 's{&& \[ -z "\$first" \] && exit 0}{; exit 0 # MUTANT-33}' 'MUTANT-33' "$W" ;;
+  34) mutate 's{\n      /bin/chmod -h go-rwx \. [^\n]*\n}{\n      : # MUTANT-34\n}' 'MUTANT-34' "$W" ;;
+  35) mutate 's{ -o \\\( -path \. -perm \+077 \\\) \\\) -print -quit}{ \\) -print -quit}' '+022 .) .) -print -quit' "$W" ;;
+  36) mutate 's{\|\| bits=\+077 }{|| : MUTANT-36 }' 'MUTANT-36' "$W" ;;
+  37) mutate 's#n=\$\(\( \$\{before%%#n=\$(( \${left%%#' 'n=$(( ${left%%' "$W" ;;
+  38) mutate 's{"\$\@" -print0 2> /dev/null \| LC_ALL=C /usr/bin/tr [^|]* \|}{"\$\@" 2> /dev/null |}' '"$@" 2> /dev/null | LC_ALL=C /usr/bin/awk' "$W" ;;
+  39) mutate 's{\n  \(\n    set \+e;(.*?)\n    exit "\$rc"\n  \)\n}{my $b = $1; $b =~ s/\bexit (\d)/return $1/g; qq~\n  {   # MUTANT-39\n    set +e;$b\n    return "\$rc"\n  }\n~}se' 'MUTANT-39' "$W" ;;
+  40) mutate 's{(\n      /usr/bin/find -P \. -mindepth 1 ! -type l -user [^\n]*)(\n      /bin/chmod -h go-rwx \. [^\n]*)}{$2 # MUTANT-40$1}' 'MUTANT-40' "$W" ;;
+  41) mutate 's{chmod -h go-rwx \{\} \+}{chmod -h go-w {} +}' 'chmod -h go-w {} +' "$W" ;;
+  42) mutate 's{find -P \. (-mindepth 1 ! -type l -user)}{find -L . $1}' 'find -L . -mindepth' "$W" ;;
+  43) mutate 's{(find -P \. -mindepth 1) ! -type l (-user)}{$1 $2}' 'mindepth 1 -user' "$W" ;;
+  44) mutate 's{chmod -h go-rwx \. }{chmod go-rwx . }' 'chmod go-rwx \. ' "$W" ;;
+  45) mutate 's{(not-yours %s\\n. "\$others"; rc=)1}{${1}0}' 'others"; rc=0' "$W" ;;
+  46) mutate 's{if \[ "\$\{3:-\}" = --check \]; then}{if false; then # MUTANT-46}' 'MUTANT-46' "$W" ;;
+  47) mutate 's{echo open-folder; rc=2}{echo open-folder; rc=0}; s{(open %s\\n. "\$before"; rc=)2}{${1}0}' 'before"; rc=0' "$W" ;;
+  48) mutate 's{! -type l -user "\$uid" -perm}{! -type l -perm}' 'mindepth 1 ! -type l -perm "$bits" -exec' "$W" ;;
+  49) mutate 's{\n      case "\$still" in [^\n]*\n}{\n      : # MUTANT-49\n}' 'MUTANT-49' "$W" ;;
+  50) mutate 's{if \[ -L "\$a" \] \|\| \[ ! -d "\$a/Contents/SharedSupport/prefix" \] \|\| \[ ! -f "\$a/Contents/Info.plist" \]; then}{if [ -L "\$a" ]; then # MUTANT-50}' 'MUTANT-50' "$W" ;;
+  51) mutate 's{if \[ -L "\$a" \] \|\| \[ ! -d "\$a/C}{if : MUTANT-51 && [ ! -d "\$a/C}' 'MUTANT-51' "$W" ;;
+  52) mutate 's{\|\| unread=1}{|| :}g' '|| :; others=' "$W" ;;
+  53) mutate 's{/usr/bin/find}{find}g' '^      find -P' "$W" ;;
+  54) mutate 's{-perm "\$bits" -o -path}{-perm +022 -o -path}' 'perm +022 -o -path' "$W" ;;
+  55) mutate 's{set \+e; set -o pipefail}{set +e # MUTANT-55}' 'MUTANT-55' "$W" ;;
+  56) mutate 's{if \[ -n "\$shut" \]; then}{if [ -n "\$shut\${count#0}" ]; then # MUTANT-56}' 'MUTANT-56' "$W" ;;
+  57) mutate 's{return "\$rc"\n}{return 0 # MUTANT-57\n}g' 'MUTANT-57' "$W" ;;
+  58) mutate 's{(may need an administrator\."\n)    return "\$rc"\n}{$1    : # MUTANT-58\n}' 'MUTANT-58' "$W" ;;
   29) mutate 's/^3\. Launch Steam inside the wrapper[^\n]*\n/3. MUTANT-29\n/m' 'MUTANT-29' "$C/cities-skylines-2/INSTALL.md" ;;
 esac
 cp "$W" "$RT/wrappers.sh"; cp "$W" "$SMST/wrappers.sh"
@@ -234,6 +296,134 @@ check "l1w_mark to the Windows Steam's role: no app ID, no pending, another stor
 printf 'not a plist' > "$P"
 check "l1w_mark refuses an Info.plist that does not parse, and leaves it" "$(R bash -c '. "$1"; l1w_mark "$HOME/Applications/old.app" game 949230 1 2>&1; echo "rc=$?"' _ "$W" | oneline)|$(cat "$P")" \
   "~/Applications/old.app's Info.plist does not parse|rc=1|not a plist"
+
+# --- KT1 to KT5 (docs/plans/wrapper-modes.md, section 5): a wrapper closed to the Mac's other accounts. Every
+#     number below was counted by hand from the fixture, never taken from a find of this file.
+NL=$'\n'; UID1="$(id -u)"; UID2=$((UID1 + 1))
+cl() { env HOME="$H" bash "$W" close "$@" 2>&1; echo "rc=$?"; }
+clu() { env HOME="$H" bash -c '. "$1"; _l1w_close "$2" "$3" ${4:-}' _ "$W" "$@" 2>&1; echo "rc=$?"; }   # <app> <uid> [--check]
+say() { env HOME="$H" bash "$W" close-say "$@" 2>&1; echo "rc=$?"; }
+modes() { /usr/bin/find -P "$1" -exec stat -f '%i %Lp' {} + | LC_ALL=C sort; }   # by inode: a name may hold a line break
+mode() { stat -f %Lp "$1"; }
+heads() { grep -v '^  '; }   # the lines that start with a fixed word
+# mkA <app>: shaped as an installer-made wrapper. Open to write: Contents, Frameworks, Logs, the prefix, drive_c,
+# g775 and Info.plist (7); f777, f666, f775 and f664 (4); three odd names and the one with a line break (4): 15.
+# Entries: 13 folders with the app's own, wine64, Info.plist, 7 files by mode, 4 odd names, one link: 27. With a bit
+# for group or others once the door is shut: all but the door, the link and f700: 24.
+mkA() {
+  local a="$1" d
+  mkw "$a" bare; d="$a/Contents/SharedSupport/prefix/drive_c/a/b/c"
+  mkdir -p "$d" "$a/Contents/Frameworks" "$a/Contents/SharedSupport/Logs" "$a/Contents/SharedSupport/prefix/drive_c/g775"
+  for m in 777 666 775 664 700 444 644; do : > "$d/f$m"; chmod "$m" "$d/f$m"; done
+  for m in "with a space" "br{a}ce" "-dash" "line${NL}closed-folder"; do : > "$d/$m"; chmod 666 "$d/$m"; done
+  ln -s /var/empty "$a/Contents/SharedSupport/prefix/z:"
+  chmod 775 "$a/Contents/SharedSupport/prefix/drive_c/g775"; chmod 666 "$a/Contents/Info.plist"
+  chmod 777 "$a/Contents" "$a/Contents/Frameworks" "$a/Contents/SharedSupport/Logs" "$a/Contents/SharedSupport/prefix" \
+    "$a/Contents/SharedSupport/prefix/drive_c"
+}
+DC="Contents/SharedSupport/prefix/drive_c"
+newhome; A="$H/Applications/a.app"; mkA "$A"
+owners() { modes "$A" | awk '{ print $1, int($2 / 100) }'; }
+was="$(owners)"; lnk="$(mode "$A/Contents/SharedSupport/prefix/z:")"
+out="$(cl "$A")"
+check "KT1 A: the lines are closed-folder and closed 15, exit 0, and no other line starts with a fixed word" "$(printf '%s\n' "$out" | heads | oneline)" "closed-folder|closed 15|rc=0"
+check "KT1 A: five paths, relative, with no leading ./" "$(printf '%s\n' "$out" | grep -c '^  Contents')" 5
+check "KT1 A: the door is 700, and nothing inside has a bit for group or others" "$(mode "$A"):$(/usr/bin/find -P "$A" ! -type l -perm +077 | wc -l | tr -d ' ')" "700:0"
+check "KT1 A: every owner's bits are as before" "$(owners)" "$was"
+check "KT1 A: 777, 666, 775, 664, 700, 444 and 644 became" "$(for m in 777 666 775 664 700 444 644; do mode "$A/$DC/a/b/c/f$m"; done | oneline)" "700|600|700|600|700|400|600"
+check "KT1 A: the names with a space, braces, a dash and a line break are 600" "$(for m in "with a space" "br{a}ce" "-dash" "line${NL}closed-folder"; do mode "$A/$DC/a/b/c/$m"; done | oneline)" "600|600|600|600"
+check "KT1 A: a second run says nothing, exit 0" "$(cl "$A")" "rc=0"
+newhome; A="$H/Applications/a.app"; mkA "$A"
+check "KT1 the caller's working folder is unchanged" "$(cd "$T" && . "$W" && l1w_close "$A" > /dev/null; pwd -P)" "$(cd "$T" && pwd -P)"
+# closed <app>: a fixture wrapper with its door 700 and nothing open in it
+closed() { mkw "$1" bare; mkdir -p "$1/$DC"; chmod 700 "$1"; }
+newhome; B="$H/Applications/b.app"; closed "$B"; : > "$B/$DC/f"; chmod 664 "$B/$DC/f"; mkdir "$B/$DC/d"; chmod 777 "$B/$DC/d"; : > "$B/$DC/r"; chmod 644 "$B/$DC/r"
+check "KT1 B: behind a closed door, closed 2 alone" "$(cl "$B" | heads | oneline)" "closed 2|rc=0"
+check "KT1 B: 664, 777 and 644 are 600, 700 and 644" "$(mode "$B/$DC/f")|$(mode "$B/$DC/d")|$(mode "$B/$DC/r")" "600|700|644"
+newhome; E="$H/Applications/e.app"; closed "$E"; : > "$E/$DC/f"; ln "$E/$DC/f" "$H/second name"; chmod 666 "$E/$DC/f"
+check "KT1 E: a file opened again behind a closed door, which has a second name outside" "$(cl "$E" | oneline)|$(mode "$E/$DC/f")|$(mode "$H/second name")" "closed 1|  $DC/f|rc=0|600|600"
+newhome; mkw "$H/Applications/c.app" bare
+check "KT1 C: an open door with nothing writable inside" "$(cl "$H/Applications/c.app" | oneline)|$(mode "$H/Applications/c.app")" "closed-folder|rc=0|700"
+newhome; D="$H/Applications/d.app"; closed "$D"; : > "$D/$DC/x${NL}closed-folder"; chmod 666 "$D/$DC/x${NL}closed-folder"
+check "KT1 D: a name with a line break is one line and one count" "$(cl "$D" | oneline)" "closed 1|  $DC/x?closed-folder|rc=0"
+src() { grep -nE -- "$1" "$W" | head -n 1 | cut -d: -f1; }
+walk="$(src '-exec /bin/chmod -h ')"; door="$(src '^ *(/bin/)?chmod (-h )?go-rwx \. ')"
+check "KT1 in the source, the door is closed after the inside" "$([ "${walk:-0}" -gt 0 ] && [ "${door:-0}" -gt "$walk" ] && echo after)" "after"
+
+# KT2: links are neither followed nor changed. A hard link to a file of the player's is closed with the rest
+newhome; A="$H/Applications/a.app"; closed "$A"; chmod 755 "$A"; mkdir "$H/outside"; : > "$H/outside/f"; : > "$H/lone"; : > "$H/hard"
+chmod 777 "$H/outside"; chmod 666 "$H/outside/f" "$H/lone" "$H/hard"
+mkdir "$A/Contents/SharedSupport/prefix/dosdevices"; ln -s "$H/outside" "$A/Contents/SharedSupport/prefix/dosdevices/z:"
+ln -s "$H/lone" "$A/$DC/lone"; chmod -h 777 "$A/$DC/lone"; ln "$H/hard" "$A/$DC/hard"
+lm() { echo "$(mode "$H/outside") $(mode "$H/outside/f") $(mode "$H/lone") $(mode "$A/Contents/SharedSupport/prefix/dosdevices/z:") $(mode "$A/$DC/lone")"; }
+was="$(lm)"
+check "KT2 the fixture's modes" "$was" "777 666 666 755 777"
+check "KT2 one entry was open, the hard-linked file: no link is counted" "$(cl "$A" | oneline)" "closed-folder|closed 1|  $DC/hard|rc=0"
+check "KT2 the modes outside and the links' own are as before" "$(lm)" "$was"
+check "KT2 the hard-linked file of the player's is closed under both names" "$(mode "$H/hard")|$(mode "$A/$DC/hard")" "600|600"
+check "KT2 every chmod of the closing carries -h (2 of 2)" "$(sed -n '/^_l1w_close()/,/^}/p' "$W" | grep -v '^ *#' | grep -oE 'chmod( -h)? ' | sort | uniq -c | tr -s ' ' | oneline)" " 2 chmod -h "
+
+# KT3: entries that are not the player's, seen by asking for another uid; and --check
+newhome; C3="$H/Applications/c3.app"; closed "$C3"   # the app, Contents, SharedSupport, prefix, drive_c, wine, bin, wine64, Info.plist
+out="$(clu "$C3" "$UID2")"
+check "KT3 a closed wrapper of another user's: not-yours 9 alone, five paths, exit 1" "$(printf '%s\n' "$out" | heads | oneline):$(printf '%s\n' "$out" | grep -c '^  ')" "not-yours 9|rc=1:5"
+newhome; A="$H/Applications/a.app"; mkA "$A"; was="$(modes "$A" | sed "/^$(stat -f %i "$A") /d")"
+check "KT3 A under another uid: the door closed, 24 entries open, 27 not the player's" "$(clu "$A" "$UID2" | heads | oneline)" "closed-folder|still-open 24|not-yours 27|rc=1"
+check "KT3 ...the door is 700 and no mode inside changed" "$(mode "$A"):$([ "$(modes "$A" | sed "/^$(stat -f %i "$A") /d")" = "$was" ] && echo same)" "700:same"
+newhome; A="$H/Applications/a.app"; mkA "$A"; was="$(modes "$A")"
+check "KT3 --check on A: open-folder and open 15, exit 2" "$(cl "$A" --check | heads | oneline)" "open-folder|open 15|rc=2"
+check "KT3 ...and every mode is as before" "$([ "$(modes "$A")" = "$was" ] && echo same)" "same"
+check "KT3 --check with another uid is still exit 1" "$(clu "$A" "$UID2" --check | heads | oneline)" "open-folder|open 15|not-yours 27|rc=1"
+check "KT3 a word other than --check is refused, and closes nothing" "$(cl "$A" --chek | tail -n 1):$(mode "$A")" "rc=2:755"
+
+# KT4: what could not be closed, what could not be read, and what is not a wrapper
+newhome; A="$H/Applications/a.app"; closed "$A"; chmod 755 "$A"; : > "$A/$DC/locked"; : > "$A/$DC/other"; chmod 666 "$A/$DC/locked" "$A/$DC/other"; chflags uchg "$A/$DC/locked"
+out="$(cl "$A")"
+check "KT4 a locked file: still-open names it, exit 2" "$(printf '%s\n' "$out" | heads | oneline):$(printf '%s\n' "$out" | sed -n '/^still-open/{n;p;}')" "closed-folder|closed 1|still-open 1|rc=2:  $DC/locked"
+check "KT4 ...and the rest is closed" "$(mode "$A")|$(mode "$A/$DC/other")|$(mode "$A/$DC/locked")" "700|600|666"
+newhome; A="$H/Applications/a.app"; closed "$A"; chmod 755 "$A"; : > "$A/$DC/locked"; chmod 644 "$A/$DC/locked"; chflags uchg "$A/$DC/locked"
+check "KT4 a locked 644 file behind an open door is still open: a first closing reads every bit" "$(cl "$A" | oneline)" "closed-folder|still-open 1|  $DC/locked|rc=2"
+newhome; A="$H/Applications/a.app"; closed "$A"; mkdir "$A/$DC/no"; : > "$A/$DC/no/f"; chmod 666 "$A/$DC/no/f"; chmod 000 "$A/$DC/no"
+check "KT4 a folder that cannot be read: unread, exit 2" "$(cl "$A" | oneline)" "unread|rc=2"
+check "KT4 ...the same under --check" "$(cl "$A" --check | oneline)" "unread|rc=2"
+newhome; mkdir -p "$H/plain/Contents" "$H/noplist/Contents/SharedSupport/prefix"; : > "$H/plain/Contents/Info.plist"; : > "$H/file"
+: > "$H/plain/f"; : > "$H/noplist/f"; chmod 777 "$H/plain/f" "$H/noplist/f"; mkA "$H/real.app"; ln -s "$H/real.app" "$H/link.app"; was="$(modes "$H")"
+for a in "$H/plain" "$H/noplist" "$H/link.app" "$H/link.app/" "$H/link.app//" "$H/file" "$H/nowhere.app" ""; do
+  check "KT4 not a wrapper: ${a#"$H"}" "$(cl "$a")" "not-a-wrapper $a${NL}rc=3"
+done
+check "KT4 ...and nothing changed in any of them" "$([ "$(modes "$H")" = "$was" ] && echo same)" "same"
+check "KT4 a wrapper named with a slash at its end is closed" "$(cl "$H/real.app/" | heads | oneline)" "closed-folder|closed 15|rc=0"
+newhome; A="$H/Applications/a.app"; mkA "$A"; mkdir "$H/bin"
+for c in find chmod stat tr awk id; do printf '#!/bin/sh\necho HIJACKED\n' > "$H/bin/$c"; chmod 755 "$H/bin/$c"; done
+check "KT4 programs of those names first in PATH, and an exported function find, change nothing" \
+  "$(find() { echo HIJACKED; }; export -f find; env HOME="$H" PATH="$H/bin:$PATH" bash "$W" close "$A" 2>&1 | heads | oneline)|$(mode "$A")|$(mode "$A/Contents")" "closed-folder|closed 15|700|700"
+
+# KT5: the sentences
+S2T="If you put it there yourself, take it out and try again. If you did not, another account of this Mac wrote into this folder while it was open to them, and may have changed other files in it too: to be safe, remove the game and install it again (the guide, \"Uninstall\"). Removing what another account put there may need an administrator."
+newhome; A="$H/Applications/a.app"; mkA "$A"
+check "KT5 S4 under --check" "$(say "$A" --check)" "Would close ~/Applications/a.app to the other accounts of this Mac: they can read what is in it and write to 15 files and folders in it.${NL}rc=2"
+check "KT5 S1 with the count" "$(say "$A")" "Closed to the other accounts of this Mac: ~/Applications/a.app. Until now they could read what is in it and write to 15 files and folders in it.${NL}rc=0"
+check "KT5 nothing for a closed one" "$(say "$A")" "rc=0"
+newhome; mkw "$H/Applications/c.app" bare
+check "KT5 S4 with nothing writable" "$(say "$H/Applications/c.app" --check)" "Would close ~/Applications/c.app to the other accounts of this Mac: they can read what is in it.${NL}rc=2"
+check "KT5 S1 with nothing writable" "$(say "$H/Applications/c.app")" "Closed to the other accounts of this Mac: ~/Applications/c.app. Until now they could read what is in it.${NL}rc=0"
+newhome; B="$H/Applications/b.app"; closed "$B"; : > "$B/$DC/f"; chmod 664 "$B/$DC/f"
+check "KT5 nothing for open <n> alone, its code kept" "$(say "$B" --check)" "rc=2"
+check "KT5 nothing for closed <n> alone" "$(say "$B")" "rc=0"
+check "KT5 nothing for what is not a wrapper, its code kept" "$(say "$H/nowhere.app")" "rc=3"
+newhome; A="$H/Applications/a.app"; closed "$A"; : > "$A/$DC/x"$'\r'"y"; chmod 666 "$A/$DC/x"$'\r'"y"; chflags uchg "$A/$DC/x"$'\r'"y"
+check "KT5 S3, a control character in the path shown as ?" "$(say "$A")" "~/Applications/a.app could not be closed to the other accounts of this Mac: 1 files and folders stay open, the first is $DC/x?y.${NL}rc=2"
+newhome; A="$H/Applications/a.app"; closed "$A"; mkdir "$A/$DC/no"; chmod 000 "$A/$DC/no"
+check "KT5 S3's form for a part that could not be read" "$(say "$A")" "~/Applications/a.app could not be closed to the other accounts of this Mac: a part of it could not be read.${NL}rc=2"
+sed 's|_l1w_close "\$1" "\$(/usr/bin/id -u)"|_l1w_close "$1" '"$UID2"'|' "$W" > "$T/other-uid.sh"
+check "KT5 the copy that asks for another uid was made" "$(grep -c "_l1w_close \"\$1\" $UID2 " "$T/other-uid.sh")" 1
+newhome; A="$H/Applications/a.app"; mkA "$A"
+check "KT5 S2 alone, though the door was open too" "$(env HOME="$H" bash "$T/other-uid.sh" close-say "$A" 2>&1; echo "rc=$?")" "Something in ~/Applications/a.app does not belong to your account: 27 in all, the first is .. $S2T${NL}rc=1"
+check "KT5 S2 names the first path as the closing gave it" \
+  "$(env HOME="$H" bash -c '. "$1"; _l1w_close() { printf "closed-folder\nstill-open 2\n  q\nnot-yours 2\n  Contents/a?b\n  c\n"; return 1; }; l1w_close_say "$2"; echo "rc=$?"' _ "$W" "$A")" \
+  "Something in ~/Applications/a.app does not belong to your account: 2 in all, the first is Contents/a?b. $S2T${NL}rc=1"
+newhome; A="$H/Applications/a.app"; mkA "$A"
+check "KT1, KT5 under set -eu in the caller, nothing ends early" "$(env HOME="$H" bash -c 'set -eu; . "$1"; l1w_close_say "$2" --check > /dev/null || echo "rc=$?"; l1w_close "$2" > /dev/null; l1w_close_say "$2"; echo end' _ "$W" "$A" 2>&1 | oneline)" "rc=2|end"
 
 # --- WT15, WT4b: the deployed readers find the wrapper with the wrappers.sh beside them, stop on two, and say so
 #     when the file is gone. No Wine is started: each fixture's wine64 records every call.

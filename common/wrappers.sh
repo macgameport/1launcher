@@ -11,9 +11,15 @@
 #   bash wrappers.sh name steam                the same, for the Windows Steam's
 #   bash wrappers.sh list                      every marked wrapper: role, app ID, path with ~
 #   bash wrappers.sh incomplete game <app ID>  the app at the game's first old name, when it has no prefix
+#   bash wrappers.sh close <app> [--check]     closes a wrapper to the Mac's other accounts (docs/plans/wrapper-modes.md);
+#                                              --check changes nothing and says what a closing would close
+#   bash wrappers.sh close-say <app> [--check] the same, in sentences for a person
 #
 # find exits 0 with one path, 1 with none, and 2 when two wrappers carry the same marker (both named on
 # standard error, nothing on standard output). Every caller treats 2 as a stop of its own, never as "none".
+# close and close-say exit 0 when the wrapper is closed and all of it is the player's, 1 when an entry in it
+# belongs to another account (every caller that starts or changes a game stops), 2 when a part is open or could
+# not be read, and 3 when <app> is not a wrapper (nothing is changed).
 # Test variable: L1_SYSTEM_APPS, the system's Applications folder (default /Applications).
 #
 # This file is the only place in the code that spells a wrapper's old name (common/test-wrappers.sh, WT12).
@@ -211,12 +217,104 @@ l1w_mark() {   # <app> <role> <app ID or -> <pending: 1 or 0> [<old base> <new b
   return 1
 }
 
+# Closing a wrapper to the Mac's other accounts (docs/plans/wrapper-modes.md, 3.1 and 3.2). The bundle folder is
+# the door: 700, so nobody else can open anything in it by its path. Inside, every entry writable by group or
+# others loses all its bits for them; when the door was found open every entry does, because whatever stood
+# behind an open door may have been hard-linked to from outside. A symbolic link is never followed or changed,
+# an owner's bits never change, and nothing is ever granted. BSD's find and chmod by full path: another find
+# earlier in PATH, or an exported function of that name, must not answer for them.
+_l1w_shut() { case "$1" in 0|*00) return 0 ;; *) return 1 ;; esac; }   # <mode>: no bit for group or others
+_l1w_list() {   # <find's tests>: in the working folder, the count of entries, then the first five, two spaces in
+  # A name with a line break stays one line, so it cannot write a line that starts with a fixed word.
+  /usr/bin/find -P . "$@" -print0 2> /dev/null | LC_ALL=C /usr/bin/tr '\n\000' '?\n' | LC_ALL=C /usr/bin/awk '
+    { n++; if (n <= 5) {
+        sub(/^\.\//, ""); gsub(/[[:cntrl:]]/, "?")
+        if (length($0) > 200) { $0 = substr($0, 1, 200); sub(/[\300-\377][\200-\277]*$/, "") }
+        l = l "  " $0 "\n" } }
+    END { printf "%d\n%s", n, l }'
+}
+_l1w_close() {   # <app> <uid> [--check]: the work, in a subshell, so the caller's working folder stays
+  (
+    set +e; set -o pipefail
+    a="$1"; uid="$2"; rc=0; unread=0
+    while [ "${a%/}" != "$a" ]; do a="${a%/}"; done   # a link named with a slash would pass for a folder
+    if [ -L "$a" ] || [ ! -d "$a/Contents/SharedSupport/prefix" ] || [ ! -f "$a/Contents/Info.plist" ]; then
+      printf 'not-a-wrapper %s\n' "$1"; exit 3
+    fi
+    CDPATH='' cd -- "$a" 2> /dev/null || { echo unread; exit 2; }
+    # the quick look: closed, and wholly the player's. A find that fails is never "clean"
+    first="$(/usr/bin/find -P . \( ! -user "$uid" -o \( ! -type l -perm +022 \) -o \( -path . -perm +077 \) \) -print -quit 2> /dev/null)" \
+      && [ -z "$first" ] && exit 0
+    bits=+022; _l1w_shut "$(/usr/bin/stat -f %Lp .)" || bits=+077   # +077: the door was found open
+    before="$(_l1w_list -mindepth 1 ! -type l -perm +022)" || unread=1; before="${before:-0}"
+    if [ "${3:-}" = --check ]; then
+      [ "$bits" = +022 ] || { echo open-folder; rc=2; }
+      case "$before" in 0) ;; *) printf 'open %s\n' "$before"; rc=2 ;; esac
+    else
+      # the inside first and the door last: an open door is the only record that the inside is still owed
+      /usr/bin/find -P . -mindepth 1 ! -type l -user "$uid" -perm "$bits" -exec /bin/chmod -h go-rwx {} + 2> /dev/null
+      /bin/chmod -h go-rwx . 2> /dev/null
+      # the reading: what is said and returned rests on it, not on what the two lines above reported
+      unread=0
+      left="$(_l1w_list -mindepth 1 ! -type l -perm +022)" || unread=1; left="${left:-0}"
+      still="$(_l1w_list ! -type l \( -perm "$bits" -o -path . -perm +077 \))" || unread=1; still="${still:-0}"
+      [ "$bits" = +077 ] && _l1w_shut "$(/usr/bin/stat -f %Lp .)" && echo closed-folder
+      n=$(( ${before%%$'\n'*} - ${left%%$'\n'*} ))
+      [ "$n" -gt 0 ] && printf 'closed %s\n%s\n' "$n" "${before#*$'\n'}"
+      case "$still" in 0) ;; *) printf 'still-open %s\n' "$still"; rc=2 ;; esac
+    fi
+    others="$(_l1w_list ! -user "$uid")" || unread=1; others="${others:-0}"
+    [ "$unread" = 0 ] || { echo unread; rc=2; }
+    case "$others" in 0) ;; *) printf 'not-yours %s\n' "$others"; rc=1 ;; esac
+    exit "$rc"
+  )
+}
+l1w_close() { _l1w_close "$1" "$(/usr/bin/id -u)" "${2:-}"; }   # <app> [--check]
+l1w_close_say() {   # <app> [--check]: l1w_close in sentences for a person (3.4), with its return code
+  local out rc l w k="" n shut="" open="" count=0 still="" stillp="" unread="" others="" othersp=""
+  out="$(l1w_close "$@")" && rc=0 || rc=$?
+  while IFS= read -r l; do
+    case "$l" in
+      "  "*) case "$k" in still-open) stillp="${stillp:-${l#  }}" ;; not-yours) othersp="${othersp:-${l#  }}" ;; esac; continue ;;
+    esac
+    k="${l%% *}"; n="${l#* }"
+    case "$k" in
+      closed-folder) shut=1 ;; open-folder) open=1 ;; closed|open) count="$n" ;;
+      still-open) still="$n" ;; unread) unread=1 ;; not-yours) others="$n" ;;
+    esac
+  done <<< "$out"
+  w="$(l1w_tilde "${1%/}")"
+  if [ -n "$others" ]; then
+    printf '%s\n' "Something in $w does not belong to your account: $others in all, the first is $othersp. If you put it there yourself, take it out and try again. If you did not, another account of this Mac wrote into this folder while it was open to them, and may have changed other files in it too: to be safe, remove the game and install it again (the guide, \"Uninstall\"). Removing what another account put there may need an administrator."
+    return "$rc"
+  fi
+  if [ -n "$shut" ]; then
+    l="Until now they could read what is in it"
+    [ "$count" = 0 ] || l="$l and write to $count files and folders in it"
+    printf '%s\n' "Closed to the other accounts of this Mac: $w. $l."
+  fi
+  if [ -n "$open" ]; then
+    l="they can read what is in it"
+    [ "$count" = 0 ] || l="$l and write to $count files and folders in it"
+    printf '%s\n' "Would close $w to the other accounts of this Mac: $l."
+  fi
+  if [ -n "$still" ]; then
+    printf '%s\n' "$w could not be closed to the other accounts of this Mac: $still files and folders stay open, the first is $stillp."
+  elif [ -n "$unread" ]; then
+    printf '%s\n' "$w could not be closed to the other accounts of this Mac: a part of it could not be read."
+  fi
+  return "$rc"
+}
+
 if [ "${BASH_SOURCE[0]:-$0}" = "$0" ]; then
   case "${1:-}" in
     find) shift; l1w_find "$@"; exit $? ;;
     name) shift; l1w_name "$@"; exit $? ;;
     list) l1w_list; exit $? ;;
     incomplete) shift; l1w_incomplete "$@"; exit $? ;;
-    *) echo "usage: bash wrappers.sh find|name game <app ID> | find|name steam | list | incomplete game <app ID>" >&2; exit 2 ;;
+    close|close-say)
+      case "$#:${3:---check}" in 2:--check|3:--check) ;; *) echo "usage: bash wrappers.sh $1 <app> [--check]" >&2; exit 2 ;; esac
+      if [ "$1" = close ]; then shift; l1w_close "$@"; else shift; l1w_close_say "$@"; fi; exit $? ;;
+    *) echo "usage: bash wrappers.sh find|name game <app ID> | find|name steam | list | incomplete game <app ID> | close|close-say <app> [--check]" >&2; exit 2 ;;
   esac
 fi

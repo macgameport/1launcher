@@ -9,12 +9,15 @@
 #   MUTANT=1 bash tools/test-split-wrapper.sh   the clone's link removed with `rm -rf link/`; must exit 1
 #   MUTANT=2 bash tools/test-split-wrapper.sh   the save check passes every save; must exit 1
 #   MUTANT=3 bash tools/test-split-wrapper.sh   the clone not marked (WT16 (b), docs/plans/wrapper-names.md); must exit 1
+#   MUTANT=4 bash tools/test-split-wrapper.sh   the clone not closed (KT12, docs/plans/wrapper-modes.md); must exit 1
+#   MUTANT=5 bash tools/test-split-wrapper.sh   a clone that cannot be closed wholly ends the split; must exit 1
 set -u
+umask 022
 HERE="$(cd "$(dirname "$0")/.." && pwd)"
 SCRIPT="$HERE/tools/split-wrapper.sh"
 T="$(mktemp -d /tmp/split-test.XXXX)"
 FIX=""
-cleanup() { [ -n "$FIX" ] && kill "$FIX" 2>/dev/null; wait 2>/dev/null; rm -rf "$T"; }
+cleanup() { [ -n "$FIX" ] && kill "$FIX" 2>/dev/null; wait 2>/dev/null; chflags -R nouchg "$T"; rm -rf "$T"; }
 trap cleanup EXIT
 # a mutant runs a copy laid out as in the repo, so that the copy finds common/wrappers.sh where the script does
 MS="$T/sm/tools/split-wrapper.sh"; mkdir -p "$T/sm/tools" "$T/common"; cp "$HERE/../common/wrappers.sh" "$T/common/"
@@ -27,6 +30,12 @@ case "${MUTANT:-0}" in
      SCRIPT="$MS" ;;
   3) sed 's|^l1w_mark "\$CLONE" game 3215050 0 .*|: not marked|' "$SCRIPT" > "$MS"
      grep -q '^: not marked$' "$MS" || { echo "REFUSED: mutant did not apply"; exit 2; }
+     SCRIPT="$MS" ;;
+  4) sed 's|^l1w_close "\$CLONE" .*|: not closed|' "$SCRIPT" > "$MS"
+     grep -q '^: not closed$' "$MS" || { echo "REFUSED: mutant did not apply"; exit 2; }
+     SCRIPT="$MS" ;;
+  5) sed 's/^l1w_close "\$CLONE" || .*/l1w_close "$CLONE"/' "$SCRIPT" > "$MS"
+     grep -q '^l1w_close "\$CLONE"$' "$MS" || { echo "REFUSED: mutant did not apply"; exit 2; }
      SCRIPT="$MS" ;;
 esac
 ST="drive_c/Program Files (x86)/Steam"
@@ -79,6 +88,7 @@ check "clone lost CS2 tree, manifest, shader cache, userdata" "$(yes_no "[ ! -e 
 check "clone keeps 228980, its SM manifest, saves, cloud cache" "$(yes_no "[ -f \"$CS/steamapps/appmanifest_228980.acf\" ] && [ -f \"$CS/steamapps/appmanifest_3215050.acf\" ] && [ -f \"$D/Game.app/Contents/SharedSupport/prefix/drive_c/users/Wineskin/Saved Games/Surviving Mars Relaunched/111/Archibald.savegame.sav\" ] && [ -f \"$CS/userdata/111/3215050/remotecache.vdf\" ]")" yes
 check "clone has no .crash marker" "$(yes_no "[ ! -e \"$CS/.crash\" ]")" yes
 check "clone is marked as the game's wrapper, the donor's marker gone (WT16)" "$(plutil -extract L1Role raw -o - "$D/Game.app/Contents/Info.plist" 2>/dev/null):$(plutil -extract L1SteamAppID raw -o - "$D/Game.app/Contents/Info.plist" 2>/dev/null)" "game-wrapper:3215050"
+check "KT12 the clone is closed to the Mac's other accounts, and the donor left as it was" "$(stat -f %Lp "$D/Game.app"):$(stat -f %Lp "$D/Donor.app")" "700:755"
 check "backups: 2 manifests, saves, userdata, buildid" "$(ls "$D/backup" | sort | tr '\n' ' ')" "appmanifest_3215050.acf.s734m appmanifest_3215050.acf.store buildid saved-games.tgz userdata-3215050 "
 
 # --- A0 refusals: each on a fresh fixture, each must change nothing
@@ -111,6 +121,12 @@ DS="$D/Donor.app/Contents/SharedSupport/prefix/$ST"; eval "$PULL"
 check "a later sync, saves as synced: clean run exits 0" "$(run "$D")" 0
 check "  ...and it says the saves were checked" "$(grep -c 'every save matches' "$D.out")" 1
 check "  ...and the clone has the game" "$(yes_no "[ -f \"$D/Game.app/Contents/SharedSupport/prefix/$ST/steamapps/common/Project Spark/Mars.exe\" ]")" yes
+
+# --- KT12 (docs/plans/wrapper-modes.md, KB6): a file of the donor's that is open to others and locked
+D="$T/locked"; mkdir -p "$D"; fixture "$D"
+LF="Contents/SharedSupport/prefix/drive_c/locked.dll"; echo x > "$D/Donor.app/$LF"; chmod 666 "$D/Donor.app/$LF"; chflags uchg "$D/Donor.app/$LF"
+check "KT12 a clone that cannot be closed wholly: said, the file named, and the split goes on to its end" \
+  "$(run "$D"):$(grep -c '^still-open 1$' "$D.out"):$(grep -c "^  $LF$" "$D.out"):$(grep -c 'could not be closed to this Mac.s other accounts' "$D.out"):$(yes_no "[ -f \"$D/Game.app/Contents/SharedSupport/prefix/$ST/steamapps/common/Project Spark/Mars.exe\" ]")" "0:1:1:1:yes"
 
 echo "$fails failure(s)"
 [ "$fails" = 0 ]

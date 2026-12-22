@@ -130,6 +130,7 @@ cp -Rc "$DONOR" "$CLONE" || abort "clone failed"
 inside "$CLONE" "$(pfx "$CLONE")/.launcher.lock"; rm -f "$(pfx "$CLONE")/.launcher.lock"
 inside "$CLONE" "$CS/.crash"; rm -f "$CS/.crash"
 l1w_mark "$CLONE" game 3215050 0 || abort "the clone could not be marked as the game's wrapper"   # the donor's marker is not its
+l1w_close "$CLONE" || echo "  the clone could not be closed to this Mac's other accounts (the lines above); setup or the next start tries again"
 
 step "A2 strip Cities: Skylines II from the clone"
 rmtree "$CLONE" "$CS/steamapps/common/Cities Skylines II"

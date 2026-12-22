@@ -126,6 +126,7 @@ if [ ! -d "$SS/prefix" ]; then
   cp -Rc "$DONOR" "$WRAPPER" || { echo "ERROR: clone failed (same APFS volume required)"; rm -rf "$WRAPPER"; exit 1; }
   # the donor's marker is the game's: the clone is the Windows Steam's, at once, or two wrappers carry the game's
   l1w_mark "$WRAPPER" steam - 0 || { echo "ERROR: the clone could not be marked as the Windows Steam's; it is left at $WRAPPER"; exit 1; }
+  l1w_close "$WRAPPER" || echo "  NOTE: the clone could not be closed to this Mac's other accounts (the lines above); setup or the next start tries again"
   if [ -d "$SS/wine.pk11.0-BAK" ]; then
     # donor was already engine-swapped to 11.16 — put the original 11.0 engine back IN THE CLONE
     rm -rf "$SS/wine"
@@ -175,6 +176,13 @@ SS="$WRAPPER/Contents/SharedSupport"
 STEAM="$SS/prefix/drive_c/Program Files (x86)/Steam/steam.exe"
 if [ ! -x "$SS/wine/bin/wine64" ] || [ ! -f "$STEAM" ]; then
   osascript -e 'on run a' -e 'display alert (item 2 of a) message (item 1 of a) as critical' -e 'end run' -- "The Windows Steam is missing or incomplete. Re-run scripts/make-steam-shortcut.sh from the repo." "$TITLE" >/dev/null 2>&1
+  exit 1
+fi
+# The wrapper is closed to the Mac's other accounts before Wine starts in it (docs/plans/wrapper-modes.md, 3.3). Only
+# an entry that is not the player's stops it (1); with no wrappers.sh, or an older one, Steam starts as before.
+_cl_rc=0; _cl="$(bash "$WRAPPERS_SH" close-say "$WRAPPER" 2>/dev/null)" || _cl_rc=$?
+if [ "$_cl_rc" = 1 ]; then
+  osascript -e 'on run a' -e 'display alert (item 2 of a) message (item 1 of a) as critical' -e 'end run' -- "$_cl Steam is not started from this folder." "$TITLE" >/dev/null 2>&1
   exit 1
 fi
 export WINEPREFIX="$SS/prefix"

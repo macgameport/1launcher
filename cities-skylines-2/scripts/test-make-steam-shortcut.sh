@@ -20,14 +20,19 @@
 #   MUTANT=9 ...   the clone not marked as the Windows Steam's (WT16 (a)); must exit 1
 #   MUTANT=10 ...  the shim's start-time lookup removed (WT14 (c)); must exit 1
 #   MUTANT=11 ...  --no-clone ignored: a store wrapper is cloned (WT14); must exit 1
+# (12 to 14: the wrapper closed to the Mac's other accounts, docs/plans/wrapper-modes.md, KB6; KT10.)
+#   MUTANT=12 ...  the closing left out of the shim; must exit 1
+#   MUTANT=13 ...  the shim goes on after its alert; must exit 1
+#   MUTANT=14 ...  the clone not closed; must exit 1
 set -u
+umask 022
 REPO="$(cd "$(dirname "$0")/.." && pwd)"
 MAKE="$REPO/scripts/make-steam-shortcut.sh"
 T="$(mktemp -d /tmp/make-steam-shortcut-test.XXXX)"
 trap 'rm -rf "$T"' EXIT
 M="${MUTANT:-0}"
 mutated() { echo "REFUSED: mutant did not apply"; exit 2; }
-case "$M" in 0|1|2|3|4|5|6|7|8|9|10|11) ;; *) echo "REFUSED: no mutant $M"; exit 2 ;; esac
+case "$M" in 0|1|2|3|4|5|6|7|8|9|10|11|12|13|14) ;; *) echo "REFUSED: no mutant $M"; exit 2 ;; esac
 fails=0
 check() {  # <name> <got> <want>
   if [ "$2" = "$3" ]; then echo "PASS  $1"; else echo "FAIL  $1 (got '$2', want '$3')"; fails=$((fails + 1)); fi
@@ -50,6 +55,9 @@ case "$M" in
   9) sed -i '' 's/^  l1w_mark "\$WRAPPER" steam - 0 || .*/  : not marked/' "$MAKE"; grep -q '^  : not marked$' "$MAKE" || mutated ;;
   10) sed -i '' 's/^if \[ ! -x "\$WRAPPER\/Contents\/SharedSupport\/wine\/bin\/wine64" \] && \[ -f "\$WRAPPERS_SH" \]; then$/if false; then/' "$MAKE"; grep -q '^if false; then$' "$MAKE" || mutated ;;
   11) sed -i '' 's/^if \[ ! -d "\$SS\/prefix" \] && \[ "\$NOCLONE" = 1 \]; then$/if false; then/' "$MAKE"; grep -q '^if false; then$' "$MAKE" || mutated ;;
+  12) sed -i '' 's/^_cl_rc=0; _cl="\$(bash "\$WRAPPERS_SH" close-say .*/_cl_rc=0; _cl=""/' "$MAKE"; grep -q '^_cl_rc=0; _cl=""$' "$MAKE" || mutated ;;
+  13) perl -0pi -e 's/(Steam is not started from this folder\."[^\n]*\n)  exit 1\n/$1  :\n/' "$MAKE"; grep -A1 'Steam is not started from this folder' "$MAKE" | grep -q '^  :$' || mutated ;;
+  14) sed -i '' 's/^  l1w_close "\$WRAPPER" || echo .*/  : not closed/' "$MAKE"; grep -q '^  : not closed$' "$MAKE" || mutated ;;
   8) awk '/^check_name "\$APPNAME"$/ { next } { print } /^rm -rf "\$APP"$/ { print "check_name \"$APPNAME\"" }' "$MAKE" > "$MAKE.new" && cat "$MAKE.new" > "$MAKE"
      [ "$(grep -n '^check_name "\$APPNAME"$' "$MAKE" | cut -d: -f1)" -gt "$(grep -n '^rm -rf "\$APP"$' "$MAKE" | cut -d: -f1)" ] 2>/dev/null || mutated ;;
 esac
@@ -66,6 +74,7 @@ cat > "$T/bin/osascript" <<EOF
 echo call >> "$T/osa.calls"
 case "\$*" in *"display alert"*) echo alert >> "$T/osa.kinds" ;; *) echo other >> "$T/osa.kinds" ;; esac
 for a; do last="\$a"; done
+printf '%s\n' "\$@" > "$T/osa.args"
 printf '%s' "\$last" > "$T/osa.title"
 EOF
 printf '#!/bin/bash\nexit 1\n' > "$T/bin/pgrep"
@@ -199,6 +208,7 @@ rc=$( ( cd "$T/cwd" && HOME="$T/home" PATH="$T/bin:$PATH" bash "$MAKE" --wrapper
 check "WT16 a clone of a marked donor: built, and the clone carries steam-wrapper, no app ID, no L1RenamePending" \
   "$rc:$(key "$T/w16/Store2.app" L1Role):$(key "$T/w16/Store2.app" L1SteamAppID):$(key "$T/w16/Store2.app" L1RenamePending)" "0:steam-wrapper:(none):(none)"
 check "  ...and the donor keeps its own marker" "$(key "$T/w16/Daily.app" L1Role)" game-wrapper
+check "KT10 the clone is closed to the Mac's other accounts, and its donor left as it was" "$(stat -f %Lp "$T/w16/Store2.app"):$(stat -f %Lp "$T/w16/Daily.app")" "700:755"
 rc=$( ( cd "$T/cwd" && HOME="$T/home" PATH="$T/bin:$PATH" bash "$MAKE" --wrapper "$T/w16/None.app" --from "$T/w16/Daily.app" --dest "$T/d17" --no-clone ) > "$T/mk.out" 2>&1; echo $?)
 check "WT14 --no-clone with no store wrapper: exit 0, it says so, nothing built and nothing cloned" \
   "$rc:$(grep -c '^S734M: not built: there is no storefront wrapper' "$T/mk.out"):$([ -e "$T/d17/S734M.app" ] && echo built):$([ -e "$T/w16/None.app" ] && echo cloned)" "0:1::"
@@ -214,6 +224,26 @@ mv "$HL/Applications/old.app" "$HL/Applications/renamed by hand.app"; : > "$HL/A
 i=0; while [ ! -s "$HL/Applications/old.app.calls" ] && [ "$i" -lt 30 ]; do sleep 0.1; i=$((i + 1)); done
 check "WT14 after a hand rename the shim finds the store wrapper by its marker and starts Steam in it, no alert" \
   "$(grep -c -- '-no-cef-sandbox' "$HL/Applications/old.app.calls"):$(grep -c alert "$T/osa.kinds")" "1:0"
+
+# --- KT10 (docs/plans/wrapper-modes.md, KB6): the shim closes the wrapper before Wine starts in it, and does not
+#     start Steam from one that holds something of another account's. The wrapper is the renamed one above
+KA="$HL/Applications/renamed by hand.app"; KC="$HL/Applications/old.app.calls"
+printf '#!/bin/bash\nstat -f %%Lp "${0%%%%/Contents/*}" >> "%s"\n' "$KC" > "$KA/Contents/SharedSupport/wine/bin/wine64"
+shim() {   # runs the built shim; prints its exit code: the first call of wine64, a door's mode, is waited for up to 3 s, or 1 s when none is due
+  local i=0 rc; : > "$KC"; : > "$T/osa.kinds"; : > "$T/osa.args"
+  HOME="$HL" PATH="$T/bin:$PATH" bash "$T/d18/S734M.app/Contents/MacOS/launch" > /dev/null 2>&1; rc=$?
+  while [ ! -s "$KC" ] && [ "$i" -lt "${1:-30}" ]; do sleep 0.1; i=$((i + 1)); done
+  echo "$rc"
+}
+chmod 755 "$KA"
+check "KT10 an open wrapper: closed before Wine starts, and Steam started, no alert" "$(shim):$(cat "$KC"):$(grep -c alert "$T/osa.kinds")" "0:700:0"
+sed 's|_l1w_close "\$1" "\$(/usr/bin/id -u)"|_l1w_close "$1" '"$(( $(/usr/bin/id -u) + 1 ))"'|' "$REPO/../common/wrappers.sh" > "$RTF/wrappers.sh"
+cmp -s "$REPO/../common/wrappers.sh" "$RTF/wrappers.sh" && { echo "REFUSED: the wrappers.sh for another account was not made"; exit 2; }
+check "KT10 something in it that is not the player's: exit 1, one alert, no Wine" "$(shim 10):$(cat "$KC"):$(cat "$T/osa.kinds")" "1::alert"
+check "  ...its text says what to do, and that Steam is not started" \
+  "$(grep -c '^Something in ~/Applications/renamed by hand\.app does not belong to your account: .* Steam is not started from this folder\.$' "$T/osa.args")" 1
+printf '#!/bin/bash\n[ "$1" = find ] || { echo "usage: bash wrappers.sh find" >&2; exit 2; }\necho "%s"\n' "$KA" > "$RTF/wrappers.sh"; chmod 755 "$KA"
+check "KT10 with a wrappers.sh from before the closing: Steam started, no alert, the wrapper as it was" "$(shim):$(cat "$KC"):$(grep -c alert "$T/osa.kinds")" "0:755:0"
 
 echo "$fails failure(s)"
 [ "$fails" = 0 ]

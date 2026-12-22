@@ -20,10 +20,12 @@
 #   MUTANT=9 ...   the clone not marked as the Windows Steam's (WT16 (a)); must exit 1
 #   MUTANT=10 ...  the shim's start-time lookup removed (WT14 (c)); must exit 1
 #   MUTANT=11 ...  --no-clone ignored: a store wrapper is cloned (WT14); must exit 1
-# (12 to 14: the wrapper closed to the Mac's other accounts, docs/plans/wrapper-modes.md, KB6; KT10.)
+# (12 to 16: the wrapper closed to the Mac's other accounts, docs/plans/wrapper-modes.md, KB6; KT10.)
 #   MUTANT=12 ...  the closing left out of the shim; must exit 1
 #   MUTANT=13 ...  the shim goes on after its alert; must exit 1
 #   MUTANT=14 ...  the clone not closed; must exit 1
+#   MUTANT=15 ...  the donor not looked at before it is cloned; must exit 1
+#   MUTANT=16 ...  the builder runs the Wine of a wrapper holding something of another account's; must exit 1
 set -u
 umask 022
 REPO="$(cd "$(dirname "$0")/.." && pwd)"
@@ -32,7 +34,7 @@ T="$(mktemp -d /tmp/make-steam-shortcut-test.XXXX)"
 trap 'rm -rf "$T"' EXIT
 M="${MUTANT:-0}"
 mutated() { echo "REFUSED: mutant did not apply"; exit 2; }
-case "$M" in 0|1|2|3|4|5|6|7|8|9|10|11|12|13|14) ;; *) echo "REFUSED: no mutant $M"; exit 2 ;; esac
+case "$M" in 0|1|2|3|4|5|6|7|8|9|10|11|12|13|14|15|16) ;; *) echo "REFUSED: no mutant $M"; exit 2 ;; esac
 fails=0
 check() {  # <name> <got> <want>
   if [ "$2" = "$3" ]; then echo "PASS  $1"; else echo "FAIL  $1 (got '$2', want '$3')"; fails=$((fails + 1)); fi
@@ -58,6 +60,8 @@ case "$M" in
   12) sed -i '' 's/^_cl_rc=0; _cl="\$(bash "\$WRAPPERS_SH" close-say .*/_cl_rc=0; _cl=""/' "$MAKE"; grep -q '^_cl_rc=0; _cl=""$' "$MAKE" || mutated ;;
   13) perl -0pi -e 's/(Steam is not started from this folder\."[^\n]*\n)  exit 1\n/$1  :\n/' "$MAKE"; grep -A1 'Steam is not started from this folder' "$MAKE" | grep -q '^  :$' || mutated ;;
   14) sed -i '' 's/^  l1w_close "\$WRAPPER" || echo .*/  : not closed/' "$MAKE"; grep -q '^  : not closed$' "$MAKE" || mutated ;;
+  15) sed -i '' 's/^  \[ "\$_rc" != 1 \] || { echo "ERROR: \$_say Nothing was cloned.*/  : not looked at/' "$MAKE"; grep -q '^  : not looked at$' "$MAKE" || mutated ;;
+  16) sed -i '' 's/^if \[ "\$_rc" = 1 \]; then WV=.*/if false; then :/' "$MAKE"; grep -q '^if false; then :$' "$MAKE" || mutated ;;
   8) awk '/^check_name "\$APPNAME"$/ { next } { print } /^rm -rf "\$APP"$/ { print "check_name \"$APPNAME\"" }' "$MAKE" > "$MAKE.new" && cat "$MAKE.new" > "$MAKE"
      [ "$(grep -n '^check_name "\$APPNAME"$' "$MAKE" | cut -d: -f1)" -gt "$(grep -n '^rm -rf "\$APP"$' "$MAKE" | cut -d: -f1)" ] 2>/dev/null || mutated ;;
 esac
@@ -244,6 +248,15 @@ check "  ...its text says what to do, and that Steam is not started" \
   "$(grep -c '^Something in ~/Applications/renamed by hand\.app does not belong to your account: .* Steam is not started from this folder\.$' "$T/osa.args")" 1
 printf '#!/bin/bash\n[ "$1" = find ] || { echo "usage: bash wrappers.sh find" >&2; exit 2; }\necho "%s"\n' "$KA" > "$RTF/wrappers.sh"; chmod 755 "$KA"
 check "KT10 with a wrappers.sh from before the closing: Steam started, no alert, the wrapper as it was" "$(shim):$(cat "$KC"):$(grep -c alert "$T/osa.kinds")" "0:755:0"
+# the builder itself, in a tree whose wrappers.sh asks for another account's number
+OU="$T/ou"; mkdir -p "$OU/game/scripts" "$OU/common"; cp "$MAKE" "$OU/game/scripts/make-steam-shortcut.sh"; cp "$REPO/scripts/pe-icon.py" "$OU/game/scripts/"; cp "$REPO/../common/paths.sh" "$OU/common/"
+sed 's|_l1w_close "\$1" "\$(/usr/bin/id -u)"|_l1w_close "$1" '"$(( $(/usr/bin/id -u) + 1 ))"'|' "$REPO/../common/wrappers.sh" > "$OU/common/wrappers.sh"
+ou() { ( cd "$T/cwd" && HOME="$T/home" PATH="$T/bin:$PATH" bash "$OU/game/scripts/make-steam-shortcut.sh" "$@" ) > "$T/mk.out" 2>&1; echo $?; }
+check "KT10 a donor holding something that is not the player's: exit 1, said, nothing cloned and nothing built" \
+  "$(ou --wrapper "$T/w16/Store3.app" --from "$T/w16/Daily.app" --dest "$T/d19"):$(grep -c '^ERROR: Something in .*/Daily\.app does not belong to your account: .* Nothing was cloned\.$' "$T/mk.out"):$([ -e "$T/w16/Store3.app" ] && echo cloned):$([ -e "$T/d19/S734M.app" ] && echo built)" "1:1::"
+: > "$T/w16/Daily.app.calls"
+check "KT10 the app built for a wrapper holding something that is not the player's: its Wine not run, said, the app built with the check in it" \
+  "$(ou --wrapper "$T/w16/Daily.app" --from "$T/no-such-donor.app" --dest "$T/d20"):$(wc -l < "$T/w16/Daily.app.calls" | tr -d ' '):$(grep -c 'its Wine was not run: something in it does not belong to your account' "$T/mk.out"):$(grep -c 'close-say' "$T/d20/S734M.app/Contents/MacOS/launch")" "0:0:1:1"
 
 echo "$fails failure(s)"
 [ "$fails" = 0 ]

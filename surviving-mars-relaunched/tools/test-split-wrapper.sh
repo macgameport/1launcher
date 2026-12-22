@@ -11,6 +11,7 @@
 #   MUTANT=3 bash tools/test-split-wrapper.sh   the clone not marked (WT16 (b), docs/plans/wrapper-names.md); must exit 1
 #   MUTANT=4 bash tools/test-split-wrapper.sh   the clone not closed (KT12, docs/plans/wrapper-modes.md); must exit 1
 #   MUTANT=5 bash tools/test-split-wrapper.sh   a clone that cannot be closed wholly ends the split; must exit 1
+#   MUTANT=6 bash tools/test-split-wrapper.sh   the two source wrappers not looked at before the clone; must exit 1
 set -u
 umask 022
 HERE="$(cd "$(dirname "$0")/.." && pwd)"
@@ -37,6 +38,9 @@ case "${MUTANT:-0}" in
   5) sed 's/^l1w_close "\$CLONE" || .*/l1w_close "$CLONE"/' "$SCRIPT" > "$MS"
      grep -q '^l1w_close "\$CLONE"$' "$MS" || { echo "REFUSED: mutant did not apply"; exit 2; }
      SCRIPT="$MS" ;;
+  6) sed 's/^  rc=0; say="\$(l1w_close_say "\$w" --check)".*/  : not looked at/' "$SCRIPT" > "$MS"
+     grep -q '^  : not looked at$' "$MS" || { echo "REFUSED: mutant did not apply"; exit 2; }
+     SCRIPT="$MS" ;;
 esac
 ST="drive_c/Program Files (x86)/Steam"
 
@@ -61,6 +65,7 @@ fixture() {   # <dir>: build donor + store wrappers under <dir>; echo nothing
   touch "$dp/$ST/.crash"
   # the donor's Info.plist, marked as a store clone is (docs/plans/wrapper-names.md): the clone must not keep it
   printf '%s\n' '<?xml version="1.0" encoding="UTF-8"?>' '<plist version="1.0"><dict><key>CFBundleName</key><string>Steambuild Metal</string><key>L1Role</key><string>steam-wrapper</string></dict></plist>' > "$d/Donor.app/Contents/Info.plist"
+  cp "$d/Donor.app/Contents/Info.plist" "$d/Store.app/Contents/Info.plist"
 }
 run() {   # <dir>: run the script against <dir>'s fixture; echo its exit code
   SPLIT_DONOR="$1/Donor.app" SPLIT_STORE="$1/Store.app" SPLIT_CLONE="$1/Game.app" SPLIT_RUNS="$1/runs" \
@@ -127,6 +132,14 @@ D="$T/locked"; mkdir -p "$D"; fixture "$D"
 LF="Contents/SharedSupport/prefix/drive_c/locked.dll"; echo x > "$D/Donor.app/$LF"; chmod 666 "$D/Donor.app/$LF"; chflags uchg "$D/Donor.app/$LF"
 check "KT12 a clone that cannot be closed wholly: said, the file named, and the split goes on to its end" \
   "$(run "$D"):$(grep -c '^still-open 1$' "$D.out"):$(grep -c "^  $LF$" "$D.out"):$(grep -c 'could not be closed to this Mac.s other accounts' "$D.out"):$(yes_no "[ -f \"$D/Game.app/Contents/SharedSupport/prefix/$ST/steamapps/common/Project Spark/Mars.exe\" ]")" "0:1:1:1:yes"
+# the script in a tree whose wrappers.sh asks for another account's number, for the donor or for the store alone
+KEEP="$SCRIPT"; mkdir -p "$T/ou/sm/tools" "$T/ou/common"; cp "$KEEP" "$T/ou/sm/tools/split-wrapper.sh"; SCRIPT="$T/ou/sm/tools/split-wrapper.sh"
+for w in Donor Store; do
+  sed 's|_l1w_close "\$1" "\$(/usr/bin/id -u)"|_l1w_close "$1" "$(case "$1" in (*/'"$w"'.app) echo '"$(( $(/usr/bin/id -u) + 1 ))"' ;; (*) /usr/bin/id -u ;; esac)"|' "$HERE/../common/wrappers.sh" > "$T/ou/common/wrappers.sh"
+  bash -n "$T/ou/common/wrappers.sh" && ! cmp -s "$HERE/../common/wrappers.sh" "$T/ou/common/wrappers.sh" || { echo "REFUSED: the wrappers.sh for another account was not made"; exit 2; }
+  refuse "KT12 something in the $w that is not the player's" ':' "Something in .*/$w\\.app does not belong to your account"
+done
+SCRIPT="$KEEP"
 
 echo "$fails failure(s)"
 [ "$fails" = 0 ]

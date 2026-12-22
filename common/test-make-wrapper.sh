@@ -28,8 +28,8 @@
 #   MUTANT=15 ...  a link left; must exit 1
 #   MUTANT=16 ...  the removal with a slash after the name and -r (the scratch target's file is gone); must exit 1
 #   MUTANT=17 ...  a real folder removed; must exit 1
-#   MUTANT=18 ...  the modes of the registry files and Info.plist not set; must exit 1
-#   MUTANT=19 ...  the modes of Logs not set; must exit 1
+#   (18 and 19 removed the lines that set the modes of the registry files, Info.plist and Logs; the lines went
+#   with docs/plans/wrapper-modes.md, KD4, and the closing below holds those modes now)
 #   MUTANT=20 ...  ended before system.reg is there; must exit 1
 #   MUTANT=21 ...  the Mac Driver section not asked for; must exit 1
 #   MUTANT=22 ...  the stillness not waited for; must exit 1
@@ -45,6 +45,9 @@
 #   MUTANT=32 ...  users/Wineskin taken as a folder when it is a link; must exit 1
 #   MUTANT=33 ...  ended before userdef.reg is there; must exit 1
 #   MUTANT=34 ...  the marking removed (WT10, docs/plans/wrapper-names.md); must exit 1
+#   KT6 (docs/plans/wrapper-modes.md), a made wrapper is closed to the Mac's other accounts:
+#   MUTANT=35 ...  the closing removed; must exit 1
+#   MUTANT=36 ...  its failure ignored; must exit 1
 set -u
 export L1_APPLICATIONS=/var/empty/Applications   # never this Mac's own signed 14unch3r (docs/plans/signed-app.md, 3.6; ST21)
 HERE="$(cd "$(dirname "$0")" && pwd)"
@@ -54,7 +57,8 @@ CS2_INSTALL="$HERE/../cities-skylines-2/scripts/install.sh"
 REALHOME="$HOME"
 T="$(mktemp -d /tmp/make-wrapper-test.XXXX)"
 OTHER=""; OWN=""   # two sleeps started below, standing for another wrapper's wineserver and the new prefix's
-trap '[ -n "$OTHER$OWN" ] && kill $OTHER $OWN 2>/dev/null; hdiutil detach -quiet "$T/cs-mnt" 2>/dev/null; rm -rf "$T"' EXIT
+trap '[ -n "$OTHER$OWN" ] && kill $OTHER $OWN 2>/dev/null; hdiutil detach -quiet "$T/cs-mnt" 2>/dev/null; chflags -R nouchg "$T" 2>/dev/null; rm -rf "$T"' EXIT   # KT6 locks a file
+umask 022
 S="$T/make-wrapper.sh"; cp "$REAL" "$S"; cp "$HERE/fetch.sh" "$T/fetch.sh"; cp "$HERE/wrappers.sh" "$T/wrappers.sh"
 mutate() {  # <sed expression> <grep that proves it applied>: in the copy or in its fetch.sh
   sed -i '' "$1" "$S" "$T/fetch.sh"; cat "$S" "$T/fetch.sh" | grep -q -- "$2" || { echo "REFUSED: mutant did not apply"; exit 2; }
@@ -82,8 +86,6 @@ case "${MUTANT:-0}" in
   15) mutate 's#\[ -L "\$p" \] \&\& rm -f -- "\$p"$#[ -L "$p" ] \&\& : left#' '\[ -L "\$p" \] && : left$' ;;
   16) mutate 's#\[ -L "\$p" \] \&\& rm -f -- "\$p"$#[ -L "$p" ] \&\& rm -rf -- "${p:?}/"#' '\[ -L "\$p" \] && rm -rf -- "\${p:?}/"$' ;;   # only ever met by the links this file makes
   17) mutate 's#\[ -L "\$p" \] \&\& rm -f -- "\$p"$#rm -rf -- "${p:?}"#' '; rm -rf -- "\${p:?}"$' ;;
-  18) mutate 's#^  chmod 666 "\$SS/prefix/system.reg".*#  : modes#' '^  : modes$' ;;
-  19) mutate 's#^  chmod 777 "\$APP/Contents/SharedSupport/Logs".*#  : modes#' '^  : modes$' ;;
   20) mutate 's#^  \[ -f "\$SS/prefix/system.reg" \] \&\& \[ -f "\$SS/prefix/user.reg" \]#  [ -f "$SS/prefix/user.reg" ]#' '^  \[ -f "\$SS/prefix/user.reg" \] ' ;;
   21) mutate 's#^    \&\& grep -qF .*Mac Driver.*#    \&\& true#' '^    && true$' ;;
   22) mutate 's#if \[ "\$still" -ge "\$STILL_LOOKS" \] \&\&#if [ "$still" -ge 0 ] \&\&#' 'if \[ "\$still" -ge 0 \] &&' ;;
@@ -99,6 +101,8 @@ case "${MUTANT:-0}" in
   31) mutate 's#pgrep -x -U "\$ME" wineserver#pgrep -x wineserver#' 'pgrep -x wineserver' ;;
   32) mutate 's# \&\& \[ ! -L "\$SS/prefix/drive_c/users/Wineskin" \]##' '^    && \[ -d "\$SS/prefix/drive_c/users/Wineskin" \] \\$' ;;
   33) mutate 's# \&\& \[ -f "\$SS/prefix/userdef.reg" \]##' '\[ -f "\$SS/prefix/user.reg" \] \\$' ;;
+  35) mutate 's#^c="\$(l1w_close "\$APP")" .*#: closed  \# MUTANT-35#' 'MUTANT-35' ;;
+  36) mutate 's#^c="\$(l1w_close "\$APP")" .*#c="$(l1w_close "$APP")"  \# MUTANT-36#' 'MUTANT-36' ;;
   34) mutate 's#^  e="\$(l1w_mark "\$APP" .*#  e=""  \# MUTANT-34#' 'MUTANT-34' ;;
 esac
 
@@ -146,6 +150,14 @@ mkdir -p "$p/drive_c/windows" "$p/drive_c/users/Wineskin"
 [ -n "${STUB_NO_SYSREG:-}" ] || : > "$p/system.reg"
 [ -n "${STUB_NO_USERS:-}" ] && rm -rf "$p/drive_c/users/Wineskin"
 echo "prefix made for $HOME/x"
+# what the real program leaves open (docs/plans/wrapper-modes.md, 1.1), in whichever way it ends
+opens() {
+  mkdir -p "$p/dosdevices"; echo log > "$b/Contents/SharedSupport/Logs/LastRunX11.log"
+  chmod 777 "$b/Contents" "$b/Contents/Frameworks" "$p" "$p/drive_c" "$p/dosdevices" "$p/drive_c/windows" "$b/Contents/SharedSupport/Logs" "$b/Contents/SharedSupport/Logs"/*
+  chmod 666 "$b/Contents/Info.plist" "$p"/*.reg 2> /dev/null
+}
+opens
+[ -n "${STUB_LOCKED:-}" ] && { : > "$p/drive_c/locked"; chmod 666 "$p/drive_c/locked"; chflags uchg "$p/drive_c/locked"; }
 if [ -n "${STUB_WAITS:-}" ]; then
   # FT3b: the rest of a prefix as the real program has it at its wait (userdef.reg, user.reg with the Mac
   # Driver section and mode 777, Info.plist, a log, the six links), then the wait, counted in the script's
@@ -408,6 +420,7 @@ links_left() { local l o=""; for l in Desktop Documents Downloads Music Pictures
 ALLKEPT="Desktop Documents Downloads Music Pictures Movies Wineskin "
 kept() { local l o=""; for l in $ALLKEPT; do [ "$(cat "$TG/$l/file" 2>/dev/null)" = "the player's" ] && o="$o$l "; done; echo "$o"; }
 modes() { stat -f %Lp "$1/$PX/system.reg" "$1/$PX/user.reg" "$1/$PX/userdef.reg" "$1/Contents/Info.plist" "$1/Contents/SharedSupport/Logs" "$1/Contents/SharedSupport/Logs/LastRunX11.log" 2>&1 | tr '\n' ' '; }
+shut() { echo "$(stat -f %Lp "$H/$W"):$(/usr/bin/find -P "$H/$W" ! -type l -perm +077 | wc -l | tr -d ' ')"; }   # KT6: the door's mode, and the entries with a bit for group or others
 how() { sed -n '2,$p' "$LAUNCHER_CALLS" | sed 's/ at look [0-9]*$//' | tr '\n' '|'; }   # how the launcher stub left its wait
 term_look() { sed -n 's/^LAUNCHER TERM at look //p' "$LAUNCHER_CALLS" | head -n 1; }
 bash_lines() { grep -ciE 'terminated|killed|no such process' "$H.out"; }
@@ -419,12 +432,13 @@ stub_gone() {   # the launcher stub of the case just run: gone; or alive, and th
 ONE='  Another Windows program is open on this Mac, so the installer finished this step itself.'
 
 newh; check "another wineserver, a whole prefix that stands still, --mark game 949230: made, exit 0" "$(STUB_WAITS=0 STUB_SERVERS="$OTHER" run --mark game 949230)" 0
-check "  ...marked, the marking after the modes are set (WT10)" "$(plutil -extract L1Role raw -o - "$H/$W/Contents/Info.plist" 2>/dev/null)" game-wrapper
+check "  ...marked (WT10)" "$(plutil -extract L1Role raw -o - "$H/$W/Contents/Info.plist" 2>/dev/null)" game-wrapper
 check "  ...the program ended by this script, once, after the still looks and not before, and gone" \
   "$(how):$([ "$(term_look)" -ge "$STILL" ] && echo late):$(stub_gone)" "LAUNCHER TERM|:late:gone"
 check "  ...each of the six links gone, by name, and nothing else in users/Wineskin" "$(links_left "$H/$W"):$(ls -A "$H/$W/$UW" | tr '\n' ' ')" ":"
 check "  ...each link's target still holds its file" "$(kept)" "$ALLKEPT"
-check "  ...the three registry files and Info.plist have mode 666, Logs and the file in it 777" "$(modes "$H/$W")" "666 666 666 666 777 777 "
+check "  ...the registry files, Info.plist and the log are the player's alone, Logs too" "$(modes "$H/$W")" "600 700 600 700 700 700 "
+check "  ...closed to the Mac's other accounts (KT6)" "$(shut)" "700:0"
 check "  ...the one line said once, after the prefix line" "$(grep -E 'making the Wine prefix|Another Windows program' "$H.out" | tr '\n' '|')" "  making the Wine prefix (about 30 s)|$ONE|"
 check "  ...no line of bash's about the ended program" "$(bash_lines)" 0
 check "  ...the wrapper moved into place, no build folder left" "$([ -f "$H/$W/$PX/system.reg" ] && [ -x "$H/$W/Contents/SharedSupport/wine/bin/wine64" ] && echo y):$(left)" "y:0"
@@ -485,6 +499,14 @@ check "  ...no line of bash's, and the links' targets still hold their files" "$
 
 check "the stand-in for the other Wine is alive after every case, and neither killall nor pkill was ever called" "$(other_alive):$(calls "$SWEEP_CALLS")" "alive:0"
 kill "$OTHER" "$OWN" 2>/dev/null; wait "$OTHER" "$OWN" 2>/dev/null; OTHER=""; OWN=""
+
+# --- KT6 (docs/plans/wrapper-modes.md): closed to the Mac's other accounts, in the branch where the program ends by
+#     itself (the other branch is with FT3b above), and refused when it cannot be
+newh; check "the program ends by itself: made, the door 700 and nothing inside open to others" "$(run):$(shut)" "0:700:0"
+check "  ...marked or not, it says nothing of the closing" "$(said 'other accounts')" 0
+newh; rc="$(STUB_LOCKED=1 run)"
+check "a wrapper that cannot be closed: exit 1, nothing at the target" "$rc:$([ -e "$H/$W" ] && echo made || echo none)" "1:none"
+check "  ...the closing's lines and the sentence" "$(said '^     still-open 1$'):$(said '^       Contents/SharedSupport/prefix/drive_c/locked$'):$(said '!! The new wrapper could not be closed to the other accounts of this Mac\.$')" "1:1:1"
 
 # --- marked (WT10)
 newh; check "made with --mark game 949230: exit 0" "$(run --mark game 949230)" 0

@@ -18,8 +18,10 @@
 # L1_DOWNLOADS=<folder> names a folder of the two files already downloaded: a copy of one is used only if
 # its size and sha256 match.
 # Step 7 does, in the place of the template's program, what that program does after its wait
-# (docs/plans/first-run-findings.md, 2.5). That was found by comparing two wrappers made from this pin, not
-# read from its source: a new pin of the template repeats the comparison, names and modes.
+# (docs/plans/first-run-findings.md, 2.5), but for the modes: step 9 closes the whole wrapper to the Mac's other
+# accounts, whatever that program left open (docs/plans/wrapper-modes.md). What it does was found by comparing
+# two wrappers made from this pin, not read from its source:
+# a new pin of the template repeats the comparison, names and modes.
 set -u
 TEMPLATE_URL="https://github.com/vitor251093/porting-kit-wrappers/releases/download/Wineskin-3.0.6-2/Wineskin.app.tar.7z"
 TEMPLATE_BYTES=53110672
@@ -57,10 +59,8 @@ done
   || { echo "--engine-url, --engine-bytes and --engine-sha are all needed (try --help)"; exit 2; }
 case "$ENGINE_BYTES" in *[!0-9]*) echo "--engine-bytes must be a number"; exit 2 ;; esac
 [ -n "$TARGET" ] || { echo "--wrapper is needed (try --help)"; exit 2; }
-if [ -n "$MARK_ROLE" ]; then
-  [ -f "$(dirname "$0")/wrappers.sh" ] || { echo "--mark needs wrappers.sh beside this script"; exit 2; }
-  . "$(dirname "$0")/wrappers.sh"
-fi
+[ -f "$(dirname "$0")/wrappers.sh" ] || { echo "wrappers.sh is needed beside this script"; exit 2; }
+. "$(dirname "$0")/wrappers.sh"
 [ "$(id -u)" = 0 ] && die "do not run this as root (with sudo): it would leave files only root can change in your home folder"
 
 # 1. the target
@@ -212,8 +212,6 @@ if [ "$ended" = 1 ]; then
   for n in Desktop Documents Downloads Music Pictures Videos; do
     p="$SS/prefix/drive_c/users/Wineskin/$n"; [ -L "$p" ] && rm -f -- "$p"
   done
-  chmod 666 "$SS/prefix/system.reg" "$SS/prefix/user.reg" "$SS/prefix/userdef.reg" "$APP/Contents/Info.plist"
-  chmod 777 "$APP/Contents/SharedSupport/Logs" 2> /dev/null; chmod 777 "$APP/Contents/SharedSupport/Logs"/* 2> /dev/null
   say "Another Windows program is open on this Mac, so the installer finished this step itself."
   rc=0   # an ended program's exit code is not read: 143 for one that does not catch the signal
 else
@@ -233,10 +231,12 @@ kill -0 "$w" 2>/dev/null && "$SS/wine/bin/wineserver" -k > /dev/null 2>&1
 V="$("$SS/wine/bin/wine64" --version 2>/dev/null | head -n 1)"
 case "$V" in wine-*) ;; *) die "wine64 --version did not answer" ;; esac
 
-# 9. marked (common/wrappers.sh), then into place, last: so no wrapper is ever under its name unmarked
+# 9. marked and closed to the Mac's other accounts (common/wrappers.sh), then into place, last: so no wrapper is
+# ever under its name unmarked, or open
 if [ -n "$MARK_ROLE" ]; then
   e="$(l1w_mark "$APP" "$MARK_ROLE" "${MARK_ID:--}" 0 2>&1)" || die "the wrapper could not be marked: $e"
 fi
+c="$(l1w_close "$APP")" || { printf '%s\n' "$c" | sed 's/^/     /'; die "The new wrapper could not be closed to the other accounts of this Mac."; }
 { [ -e "$TARGET" ] || [ -L "$TARGET" ]; } && die "$(tilde "$TARGET") appeared while the wrapper was being made; nothing was replaced"
 mv "$APP" "$TARGET" || die "the wrapper could not be moved to $(tilde "$TARGET")"
 if [ ! -x "$TARGET/Contents/MacOS/wineskinlauncher" ]; then

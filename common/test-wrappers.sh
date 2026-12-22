@@ -63,6 +63,11 @@
 #   MUTANT=56 S1 said for "closed" alone                                  KT5 (a)
 #   MUTANT=57 close_say's return made 0 always                            KT5 (b)
 #   MUTANT=58 S1 said beside S2                                           KT5 (c)
+#   MUTANT=59 the CS2 launcher's close-wrapper block below its first Wine line   KT9 (a)
+#   MUTANT=60 its die made a go-on, in the CS2 launcher                          KT9 (c)
+#   MUTANT=61 the same in the SM launcher                                        KT9 (c)
+#   MUTANT=62 the block taken out of the SM launcher                             KT9
+# (KT9 (b), one block changed, is common/test-launcher-parity.sh's MUTANT=39)
 # Each must exit 1.
 set -u
 export L1_APPLICATIONS=/var/empty/Applications   # never this Mac's own signed 14unch3r (docs/plans/signed-app.md, 3.6; ST21)
@@ -140,6 +145,10 @@ case "${MUTANT:-0}" in
   56) mutate 's{if \[ -n "\$shut" \]; then}{if [ -n "\$shut\${count#0}" ]; then # MUTANT-56}' 'MUTANT-56' "$W" ;;
   57) mutate 's{return "\$rc"\n}{return 0 # MUTANT-57\n}g' 'MUTANT-57' "$W" ;;
   58) mutate 's{(may need an administrator\."\n)    return "\$rc"\n}{$1    : # MUTANT-58\n}' 'MUTANT-58' "$W" ;;
+  59) mutate 's/(# >>> close-wrapper .*?# <<< close-wrapper\n)(.*?# <<< rosetta-preflight\n)/$2# MUTANT-59\n$1/s' 'MUTANT-59' "$RT/launch-cs2-dxmt11.sh" ;;
+  60) mutate 's/\|\| die "\$_cl The game/|| echo "MUTANT-60 \$_cl The game/' 'MUTANT-60' "$RT/launch-cs2-dxmt11.sh" ;;
+  61) mutate 's/\|\| die "\$_cl The game/|| echo "MUTANT-61 \$_cl The game/' 'MUTANT-61' "$SMST/launch-relaunched.sh" ;;
+  62) mutate 's/# >>> close-wrapper .*?# <<< close-wrapper\n/# MUTANT-62\n/s' 'MUTANT-62' "$SMST/launch-relaunched.sh" ;;
   29) mutate 's/^3\. Launch Steam inside the wrapper[^\n]*\n/3. MUTANT-29\n/m' 'MUTANT-29' "$C/cities-skylines-2/INSTALL.md" ;;
 esac
 cp "$W" "$RT/wrappers.sh"; cp "$W" "$SMST/wrappers.sh"
@@ -430,15 +439,49 @@ check "KT1, KT5 under set -eu in the caller, nothing ends early" "$(env HOME="$H
 WCALLS="$T/wine.calls"
 rw() {   # <app>: a marked wrapper whose wine64 records its calls, with a prefix and nothing in it
   mkw "$1" bare game-wrapper "$2"
-  printf '#!/bin/sh\necho "$0 $*" >> "%s"\necho wine-11.0\n' "$WCALLS" > "$1/Contents/SharedSupport/wine/bin/wine64"
+  printf '#!/bin/sh\necho "$0 $*" >> "%s"\nstat -f %%Lp "${0%%%%/Contents/*}" >> "%s.door"\necho wine-11.0\n' "$WCALLS" "$WCALLS" > "$1/Contents/SharedSupport/wine/bin/wine64"
 }
-cs2l() { : > "$WCALLS"; env -u CS2_WRAPPER HOME="$H" CS2_QUIET=0 bash "$RT/launch-cs2-dxmt11.sh" < /dev/null 2>&1; }
+cs2l() { : > "$WCALLS"; : > "$WCALLS.door"; env -u CS2_WRAPPER HOME="$H" CS2_QUIET=0 bash "$RT/launch-cs2-dxmt11.sh" < /dev/null 2>&1; }
 sml() { : > "$WCALLS"; env -u SM_WRAPPER HOME="$H" SM_QUIET=0 SM_STATE="$SMST" bash "$SMST/launch-relaunched.sh" < /dev/null 2>&1; }
 badge() { env -u CS2_GAME_DIR HOME="$H" python3 "$RT/patch-modconflict-badge.py" 2>&1; }
 newhome; rw "$H/Applications/marked one.app" 949230; rw "$H/Applications/marked sm.app" 3215050
 check "WT15 the CS2 launcher in a runtime folder, wrappers.sh beside it, finds the marked wrapper" "$(cs2l | grep -c 'inside marked one.app')" 1
-check "WT15 the SM launcher in a state folder finds its marked wrapper" "$(sml | grep -c 'marked sm.app')" 1
+check "WT15 the SM launcher in a state folder finds its marked wrapper" "$(sml | grep -v ' other accounts of this Mac' | grep -c 'marked sm.app')" 1
 check "WT15 the badge patch run by hand finds the marked wrapper" "$(badge | grep -c "marked one.app/Contents/SharedSupport/prefix/.*Game.dll not found")" 1
+# --- KT9 (docs/plans/wrapper-modes.md, KB5): a launcher closes its wrapper before the first Wine process. Each start
+#     here ends soon after: the fixtures hold no game.
+newhome; A="$H/Applications/marked one.app"; B="$H/Applications/marked sm.app"
+kt9() { rm -rf "$A" "$B"; rw "$A" 949230; rw "$B" 3215050; : > "$A/Contents/open"; : > "$B/Contents/open"; chmod 666 "$A/Contents/open" "$B/Contents/open"; }
+S1T='Until now they could read what is in it and write to 1 files and folders in it\.$'
+kt9; out="$(cs2l)"
+check "KT9 the CS2 launcher closes its wrapper: said once, with the count, and the door is 700 at its first Wine process" \
+  "$(printf '%s\n' "$out" | grep -c "^Closed to the other accounts of this Mac: ~/Applications/marked one\.app\. $S1T"):$(head -n 1 "$WCALLS.door"):$(stat -f %Lp "$A/Contents/open")" "1:700:600"
+check "KT9 ...a second start says nothing of it" "$(cs2l | grep -c 'other accounts of this Mac')" 0
+out="$(sml)"
+check "KT9 the SM launcher closes its own: said once, with the count" \
+  "$(printf '%s\n' "$out" | grep -c "^Closed to the other accounts of this Mac: ~/Applications/marked sm\.app\. $S1T"):$(stat -f %Lp "$B" "$B/Contents/open" | oneline)" "1:700|600"
+check "KT9 ...a second start says nothing of it" "$(sml | grep -c 'other accounts of this Mac')" 0
+kt9; chflags uchg "$A/Contents/open" "$B/Contents/open"; out="$(cs2l; sml)"
+check "KT9 a file that cannot be closed: said by each, and each start goes on to its next stop" \
+  "$(printf '%s\n' "$out" | grep -c 'could not be closed to the other accounts of this Mac: 1 files and folders stay open, the first is Contents/open\.$'):$(printf '%s\n' "$out" | grep -c '^ERROR: .*The game is not started from this folder'):$(printf '%s\n' "$out" | grep -c '^ERROR: ')" "2:0:2"
+chflags nouchg "$A/Contents/open" "$B/Contents/open"
+S2E='^ERROR: Something in ~/Applications/marked .* does not belong to your account: .* The game is not started from this folder\.$'
+keep="$(cat "$RT/wrappers.sh"; echo x)"
+sed 's|_l1w_close "\$1" "\$(/usr/bin/id -u)"|_l1w_close "$1" '"$UID2"'|' "$W" > "$RT/wrappers.sh"; cp "$RT/wrappers.sh" "$SMST/wrappers.sh"
+cmp -s "$W" "$RT/wrappers.sh" && { echo "REFUSED: the wrappers.sh for another account was not made"; exit 2; }
+kt9; out="$(cs2l)"; rc="$(cs2l > /dev/null; echo $?)"
+check "KT9 something in it that is not the player's: the CS2 launcher stops with the sentence, exit 1, no Wine started" \
+  "$rc:$(printf '%s\n' "$out" | grep -c "$S2E"):$(printf '%s\n' "$out" | grep -c '^ERROR: '):$(wc -l < "$WCALLS" | tr -d ' ')" "1:1:1:0"
+out="$(sml)"; rc="$(sml > /dev/null; echo $?)"
+check "KT9 ...the SM launcher too, and no other line of failure comes first or after" \
+  "$rc:$(printf '%s\n' "$out" | grep -c "$S2E"):$(printf '%s\n' "$out" | grep -c '^ERROR: ')" "1:1:1"
+# a wrappers.sh from before the closing: the start goes on, and nothing is said of a command that is not there
+sed 's/^l1w_close_say() {/l1w_other() {/' "$W" > "$RT/wrappers.sh"; cp "$RT/wrappers.sh" "$SMST/wrappers.sh"
+kt9; out="$(cs2l; sml)"
+check "KT9 with an older wrappers.sh beside them both starts go on, and say nothing of it" \
+  "$(printf '%s\n' "$out" | grep -c 'command not found\|other accounts\|not started from this folder'):$(printf '%s\n' "$out" | grep -c '^ERROR: '):$(stat -f %Lp "$A" "$B" | oneline)" "0:2:755|755"
+printf '%s' "${keep%x}" > "$RT/wrappers.sh"; cp "$RT/wrappers.sh" "$SMST/wrappers.sh"
+check "KT9 (the real wrappers.sh is back beside both)" "$(cmp -s "$W" "$RT/wrappers.sh" && cmp -s "$W" "$SMST/wrappers.sh" && echo same)" same
 rw "$H/Applications/second.app" 949230; rw "$H/Applications/second sm.app" 3215050
 out="$(cs2l)"
 check "WT4b the CS2 launcher with two marked alike: exit 1, the duplicates line, no Wine started" \

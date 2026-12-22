@@ -133,6 +133,16 @@ case "$WRAPPER_RC" in
   2) die "Two wrappers carry this game's marker. Move one to the Trash, or name the one to use in $WRAPPER_VAR." ;;
 esac
 [ -n "$APP" ] || die "No Wine wrapper found. Install the Porting Kit Wine 11 + DXMT wrapper (see INSTALL.md), or set CS2_WRAPPER=/path/to/Wrapper.app"
+# >>> close-wrapper (the same in both launchers: common/test-launcher-parity.sh, rule 13)
+# The wrapper is closed to the Mac's other accounts (docs/plans/wrapper-modes.md, 3.3), here on purpose: before the
+# first Wine process, and before the lock, since two starts that walk one wrapper at once do no harm. Only an entry
+# that is not the player's stops the start; an older wrappers.sh has no such function, and the start goes on.
+# What is said goes to the log, not to a pop-up.
+_cl_rc=0; _cl="$(l1w_close_say "$APP" 2>/dev/null)" || _cl_rc=$?
+[ "$_cl_rc" != 1 ] || die "$_cl The game is not started from this folder."
+[ -z "$_cl" ] || printf '%s\n' "$_cl"
+unset _cl _cl_rc
+# <<< close-wrapper
 
 SS="$APP/Contents/SharedSupport"
 APPTAG="$(basename "$APP")"          # the wrapper's file name, whatever it is — used to scope pgrep to THIS wrapper

@@ -187,6 +187,16 @@ case "$WRAPPER_RC" in
   2) die "Two wrappers carry this game's marker. Move one to the Trash, or name the one to use in $WRAPPER_VAR." ;;
 esac
 [ -n "$APP" ] || die "The game's wrapper is missing. Open the installer again: it makes one."
+# >>> close-wrapper (the same in both launchers: common/test-launcher-parity.sh, rule 13)
+# The wrapper is closed to the Mac's other accounts (docs/plans/wrapper-modes.md, 3.3), here on purpose: before the
+# first Wine process, and before the lock, since two starts that walk one wrapper at once do no harm. Only an entry
+# that is not the player's stops the start; an older wrappers.sh has no such function, and the start goes on.
+# What is said goes to the log, not to a pop-up.
+_cl_rc=0; _cl="$(l1w_close_say "$APP" 2>/dev/null)" || _cl_rc=$?
+[ "$_cl_rc" != 1 ] || die "$_cl The game is not started from this folder."
+[ -z "$_cl" ] || printf '%s\n' "$_cl"
+unset _cl _cl_rc
+# <<< close-wrapper
 arch -x86_64 /usr/bin/true 2>/dev/null || die "Rosetta is missing (a macOS update removes it). Run: softwareupdate --install-rosetta --agree-to-license"
 [ -d "$WINEPREFIX" ] || die "The game's wrapper is missing: $APP. Open the installer again: it makes one. (On a Mac set up from a checkout: bash surviving-mars-relaunched/tools/split-wrapper.sh)"
 [ -x "$WINE" ] || die "The game's Wine engine is missing: $ENGINE."

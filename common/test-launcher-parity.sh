@@ -37,6 +37,10 @@
 #      foreground) and directly under the line `if steam_exe_up || { sleep 1; steam_exe_up; }; then` (never sent
 #      to a Steam that is not there, and one false look does not leave a running Steam without its call).
 #      What the two pieces do is tested in common/test-launcher-steam.sh.
+#  13. (docs/plans/wrapper-modes.md, KB5) the close-wrapper blocks (the wrapper closed to the Mac's other accounts)
+#      differ by a byte, or a launcher does not hold its block once, directly under the line that stops when no
+#      wrapper was found: before the first Wine process, the lock and the look for a running game. What the block
+#      does is tested in common/test-wrappers.sh (KT9).
 # The lock functions are compared in common/test-launch-lock.sh.
 #   bash common/test-launcher-parity.sh            exit 0 = every rule holds; exit 2 = a file is missing
 #   MUTANT=1 ...    one byte changed in one copy of the launch-feedback block; must exit 1
@@ -77,6 +81,9 @@
 #   MUTANT=36 ...   one launcher's `if` over the -shutdown call made `if true; then`; must exit 1
 #   MUTANT=37 ...   the update tick's default made 900 in one launcher (GT29: the window would close first); must exit 1
 #   MUTANT=38 ...   the same in both launchers, so that rule 2 stays green and GT29 alone is red; must exit 1
+#   MUTANT=39 ...   one byte changed in one copy of the close-wrapper block; must exit 1
+#   MUTANT=40 ...   the close-wrapper block moved below the rosetta-preflight in one launcher; must exit 1
+#   MUTANT=41 ...   the close-wrapper block taken out of both launchers; must exit 1
 set -u
 HERE="$(cd "$(dirname "$0")/.." && pwd)"
 T="$(mktemp -d /tmp/launcher-parity-test.XXXX)"
@@ -159,6 +166,10 @@ case "${MUTANT:-0}" in
   37) mutate "$SM" 's/^UPDATE_TICK=\$(upd_num "\${SM_UPDATE_TICK:-}" 60 1) /UPDATE_TICK=$(upd_num "${SM_UPDATE_TICK:-}" 900 1) /' 'UPDATE_TICK=$(upd_num "${SM_UPDATE_TICK:-}" 900 1) ' ;;
   38) mutate "$CS2" 's/^UPDATE_TICK=\$(upd_num "\${CS2_UPDATE_TICK:-}" 60 1) /UPDATE_TICK=$(upd_num "${CS2_UPDATE_TICK:-}" 900 1) /' 'UPDATE_TICK=$(upd_num "${CS2_UPDATE_TICK:-}" 900 1) '
       mutate "$SM" 's/^UPDATE_TICK=\$(upd_num "\${SM_UPDATE_TICK:-}" 60 1) /UPDATE_TICK=$(upd_num "${SM_UPDATE_TICK:-}" 900 1) /' 'UPDATE_TICK=$(upd_num "${SM_UPDATE_TICK:-}" 900 1) ' ;;
+  39) mutate "$SM" 's/^\[ -z "\$_cl" \] || printf .*/[ -z "$_cl" ] || note "$_cl"/' '[ -z "$_cl" ] || note "$_cl"' ;;
+  40) perl -0pi -e 's/(# >>> close-wrapper .*?# <<< close-wrapper\n)(.*?# <<< rosetta-preflight\n)/$2$1/s' "$CS2"
+      [ "$(line_of "$CS2" '^# >>> close-wrapper [(]')" -gt "$(line_of "$CS2" '^# <<< rosetta-preflight$')" ] || mutated ;;
+  41) for f in "$CS2" "$SM"; do sed -i '' '/^# >>> close-wrapper (/,/^# <<< close-wrapper$/d' "$f"; grep -q 'close-wrapper' "$f" && mutated; done ;;
   *) echo "REFUSED: no mutant ${MUTANT}"; exit 2 ;;
 esac
 fails=0
@@ -407,6 +418,17 @@ for L in "$CS2" "$SM"; do
     "$(code < "$L" | grep -c -- '-shutdown'):$(grep -c -- ' -shutdown >/dev/null 2>&1 & _sd=\$!; disown$' "$T/stop")" "1:1"
   check "12. $tag: that line stands directly under if steam_exe_up || { sleep 1; steam_exe_up; }; then" \
     "$(awk '/ -shutdown / { p = prev; sub(/[[:space:]]+#.*$/, "", p); sub(/^[[:space:]]+/, "", p); print (p == "if steam_exe_up || { sleep 1; steam_exe_up; }; then" ? "yes" : "no: " prev) } { prev = $0 }' "$T/stop")" yes
+done
+
+# --- 13. close-wrapper (docs/plans/wrapper-modes.md, KB5): one text in two files, directly under the line that
+#         stops when no wrapper was found
+cw() { sed -n '/^# >>> close-wrapper (/,/^# <<< close-wrapper$/p' "$1"; }
+cw "$CS2" > "$T/cw.cs2"; cw "$SM" > "$T/cw.sm"
+check "13. both launchers hold a close-wrapper block" "$([ -s "$T/cw.cs2" ] && [ -s "$T/cw.sm" ] && echo yes)" yes
+check "13. the two copies are the same, byte for byte" "$(cmp -s "$T/cw.cs2" "$T/cw.sm" && echo same || echo differ)" same
+for L in "$CS2" "$SM"; do
+  check "13. ${L##*/} holds the block once, directly under its one [ -n \"\$APP\" ] || die line" \
+    "$(awk '/^\[ -n "\$APP" \] [|][|] die "/ { d++; at = NR } /^# >>> close-wrapper \(/ { o++; if (at && NR == at + 1) under = 1 } /^# <<< close-wrapper$/ { c++ } END { print d + 0 ":" o + 0 ":" c + 0 ":" (under ? "under" : "elsewhere") }' "$L")" "1:1:1:under"
 done
 
 echo "$fails failure(s)"

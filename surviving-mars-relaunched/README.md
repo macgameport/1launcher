@@ -7,7 +7,9 @@ A launcher and a few tools that run the Windows build of *Surviving Mars: Relaun
 needs from its publishers, and builds the game's app. No CrossOver and no other game is needed.
 
 **The Machine Utopia expansion works with it:** the maintainer has played it on this setup since it came out on
-2026-12-09, with no problem seen.
+2026-12-09, and it works fine. The game's patch 1.2.0, which came with it, changed two things. It picks a slower
+upscaler ([Known limits](#known-limits) has the setting that fixes it), and it did not load a save from 1.1.1: for an
+older colony the game says to choose version 1.1.1 in Steam, under Properties > Game Versions & Betas.
 
 **This is one person's integration glue, not a product.** It grew out of the
 [Cities: Skylines II](../cities-skylines-2/README.md) port in this repository. If you own CrossOver 26,

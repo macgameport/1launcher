@@ -39,7 +39,10 @@ HERE="$(cd "$(dirname "$0")" && pwd)"
 [ -f "$HERE/check-release-move.sh" ] || { echo "REFUSED: check-release-move.sh not found"; exit 2; }
 [ -f "$HERE/updates.sh" ] || { echo "REFUSED: updates.sh not found"; exit 2; }
 T="$(mktemp -d /tmp/check-release-move-test.XXXX)"; T="$(cd "$T" && pwd -P)"
-trap 'rm -rf "$T"' EXIT
+# whatever a run leaves attached under the scratch folder is detached before the folder goes: mutants 11 and 20
+# make the gate leave its images attached, and a folder with an attached image in it cannot be removed
+detach_all() { mount | sed -n "s|^/dev/[^ ]* on \\($T/.*\\) (.*\$|\\1|p" | while IFS= read -r m; do /usr/bin/hdiutil detach "$m" -force -quiet 2> /dev/null; done; }
+trap 'detach_all; rm -rf "$T"' EXIT
 cp "$HERE/check-release-move.sh" "$T/gate.sh"
 cp "$HERE/updates.sh" "$T/updates.sh"
 drop() {   # <fixed text>: delete the one line of the copy that holds it
@@ -121,7 +124,7 @@ open(t + "/port.new", "w").write(str(s.server_address[1])); os.rename(t + "/port
 s.serve_forever()
 PY
 python3 -I "$T/server.py" "$T" & SERVER=$!
-trap 'kill $SERVER 2> /dev/null; wait $SERVER 2> /dev/null; rm -rf "$T"' EXIT
+trap 'kill $SERVER 2> /dev/null; wait $SERVER 2> /dev/null; detach_all; rm -rf "$T"' EXIT
 for _ in $(seq 1 50); do [ -f "$T/port" ] && break; sleep 0.1; done
 [ -f "$T/port" ] || { echo "REFUSED: the local server did not start"; exit 2; }
 sed -i '' "s|^IMAGES=\"https://github.com/macgameport/1launcher/releases/download\" PROTO=\"=https\"|IMAGES=\"http://127.0.0.1:$(cat "$T/port")\" PROTO=\"=http\"|" "$T/gate.sh"

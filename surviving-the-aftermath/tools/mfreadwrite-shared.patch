@@ -1,0 +1,34 @@
+What tools/fit-wrapper.sh changes in Wine's mfreadwrite.dll, as source (docs/plans/surviving-the-aftermath-install.md,
+1.2 and 3.3). It is not applied by anything here: no Wine is built by this project. The installer changes one byte
+of the compiled file in the player's wrapper, and that byte is this line.
+
+Wine's source reader copies each video frame into textures of its own sample allocator. A reader that asks for
+neither MF_SA_D3D11_SHARED nor MF_SA_D3D11_SHARED_WITHOUT_MUTEX gets textures that are not shared ones; DXMT then
+has no handle to give the game, and Surviving the Aftermath's intro and menu background stay black. With the
+second value started at 1, such a reader gets shared textures. A reader that sets the second attribute itself,
+to either value, is unchanged; one that sets only the first now gets the second.
+
+Against Wine at tag wine-11.0, dlls/mfreadwrite/reader.c (sha256 of that file
+a3a058096b5d87e3c9f220fb8793b3fdee0f910582434c36fefd4840e9dc8a5c). In the engine the installer pins, the line
+is the instruction `mov dword ptr [rsp+0x58], 0` at 0x180002c44, and the byte is the first of its value:
+
+engine-sha256: afdaab97e84ec7064b8fddf47192c95b18b8bbb9cc3aa4d81060a57d7b4dced0
+file: lib/wine/x86_64-windows/mfreadwrite.dll
+size: 139264
+file-offset: 11336
+byte-before: 00
+byte-after: 01
+sha256-before: 7a12ec06d72cb923e0c22dc24baa4d187a030302f61515988b2682beb54f20e4
+sha256-after: bd82419404e9c9334b642ad5ccf3d2f42c8fda568ad3d0544119cb24c598298f
+
+--- a/dlls/mfreadwrite/reader.c
++++ b/dlls/mfreadwrite/reader.c
+@@ -1954,7 +1954,7 @@
+ static HRESULT source_reader_create_sample_allocator_attributes(const struct source_reader *reader,
+         IMFAttributes **attributes)
+ {
+-    UINT32 shared = 0, shared_without_mutex = 0;
++    UINT32 shared = 0, shared_without_mutex = 1;
+     HRESULT hr;
+ 
+     if (FAILED(hr = MFCreateAttributes(attributes, 1)))

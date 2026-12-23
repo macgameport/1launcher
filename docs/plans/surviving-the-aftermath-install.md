@@ -4,9 +4,23 @@
 re-checked ("Review corrections" below). No code yet. HP4 passed on 2026-12-22 (4.1), so part A of 3.3 stands.
 The decisions HD1 to HD11 are taken, each as recommended (James, 2026-12-22: "Take them. They look
 reasonable"). All four probes have passed (HP3, HP4, HP1 and HP2, 2026-12-22; 4.1): the build can start
-with HB1.** It follows the investigation, `docs/plans/surviving-the-aftermath.md`, whose
-probes passed on Wine 11 with DXMT on 2026-12-22 (its section 4d). No tracking issue yet (HD9). Commits go to
+with HB1. The build began on 2026-12-22 on James's word ("Open it and start"); what is built is in the header below.** It follows the investigation, `docs/plans/surviving-the-aftermath.md`, whose
+probes passed on Wine 11 with DXMT on 2026-12-22 (its section 4d). Tracking issue: #36 (HD9). Commits go to
 `main` (CLAUDE.md, "Branches: only when required"). Written on Fable 5.2.
+
+> **🔧 As-built (2026-12-22):** partial; tracking issue #36. Built: HB1 (`adf66dc`) and HB2. Not built: HB3 to
+> HB8; no live step run. **HB2's check of the source diff by hand** (3.3): `dlls/mfreadwrite/reader.c` fetched
+> from `https://gitlab.winehq.org/wine/wine/-/raw/wine-11.0/dlls/mfreadwrite/reader.c` (3,240 lines, sha256
+> `a3a058096b5d87e3c9f220fb8793b3fdee0f910582434c36fefd4840e9dc8a5c`); in a folder holding it at that path,
+> `patch -p1 --dry-run < tools/mfreadwrite-shared.patch` printed `patching file 'dlls/mfreadwrite/reader.c'`
+> and ended 0, and the file after a real `patch -p1` was equal (`cmp`) to the fetched one with line 1957's
+> second value made 1. `tools/test-fit-wrapper.sh`: 66 cases, and a 67th with `L1_STA_STOCK_DLL` given the
+> engine's own file (the real constants give the fixed sha256); its 20 mutants each seen red.
+> Deviations: `--video-fix-on` on a wrapper whose Wine is not the pinned one removes the note and still ends 5;
+> the test swaps the two sha256 values with `perl`, as its mutants are applied, not with `sed`; mutant 17 writes
+> the key after the link is removed (the plan says after the folder: the same order seen one line earlier).
+> **Verify against:** `surviving-the-aftermath/tools/fit-wrapper.sh`, `tools/mfreadwrite-shared.patch`,
+> `tools/test-fit-wrapper.sh`, `common/paths.sh`, `common/wrappers.sh` (`l1w_row`).
 
 ## 0. What is asked, in one paragraph
 

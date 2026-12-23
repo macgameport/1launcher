@@ -9,7 +9,7 @@ probes passed on Wine 11 with DXMT on 2026-12-22 (its section 4d). Tracking issu
 `main` (CLAUDE.md, "Branches: only when required"). Written on Fable 5.2.
 
 > **🔧 As-built (2026-12-22):** partial; tracking issue #36. Built: HB1 (`adf66dc`), HB2 (`ee29220`), HB3 (`3c1fcfe`),
-> HB4 (`3d58ffd`) and HB5. Not built: HB6 to HB8; no live step run. Every test file (54) ended 0 on HB1's commit. **HB2's check of the source diff by hand** (3.3): `dlls/mfreadwrite/reader.c` fetched
+> HB4 (`3d58ffd`), HB5 (`ad16494`) and HB6. Not built: HB7 (on James's word, HD11) and HB8; no live step run. Every test file (54) ended 0 on HB1's commit. **HB2's check of the source diff by hand** (3.3): `dlls/mfreadwrite/reader.c` fetched
 > from `https://gitlab.winehq.org/wine/wine/-/raw/wine-11.0/dlls/mfreadwrite/reader.c` (3,240 lines, sha256
 > `a3a058096b5d87e3c9f220fb8793b3fdee0f910582434c36fefd4840e9dc8a5c`); in a folder holding it at that path,
 > `patch -p1 --dry-run < tools/mfreadwrite-shared.patch` printed `patching file 'dlls/mfreadwrite/reader.c'`
@@ -38,7 +38,17 @@ probes passed on Wine 11 with DXMT on 2026-12-22 (its section 4d). Tracking issu
 > this game depends on it. The first run of the mutants left one green (42, the running game asked for with no
 > wrapper: under `set -u` the unset prefix made the test fail quietly instead of matching); the case now gives
 > the caller's own `WINEPREFIX`, and the mutant is red.
-> **Verify against:** `surviving-the-aftermath/launch-aftermath.sh`, `surviving-the-aftermath/make-app.sh`, `surviving-the-aftermath/scripts/setup.sh`, `surviving-the-aftermath/tools/fit-wrapper.sh`, `tools/mfreadwrite-shared.patch`,
+> **HB6:** `scripts/install.sh` on the shared core, 3.2's settings and seven steps. `scripts/test-install.sh` is
+> written for this game (Surviving Mars's is half about D3DMetal): 69 checks and 15 mutants, each seen red; the
+> whole transcript of an install from nothing is compared; HT3's third leg is there; and once the installer runs
+> the real setup, fit and app builder in a second scratch copy. Choices the plan does not spell: one line is
+> said when an unmarked wrapper that holds the game is passed over; fit's 2 at step 4 has words of its own; step
+> 4 tests that `fit-wrapper.sh` is there (exit 4) before it runs it. Under the installer fit's `>>` line is said
+> three times: at step 4, where setup runs fit again, and last by setup. What the core does for every game
+> (Steam's start, the download, the install's lock) is left to the other two games' tests. **The contract, tried
+> ahead of HB7** in a scratch copy of the tree with the row and the ID added: `common/test-game-contract.sh`
+> failed only on the guide, which HB7 writes.
+> **Verify against:** `surviving-the-aftermath/launch-aftermath.sh`, `surviving-the-aftermath/make-app.sh`, `surviving-the-aftermath/scripts/setup.sh`, `surviving-the-aftermath/scripts/install.sh`, `surviving-the-aftermath/tools/fit-wrapper.sh`, `tools/mfreadwrite-shared.patch`,
 > `tools/test-fit-wrapper.sh`, `common/paths.sh`, `common/wrappers.sh` (`l1w_row`).
 
 ## 0. What is asked, in one paragraph

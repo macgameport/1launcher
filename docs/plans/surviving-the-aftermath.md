@@ -2,7 +2,9 @@
 
 **Status: investigation, drafted 2026-11-29 on James's word ("we should add this too ... since i already own
 it"; then "investigate STA here"). Not checked, and not a plan to build from. The first probes ran the same evening, on James's
-"Go ahead", unattended and with the Studio's screen locked (section 4a).** It gathers what is known and
+"Go ahead", unattended and with the Studio's screen locked (section 4a). What followed it: the plan
+`docs/plans/surviving-the-aftermath-install.md`, built on `main` by 2026-12-23 (tracking issue #36); the game is
+not released, and no live step of that plan has been run.** It gathers what is known and
 what must be measured first. **Sections 1 to 4 were written before anything of the game was started, downloaded or installed:** every line
 in them was read from Steam's store, from Steam's own cache on this Mac, from a public list of file names, from
 this repository, or from other people's reports, and says which. The plan to build comes after the probes in

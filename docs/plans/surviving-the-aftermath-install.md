@@ -6,12 +6,14 @@ The decisions HD1 to HD11 are taken, each as recommended (James, 2026-12-22: "Ta
 reasonable"). All four probes have passed (HP3, HP4, HP1 and HP2, 2026-12-22; 4.1): the build can start
 with HB1. The build began on 2026-12-22 on James's word ("Open it and start"); what is built is in the header below.
 HB7, the row, was made on 2026-12-23 on his word ("Do HB7"): from that commit every move of `release` is refused
-until the guide's first line is taken out (3.7, HD11).** It follows the investigation, `docs/plans/surviving-the-aftermath.md`, whose
+until the guide's first line is taken out (3.7, HD11). The build ended the same day (HB8); the live steps are next.** It follows the investigation, `docs/plans/surviving-the-aftermath.md`, whose
 probes passed on Wine 11 with DXMT on 2026-12-22 (its section 4d). Tracking issue: #36 (HD9). Commits go to
 `main` (CLAUDE.md, "Branches: only when required"). Written on Fable 5.2.
 
-> **🔧 As-built (2026-12-22):** partial; tracking issue #36. Built: HB1 (`adf66dc`), HB2 (`ee29220`), HB3 (`3c1fcfe`),
-> HB4 (`3d58ffd`), HB5 (`ad16494`), HB6 (`29278a9`) and HB7. Not built: HB8; no live step run. Every test file ended 0 on HB1's commit (54 files), on HB4's (56), on HB6's (58), and on HB7's tree as staged, before its commit (58; this sentence was added after that run). **HB2's check of the source diff by hand** (3.3): `dlls/mfreadwrite/reader.c` fetched
+> **🔧 As-built (2026-12-23):** built, not released; tracking issue #36. HB1 (`adf66dc`), HB2 (`ee29220`), HB3 (`3c1fcfe`),
+> HB4 (`3d58ffd`), HB5 (`ad16494`), HB6 (`29278a9`), HB7 (`2416447`), and HB8, this header's last change. **No live step
+> has been run:** the installer, setup and the launcher have met only the tests' fixtures, never a real wrapper,
+> Steam or the game. HL1 to HL3 are each on James's word. Every test file ended 0 on HB1's commit (54 files), on HB4's (56), on HB6's (58), and on HB7's tree as staged, before its commit (58; this sentence was added after that run). **HB2's check of the source diff by hand** (3.3): `dlls/mfreadwrite/reader.c` fetched
 > from `https://gitlab.winehq.org/wine/wine/-/raw/wine-11.0/dlls/mfreadwrite/reader.c` (3,240 lines, sha256
 > `a3a058096b5d87e3c9f220fb8793b3fdee0f910582434c36fefd4840e9dc8a5c`); in a folder holding it at that path,
 > `patch -p1 --dry-run < tools/mfreadwrite-shared.patch` printed `patching file 'dlls/mfreadwrite/reader.c'`

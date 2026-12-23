@@ -2,7 +2,8 @@
 
 **Status: check-it'd 2026-12-22 — build-ready-with-fixes (pass 1), the fixes folded the same day and the fold
 re-checked ("Review corrections" below). No code yet. HP4 passed on 2026-12-22 (4.1), so part A of 3.3 stands.
-Two probes still come before any code (HP1, HP2), each on James's word.** It follows the investigation, `docs/plans/surviving-the-aftermath.md`, whose
+The decisions HD1 to HD11 are taken, each as recommended (James, 2026-12-22: "Take them. They look
+reasonable"). Two probes still come before any code (HP1, HP2), each on James's word.** It follows the investigation, `docs/plans/surviving-the-aftermath.md`, whose
 probes passed on Wine 11 with DXMT on 2026-12-22 (its section 4d). No tracking issue yet (HD9). Commits go to
 `main` (CLAUDE.md, "Branches: only when required"). Written on Fable 5.2.
 
@@ -825,7 +826,15 @@ form of a directly started game's command line (HP2); the sign-in and the downlo
 
 ## 6. Decisions for James
 
-Each has a recommendation, marked. None is taken yet.
+**All eleven are decided, each as recommended** (James, 2026-12-22: "Take them. They look reasonable"). So:
+the game gets a wrapper of its own (HD1); its saves lie in that wrapper's own Documents folder (HD2); the
+installer changes the one byte of Wine, with the switch back (HD3); the game is started directly (HD4); the
+names and the three places outside the repo are 3.1's (HD5); the launcher's shared blocks get a third copy
+(HD6); the folder the probes left in the Studio's Documents stays until HL1 and then goes to the Trash on his
+word (HD7); a report to Wine is drafted for him after HL1 (HD8); a tracking issue is opened when the build
+starts, its text shown to him first (HD9); HP1 and HP2 each wait for his word (HD10); and HB7, the commit that
+puts the row on `main`, is made last, after any release he wants out first (HD11). The text below is each
+decision as it was put to him.
 
 - **HD1. A wrapper of its own, or Cities: Skylines II's?** This answers "one wrapper per engine, not per game"
   (James, 2026-11-30) for this game. **Recommended: its own.** The changed file of Wine and the Documents folder

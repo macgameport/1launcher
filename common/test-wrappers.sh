@@ -264,6 +264,9 @@ done < "$REPO/common/games.tsv"
 check "WT5c every game of games.tsv has a row in the table ($rows games)" "${missing:-none}" "none"
 check "WT5c name prints the three names" "$(bash "$W" name game 949230)|$(bash "$W" name game 3215050)|$(bash "$W" name steam)" \
   "wrapper-949230.app|wrapper-3215050.app|wrapper-0.app"
+check "WT5c Surviving the Aftermath's row: its variable, its program, no old name, and its wrapper's name" \
+  "$(bash -c '. "$1"; l1w_row game 684450; echo "$?|$L1W_VAR|$L1W_PROGRAM|$L1W_OLD|$(l1w_name game 684450)"' _ "$W")" \
+  "0|STA_WRAPPER|drive_c/Program Files (x86)/Steam/steamapps/common/Surviving the Aftermath/Aftermath64.exe||wrapper-684450.app"
 check "WT5c name refuses a game with no app ID" "$(bash "$W" name game 2>/dev/null; echo "rc=$?")" "rc=1"
 newhome; mkw "$H/Applications/wrapper-949230.app" cs2 game-wrapper 949230; mkw "$H/Applications/wrapper-0.app" steam steam-wrapper
 plutil -replace L1RenamePending -bool true "$H/Applications/wrapper-0.app/Contents/Info.plist"; mkw "$H/Applications/CS2dxmt11.app" bare

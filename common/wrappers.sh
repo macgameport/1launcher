@@ -26,6 +26,7 @@
 
 L1W_PROGRAM_CS2="drive_c/Program Files (x86)/Steam/steamapps/common/Cities Skylines II/Cities2.exe"
 L1W_PROGRAM_SM="drive_c/Program Files (x86)/Steam/steamapps/common/Project Spark/Mars.exe"
+L1W_PROGRAM_STA="drive_c/Program Files (x86)/Steam/steamapps/common/Surviving the Aftermath/Aftermath64.exe"
 
 # The table: one row per game, and one for the Windows Steam. Sets L1W_VAR (the game's variable, empty for
 # the Windows Steam), L1W_OLD (the old names in today's order, one per line, each a path) and L1W_PROGRAM
@@ -44,6 +45,9 @@ $sys/CS2dxmt11.app"
       L1W_VAR=SM_WRAPPER
       L1W_OLD="$HOME/Applications/SurvivingMars.app"
       L1W_PROGRAM="$L1W_PROGRAM_SM" ;;
+    game:684450)   # no old name: this game was never installed under another (docs/plans/surviving-the-aftermath-install.md)
+      L1W_VAR=STA_WRAPPER
+      L1W_PROGRAM="$L1W_PROGRAM_STA" ;;
     steam:)
       L1W_OLD="$HOME/Applications/CS2dxmt11-pk110.app" ;;
     *) return 1 ;;

@@ -102,8 +102,6 @@ from the installed libraries with `otool -l` the same day.
 What is planned, in the order it is likely to come. None of it is promised, and nothing here has a date unless it
 says so.
 
-- **Surviving Mars: Relaunched with the Machine Utopia expansion**, tested with this project's setup when the
-  expansion is out.
 - **Graphics settings for Cities: Skylines II on a MacBook.** The Mac Studio's are measured
   ([what was found](cities-skylines-2/docs/perf-pass-results.md)); the laptop's are next.
 - **The launcher first.** One pasted line installs 14unch3r, and its window installs each game. Games that are not

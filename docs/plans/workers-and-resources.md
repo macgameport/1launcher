@@ -3,7 +3,9 @@
 **Status: investigation, drafted 2026-11-27 on James's question; WP1 run the same night, and WP4 in part on 2026-11-30 (section 4a) ("should we investigate what we think will be
 needed for w&r?"). Not checked, and not a plan to build from.** It gathers what is known and what must be
 measured first. The plan to build comes after the probes in section 4, and it is checked before any code.
-Order (James, 2026-11-25): Surviving Mars's Utopia update is tested first, then this game.
+Order (James, 2026-11-25): Surviving Mars's Utopia update is tested first, then this game. **That test is done**
+(James, 2026-12-22: "Machine utopia has been working fine since release"; by his play, with nothing measured), so this
+game's probes are next, each on his word.
 
 ## 1. What is known
 

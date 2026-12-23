@@ -34,7 +34,7 @@ on: the Steam UI family #1, #6, #7, #11, #12 and #13. Work on one starts with a 
 | `docs/plans/wrapper-opened-directly.md` (#27, closed) | option N in `v0.5.0` | candidate A, after the probes (OD1) |
 | `surviving-mars-relaunched/docs/plans/d3d12-on-wine11.md` (#21) | option B (D20) probed: CX1 to CX3b passed; nothing built | what follows is James's; the report to Apple waits for him to file |
 | `docs/plans/wrapper-modes.md` (#29) | built on `main` 2026-12-21 (KB1 to KB7), KL0 and KL1 passed; not released | at the next release: KL1b before `release` moves, the guides' lines, KL2, KL3 and #29's closing |
-| `docs/plans/workers-and-resources.md` | investigation; WP1 run, WP4 in part | its probes, after Surviving Mars's Utopia update is tested (its header's order) |
+| `docs/plans/workers-and-resources.md` | investigation; WP1 run, WP4 in part | its remaining probes, next in order since Machine Utopia was found to work (2026-12-22); each on James's word |
 | `docs/plans/surviving-the-aftermath.md` | investigation; first probes 2026-11-29 | after Workers & Resources; needs a person at the Studio |
 | `cities-skylines-2/docs/plans/arm64-migration.md` (#16) | P0, watching; Wine 11.23 brought ARM64 macOS (W1) | re-check P1 to P4 before P1 |
 | `cities-skylines-2/docs/plans/perf-pass.md` | P0 to P5 done but two rows of P3 | the vsync decision by feel, and D4: James's |

@@ -6,6 +6,9 @@ A launcher and a few tools that run the Windows build of *Surviving Mars: Relaun
 **To install it: [INSTALL.md](INSTALL.md).** One line in Terminal makes the wrapper, fetches what it
 needs from its publishers, and builds the game's app. No CrossOver and no other game is needed.
 
+**The Machine Utopia expansion works with it:** the maintainer has played it on this setup since it came out on
+2026-12-09, with no problem seen.
+
 **This is one person's integration glue, not a product.** It grew out of the
 [Cities: Skylines II](../cities-skylines-2/README.md) port in this repository. If you own CrossOver 26,
 the simpler answer is to run the game in CrossOver. What transfers to any setup is the *findings* section.

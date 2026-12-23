@@ -7,7 +7,7 @@ what must be measured first. **Sections 1 to 4 were written before anything of t
 in them was read from Steam's store, from Steam's own cache on this Mac, from a public list of file names, from
 this repository, or from other people's reports, and says which. The plan to build comes after the probes in
 section 4, and it is checked before any code. Order (James, 2026-11-25 and 2026-11-29): Surviving Mars's
-Utopia update first, then Workers & Resources: Soviet Republic (`docs/plans/workers-and-resources.md`), then
+Utopia update first (done, 2026-12-22), then Workers & Resources: Soviet Republic (`docs/plans/workers-and-resources.md`), then
 this game.
 
 ## 1. What is known

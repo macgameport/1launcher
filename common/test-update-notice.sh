@@ -21,13 +21,14 @@
 #   MUTANT=8 ...   the test for a link dropped: a tool that is a link is run; must exit 1
 #   MUTANT=9 ...   the look's output no longer sent to /dev/null; must exit 1
 #   MUTANT=10 ...  the unset line dropped: the three variables stay behind; must exit 1
-# Every mutant is applied to the copies of both launchers, never to a launcher itself.
+# Every mutant is applied to the copies of all three launchers, never to a launcher itself.
 set -u
 HERE="$(cd "$(dirname "$0")/.." && pwd)"
 T="$(mktemp -d /tmp/update-notice-test.XXXX)"
 trap 'rm -rf "$T"' EXIT
 R="$T/Application Support"   # the deployed launchers and the update folder lie under a path with a space
-GAMES=("cities-skylines-2/launchers/launch-cs2-dxmt11.sh" "surviving-mars-relaunched/launch-relaunched.sh")
+GAMES=("cities-skylines-2/launchers/launch-cs2-dxmt11.sh" "surviving-mars-relaunched/launch-relaunched.sh"
+       "surviving-the-aftermath/launch-aftermath.sh")
 mutated() { echo "REFUSED: mutant did not apply"; exit 2; }
 mutate() {   # <file> <sed expression> <fixed text that proves it applied>
   sed -i '' "$2" "$1"; grep -qF -- "$3" "$1" || mutated
@@ -178,7 +179,7 @@ for f in "${GAMES[@]}"; do
   point "$n" "$R/linked";             idle "a tool that is a link"
 done
 
-# --- the parts joined: the real common/updates.sh, two games set up from v0.3.0 and v0.3.1 on offer. The notice
+# --- the parts joined: the real common/updates.sh, three games set up from v0.3.0 and v0.3.1 on offer. The notice
 #     is said at the first two starts, whichever games they are, and not at the third. `tried` is a moment ago,
 #     so the look fetches nothing; were it to, curl is a stand-in that records.
 [ -f "$HERE/common/updates.sh" ] || { echo "REFUSED: common/updates.sh not found under $HERE"; exit 2; }
@@ -186,17 +187,18 @@ U="$R/real/_update"; mkdir -p "$U/installed"; chmod 700 "$U" "$U/installed"
 cp "$HERE/common/updates.sh" "$U/updates.sh"
 printf 'release\tv0.3.0\t-\t1000\n' > "$U/installed/949230"
 printf 'release\tv0.3.0\t-\t1000\n' > "$U/installed/3215050"
+printf 'release\tv0.3.0\t-\t1000\n' > "$U/installed/684450"
 printf 'v0.3.1\t1000\n' > "$U/offer"; echo 1000 > "$U/tried"
 : > "$T/curl-calls"
 REAL=""
-for g in 1 2 1; do
+for g in 1 2 3; do
   point "$g" "$U"
   drive "$g" L1_UPDATE_NOW=2000 L1_CURL="$T/bin/curl-stub" CURL_CALLS="$T/curl-calls"
   REAL="$REAL$(out)$(errs)/"
 done
 i=0; while [ "$i" -lt 100 ] && pgrep -f "$U/updates.sh" > /dev/null 2>&1; do /bin/sleep 0.1; i=$((i + 1)); done
 JOINED='NOTE 1launcher v0.3.1 is out. Open the 14unch3r app to update.|'"$AFTER"0/
-check "the real tool, a newer version on offer: a note at the first start, at the second (the other game), and none at the third" \
+check "the real tool, a newer version on offer: a note at the first start, at the second (another game), and none at the third (the third game)" \
   "$REAL" "$JOINED$JOINED${AFTER}0/"
 check "  ...the tool recorded the two notices, and the look fetched nothing within a day of the last" \
   "$(cat "$U/noted" 2>/dev/null | tr '\t' ' '):$(wc -l < "$T/curl-calls" | tr -d ' '):$(cat "$U/tried")" "v0.3.1 2:0:1000"

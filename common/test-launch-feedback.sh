@@ -2,7 +2,7 @@
 # test-launch-feedback.sh -- what each launcher tells the player, and how: step, note, licence_wait, signin_wait, _alert
 # and die. From each launcher it takes the `QUIET=` line, the launch-feedback-config lines, the launch-feedback
 # block and die, and runs them in a fresh bash under `set -u`, driven by the settings the app's shim passes
-# (CS2_QUIET and CS2_PANEL, SM_QUIET and SM_PANEL). A recording osascript and a recording sleep come first on
+# (CS2_QUIET and CS2_PANEL, SM_QUIET and SM_PANEL, STA_QUIET and STA_PANEL). A recording osascript and a recording sleep come first on
 # PATH, so nothing is shown and nothing waits. osacompile, which compiles and shows nothing, checks that the
 # AppleScript each call would run is valid. No game, no Steam, no Wine.
 #   bash common/test-launch-feedback.sh            exit 0 = every case passed; exit 2 = a launcher or a piece is missing
@@ -40,7 +40,8 @@ T="$(mktemp -d /tmp/launch-feedback-test.XXXX)"
 trap 'rm -rf "$T"' EXIT
 # launcher | the prefix of its settings | the title its pop-ups carry
 GAMES=("cities-skylines-2/launchers/launch-cs2-dxmt11.sh|CS2|Cities: Skylines II"
-       "surviving-mars-relaunched/launch-relaunched.sh|SM|Surviving Mars: Relaunched")
+       "surviving-mars-relaunched/launch-relaunched.sh|SM|Surviving Mars: Relaunched"
+       "surviving-the-aftermath/launch-aftermath.sh|STA|Surviving the Aftermath")
 mutated() { echo "REFUSED: mutant did not apply"; exit 2; }
 mutate() {   # <file> <sed expression> <fixed text that proves it applied>
   sed -i '' "$2" "$1"; grep -qF -- "$3" "$1" || mutated
@@ -101,7 +102,7 @@ printf 'set -u\n. "$1"\neval "$2"\n' > "$T/harness.sh"
 drive() {   # <pieces> <shell text> [NAME=value ...]: the text runs after the pieces; output in $T/out, calls in $T/osa and $T/sleeps
   local pc="$1" code="$2"; shift 2
   : > "$T/osa"; : > "$T/sleeps"
-  env -u CS2_QUIET -u CS2_PANEL -u SM_QUIET -u SM_PANEL -u L1_SIGNIN_SECS "$@" PATH="$T/bin:$PATH" OSA_CALLS="$T/osa" SLEEP_CALLS="$T/sleeps" \
+  env -u CS2_QUIET -u CS2_PANEL -u SM_QUIET -u SM_PANEL -u STA_QUIET -u STA_PANEL -u L1_SIGNIN_SECS "$@" PATH="$T/bin:$PATH" OSA_CALLS="$T/osa" SLEEP_CALLS="$T/sleeps" \
     /bin/bash "$T/harness.sh" "$pc" "$code" > "$T/out" 2> "$T/err" < /dev/null
 }
 posts() { grep -c '^CALL ' "$T/osa"; }

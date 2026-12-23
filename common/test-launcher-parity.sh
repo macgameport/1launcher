@@ -1,7 +1,9 @@
 #!/bin/bash
-# test-launcher-parity.sh -- the two launchers are kept the same where they are meant to be, and this file is
-# the table of the differences kept on purpose. It reads launch-cs2-dxmt11.sh, launch-relaunched.sh and the
-# licence-wait probes as text; the only code it runs is licence_wait from the launch-feedback block, with sleep
+# test-launcher-parity.sh -- the launchers are kept the same where they are meant to be, and this file is
+# the table of the differences kept on purpose. It reads launch-cs2-dxmt11.sh, launch-relaunched.sh,
+# launch-aftermath.sh and the licence-wait probes as text. The third launcher, Surviving the Aftermath's, is a
+# cut-down copy of Surviving Mars's (docs/plans/surviving-the-aftermath-install.md, 3.4): where two copies are
+# compared below, the third is compared with Surviving Mars's, and a fourth joins by one line; the only code it runs is licence_wait from the launch-feedback block, with sleep
 # stubbed, to get the line a probe must find. No game, no Steam, no Wine. It fails when:
 #   1. the launch-feedback blocks differ by a byte;
 #   2. the update-check blocks, with setting names, app ids, titles and folders made equal, differ in a line
@@ -41,6 +43,9 @@
 #      differ by a byte, or a launcher does not hold its block once, directly under the line that stops when no
 #      wrapper was found: before the first Wine process, the lock and the look for a running game. What the block
 #      does is tested in common/test-wrappers.sh (KT9).
+#  14. (docs/plans/surviving-the-aftermath-install.md, 3.4) one of _owns, steam_exe_up, steam_family, cloud_outcome,
+#      signin_outcome, signed_in, start_steam or the stop-steam block of launch-aftermath.sh is not Surviving
+#      Mars's, byte for byte.
 # The lock functions are compared in common/test-launch-lock.sh.
 #   bash common/test-launcher-parity.sh            exit 0 = every rule holds; exit 2 = a file is missing
 #   MUTANT=1 ...    one byte changed in one copy of the launch-feedback block; must exit 1
@@ -84,11 +89,19 @@
 #   MUTANT=39 ...   one byte changed in one copy of the close-wrapper block; must exit 1
 #   MUTANT=40 ...   the close-wrapper block moved below the rosetta-preflight in one launcher; must exit 1
 #   MUTANT=41 ...   the close-wrapper block taken out of both launchers; must exit 1
+#   The third launcher (docs/plans/surviving-the-aftermath-install.md, HT7):
+#   MUTANT=42 ...   one byte changed in its copy of the launch-feedback block; must exit 1
+#   MUTANT=43 ...   its find-wrapper block looks one more place; must exit 1
+#   MUTANT=44 ...   one byte changed in its copy of the update-notice block; must exit 1
+#   MUTANT=45 ...   one byte changed in its copy of the close-wrapper block; must exit 1
+#   MUTANT=46 ...   a differing line in its update-check block that is not the opening marker; must exit 1
+#   MUTANT=47 ...   one byte changed in one of rule 14's functions; must exit 1
+#   MUTANT=48 ...   a step numbered past STEPS in it; must exit 1
 set -u
 HERE="$(cd "$(dirname "$0")/.." && pwd)"
 T="$(mktemp -d /tmp/launcher-parity-test.XXXX)"
 trap 'rm -rf "$T"' EXIT
-CS2="$T/launch-cs2-dxmt11.sh"; SM="$T/launch-relaunched.sh"
+CS2="$T/launch-cs2-dxmt11.sh"; SM="$T/launch-relaunched.sh"; STA="$T/launch-aftermath.sh"
 CS2PROBE="$T/cs2-licence-wait-probe.sh"; SMPROBE="$T/sm-licence-wait-probe.sh"
 take() {   # <path in the repo> <copy>
   [ -f "$HERE/$1" ] || { echo "REFUSED: $1 not found under $HERE"; exit 2; }
@@ -96,6 +109,9 @@ take() {   # <path in the repo> <copy>
 }
 take cities-skylines-2/launchers/launch-cs2-dxmt11.sh "$CS2"
 take surviving-mars-relaunched/launch-relaunched.sh "$SM"
+take surviving-the-aftermath/launch-aftermath.sh "$STA"
+ALL=("$CS2" "$SM" "$STA")   # every launcher: the rules that hold for each loop over this
+LIKE_SM=("$STA")            # the launchers that are copies of Surviving Mars's: each block of theirs is compared with its
 take cities-skylines-2/scripts/licence-wait-probe.sh "$CS2PROBE"
 take surviving-mars-relaunched/tools/licence-wait-probe.sh "$SMPROBE"
 PROBES=("$CS2PROBE" "$SMPROBE")
@@ -170,6 +186,13 @@ case "${MUTANT:-0}" in
   40) perl -0pi -e 's/(# >>> close-wrapper .*?# <<< close-wrapper\n)(.*?# <<< rosetta-preflight\n)/$2$1/s' "$CS2"
       [ "$(line_of "$CS2" '^# >>> close-wrapper [(]')" -gt "$(line_of "$CS2" '^# <<< rosetta-preflight$')" ] || mutated ;;
   41) for f in "$CS2" "$SM"; do sed -i '' '/^# >>> close-wrapper (/,/^# <<< close-wrapper$/d' "$f"; grep -q 'close-wrapper' "$f" && mutated; done ;;
+  42) mutate "$STA" 's/^  echo "\[\$1\/\$STEPS\] \$2"$/  echo "[$1\/$STEPS]  $2"/' '  echo "[$1/$STEPS]  $2"' ;;
+  43) mutate "$STA" 's|^APP=""; WRAPPER_RC=3$|APP=""; WRAPPER_RC=3; [ -f "$HOME/wrappers.sh" ] \&\& _l1w="$HOME"|' '[ -f "$HOME/wrappers.sh" ] && _l1w="$HOME"' ;;
+  44) mutate "$STA" 's/^unset _l1u _l1v _l1p$/unset _l1u _l1v _l1q/' 'unset _l1u _l1v _l1q' ;;
+  45) mutate "$STA" 's/^\[ -z "\$_cl" \] || printf .*/[ -z "$_cl" ] || note "$_cl"/' '[ -z "$_cl" ] || note "$_cl"' ;;
+  46) mutate "$STA" 's/^apply_game_update() {$/apply_game_update() {   # changed in one launcher only/' 'changed in one launcher only' ;;
+  47) mutate "$STA" 's/^_owns() { lsof -p "\$1" 2>\/dev\/null | grep -q "\$WINEPREFIX"; }$/_owns() { lsof -p "$1" 2>\/dev\/null | grep -qF "$WINEPREFIX"; }/' '| grep -qF "$WINEPREFIX"; }' ;;
+  48) mutate "$STA" 's/^step 5 "Starting /step 6 "Starting /' 'step 6 "Starting ' ;;
   *) echo "REFUSED: no mutant ${MUTANT}"; exit 2 ;;
 esac
 fails=0
@@ -206,10 +229,13 @@ list() { tr '\n' ' ' | sed 's/ $//'; }
 block "$CS2" > "$T/fb.cs2"; block "$SM" > "$T/fb.sm"
 check "1. both launchers hold a launch-feedback block" "$([ -s "$T/fb.cs2" ] && [ -s "$T/fb.sm" ] && echo yes)" yes
 check "1. the two copies are the same, byte for byte" "$(cmp -s "$T/fb.cs2" "$T/fb.sm" && echo same || echo differ)" same
+for L in "${LIKE_SM[@]}"; do
+  check "1. ${L##*/}: its copy is Surviving Mars's, byte for byte" "$(block "$L" > "$T/fb.x"; [ -s "$T/fb.x" ] && cmp -s "$T/fb.x" "$T/fb.sm" && echo same || echo differ)" same
+done
 
 # --- 2. update-check: the differences kept on purpose, each with its reason. Lines as `diff` prints them
 #        (< Cities: Skylines II, > Surviving Mars) once the names are made equal.
-uc() { sed -n '/^# >>> update-check/,/^# <<< update-check/p' "$1" | sed -E 's/CS2_|SM_/X_/g; s/949230|3215050/APPID/g; s/Cities: Skylines II|Surviving Mars: Relaunched/TITLE/g; s/sm-patch/DIR/g'; }
+uc() { sed -n '/^# >>> update-check/,/^# <<< update-check/p' "$1" | sed -E 's/CS2_|SM_|STA_/X_/g; s/949230|3215050|684450/APPID/g; s/Cities: Skylines II|Surviving Mars: Relaunched|Surviving the Aftermath/TITLE/g; s/sm-patch/DIR/g'; }
 uc "$CS2" > "$T/uc.cs2"; uc "$SM" > "$T/uc.sm"
 check "2. both launchers hold an update-check block" "$([ -s "$T/uc.cs2" ] && [ -s "$T/uc.sm" ] && echo yes)" yes
 diff "$T/uc.cs2" "$T/uc.sm" | grep '^[<>]' | LC_ALL=C sort > "$T/uc.got"
@@ -238,11 +264,24 @@ KEPT
 check "2. the list of kept differences holds 13 lines" "$(wc -l < "$T/uc.kept" | tr -d ' ')" 13
 check "2. the update-check blocks differ in no line outside the list" "$(LC_ALL=C comm -23 "$T/uc.got" "$T/uc.kept")" ""
 check "2. every line in the list still differs" "$(LC_ALL=C comm -13 "$T/uc.got" "$T/uc.kept")" ""
+# a copy of Surviving Mars's launcher (< Surviving Mars, > the copy): one pair, the opening marker. The copy has
+# no test of the block of its own: its marker says whose block it is and where that is tested.
+kept > "$T/uc.kept.like" <<'KEPT'
+< # >>> update-check — tools/test-update-check.sh sources everything between these markers
+> # >>> update-check — Surviving Mars's block with this game's names; surviving-mars-relaunched/tools/test-update-check.sh tests it there
+KEPT
+for L in "${LIKE_SM[@]}"; do
+  uc "$L" > "$T/uc.x"
+  check "2. ${L##*/} holds an update-check block" "$([ -s "$T/uc.x" ] && echo yes)" yes
+  diff "$T/uc.sm" "$T/uc.x" | grep '^[<>]' | LC_ALL=C sort > "$T/uc.got.like"
+  check "2. ${L##*/}: its block differs from Surviving Mars's in no line but the opening marker" "$(LC_ALL=C comm -23 "$T/uc.got.like" "$T/uc.kept.like")" ""
+  check "2. ${L##*/}: the opening marker still differs" "$(LC_ALL=C comm -13 "$T/uc.got.like" "$T/uc.kept.like")" ""
+done
 # GT29 (docs/plans/long-game-updates.md, 4.5): while an update runs the launcher writes a line at every tick, and
 # the window closes after so many seconds without a new line. So the tick's default stays below that number.
 SILENT="$(sed -n 's/^ *if sinceGrew >= \([0-9][0-9]*\) { return false }$/\1/p' "$HERE/common/launch-progress.swift")"
 check "2. the window's silence limit is one number" "$(printf '%s\n' "$SILENT" | grep -c '^[0-9][0-9]*$')" 1
-for L in "$CS2" "$SM"; do
+for L in "${ALL[@]}"; do
   tick="$(sed -n 's/^UPDATE_TICK=\$(upd_num "\${[A-Z0-9]*_UPDATE_TICK:-}" \([0-9][0-9]*\) 1) .*/\1/p' "$L")"
   check "2. ${L##*/}: the tick's default is one number, below the window's silence limit" \
     "$(printf '%s\n' "$tick" | grep -c '^[0-9][0-9]*$'):$([ "${tick:-999999}" -lt "${SILENT:-0}" ] 2>/dev/null && echo below || echo "not below ($tick, $SILENT)")" "1:below"
@@ -257,7 +296,10 @@ done
 #     15 (Surviving Mars): 10 of 10 clean runs on the Studio, 2026-11-08 (surviving-mars-relaunched/tools/licence-wait-probe.sh).
 #   the note calls: everything that stays a pop-up while the progress window is up, each with what it is.
 WAIT_CS2='  licence_wait 3 "${CS2_LICENCE_WAIT:-}" 15'
+#     15 (Surviving the Aftermath): 3 of 3 starts on the Studio, 2026-12-22 (docs/plans/surviving-the-aftermath-install.md,
+#         HP2). No probe script exists for this game, so rule 8 has no third.
 WAIT_SM='  licence_wait 2 "${SM_LICENCE_WAIT:-}" 15'
+WAIT_STA='  licence_wait 2 "${STA_LICENCE_WAIT:-}" 15'
 kept > "$T/notes.cs2" <<'KEPT'
 # the compat note: this macOS release is outside what has been run, said once per release
 This Mac runs macOS $_osv, which this has not been tested on. See the README's Compatibility section.
@@ -289,7 +331,19 @@ Surviving Mars: Relaunched closed.
 # block, rule 11; the sentence is docs/plans/built-in-update.md 3.6's, and common/test-update-notice.sh asserts it)
 1launcher $_l1v is out. Open the 14unch3r app to update.
 KEPT
-for g in "CS2|$CS2|$WAIT_CS2|$T/notes.cs2" "SM|$SM|$WAIT_SM|$T/notes.sm"; do
+kept > "$T/notes.sta" <<'KEPT'
+# the two cloud warnings at sign-in: the game starts, with this Mac's saves
+Steam Cloud could not sync at sign-in (Steam's logs/cloud_log.txt says why); playing with this Mac's saves.
+Steam Cloud: no sign-in sync logged; playing with this Mac's saves.
+# the update that was declined, or that nobody was there to answer
+WARNING: game update waiting ($(upd_desc)) — launching the installed build. STA_UPDATE=apply takes it.
+# the closing line: the only sign that Steam is down on this Mac, for a player with two
+Surviving the Aftermath closed.
+# a new version of 1launcher is out: said at most twice per version, before the first step (the update-notice
+# block, rule 11; the sentence is docs/plans/built-in-update.md 3.6's, and common/test-update-notice.sh asserts it)
+1launcher $_l1v is out. Open the 14unch3r app to update.
+KEPT
+for g in "CS2|$CS2|$WAIT_CS2|$T/notes.cs2" "SM|$SM|$WAIT_SM|$T/notes.sm" "STA|$STA|$WAIT_STA|$T/notes.sta"; do
   r="${g#*|}"; L="${r%%|*}"; r="${r#*|}"; WAIT="${r%%|*}"; NOTES="${r#*|}"; tag="${L##*/}"
   calls "$L" > "$T/calls"
   n="$(sed -n 's/^STEPS=\([0-9][0-9]*\)$/\1/p' "$L")"
@@ -333,7 +387,9 @@ EOF
   check "7. $tag defines note and step once each, inside the block" \
     "$(grep -cE '^[[:space:]]*(function[[:space:]]+)?(note|step)[[:space:]]*\(\)' "$L"):$(outside "$L" | grep -cE '^[[:space:]]*(function[[:space:]]+)?(note|step)[[:space:]]*\(\)')" "2:0"
 done
-check "7. launch-relaunched.sh: the cloud warning after the game goes through _alert" "$(grep -c '^  \[ "\$QUIET" = 1 \] && _alert "\$CLOUD_MSG" warning$' "$SM")" 1
+for L in "$SM" "${LIKE_SM[@]}"; do
+  check "7. ${L##*/}: the cloud warning after the game goes through _alert" "$(grep -c '^  \[ "\$QUIET" = 1 \] && _alert "\$CLOUD_MSG" warning$' "$L")" 1
+done
 
 # --- 8. each probe finds the plain line the block prints, and only for the seconds it was run with
 ( QUIET=0; STEPS=5; PANEL=0; TITLE=x; . "$T/fb.cs2"; sleep() { :; }; licence_wait 3 15 45 ) > "$T/wait15.log" 2>&1
@@ -350,13 +406,16 @@ fw "$CS2" > "$T/fw.cs2"; fw "$SM" > "$T/fw.sm"
 check "9. both launchers hold a find-wrapper block" "$([ -s "$T/fw.cs2" ] && [ -s "$T/fw.sm" ] && echo yes)" yes
 check "9. the two copies are the same, byte for byte" "$(cmp -s "$T/fw.cs2" "$T/fw.sm" && echo same || echo differ)" same
 vals() { grep -B1 '^# >>> find-wrapper (' "$1" | head -n 1 | sed 's/   #.*//'; }
-check "9. each sets its own game, variable and folder on the line above it" "$(vals "$CS2")|$(vals "$SM")" \
-  "WRAPPER_APPID=949230; WRAPPER_VAR=CS2_WRAPPER; WRAPPER_GAMEDIR=..|WRAPPER_APPID=3215050; WRAPPER_VAR=SM_WRAPPER; WRAPPER_GAMEDIR=."
+for L in "${LIKE_SM[@]}"; do
+  check "9. ${L##*/}: its copy is Surviving Mars's, byte for byte" "$(fw "$L" > "$T/fw.x"; [ -s "$T/fw.x" ] && cmp -s "$T/fw.x" "$T/fw.sm" && echo same || echo differ)" same
+done
+check "9. each sets its own game, variable and folder on the line above it" "$(vals "$CS2")|$(vals "$SM")|$(vals "$STA")" \
+  "WRAPPER_APPID=949230; WRAPPER_VAR=CS2_WRAPPER; WRAPPER_GAMEDIR=..|WRAPPER_APPID=3215050; WRAPPER_VAR=SM_WRAPPER; WRAPPER_GAMEDIR=.|WRAPPER_APPID=684450; WRAPPER_VAR=STA_WRAPPER; WRAPPER_GAMEDIR=."
 
 # --- 10. the sign-in wait (docs/plans/wrapper-names.md, W2 fold): one call per launcher, with its own step and
 #         its own test of a sign-in; the hint is in the block, so rule 1 keeps it the same in both
 ASKED='If macOS asked a question (whether wine64 may use the microphone, for one), answer it and '
-for L in "$CS2" "$SM"; do
+for L in "${ALL[@]}"; do
   tag="${L##*/}"
   outside "$L" | grep -v '^[[:space:]]*#' | grep -E '(^|[^A-Za-z0-9_])signin_wait([^A-Za-z0-9_(]|$)' > "$T/sw"
   check "10. $tag calls signin_wait once, outside the block" "$(wc -l < "$T/sw" | tr -d ' ')" 1
@@ -380,7 +439,10 @@ un() { sed -n '/^# >>> update-notice (/,/^# <<< update-notice$/p' "$1"; }
 un "$CS2" > "$T/un.cs2"; un "$SM" > "$T/un.sm"
 check "11. both launchers hold an update-notice block" "$([ -s "$T/un.cs2" ] && [ -s "$T/un.sm" ] && echo yes)" yes
 check "11. the two copies are the same, byte for byte" "$(cmp -s "$T/un.cs2" "$T/un.sm" && echo same || echo differ)" same
-for L in "$CS2" "$SM"; do
+for L in "${LIKE_SM[@]}"; do
+  check "11. ${L##*/}: its copy is Surviving Mars's, byte for byte" "$(un "$L" > "$T/un.x"; [ -s "$T/un.x" ] && cmp -s "$T/un.x" "$T/un.sm" && echo same || echo differ)" same
+done
+for L in "${ALL[@]}"; do
   tag="${L##*/}"
   s1="$(calls "$L" | awk -F'\t' '$1 == "step" && $3 == 1 { print $2; exit }')"
   check "11. $tag holds the block once, after its one acquire_lock call and before its first step 1" \
@@ -396,7 +458,7 @@ done
 #         start_steam, which the first start and signin_wait's restarts both go through; one -shutdown line, in the
 #         background and only for a Steam that is up. What the pieces do: common/test-launcher-steam.sh
 code() { grep -v '^[[:space:]]*#'; }   # lines that are not comment lines
-for L in "$CS2" "$SM"; do
+for L in "${ALL[@]}"; do
   tag="${L##*/}"
   check "12. $tag defines start_steam once, outside the block" "$(grep -c '^[[:space:]]*start_steam() {' "$L"):$(outside "$L" | grep -c '^start_steam() {')" "1:1"
   awk '/^start_steam\(\) \{/ { p = 1 } p { print } p && /^\}$/ { exit }' "$L" > "$T/ss"
@@ -426,9 +488,31 @@ cw() { sed -n '/^# >>> close-wrapper (/,/^# <<< close-wrapper$/p' "$1"; }
 cw "$CS2" > "$T/cw.cs2"; cw "$SM" > "$T/cw.sm"
 check "13. both launchers hold a close-wrapper block" "$([ -s "$T/cw.cs2" ] && [ -s "$T/cw.sm" ] && echo yes)" yes
 check "13. the two copies are the same, byte for byte" "$(cmp -s "$T/cw.cs2" "$T/cw.sm" && echo same || echo differ)" same
-for L in "$CS2" "$SM"; do
+for L in "${LIKE_SM[@]}"; do
+  check "13. ${L##*/}: its copy is Surviving Mars's, byte for byte" "$(cw "$L" > "$T/cw.x"; [ -s "$T/cw.x" ] && cmp -s "$T/cw.x" "$T/cw.sm" && echo same || echo differ)" same
+done
+for L in "${ALL[@]}"; do
   check "13. ${L##*/} holds the block once, directly under its one [ -n \"\$APP\" ] || die line" \
     "$(awk '/^\[ -n "\$APP" \] [|][|] die "/ { d++; at = NR } /^# >>> close-wrapper \(/ { o++; if (at && NR == at + 1) under = 1 } /^# <<< close-wrapper$/ { c++ } END { print d + 0 ":" o + 0 ":" c + 0 ":" (under ? "under" : "elsewhere") }' "$L")" "1:1:1:under"
+done
+
+# --- 14. a copy of Surviving Mars's launcher holds that launcher's own functions for Steam and for the cloud's
+#         lines, byte for byte (docs/plans/surviving-the-aftermath-install.md, 3.4). One function from a launcher:
+#         a one-liner `f() { ...; }` alone, else through its closing `}` (as common/test-launch-lock.sh takes one)
+fn() {
+  awk -v f="$1" 'index($0, f "() {") == 1 { print; if ($0 ~ /; }[[:space:]]*$/) exit; p = 1; next }
+                 p { print; if ($0 ~ /^}/) exit }' "$2"
+}
+own() {   # <launcher>: the seven functions, then the stop-steam block with its two marker lines
+  for f in _owns steam_exe_up steam_family cloud_outcome signin_outcome signed_in start_steam; do echo "== $f"; fn "$f" "$1"; done
+  echo "== stop-steam"; sed -n '/^# >>> stop-steam$/,/^# <<< stop-steam$/p' "$1"
+}
+own "$SM" > "$T/own.sm"
+check "14. launch-relaunched.sh holds each of the eight (seven functions and the stop-steam block)" \
+  "$(awk '/^== / { if (name != "" && n == 0) empty++; name = $2; n = 0; k++; next } { n++ } END { if (n == 0) empty++; print k ":" empty + 0 }' "$T/own.sm")" "8:0"
+for L in "${LIKE_SM[@]}"; do
+  own "$L" > "$T/own.x"
+  check "14. ${L##*/}: the eight are Surviving Mars's, byte for byte" "$(cmp -s "$T/own.x" "$T/own.sm" && echo same || diff "$T/own.sm" "$T/own.x" | head -n 4)" same
 done
 
 echo "$fails failure(s)"

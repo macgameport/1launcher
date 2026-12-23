@@ -67,6 +67,11 @@
 #   MUTANT=60 its die made a go-on, in the CS2 launcher                          KT9 (c)
 #   MUTANT=61 the same in the SM launcher                                        KT9 (c)
 #   MUTANT=62 the block taken out of the SM launcher                             KT9
+#   The third launcher, Surviving the Aftermath's (docs/plans/surviving-the-aftermath-install.md, HT8):
+#   MUTANT=63 its find-wrapper block reads the checkout's wrappers.sh when deployed   WT15
+#   MUTANT=64 its stop on two wrappers marked alike removed                           WT4b
+#   MUTANT=65 its die made a go-on                                                    KT9 (c)
+#   MUTANT=66 the block taken out of it                                               KT9
 # (KT9 (b), one block changed, is common/test-launcher-parity.sh's MUTANT=39)
 # Each must exit 1.
 set -u
@@ -78,10 +83,11 @@ umask 022
 W="$T/wrappers.sh"; cp "$REPO/common/wrappers.sh" "$W"
 # the deployed readers (WT15, WT4b): a scratch runtime folder and a scratch state folder, each with wrappers.sh
 # beside the launcher, and no checkout around them
-RT="$T/rt"; SMST="$T/st"; mkdir -p "$RT/patches" "$SMST"
+RT="$T/rt"; SMST="$T/st"; STAST="$T/st-sta"; mkdir -p "$RT/patches" "$SMST" "$STAST"
 cp "$REPO/cities-skylines-2/launchers/launch-cs2-dxmt11.sh" "$REPO/cities-skylines-2/scripts/patch-modconflict-badge.py" "$RT/"
 cp -R "$REPO/cities-skylines-2/patches/_vendor" "$RT/patches/_vendor"
 cp "$REPO/surviving-mars-relaunched/launch-relaunched.sh" "$SMST/"
+cp "$REPO/surviving-the-aftermath/launch-aftermath.sh" "$STAST/"
 # WT12 runs over a scratch copy of the files git knows (tracked, and new ones not ignored), never the checkout
 C="$T/census"; mkdir -p "$C"
 (cd "$REPO" && git ls-files -z --cached --others --exclude-standard | while IFS= read -r -d '' f; do [ -f "$f" ] && printf '%s\0' "$f"; done \
@@ -149,9 +155,13 @@ case "${MUTANT:-0}" in
   60) mutate 's/\|\| die "\$_cl The game/|| echo "MUTANT-60 \$_cl The game/' 'MUTANT-60' "$RT/launch-cs2-dxmt11.sh" ;;
   61) mutate 's/\|\| die "\$_cl The game/|| echo "MUTANT-61 \$_cl The game/' 'MUTANT-61' "$SMST/launch-relaunched.sh" ;;
   62) mutate 's/# >>> close-wrapper .*?# <<< close-wrapper\n/# MUTANT-62\n/s' 'MUTANT-62' "$SMST/launch-relaunched.sh" ;;
+  63) mutate 's/if \[ ! -f "\$_l1w\/wrappers.sh" \] && \[ -f "\$_l1w\/\$WRAPPER_GAMEDIR\/scripts\/setup.sh" \]; then/if : MUTANT-63; then/' 'MUTANT-63' "$STAST/launch-aftermath.sh" ;;
+  64) mutate 's/  2\) die "Two wrappers carry/  9) die "Two wrappers carry/' '9) die "Two wrappers' "$STAST/launch-aftermath.sh" ;;
+  65) mutate 's/\|\| die "\$_cl The game/|| echo "MUTANT-65 \$_cl The game/' 'MUTANT-65' "$STAST/launch-aftermath.sh" ;;
+  66) mutate 's/# >>> close-wrapper .*?# <<< close-wrapper\n/# MUTANT-66\n/s' 'MUTANT-66' "$STAST/launch-aftermath.sh" ;;
   29) mutate 's/^3\. Launch Steam inside the wrapper[^\n]*\n/3. MUTANT-29\n/m' 'MUTANT-29' "$C/cities-skylines-2/INSTALL.md" ;;
 esac
-cp "$W" "$RT/wrappers.sh"; cp "$W" "$SMST/wrappers.sh"
+cp "$W" "$RT/wrappers.sh"; cp "$W" "$SMST/wrappers.sh"; cp "$W" "$STAST/wrappers.sh"
 pass=0; fail=0
 check() { if [ "$2" = "$3" ]; then pass=$((pass+1)); else fail=$((fail+1)); echo "FAIL: $1"; echo "   got:  $2"; echo "   want: $3"; fi; }
 
@@ -179,7 +189,7 @@ EOF
   [ -n "${4:-}" ] && plutil -replace L1SteamAppID -integer "$4" "$a/Contents/Info.plist"
   chmod 755 "$a"
 }
-R() { env -u CS2_WRAPPER -u SM_WRAPPER HOME="$H" L1_SYSTEM_APPS="$H/SystemApplications" "$@"; }
+R() { env -u CS2_WRAPPER -u SM_WRAPPER -u STA_WRAPPER HOME="$H" L1_SYSTEM_APPS="$H/SystemApplications" "$@"; }
 fnd() { R bash "$W" find "$@" 2>/dev/null; echo "rc=$?"; }   # <role> [<id>]: output, then rc=<code>
 oneline() { tr '\n' '|' | sed 's/|$//'; }
 
@@ -446,15 +456,18 @@ rw() {   # <app>: a marked wrapper whose wine64 records its calls, with a prefix
 }
 cs2l() { : > "$WCALLS"; : > "$WCALLS.door"; env -u CS2_WRAPPER HOME="$H" CS2_QUIET=0 bash "$RT/launch-cs2-dxmt11.sh" < /dev/null 2>&1; }
 sml() { : > "$WCALLS"; env -u SM_WRAPPER HOME="$H" SM_QUIET=0 SM_STATE="$SMST" bash "$SMST/launch-relaunched.sh" < /dev/null 2>&1; }
+stal() { : > "$WCALLS"; env -u STA_WRAPPER HOME="$H" STA_QUIET=0 STA_STATE="$STAST" bash "$STAST/launch-aftermath.sh" < /dev/null 2>&1; }
 badge() { env -u CS2_GAME_DIR HOME="$H" python3 "$RT/patch-modconflict-badge.py" 2>&1; }
-newhome; rw "$H/Applications/marked one.app" 949230; rw "$H/Applications/marked sm.app" 3215050
+newhome; rw "$H/Applications/marked one.app" 949230; rw "$H/Applications/marked sm.app" 3215050; rw "$H/Applications/marked sta.app" 684450
 check "WT15 the CS2 launcher in a runtime folder, wrappers.sh beside it, finds the marked wrapper" "$(cs2l | grep -c 'inside marked one.app')" 1
 check "WT15 the SM launcher in a state folder finds its marked wrapper" "$(sml | grep -v ' other accounts of this Mac' | grep -c 'marked sm.app')" 1
+# the third launcher's own line for a wrapper with no game in it names the wrapper it found
+check "WT15 the Surviving the Aftermath launcher in a state folder finds its marked wrapper" "$(stal | grep -c '^ERROR: Aftermath64.exe not found in marked sta\. ')" 1
 check "WT15 the badge patch run by hand finds the marked wrapper" "$(badge | grep -c "marked one.app/Contents/SharedSupport/prefix/.*Game.dll not found")" 1
 # --- KT9 (docs/plans/wrapper-modes.md, KB5): a launcher closes its wrapper before the first Wine process. Each start
 #     here ends soon after: the fixtures hold no game.
-newhome; A="$H/Applications/marked one.app"; B="$H/Applications/marked sm.app"
-kt9() { rm -rf "$A" "$B"; rw "$A" 949230; rw "$B" 3215050; : > "$A/Contents/open"; : > "$B/Contents/open"; chmod 666 "$A/Contents/open" "$B/Contents/open"; }
+newhome; A="$H/Applications/marked one.app"; B="$H/Applications/marked sm.app"; D="$H/Applications/marked sta.app"
+kt9() { rm -rf "$A" "$B" "$D"; rw "$A" 949230; rw "$B" 3215050; rw "$D" 684450; : > "$A/Contents/open"; : > "$B/Contents/open"; : > "$D/Contents/open"; chmod 666 "$A/Contents/open" "$B/Contents/open" "$D/Contents/open"; }
 S1T='Until now they could read what is in it and write to 1 files and folders in it\.$'
 kt9; out="$(cs2l)"
 check "KT9 the CS2 launcher closes its wrapper: said once, with the count, and the door is 700 at its first Wine process" \
@@ -464,13 +477,17 @@ out="$(sml)"
 check "KT9 the SM launcher closes its own: said once, with the count" \
   "$(printf '%s\n' "$out" | grep -c "^Closed to the other accounts of this Mac: ~/Applications/marked sm\.app\. $S1T"):$(stat -f %Lp "$B" "$B/Contents/open" | oneline)" "1:700|600"
 check "KT9 ...a second start says nothing of it" "$(sml | grep -c 'other accounts of this Mac')" 0
-kt9; chflags uchg "$A/Contents/open" "$B/Contents/open"; out="$(cs2l; sml)"
+out="$(stal)"
+check "KT9 the Surviving the Aftermath launcher closes its own: said once, with the count, before its first Wine process" \
+  "$(printf '%s\n' "$out" | grep -c "^Closed to the other accounts of this Mac: ~/Applications/marked sta\.app\. $S1T"):$(stat -f %Lp "$D" "$D/Contents/open" | oneline):$(wc -l < "$WCALLS" | tr -d ' ')" "1:700|600:0"
+check "KT9 ...a second start says nothing of it" "$(stal | grep -c 'other accounts of this Mac')" 0
+kt9; chflags uchg "$A/Contents/open" "$B/Contents/open" "$D/Contents/open"; out="$(cs2l; sml; stal)"
 check "KT9 a file that cannot be closed: said by each, and each start goes on to its next stop" \
-  "$(printf '%s\n' "$out" | grep -c 'could not be closed to the other accounts of this Mac: 1 files and folders stay open, the first is Contents/open\.$'):$(printf '%s\n' "$out" | grep -c '^ERROR: .*The game is not started from this folder'):$(printf '%s\n' "$out" | grep -c '^ERROR: ')" "2:0:2"
-chflags nouchg "$A/Contents/open" "$B/Contents/open"
+  "$(printf '%s\n' "$out" | grep -c 'could not be closed to the other accounts of this Mac: 1 files and folders stay open, the first is Contents/open\.$'):$(printf '%s\n' "$out" | grep -c '^ERROR: .*The game is not started from this folder'):$(printf '%s\n' "$out" | grep -c '^ERROR: ')" "3:0:3"
+chflags nouchg "$A/Contents/open" "$B/Contents/open" "$D/Contents/open"
 S2E='^ERROR: Something in ~/Applications/marked .* does not belong to your account: .* The game is not started from this folder\.$'
 keep="$(cat "$RT/wrappers.sh"; echo x)"
-sed 's|_l1w_close "\$1" "\$(/usr/bin/id -u)"|_l1w_close "$1" '"$UID2"'|' "$W" > "$RT/wrappers.sh"; cp "$RT/wrappers.sh" "$SMST/wrappers.sh"
+sed 's|_l1w_close "\$1" "\$(/usr/bin/id -u)"|_l1w_close "$1" '"$UID2"'|' "$W" > "$RT/wrappers.sh"; cp "$RT/wrappers.sh" "$SMST/wrappers.sh"; cp "$RT/wrappers.sh" "$STAST/wrappers.sh"
 cmp -s "$W" "$RT/wrappers.sh" && { echo "REFUSED: the wrappers.sh for another account was not made"; exit 2; }
 kt9; out="$(cs2l)"; rc="$(cs2l > /dev/null; echo $?)"
 check "KT9 something in it that is not the player's: the CS2 launcher stops with the sentence, exit 1, no Wine started" \
@@ -478,24 +495,31 @@ check "KT9 something in it that is not the player's: the CS2 launcher stops with
 out="$(sml)"; rc="$(sml > /dev/null; echo $?)"
 check "KT9 ...the SM launcher too, and no other line of failure comes first or after" \
   "$rc:$(printf '%s\n' "$out" | grep -c "$S2E"):$(printf '%s\n' "$out" | grep -c '^ERROR: ')" "1:1:1"
+out="$(stal)"; rc="$(stal > /dev/null; echo $?)"
+check "KT9 ...and the Surviving the Aftermath launcher, with no Wine started" \
+  "$rc:$(printf '%s\n' "$out" | grep -c "$S2E"):$(printf '%s\n' "$out" | grep -c '^ERROR: '):$(wc -l < "$WCALLS" | tr -d ' ')" "1:1:1:0"
 # a wrappers.sh from before the closing: the start goes on, and nothing is said of a command that is not there
-sed 's/^l1w_close_say() {/l1w_other() {/' "$W" > "$RT/wrappers.sh"; cp "$RT/wrappers.sh" "$SMST/wrappers.sh"
-kt9; out="$(cs2l; sml)"
-check "KT9 with an older wrappers.sh beside them both starts go on, and say nothing of it" \
-  "$(printf '%s\n' "$out" | grep -c 'command not found\|other accounts\|not started from this folder'):$(printf '%s\n' "$out" | grep -c '^ERROR: '):$(stat -f %Lp "$A" "$B" | oneline)" "0:2:755|755"
-printf '%s' "${keep%x}" > "$RT/wrappers.sh"; cp "$RT/wrappers.sh" "$SMST/wrappers.sh"
-check "KT9 (the real wrappers.sh is back beside both)" "$(cmp -s "$W" "$RT/wrappers.sh" && cmp -s "$W" "$SMST/wrappers.sh" && echo same)" same
-rw "$H/Applications/second.app" 949230; rw "$H/Applications/second sm.app" 3215050
+sed 's/^l1w_close_say() {/l1w_other() {/' "$W" > "$RT/wrappers.sh"; cp "$RT/wrappers.sh" "$SMST/wrappers.sh"; cp "$RT/wrappers.sh" "$STAST/wrappers.sh"
+kt9; out="$(cs2l; sml; stal)"
+check "KT9 with an older wrappers.sh beside them every start goes on, and says nothing of it" \
+  "$(printf '%s\n' "$out" | grep -c 'command not found\|other accounts\|not started from this folder'):$(printf '%s\n' "$out" | grep -c '^ERROR: '):$(stat -f %Lp "$A" "$B" "$D" | oneline)" "0:3:755|755|755"
+printf '%s' "${keep%x}" > "$RT/wrappers.sh"; cp "$RT/wrappers.sh" "$SMST/wrappers.sh"; cp "$RT/wrappers.sh" "$STAST/wrappers.sh"
+check "KT9 (the real wrappers.sh is back beside all three)" "$(cmp -s "$W" "$RT/wrappers.sh" && cmp -s "$W" "$SMST/wrappers.sh" && cmp -s "$W" "$STAST/wrappers.sh" && echo same)" same
+rw "$H/Applications/second.app" 949230; rw "$H/Applications/second sm.app" 3215050; rw "$H/Applications/second sta.app" 684450
 out="$(cs2l)"
 check "WT4b the CS2 launcher with two marked alike: exit 1, the duplicates line, no Wine started" \
   "$(printf '%s\n' "$out" | grep -c "^ERROR: Two wrappers carry this game's marker. Move one to the Trash, or name the one to use in CS2_WRAPPER.$"):$(wc -l < "$WCALLS" | tr -d ' ')" "1:0"
 out="$(sml)"
 check "WT4b the SM launcher with two marked alike: the duplicates line, no Wine started" \
   "$(printf '%s\n' "$out" | grep -c "^ERROR: Two wrappers carry this game's marker. Move one to the Trash, or name the one to use in SM_WRAPPER.$"):$(wc -l < "$WCALLS" | tr -d ' ')" "1:0"
+out="$(stal)"
+check "WT4b the Surviving the Aftermath launcher with two marked alike: the duplicates line, no Wine started" \
+  "$(printf '%s\n' "$out" | grep -c "^ERROR: Two wrappers carry this game's marker. Move one to the Trash, or name the one to use in STA_WRAPPER.$"):$(wc -l < "$WCALLS" | tr -d ' ')" "1:0"
 check "WT4b the badge patch with two marked alike: the duplicates line" "$(badge | grep -c 'two wrappers carry the game.s marker')" 1
-mv "$RT/wrappers.sh" "$T/aside.sh" 2>/dev/null; rm -f "$SMST/wrappers.sh"
+mv "$RT/wrappers.sh" "$T/aside.sh" 2>/dev/null; rm -f "$SMST/wrappers.sh" "$STAST/wrappers.sh"
 check "WT15 with wrappers.sh gone: the CS2 launcher stops with one plain line" "$(cs2l | grep -c '^ERROR: wrappers.sh is not beside the launcher')" 1
 check "WT15 ...the SM launcher too" "$(sml | grep -c '^ERROR: wrappers.sh is not beside the launcher')" 1
+check "WT15 ...the Surviving the Aftermath launcher too" "$(stal | grep -c '^ERROR: wrappers.sh is not beside the launcher')" 1
 check "WT15 ...and the badge patch" "$(badge | grep -c '^FAIL: wrappers.sh is not beside this file')" 1
 
 # --- WT12: the census. Code files (no .md) that spell an old wrapper name, against the list kept here.
@@ -524,7 +548,8 @@ check "WT12 the code files that spell an old wrapper name are the census list" "
 # game are installed. An entry that matches no line fails, so the list stays live.
 OPEN_RE='[Oo]pen Steam inside the wrapper|[Oo]pen Steam in the .* wrapper|In the Steam inside the wrapper|[Ll]aunch Steam inside the wrapper|via Steam (inside|in) the wrapper'
 OPEN_FILES="cities-skylines-2/launchers/launch-cs2-dxmt11.sh cities-skylines-2/scripts/setup.sh cities-skylines-2/INSTALL.md
-surviving-mars-relaunched/launch-relaunched.sh surviving-mars-relaunched/scripts/setup.sh surviving-mars-relaunched/INSTALL.md"
+surviving-mars-relaunched/launch-relaunched.sh surviving-mars-relaunched/scripts/setup.sh surviving-mars-relaunched/INSTALL.md
+surviving-the-aftermath/launch-aftermath.sh"
 OPEN_ALLOWED="cities-skylines-2/INSTALL.md|3. Launch Steam inside the wrapper and
 cities-skylines-2/launchers/launch-cs2-dxmt11.sh|Install it via Steam in the wrapper (INSTALL.md step 3)
 cities-skylines-2/scripts/setup.sh|install the game via Steam inside the wrapper"
@@ -544,10 +569,11 @@ while IFS='|' read -r af at; do
 done <<< "$OPEN_ALLOWED"
 check "OT15 (a) no line sends a player to open the Steam inside a wrapper, outside the list" "$strays" ""
 check "OT15 (b) every entry of the list matches a line" "$dead" ""
-CS2L="$C/cities-skylines-2/launchers/launch-cs2-dxmt11.sh"; SML="$C/surviving-mars-relaunched/launch-relaunched.sh"
+CS2L="$C/cities-skylines-2/launchers/launch-cs2-dxmt11.sh"; SML="$C/surviving-mars-relaunched/launch-relaunched.sh"; STAL="$C/surviving-the-aftermath/launch-aftermath.sh"
 check "OT15 (c) the CS2 launcher's sign-in words name Steam's own sign-in window" "$(grep -c 'die "Steam did not auto-login.*Steam.s own sign-in window' "$CS2L")" 1
 check "OT15 (c) the SM launcher's sign-in words name Steam's own sign-in window" "$(grep -c 'die "Steam did not sign in by itself.*Steam.s own sign-in window' "$SML")" 1
-for L in "$CS2L" "$SML"; do
+check "OT15 (c) the Surviving the Aftermath launcher's sign-in words name Steam's own sign-in window" "$(grep -c 'die "Steam did not sign in by itself.*Steam.s own sign-in window' "$STAL")" 1
+for L in "$CS2L" "$SML" "$STAL"; do
   check "OT15 (c) $(basename "$L"): an update Steam left asks for a new start and Update first" "$(grep -c 'die "Steam closed before the game update was finished\. To go on with it, start the game again and choose Update first\."' "$L")" 1
 done
 

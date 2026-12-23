@@ -46,7 +46,8 @@ endall() {   # end what a case left: only pids this test's own stubs recorded
 trap 'endall; rm -rf "$T"' EXIT
 # launcher | the variable that holds its wine for Steam | how the stop piece is run
 GAMES=("cities-skylines-2/launchers/launch-cs2-dxmt11.sh|WINE|inline"
-       "surviving-mars-relaunched/launch-relaunched.sh|STEAM_WINE|stop_steam")
+       "surviving-mars-relaunched/launch-relaunched.sh|STEAM_WINE|stop_steam"
+       "surviving-the-aftermath/launch-aftermath.sh|STEAM_WINE|stop_steam")
 mutated() { echo "REFUSED: mutant did not apply"; exit 2; }
 mutate() {   # <file> <sed expression> <fixed text that proves it applied>
   sed -i '' "$2" "$1"; grep -qF -- "$3" "$1" || mutated

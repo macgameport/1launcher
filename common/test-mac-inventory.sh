@@ -176,7 +176,7 @@ mkdir -p "$T/sysapps/14unch3r.app"
 HOME="$H2" L1_APPLICATIONS="$T/sysapps" /bin/bash "$RUN" < /dev/null > "$T/out2" 2> "$T/err2"
 check "a wrapper named S734M.app: the script exits 0 with nothing on stderr" "$?:$(wc -c < "$T/err2" | tr -d ' ')" 0:0
 check "  ...it is said to be a wrapper where the apps are listed" "$(grep -c -F -x 'S734M.app: a Wine wrapper, not the app (listed below)' "$T/out2")" 1
-check "  ...and it is reported as one" "$(grep -c '^S734M.app: a Wine wrapper, unmarked · Cities: Skylines II not installed · Surviving Mars not installed$' "$T/out2")" 1
+check "  ...and it is reported as one" "$(grep -c '^S734M.app: a Wine wrapper, unmarked · Cities: Skylines II not installed · Surviving Mars not installed · Surviving the Aftermath not installed$' "$T/out2")" 1
 check "  ...and no 14unch3r.app is said, but one in the system's Applications folder" "$(grep -c -F -x -e '14unch3r.app: absent' -e "14unch3r.app in the system's Applications folder: present" "$T/out2")" 2
 check "nested: examined, its inner repository left alone" "$(has nested '^    HEAD [0-9a-f]\{7,\} on ')" yes
 for c in $TRAPPED; do

@@ -549,7 +549,7 @@ check "WT12 the code files that spell an old wrapper name are the census list" "
 OPEN_RE='[Oo]pen Steam inside the wrapper|[Oo]pen Steam in the .* wrapper|In the Steam inside the wrapper|[Ll]aunch Steam inside the wrapper|via Steam (inside|in) the wrapper'
 OPEN_FILES="cities-skylines-2/launchers/launch-cs2-dxmt11.sh cities-skylines-2/scripts/setup.sh cities-skylines-2/INSTALL.md
 surviving-mars-relaunched/launch-relaunched.sh surviving-mars-relaunched/scripts/setup.sh surviving-mars-relaunched/INSTALL.md
-surviving-the-aftermath/launch-aftermath.sh surviving-the-aftermath/scripts/setup.sh"
+surviving-the-aftermath/launch-aftermath.sh surviving-the-aftermath/scripts/setup.sh surviving-the-aftermath/README.md"
 OPEN_ALLOWED="cities-skylines-2/INSTALL.md|3. Launch Steam inside the wrapper and
 cities-skylines-2/launchers/launch-cs2-dxmt11.sh|Install it via Steam in the wrapper (INSTALL.md step 3)
 cities-skylines-2/scripts/setup.sh|install the game via Steam inside the wrapper"

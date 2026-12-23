@@ -7,6 +7,11 @@ the pasted line installs it.
 
 ## Unreleased
 
+- **A third game: Surviving the Aftermath. After the update, 14unch3r shows it as a grey tile, and a click on the
+  tile installs it; you need the game on Steam.** It gets a Wine wrapper of its own, with Wine 11.0 and DXMT. Its saves
+  are kept inside that wrapper, not in your Documents folder, and Steam Cloud carries them. The installer changes one
+  byte in that wrapper's Wine so that the game's videos play, and the game's guide says how to switch that off
+  (docs/plans/surviving-the-aftermath-install.md, issue #36).
 - **The install guides now lead with the download: 14unch3r.dmg, dragged into Applications, then a click on the
   game.** The pasted line still works and does the same install.
 - **Other accounts of the same Mac can no longer read or change your games' files. Nothing to do: the next update or

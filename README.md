@@ -110,9 +110,9 @@ says so.
   download above does the same with no line to paste.
 - **A shorter wait for Apple's Command Line Tools** during an install: asked for at the start, so that the wait
   can overlap the downloads.
-- **Surviving the Aftermath**, as the third game. Its probes are nearly done: on Wine 11 with DXMT it plays, saves and
-  loads, and its videos play with a one-byte change to Wine
-  ([what was found](docs/plans/surviving-the-aftermath.md)).
+- **Surviving the Aftermath**, as the third game: built, in testing. On Wine 11 with DXMT it plays, saves and
+  loads, and its videos play with a one-byte change to Wine. Its installer is written and has not been run whole
+  yet ([its guide](surviving-the-aftermath/README.md), [what was found](docs/plans/surviving-the-aftermath.md)).
 - **Workers & Resources: Soviet Republic**, as a game after it.
 - **An install that runs inside the 14unch3r window** in place of a Terminal window, after the launcher-first
   install has run on players' Macs.

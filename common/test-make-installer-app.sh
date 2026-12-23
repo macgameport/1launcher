@@ -204,7 +204,7 @@ done
 # --- published by Steam app ID (docs/plans/shared-installer.md, 2.2 and ST6): nothing given out names a folder
 folders="$(cut -f2 "$T/common/games.tsv" | grep -c .)"
 check "the app's program holds the game's ID, and no folder of any row of the table" \
-  "$(grep -c '1launcher-install 949230 ' "$P"):$folders:$(cut -f2 "$T/common/games.tsv" | while read -r f; do grep -c -- "$f" "$P"; done | paste -sd+ - | bc)" "1:2:0"
+  "$(grep -c '1launcher-install 949230 ' "$P"):$folders:$(cut -f2 "$T/common/games.tsv" | while read -r f; do grep -c -- "$f" "$P"; done | paste -sd+ - | bc)" "1:3:0"
 # --- the second game (docs/plans/surviving-mars-install.md, MT9): its own app, its own ID, its own guide
 rc="$(env HOME="$T/home" TMPDIR="$T/tmp" bash "$S" --dest "$T/d7" --game surviving-mars-relaunched --no-icon > "$T/build.out" 2>&1; echo $?)"
 P2="$T/d7/Install Surviving Mars Relaunched.app/Contents/MacOS/install"

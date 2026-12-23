@@ -4,12 +4,14 @@
 re-checked ("Review corrections" below). No code yet. HP4 passed on 2026-12-22 (4.1), so part A of 3.3 stands.
 The decisions HD1 to HD11 are taken, each as recommended (James, 2026-12-22: "Take them. They look
 reasonable"). All four probes have passed (HP3, HP4, HP1 and HP2, 2026-12-22; 4.1): the build can start
-with HB1. The build began on 2026-12-22 on James's word ("Open it and start"); what is built is in the header below.** It follows the investigation, `docs/plans/surviving-the-aftermath.md`, whose
+with HB1. The build began on 2026-12-22 on James's word ("Open it and start"); what is built is in the header below.
+HB7, the row, was made on 2026-12-23 on his word ("Do HB7"): from that commit every move of `release` is refused
+until the guide's first line is taken out (3.7, HD11).** It follows the investigation, `docs/plans/surviving-the-aftermath.md`, whose
 probes passed on Wine 11 with DXMT on 2026-12-22 (its section 4d). Tracking issue: #36 (HD9). Commits go to
 `main` (CLAUDE.md, "Branches: only when required"). Written on Fable 5.2.
 
 > **🔧 As-built (2026-12-22):** partial; tracking issue #36. Built: HB1 (`adf66dc`), HB2 (`ee29220`), HB3 (`3c1fcfe`),
-> HB4 (`3d58ffd`), HB5 (`ad16494`) and HB6. Not built: HB7 (on James's word, HD11) and HB8; no live step run. Every test file (54) ended 0 on HB1's commit. **HB2's check of the source diff by hand** (3.3): `dlls/mfreadwrite/reader.c` fetched
+> HB4 (`3d58ffd`), HB5 (`ad16494`), HB6 (`29278a9`) and HB7. Not built: HB8; no live step run. Every test file ended 0 on HB1's commit (54 files), on HB4's (56), on HB6's (58), and on HB7's tree as staged, before its commit (58; this sentence was added after that run). **HB2's check of the source diff by hand** (3.3): `dlls/mfreadwrite/reader.c` fetched
 > from `https://gitlab.winehq.org/wine/wine/-/raw/wine-11.0/dlls/mfreadwrite/reader.c` (3,240 lines, sha256
 > `a3a058096b5d87e3c9f220fb8793b3fdee0f910582434c36fefd4840e9dc8a5c`); in a folder holding it at that path,
 > `patch -p1 --dry-run < tools/mfreadwrite-shared.patch` printed `patching file 'dlls/mfreadwrite/reader.c'`
@@ -48,7 +50,20 @@ probes passed on Wine 11 with DXMT on 2026-12-22 (its section 4d). Tracking issu
 > (Steam's start, the download, the install's lock) is left to the other two games' tests. **The contract, tried
 > ahead of HB7** in a scratch copy of the tree with the row and the ID added: `common/test-game-contract.sh`
 > failed only on the guide, which HB7 writes.
-> **Verify against:** `surviving-the-aftermath/launch-aftermath.sh`, `surviving-the-aftermath/make-app.sh`, `surviving-the-aftermath/scripts/setup.sh`, `surviving-the-aftermath/scripts/install.sh`, `surviving-the-aftermath/tools/fit-wrapper.sh`, `tools/mfreadwrite-shared.patch`,
+> **HB7** (2026-12-23, on James's word: "Do HB7"): the ID in `l1w_games`, the row in `common/games.tsv`, the guide
+> `surviving-the-aftermath/README.md` with its first line, the seventh question, 3.6's rows, `CHANGELOG.md`, the
+> roadmap's line and CLAUDE.md's rows, in one commit. **The seventh question as built** (`guides` in
+> `common/check-release-move.sh`): it reads the table and each guide from the commit, never from the checkout;
+> a commit with no table is not asked; and, beyond the plan's words, a row whose address is not under this
+> repository's `blob/main/`, or names no file of the commit, fails too (a guide that cannot be read cannot be
+> seen to be released). `common/test-check-release-move.sh`: 44 checks, and five new mutants, 21 to 25 (the
+> question not asked; a guide with the line passed; a row with no file passed; the checkout's guide read; only
+> the first row asked), all 25 seen red. `common/test-launcher-builders.sh` runs the third builder and gained
+> mutants 3 and 4 for it; `common/test-bootstrap.sh` has the named case for 684450 with the ref `main`;
+> `common/test-game-contract.sh` holds the game unchanged. The guide's "what works" is what the probes
+> measured on 2026-12-22, said as such; it gives no line to paste. **Not done by HB7, as 3.7 says:** the root
+> README's tables of games, which wait for the release.
+> **Verify against:** `surviving-the-aftermath/launch-aftermath.sh`, `surviving-the-aftermath/make-app.sh`, `surviving-the-aftermath/scripts/setup.sh`, `surviving-the-aftermath/scripts/install.sh`, `surviving-the-aftermath/README.md`, `common/check-release-move.sh` (`guides`), `common/games.tsv`, `surviving-the-aftermath/tools/fit-wrapper.sh`, `tools/mfreadwrite-shared.patch`,
 > `tools/test-fit-wrapper.sh`, `common/paths.sh`, `common/wrappers.sh` (`l1w_row`).
 
 ## 0. What is asked, in one paragraph
@@ -949,6 +964,8 @@ decision as it was put to him.
   all-accounts check (AP1). **Recommended:** HB7 is committed only when you are ready to do HL1 and HL2 soon
   after it, and any release you want first goes out before HB7. The other answer is to let a release carry the
   row with its tile and a guide that says "not released", which CLAUDE.md's rule forbids today.
+  **James, 2026-12-23: "Do HB7".** The row is on `main` from that day; no release went out first, so
+  wrapper-modes' release (KL1b, #29) and the all-accounts check (AP1) now wait for HL1 and HL2.
 
 ## 7. Exit criteria
 

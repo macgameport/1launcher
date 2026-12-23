@@ -126,7 +126,7 @@ echo "gh in an interactive shell is: $(zsh -ic 'whence -w gh' </dev/null 2>/dev/
 sec "apps and wrappers in ~/Applications"
 # S734M.app is the Steam app's name since docs/plans/launcher-window.md, and was a Wine wrapper's before it.
 # A bundle is a wrapper when it has Contents/SharedSupport, and is then reported with the wrappers below.
-for a in "Cities Skylines II" "S734M" "CS2 Steam Store" "Surviving Mars Relaunched"; do
+for a in "Cities Skylines II" "S734M" "CS2 Steam Store" "Surviving Mars Relaunched" "Surviving the Aftermath"; do
   s="$HOME/Applications/$a.app/Contents/MacOS/launch"
   if [ -d "$HOME/Applications/$a.app/Contents/SharedSupport" ]; then echo "$a.app: a Wine wrapper, not the app (listed below)"
   elif [ -f "$s" ]; then r="$(sed -n 's/^SCRIPT="\(.*\)"$/\1/p' "$s" | head -1 | t)"
@@ -152,7 +152,7 @@ for a in "$HOME"/Applications/*.app; do
   esac
   key "$a" L1RenamePending > /dev/null && m="$m, rename pending"
   p="$a/Contents/SharedSupport/prefix/drive_c/Program Files (x86)/Steam/steamapps"
-  echo "$n.app: a Wine wrapper, $m · Cities: Skylines II $([ -f "$p/common/Cities Skylines II/Cities2.exe" ] && echo "installed, build $(grep -m1 '"buildid"' "$p/appmanifest_949230.acf" 2>/dev/null | tr -dc 0-9)" || echo "not installed") · Surviving Mars $([ -f "$p/common/Project Spark/Mars.exe" ] && echo "installed, build $(grep -m1 '"buildid"' "$p/appmanifest_3215050.acf" 2>/dev/null | tr -dc 0-9)" || echo "not installed")"
+  echo "$n.app: a Wine wrapper, $m · Cities: Skylines II $([ -f "$p/common/Cities Skylines II/Cities2.exe" ] && echo "installed, build $(grep -m1 '"buildid"' "$p/appmanifest_949230.acf" 2>/dev/null | tr -dc 0-9)" || echo "not installed") · Surviving Mars $([ -f "$p/common/Project Spark/Mars.exe" ] && echo "installed, build $(grep -m1 '"buildid"' "$p/appmanifest_3215050.acf" 2>/dev/null | tr -dc 0-9)" || echo "not installed") · Surviving the Aftermath $([ -f "$p/common/Surviving the Aftermath/Aftermath64.exe" ] && echo "installed, build $(grep -m1 '"buildid"' "$p/appmanifest_684450.acf" 2>/dev/null | tr -dc 0-9)" || echo "not installed")"
 done
 
 sec "the Cities: Skylines II install folder"

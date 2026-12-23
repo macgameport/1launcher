@@ -28,6 +28,12 @@
 #   MUTANT=18 ...   no answer read as no image
 #   MUTANT=19 ...   the answer's code not read: a page that is not there taken for the image
 #   MUTANT=20 ...   the image left attached
+# The seventh question (HT8, docs/plans/surviving-the-aftermath-install.md, 3.7); each must exit 1:
+#   MUTANT=21 ...   the question is not asked
+#   MUTANT=22 ...   a guide that opens with the mark passes
+#   MUTANT=23 ...   a row whose guide is no file of the commit passes
+#   MUTANT=24 ...   the guide read from the checkout, not from the commit
+#   MUTANT=25 ...   only the table's first row asked
 set -u
 HERE="$(cd "$(dirname "$0")" && pwd)"
 [ -f "$HERE/check-release-move.sh" ] || { echo "REFUSED: check-release-move.sh not found"; exit 2; }
@@ -70,6 +76,11 @@ case "${MUTANT:-0}" in
   18) swap '""|000) echo' '"") echo' ;;
   19) swap '    200) ;;' '    *) ;;' ;;
   20) drop '/usr/bin/hdiutil detach "$DIR/mnt" -force -quiet' ;;
+  21) sed -i '' '/^guides$/d' "$T/gate.sh"; grep -qx guides "$T/gate.sh" && { echo "REFUSED: mutant did not apply"; exit 2; } ;;
+  22) swap "      '> **Not released.**'*) echo" "      '> **Never.**'*) echo" ;;
+  23) swap 'if [ "$g" = "$guide" ] || [ -z "$g" ] || ! git cat-file -e "$C:$g" 2>/dev/null; then' 'if false; then' ;;
+  24) swap 'case "$(git show "$C:$g" 2>/dev/null | head -n 1)" in' 'case "$(head -n 1 "$g" 2>/dev/null)" in' ;;
+  25) swap 'done < <(git show "$C:common/games.tsv" 2>/dev/null)' 'done < <(git show "$C:common/games.tsv" 2>/dev/null | head -n 1)' ;;
   *) echo "REFUSED: no mutant $MUTANT"; exit 2 ;;
 esac
 grep -qF 'IMAGES="https://github.com/macgameport/1launcher/releases/download" PROTO="=https"' "$T/gate.sh" \
@@ -145,6 +156,41 @@ expect 0 "$D" "a later commit of main"
 git tag -d v0.2.0 >/dev/null && git push -q origin :refs/tags/v0.2.0
 git tag -a v0.2.0 -m v0.2.0 "$D" && git push -q origin v0.2.0
 expect 1 "$C" "v0.2.0 names a later commit" "is not it or an ancestor"
+# HT8 (docs/plans/surviving-the-aftermath-install.md, 3.7): the seventh question. Every row of the commit's
+# common/games.tsv names a guide, a file of the commit, whose first line does not say the game is not released.
+# The commits after this block keep a table of three released guides, so every later case asks it too.
+BASE=https://github.com/macgameport/1launcher/blob/main
+table() {   # <id> <folder> <guide's path> ...: common/games.tsv of those rows, staged
+  : > common/games.tsv
+  while [ $# -ge 3 ]; do printf '%s\t%s\tGame %s\t%s/%s\n' "$1" "$2" "$1" "$BASE" "$3" >> common/games.tsv; shift 3; done
+  git add common/games.tsv
+}
+guide() {   # <path> <line> ...: a guide of those lines, staged
+  local p="$1"; shift; mkdir -p "$(dirname "$p")"; printf '%s\n' "$@" > "$p"; git add "$p"
+}
+expect 0 "$D" "HT8 a commit with no common/games.tsv is not asked" "holds no common/games.tsv: no guide is asked for"
+table 111 one one/README.md 222 two two/GUIDE.md
+guide one/README.md '# One' '' 'Words.'
+guide two/GUIDE.md '> **Not released.** The installer has not been run whole yet.' '' '# Two'
+H1="$(commit README.md h1)"; git push -q origin main
+expect 1 "$H1" "HT8 the second row's guide opens with the mark" "FAIL  222 is in the common/games.tsv of ${H1:0:7} and its guide, two/GUIDE.md, opens with \"Not released.\""
+out="$(bash "$T/gate.sh" "$H1" 2>&1)"
+if [ "$(printf '%s\n' "$out" | grep -c '^FAIL')" = 1 ]; then echo "PASS  HT8 ...one line, for that row alone"
+else echo "FAIL  HT8 ...one line, for that row alone"; printf '%s\n' "$out" | sed 's/^/        /'; fails=$((fails + 1)); fi
+guide two/GUIDE.md '# Two' '' 'This guide used to open with:' '> **Not released.**'
+H2="$(commit README.md h2)"; git push -q origin main
+expect 0 "$H2" "HT8 the mark gone from the first line: it holds, though the words stand lower down" "ok    none of the 2 guides the common/games.tsv of ${H2:0:7} names opens with \"Not released.\""
+expect 1 "$H1" "HT8 the earlier commit is still refused: the commit's guide is read, not the checkout's" "its guide, two/GUIDE.md, opens with"
+table 111 one one/README.md 222 two two/GUIDE.md 333 three three/README.md
+H3="$(commit README.md h3)"; git push -q origin main
+expect 1 "$H3" "HT8 a row whose guide is no file of the commit" "FAIL  the guide of 333 in the common/games.tsv of ${H3:0:7} names no file of that commit"
+guide three/README.md '# Three'
+printf '444\tfour\tGame 444\thttps://example.invalid/blob/main/one/README.md\n' >> common/games.tsv; git add common/games.tsv
+H4="$(commit README.md h4)"; git push -q origin main
+expect 1 "$H4" "HT8 a row whose guide's address is not this repository's" "FAIL  the guide of 444 in the common/games.tsv of ${H4:0:7} names no file of that commit"
+table 111 one one/README.md 222 two two/GUIDE.md 333 three three/README.md
+H5="$(commit README.md h5)"; git push -q origin main
+expect 0 "$H5" "HT8 three rows, each guide a file of the commit and released" "ok    none of the 3 guides the common/games.tsv of ${H5:0:7} names opens with \"Not released.\""
 # WT13: a commit that holds common/wrappers.sh moves only with v0.3.0 as it or an ancestor
 W="$(commit common/wrappers.sh wrappers)"; git push -q origin main
 expect 1 "$W" "WT13 common/wrappers.sh with no v0.3.0" "v0.3.0 does not exist"

@@ -877,7 +877,7 @@ check "--help prints the usage" "$(bash "$S" --help | grep -c 'exit 0 = done')" 
 # --- the shared part (docs/plans/shared-installer.md, 2.1): added after the installer was divided, so these
 # --- cases are in test-install.golden from their first run, after the 96 recorded at 6a66416
 check "no line of the shared part that is not a comment names a game or a size" \
-  "$(grep -v '^[[:space:]]*#' "$C" | sed 's/[[:space:]]#.*//' | grep -cE 'Cities|Skylines|Surviving|Mars|949230|3215050|CS2_|SM_|CS2dxmt11|[0-9] ?(GB|MB)')" 0
+  "$(grep -v '^[[:space:]]*#' "$C" | sed 's/[[:space:]]#.*//' | grep -cE 'Cities|Skylines|Surviving|Mars|Aftermath|949230|3215050|684450|CS2_|SM_|STA_|CS2dxmt11|[0-9] ?(GB|MB)')" 0
 check "  ...and the step a line sends the player on to is worked out, not written in" "$(grep -cE 'to step [0-9]|before step [0-9]' "$C")" 0
 newh
 check "the engine's pin reaches the wrapper script as its three options" \

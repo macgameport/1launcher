@@ -54,7 +54,7 @@ $sys/CS2dxmt11.app"
   esac
   return 0
 }
-l1w_games() { echo 949230; echo 3215050; }   # the app IDs of the table's games
+l1w_games() { echo 949230; echo 3215050; echo 684450; }   # the app IDs of the table's games
 l1w_tilde() {   # <path>: the home folder printed as ~, as it is spelled or as it resolves (the installer resolves paths)
   local h
   case "$1" in "$HOME") printf '~'; return ;; "$HOME"/*) printf '~%s' "${1#"$HOME"}"; return ;; esac

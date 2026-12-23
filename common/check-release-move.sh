@@ -1,7 +1,7 @@
 #!/bin/bash
 # check-release-move.sh <commit> -- the gate before every `git push origin <commit>:release`
 # (docs/plans/local-files-layout.md, LT21). Run from the checkout whose `origin` is the published repo.
-# It fetches `main`, `release` and the tags from `origin`, then asks five things of <commit>:
+# It fetches `main`, `release` and the tags from `origin`, then asks seven things of <commit>:
 #   1. `origin/release` is an ancestor of it: the move is a fast-forward;
 #   2. it is on `origin/main`: what players get is what `main` already holds;
 #   3. if it holds `common/paths.sh` (the code that moves install folders), the tag `v0.2.0` exists and
@@ -27,11 +27,17 @@
 #      and its `L1Commit` is <commit>. No image, no answer and an image that cannot be opened each fail, by name.
 #      The tests of an app and an image are those of `common/signed-app.sh` beside this file, read with `.`; when
 #      the question is asked and that file is not there, the question fails. The team itself is never printed.
+#   7. if it holds `common/games.tsv` (docs/plans/surviving-the-aftermath-install.md, 3.7): every row of that table is
+#      a tile in every 14unch3r built from `release`, so no row reaches it before the game's installer works there.
+#      A game whose installer has not been seen to work says so in the first line of its guide, the file its row's
+#      address names: `> **Not released.**`. The question holds when, in <commit>, every row's address names a file
+#      under this repository's `blob/main/`, that file is in <commit>, and its first line does not start with that
+#      mark. It reads the table and the guides of <commit>, never the checkout's. A commit with no table is not asked.
 # It prints one line per question (for the fifth, when it does not hold, one line for each part that does
-# not) and moves nothing. It never reads or names an `installer-*` tag. For the fifth question it writes one
+# not; for the seventh, one line for each row that does not) and moves nothing. It never reads or names an `installer-*` tag. For the fifth question it writes one
 # file in the temporary folder, a copy of a `CHANGELOG.md` to read its heading from, and for the sixth a folder
 # with the image, attached there read-only; it detaches and removes both.
-#   exit 0 = all six hold; 1 = one or more do not (each named), or the fetch failed; 64 = usage
+#   exit 0 = all seven hold; 1 = one or more do not (each named), or the fetch failed; 64 = usage
 set -u
 unset L1_APPLICATIONS L1_CODESIGN   # never a test's stand-ins (docs/plans/signed-app.md, 3.6)
 IMAGES="https://github.com/macgameport/1launcher/releases/download" PROTO="=https"
@@ -122,4 +128,22 @@ signed() {   # the sixth question
   echo "ok    the image of $TAG is signed and notarized for the team, and holds $TAG built from ${C:0:7}"
 }
 signed
+guides() {   # the seventh question
+  local id folder title guide rest g rows=0 ok=1
+  git cat-file -e "$C:common/games.tsv" 2>/dev/null || { echo "ok    ${C:0:7} holds no common/games.tsv: no guide is asked for"; return; }
+  while IFS=$'\t' read -r id folder title guide rest; do
+    case "$id" in ''|\#*) continue ;; esac
+    rows=$((rows + 1))
+    g="${guide#https://github.com/macgameport/1launcher/blob/main/}"
+    if [ "$g" = "$guide" ] || [ -z "$g" ] || ! git cat-file -e "$C:$g" 2>/dev/null; then
+      echo "FAIL  the guide of $id in the common/games.tsv of ${C:0:7} names no file of that commit"; ok=0; continue
+    fi
+    case "$(git show "$C:$g" 2>/dev/null | head -n 1)" in
+      '> **Not released.**'*) echo "FAIL  $id is in the common/games.tsv of ${C:0:7} and its guide, $g, opens with \"Not released.\": no row reaches release before the game's installer works there"; ok=0 ;;
+    esac
+  done < <(git show "$C:common/games.tsv" 2>/dev/null)
+  if [ "$ok" = 1 ]; then echo "ok    none of the $rows guides the common/games.tsv of ${C:0:7} names opens with \"Not released.\""
+  else bad=1; fi
+}
+guides
 exit "$bad"

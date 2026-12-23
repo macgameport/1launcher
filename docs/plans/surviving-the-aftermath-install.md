@@ -8,8 +8,8 @@ with HB1. The build began on 2026-12-22 on James's word ("Open it and start"); w
 probes passed on Wine 11 with DXMT on 2026-12-22 (its section 4d). Tracking issue: #36 (HD9). Commits go to
 `main` (CLAUDE.md, "Branches: only when required"). Written on Fable 5.2.
 
-> **🔧 As-built (2026-12-22):** partial; tracking issue #36. Built: HB1 (`adf66dc`), HB2 (`ee29220`), HB3 (`3c1fcfe`) and
-> HB4. Not built: HB5 to HB8; no live step run. Every test file (54) ended 0 on HB1's commit. **HB2's check of the source diff by hand** (3.3): `dlls/mfreadwrite/reader.c` fetched
+> **🔧 As-built (2026-12-22):** partial; tracking issue #36. Built: HB1 (`adf66dc`), HB2 (`ee29220`), HB3 (`3c1fcfe`),
+> HB4 (`3d58ffd`) and HB5. Not built: HB6 to HB8; no live step run. Every test file (54) ended 0 on HB1's commit. **HB2's check of the source diff by hand** (3.3): `dlls/mfreadwrite/reader.c` fetched
 > from `https://gitlab.winehq.org/wine/wine/-/raw/wine-11.0/dlls/mfreadwrite/reader.c` (3,240 lines, sha256
 > `a3a058096b5d87e3c9f220fb8793b3fdee0f910582434c36fefd4840e9dc8a5c`); in a folder holding it at that path,
 > `patch -p1 --dry-run < tools/mfreadwrite-shared.patch` printed `patching file 'dlls/mfreadwrite/reader.c'`
@@ -29,7 +29,16 @@ probes passed on Wine 11 with DXMT on 2026-12-22 (its section 4d). Tracking issu
 > `L1Prefix`) where that one holds `GAME_EXE=`, and reads no command line. `tools/test-make-app.sh`: 61 checks
 > and 20 mutants, each seen red (18 to 20 are this game's: the identifier, the prefix test dropped, the guard
 > asked with no prefix); "a foreign bundle replaced" is mutant 12, as in Surviving Mars's test.
-> **Verify against:** `surviving-the-aftermath/launch-aftermath.sh`, `surviving-the-aftermath/make-app.sh`, `surviving-the-aftermath/tools/fit-wrapper.sh`, `tools/mfreadwrite-shared.patch`,
+> **HB5:** `scripts/setup.sh` is Surviving Mars's with 3.5's differences, 324 lines. `scripts/test-setup.sh`: 144
+> checks and 46 mutants, each seen red (39 to 46 are fit's and the running game's); once it runs the real
+> `tools/fit-wrapper.sh` on a fixture wrapper, after which a look finds nothing in the wrapper to close.
+> Deviations and choices: the copy of `fit-wrapper.sh` goes to the state folder's `tools/`; for a macOS from 14
+> to 26 the caution names DXMT's minimum; the stop on fit's 3 says to quit what fit's line names; the line that
+> unsets `STA_WRAPPER` under the installer is kept as Surviving Mars has it, though with no rename nothing in
+> this game depends on it. The first run of the mutants left one green (42, the running game asked for with no
+> wrapper: under `set -u` the unset prefix made the test fail quietly instead of matching); the case now gives
+> the caller's own `WINEPREFIX`, and the mutant is red.
+> **Verify against:** `surviving-the-aftermath/launch-aftermath.sh`, `surviving-the-aftermath/make-app.sh`, `surviving-the-aftermath/scripts/setup.sh`, `surviving-the-aftermath/tools/fit-wrapper.sh`, `tools/mfreadwrite-shared.patch`,
 > `tools/test-fit-wrapper.sh`, `common/paths.sh`, `common/wrappers.sh` (`l1w_row`).
 
 ## 0. What is asked, in one paragraph

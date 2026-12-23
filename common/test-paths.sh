@@ -118,8 +118,9 @@ surviving-mars-relaunched/tools/split-wrapper.sh
 surviving-mars-relaunched/tools/steam-judge.sh
 surviving-mars-relaunched/tools/test-mod-notes.sh
 surviving-the-aftermath/launch-aftermath.sh
+surviving-the-aftermath/scripts/setup.sh
 LIST
-  check "the files that spell a root are the listed nineteen" "$files" "$(cat "$T/want")"
+  check "the files that spell a root are the listed twenty" "$files" "$(cat "$T/want")"
   [ "$files" = "$(cat "$T/want")" ] || printf '%s\n' "$spelled" | cut -c1-160
 
   # --- ST21 (docs/plans/signed-app.md, 3.6): every suite that names a script which looks for the signed 14unch3r

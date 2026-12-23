@@ -1,8 +1,8 @@
 # Surviving the Aftermath: the plan to build its installer, launcher and app
 
 **Status: check-it'd 2026-12-22 — build-ready-with-fixes (pass 1), the fixes folded the same day and the fold
-re-checked ("Review corrections" below). No code yet. Three probes come before any code (HP4, HP1, HP2), each on James's word, and
-HP4 can change part A of 3.3.** It follows the investigation, `docs/plans/surviving-the-aftermath.md`, whose
+re-checked ("Review corrections" below). No code yet. HP4 passed on 2026-12-22 (4.1), so part A of 3.3 stands.
+Two probes still come before any code (HP1, HP2), each on James's word.** It follows the investigation, `docs/plans/surviving-the-aftermath.md`, whose
 probes passed on Wine 11 with DXMT on 2026-12-22 (its section 4d). No tracking issue yet (HD9). Commits go to
 `main` (CLAUDE.md, "Branches: only when required"). Written on Fable 5.2.
 
@@ -119,7 +119,8 @@ its compiled file)
   (`WineskinLauncherAppDelegate.m`, `setUserFolders:`). **So with that key at 1, a start of the wrapper's own
   program would remove a real Documents folder with everything in it.** Our launchers never start that program:
   they start Wine itself. A player who opens the wrapper directly, and from Wineskin's window runs a program,
-  does (`docs/plans/wrapper-opened-directly.md`). Not measured: HP4 measures it, with the key at 1 and at 0.
+  does (`docs/plans/wrapper-opened-directly.md`). **Measured by HP4 on 2026-12-22 (4.1):** with the key at 1 one
+  start deleted a real Documents folder and the file in it; with the key at 0 both stayed.
 - **The installer already removes the same six links in one case,** in the form this plan reuses:
   `[ -L "$p" ] && rm -f -- "$p"` (`common/make-wrapper.sh:210-214`, held by three mutants and a fixture of a
   real Documents in `common/test-make-wrapper.sh`). It does so only when it had to end the template's program
@@ -210,8 +211,7 @@ Wine 802 MB; the prefix's `windows` 322 MB; Steam with its updates about 2 GB; t
 
 ### 1.7 Not known
 
-- Whether a real Documents folder holds through Wine's and Steam's starts (HP1), and through a start of the
-  wrapper's own program with its key at 0 (HP4).
+- Whether a real Documents folder holds through Wine's and Steam's starts (HP1).
 - Whether 15 s after a fresh sign-in is enough for this game to find its licence and DLC (HP2). Both games here
   wait 15 s; this game was only ever started with Steam up for minutes.
 - The game's command line when started directly (HP2).
@@ -702,6 +702,22 @@ this game's own workspace. A record never holds a command line past the program'
     rewrite is checked before any code.
   - **After:** the scratch wrapper to the Trash; the record names what was seen in case 1, since it says what a
     player's direct open does to both shipped games' wrappers.
+  - **Passed 2026-12-22,** on James's word ("Run HP4"). The scratch wrapper was made by
+    `common/make-wrapper.sh` from the pin, unmarked, its seven link targets pointed at empty scratch folders. As
+    made it had no `Documents` at all in `users/Wineskin` (the program had removed its links at its end).
+
+    | Start | Key | `Documents` (a real folder with one file) afterwards |
+    |---|---|---|
+    | `wineskinlauncher WSS-wineboot` (26 s) | 1 | **gone, with its file**; nothing in its place, nothing moved to the link's target |
+    | the same (23 s) | 0 | still the folder, with its file. The program made real folders for `Desktop`, `Downloads`, `Music`, `Pictures` and `Videos` and left them |
+    | the app opened directly, no program set (as made: `/nothing.exe`) | 0, then 1 | unchanged both times: the open only shows Wineskin's own settings window and starts no Wine |
+    | the app opened directly, a program set (`hostname.exe`) | 0 | still the folder, with its file |
+    | the same | 1 | **gone, with its file**, and the real `Desktop` folder with it |
+
+    So the key decides it, on both ways in: at 0 the folder is safe, at 1 one start of the wrapper's program
+    deletes it. Not looked at: whether Wineskin's settings window writes the key back when a player saves
+    there (the guide's warning stands for that). Outputs: `sta-ap/hp4-20261222/` in Workers & Resources's
+    workspace (text only; the scratch wrapper and the scratch targets went to the Trash).
 - **HP1. A real Documents folder holds through Wine and Steam.** In `probe-wr-dxmt.app`, the game and that
   wrapper's Steam closed. In `drive_c/users/Wineskin`:
   1. `[ -L Documents ] && readlink Documents`, written into the record (the way back is one `ln -s`).
@@ -819,11 +835,11 @@ Each has a recommendation, marked. None is taken yet.
   not share an engine at all (Cities: Skylines II runs the Wine 11.16 built here). The cost of its own: about
   3 GB of Wine and Steam, and one more Steam sign-in.
 - **HD2. The saves in the game's own wrapper, or in the Mac's Documents folder?** **Recommended: the wrapper**
-  (3.3, part A), **if HP4 passes.** Steam Cloud carries them either way.
+  (3.3, part A); HP4, on which this hung, passed on 2026-12-22. Steam Cloud carries them either way.
   - *In the wrapper:* nothing of the game is written into a folder of the player's own, no second service
     (iCloud) carries the saves, and macOS has nothing to ask. Against it: the wrapper's own program would
     remove the folder if its option that links the user's folders were switched on again (1.3; the installer
-    switches it off, the guide warns, and HP4 measures that off holds); removing the wrapper removes the saves
+    switches it off, the guide warns, and HP4 measured that off holds and that on deletes); removing the wrapper removes the saves
     that are not yet in the cloud; they are outside a Documents backup.
   - *In Documents:* the installer does nothing, and no such hazard exists. Against it: on a Mac with Documents
     in iCloud two services carry the saves; whether macOS asks for access, and what a refusal does to saving, is
@@ -854,8 +870,8 @@ Each has a recommendation, marked. None is taken yet.
   HL1, when the fix has been seen on a second wrapper.
 - **HD9. A tracking issue** for this build, as #29 and #35 were for theirs. It is public the moment it is filed.
   **Recommended: yes,** opened when the build starts, its text shown to you first.
-- **HD10. The probes HP4, HP1 and HP2,** each on your word. HP4 makes a scratch wrapper (a download of about
-  235 MB) and needs no Steam; HP1 and HP2 need the probe wrapper's Steam, so the game there must be closed.
+- **HD10. The probes HP1 and HP2,** each on your word (HP4 is done: "Run HP4", 2026-12-22). Both need the
+  probe wrapper's Steam, so the game there must be closed.
 - **HD11. When the row lands** (3.7). From HB7 until HL1 and HL2 have passed and the guide's first line is taken
   out, the release check refuses every release: the ones waiting now are wrapper-modes' (KL1b, #29) and the
   all-accounts check (AP1). **Recommended:** HB7 is committed only when you are ready to do HL1 and HL2 soon
@@ -864,7 +880,7 @@ Each has a recommendation, marked. None is taken yet.
 
 ## 7. Exit criteria
 
-1. HP4, HP1 and HP2 passed (HP3 has), or the plan changed for what they found and that change checked.
+1. HP1 and HP2 passed (HP3 and HP4 have), or the plan changed for what they found and that change checked.
 2. HB1 to HB8 built; every test file green on the last commit; every mutant of section 5 seen red, or struck
    with its reason.
 3. No byte changed in either shipped game's launcher, installer, setup or app builder, nor in
@@ -986,8 +1002,9 @@ the fixtures of `common/test-check-release-move.sh` in detail.
   no network; it is done once by hand and recorded (3.3).
 
 **Findings beside this plan,** for James: a direct open of either shipped game's wrapper runs the same program
-with the key at 1, and so puts the six links back (HP4's case 1 will say what it does); nothing of those games
-lies in Documents. And the identifier check has no class for Paradox's two values.
+with the key at 1. HP4 showed what that does: a real folder at one of the six names is deleted with what is
+in it. In those wrappers the six are links or absent, and nothing of those games lies in Documents, so nothing
+of theirs is at risk; it is a reason never to keep anything in a wrapper's `Desktop` or `Documents` by hand. And the identifier check has no class for Paradox's two values.
 
 ## Review log
 

@@ -1,4 +1,4 @@
-# Surviving the Aftermath, a game after the third: what it will need
+# Surviving the Aftermath, the next game: what it will need
 
 **Status: investigation, drafted 2026-11-29 on James's word ("we should add this too ... since i already own
 it"; then "investigate STA here"). Not checked, and not a plan to build from. The first probes ran the same evening, on James's
@@ -6,9 +6,9 @@ it"; then "investigate STA here"). Not checked, and not a plan to build from. Th
 what must be measured first. **Sections 1 to 4 were written before anything of the game was started, downloaded or installed:** every line
 in them was read from Steam's store, from Steam's own cache on this Mac, from a public list of file names, from
 this repository, or from other people's reports, and says which. The plan to build comes after the probes in
-section 4, and it is checked before any code. Order (James, 2026-11-25 and 2026-11-29): Surviving Mars's
-Utopia update first (done, 2026-12-22), then Workers & Resources: Soviet Republic (`docs/plans/workers-and-resources.md`), then
-this game.
+section 4, and it is checked before any code. **Order: this game is next** (James, 2026-12-22, asked what comes next:
+"Surviving the aftermath"), before Workers & Resources: Soviet Republic (`docs/plans/workers-and-resources.md`), which
+the order of 2026-11-25 and 2026-11-29 had first. What is left to probe needs a person at the Studio: section 4c.
 
 ## 1. What is known
 
@@ -222,6 +222,41 @@ AP3 and AP4 can now run with Steam up, without a person to sign in.
 - AP4: a Paradox account, and a save in Steam Cloud;
 - AP5, AP6 (sound, heard in the room), AP7.
 
+## 4b. Read from the installed files (2026-12-22; nothing was started)
+
+- **The saves would go into iCloud as well as Steam Cloud.** The game writes to
+  `Documents/Paradox Interactive/Surviving the Aftermath`, and in both probe wrappers `Documents` is a link to the
+  Mac's own Documents folder. On the Studio that folder is kept in iCloud Drive, and the first probes' `settings.ini`, `SaveGames` and
+  `launcher-v2.sqlite` are there now. So two services would carry the same saves between two Macs, and iCloud is known
+  here to leave an older copy with a " 2" in its name after a quick rewrite. The two games already here keep their
+  saves elsewhere, so neither has answered this. The likely answer is a `Documents` folder inside the game's own
+  wrapper; the plan decides it.
+- **The DLC:** the account owns the game and the Founder's Pack (1436890), and none of the five on sale
+  (`launcher-window --owned`, on two wrappers' caches, the newer of 2026-12-19). The install takes the Founder's Pack.
+- **The menu's three videos are H.264, 1920 x 1080**, 38, 6 and 15 s long (`avmediainfo`). That is a common codec, so
+  the failure on D3DMetal is Wine's missing decoder there (4a), not an odd file.
+- **A Paradox account:** the game's code has windows to log in, create and link one (`ParadoxWindow`,
+  `LoginParadoxAccountWindow` in `GameMain.dll`), and the logs of the first starts name no account. Whether it insists
+  is still to be seen.
+- **CodeWeavers' page** refuses automated reading (HTTP 403, tried again this day).
+
+## 4c. The next probes, in one sitting at the Studio (proposed 2026-12-22, each on James's word)
+
+On Wine 11 + DXMT only, in `probe-wr-dxmt.app`. D3DMetal is tried again only if DXMT fails, because of its video loop
+(4a). Steam is closed on the MacBook first: one Steam on the account at a time. The session starts Steam and the game
+and reads the logs; James looks, listens and plays.
+
+| Step | James | The session | Answers |
+|---|---|---|---|
+| 1 | says whether the intro and the menu's background play, and whether there is sound | starts Steam, then `Aftermath64.exe`; times the menu | AP1, AP2, AP6 |
+| 2 | says whether a Paradox account is asked for, and declines | reads `Player.log` | AP4 |
+| 3 | starts a new colony, plays a few minutes, changes one setting, saves, quits | reads the frame rate, the save on disk and Steam's cloud log | AP1's pass, AP4, AP7 in part |
+| 4 | loads the save, checks the setting is kept | compares the files | AP5 |
+| 5 | presses Play in the Paradox launcher | starts the launcher | AP3 |
+
+Stop at a crash, a save that does not load, or a wrong picture: that is then the finding. AP7's grown colony waits for
+a save that is large enough. Afterwards the session closes the game and Steam and says what stays in Documents.
+
 ## 5. Open risks, most serious first
 
 1. **Saving, loading and settings under Wine.** Mono's file code met real faults in Cities: Skylines II. If
@@ -234,7 +269,8 @@ AP3 and AP4 can now run with Steam up, without a person to sign in.
 4. **A Paradox account.** If the game insists on a sign-in, that goes through code that has not been seen
    under Wine here (`Paradox.dll`).
 5. **Rosetta.** The game is a 64-bit Intel program, as both games here are.
-6. **Updates are not a risk:** one hotfix since March 2023.
+6. **Two services carry the saves** where Documents is kept in iCloud Drive (4b).
+7. **Updates are not a risk:** one hotfix since March 2023.
 
 ## 6. Questions for James
 
@@ -246,9 +282,8 @@ AP3 and AP4 can now run with Steam up, without a person to sign in.
   on different engines cannot share one (`cities-skylines-2/EXPERIMENTS.md` C83, and
   `surviving-mars-relaunched/docs/plans/one-wrapper-per-game.md`). Nothing about it is measured.
 
-- **When.** The order puts this after Workers & Resources. AP1 is small (1.9 GB, two starts) and could run in
-  that game's probe wrappers on the same evening as its next probe, if you want an early answer.
+- **When.** Answered 2026-12-22: next. Section 4c waits for James to be at the Studio.
 - **The folder's name.** `surviving-the-aftermath` is suggested. The name is a label: the published address is
   the Steam ID.
-- **The DLC.** Which of the five the account owns, and whether the first install takes them.
+- **The DLC.** Answered 2026-12-22 (4b): the account owns none of the five.
 - **CodeWeavers' page** for the game, opened in a browser: what it says of CrossOver on a Mac.

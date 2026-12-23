@@ -8,8 +8,8 @@ with HB1. The build began on 2026-12-22 on James's word ("Open it and start"); w
 probes passed on Wine 11 with DXMT on 2026-12-22 (its section 4d). Tracking issue: #36 (HD9). Commits go to
 `main` (CLAUDE.md, "Branches: only when required"). Written on Fable 5.2.
 
-> **🔧 As-built (2026-12-22):** partial; tracking issue #36. Built: HB1 (`adf66dc`), HB2 (`ee29220`) and HB3.
-> Not built: HB4 to HB8; no live step run. **HB2's check of the source diff by hand** (3.3): `dlls/mfreadwrite/reader.c` fetched
+> **🔧 As-built (2026-12-22):** partial; tracking issue #36. Built: HB1 (`adf66dc`), HB2 (`ee29220`), HB3 (`3c1fcfe`) and
+> HB4. Not built: HB5 to HB8; no live step run. Every test file (54) ended 0 on HB1's commit. **HB2's check of the source diff by hand** (3.3): `dlls/mfreadwrite/reader.c` fetched
 > from `https://gitlab.winehq.org/wine/wine/-/raw/wine-11.0/dlls/mfreadwrite/reader.c` (3,240 lines, sha256
 > `a3a058096b5d87e3c9f220fb8793b3fdee0f910582434c36fefd4840e9dc8a5c`); in a folder holding it at that path,
 > `patch -p1 --dry-run < tools/mfreadwrite-shared.patch` printed `patching file 'dlls/mfreadwrite/reader.c'`
@@ -25,7 +25,11 @@ probes passed on Wine 11 with DXMT on 2026-12-22 (its section 4d). Tracking issu
 > red; `common/test-wrappers.sh` 144 checks, with mutants 63 to 66 for the third launcher seen red beside
 > Surviving Mars's four; the feedback, Steam, lock and update-notice tests 183, 44, 32 and 62 checks.
 > The launcher has not been run against a real wrapper: that is HL1.
-> **Verify against:** `surviving-the-aftermath/launch-aftermath.sh`, `surviving-the-aftermath/tools/fit-wrapper.sh`, `tools/mfreadwrite-shared.patch`,
+> **HB4:** `make-app.sh` is Surviving Mars's with the names of 3.1; its shim holds `PREFIX=` (the value of
+> `L1Prefix`) where that one holds `GAME_EXE=`, and reads no command line. `tools/test-make-app.sh`: 61 checks
+> and 20 mutants, each seen red (18 to 20 are this game's: the identifier, the prefix test dropped, the guard
+> asked with no prefix); "a foreign bundle replaced" is mutant 12, as in Surviving Mars's test.
+> **Verify against:** `surviving-the-aftermath/launch-aftermath.sh`, `surviving-the-aftermath/make-app.sh`, `surviving-the-aftermath/tools/fit-wrapper.sh`, `tools/mfreadwrite-shared.patch`,
 > `tools/test-fit-wrapper.sh`, `common/paths.sh`, `common/wrappers.sh` (`l1w_row`).
 
 ## 0. What is asked, in one paragraph

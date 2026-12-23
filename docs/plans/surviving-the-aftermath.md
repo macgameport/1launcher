@@ -8,7 +8,7 @@ in them was read from Steam's store, from Steam's own cache on this Mac, from a 
 this repository, or from other people's reports, and says which. The plan to build comes after the probes in
 section 4, and it is checked before any code. **Order: this game is next** (James, 2026-12-22, asked what comes next:
 "Surviving the aftermath"), before Workers & Resources: Soviet Republic (`docs/plans/workers-and-resources.md`), which
-the order of 2026-11-25 and 2026-11-29 had first. What is left to probe needs a person at the Studio: section 4c.
+the order of 2026-11-25 and 2026-11-29 had first. Most of the probes ran that evening (section 4d).
 
 ## 1. What is known
 
@@ -257,16 +257,51 @@ and reads the logs; James looks, listens and plays.
 Stop at a crash, a save that does not load, or a wrong picture: that is then the finding. AP7's grown colony waits for
 a save that is large enough. Afterwards the session closes the game and Steam and says what stays in Documents.
 
+## 4d. What the sitting found (2026-12-22, the Studio, James at it; outputs in `sta-ap/sitting-20261222/`)
+
+Wine 11.0 + DXMT v0.80, `probe-wr-dxmt.app`, that wrapper's Steam signed in by itself in 29 s. Four starts.
+
+| Probe | Result | From |
+|---|---|---|
+| AP1, start | **passed on DXMT:** the menu about a minute after the start, the intro included; a new colony played for about ten minutes | James; the log, with no exception |
+| AP2, videos | black on the stock engine; **they play with one byte of Wine changed** (below) | James: "still no intro video", then "video is workgin" (sic) |
+| AP4, account | none asked for: "Paradox Account" is an entry in the menu, and `settings.ini` says `IsAccountLinked=False` | captures, the file |
+| AP4, Steam Cloud | both saves uploaded within 12 s of the game's end ("Upload complete, result OK"), and the changed one again after the second start | Steam's `cloud_log.txt` |
+| AP5 | **passed:** the colony loaded, and the setting James changed was kept (he did not say which) | James: "Both back" |
+| AP6 | sound works; it follows the Mac's default output, here the Mac Studio's own speaker | James; the Mac's sound settings |
+| AP7 | not measured | |
+
+**Why the videos were black: Wine's source reader, not DXMT and not the game.** The game's log said "Got null handle
+from IDXGIResource::GetSharedHandle." about 30 times a second.
+- *Measured* (trace of `mfplat`, third start): Unity asks for shareable textures (`MF_SA_D3D11_SHARED_WITHOUT_MUTEX`)
+  on the output of the video processor, and those textures are made so. Wine's source reader then copies every frame
+  into textures of an allocator of its own and hands those to Unity.
+- *Read* (`dlls/mfreadwrite/reader.c`): that allocator takes the flag only from the reader's own attributes
+  (`source_reader_create_sample_allocator_attributes`), where Unity had not set it. DXMT v0.80
+  (`d3d11_texture_device.cpp:264`) answers a request for the handle of an unshared texture with success and no handle.
+  The code is the same in Wine 11.0, 11.16, 11.23 and `master` of this day.
+- *The test* (fourth start): in the probe wrapper's `mfreadwrite.dll` one byte was changed, at file offset `0x2c48`,
+  `00` to `01`, so that the flag starts as set. The intro and the menu's background play, in the right colours, and
+  the log holds no such line. The original is beside it as `mfreadwrite.dll.stock-sta` (sha256 `7a12ec06…54f20e4`).
+- *Not known:* whether Windows copies there at all, and so what the right fix in Wine is; whether the change harms
+  another game's videos (it is only in the probe wrapper).
+
+**For the plan:** the engine is DXMT. The game needs no change to its own files so far, and one change to a file of
+Wine in its wrapper. How an installer carries that is a decision for the plan; issue #30's `ntdll.dll` change is the
+nearest precedent.
+
+**Left:** AP3 (Play in the Paradox launcher), AP7 (a number), and a long session.
+
 ## 5. Open risks, most serious first
 
-1. **Saving, loading and settings under Wine.** Mono's file code met real faults in Cities: Skylines II. If
+1. **Saving, loading and settings under Wine.** *Passed 2026-12-22 on a small colony (4d).* Mono's file code met real faults in Cities: Skylines II. If
    they show here, the answer is a patch to the game's files, which is this project's heaviest kind of work.
-2. **The menu's videos.** Three MP4 files at the first screen, and old reports of colour bars under Proton.
+2. **The menu's videos.** *On DXMT the cause is found and a one-byte change to Wine cures it (4d).* Three MP4 files at the first screen, and old reports of colour bars under Proton.
    Measured 2026-11-29 (4a): on Wine 10 + D3DMetal they fail and Unity retries them without end, writing 5 to 7 MB
    of log a minute; on Wine 11 + DXMT, Unity reports no error.
 3. **The launcher cannot be used.** Not serious if the direct start works, which every report says. It does
    mean Steam's own Play button would not start the game, and the guide must say so.
-4. **A Paradox account.** If the game insists on a sign-in, that goes through code that has not been seen
+4. **A Paradox account.** *Not asked for (4d).* If the game insists on a sign-in, that goes through code that has not been seen
    under Wine here (`Paradox.dll`).
 5. **Rosetta.** The game is a 64-bit Intel program, as both games here are.
 6. **Two services carry the saves** where Documents is kept in iCloud Drive (4b).
@@ -282,7 +317,7 @@ a save that is large enough. Afterwards the session closes the game and Steam an
   on different engines cannot share one (`cities-skylines-2/EXPERIMENTS.md` C83, and
   `surviving-mars-relaunched/docs/plans/one-wrapper-per-game.md`). Nothing about it is measured.
 
-- **When.** Answered 2026-12-22: next. Section 4c waits for James to be at the Studio.
+- **When.** Answered 2026-12-22: next. Section 4c's sitting ran the same evening (4d).
 - **The folder's name.** `surviving-the-aftermath` is suggested. The name is a label: the published address is
   the Steam ID.
 - **The DLC.** Answered 2026-12-22 (4b): the account owns none of the five.

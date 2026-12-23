@@ -3,7 +3,8 @@
 **Status: check-it'd 2026-12-22 — build-ready-with-fixes (pass 1), the fixes folded the same day and the fold
 re-checked ("Review corrections" below). No code yet. HP4 passed on 2026-12-22 (4.1), so part A of 3.3 stands.
 The decisions HD1 to HD11 are taken, each as recommended (James, 2026-12-22: "Take them. They look
-reasonable"). Two probes still come before any code (HP1, HP2), each on James's word.** It follows the investigation, `docs/plans/surviving-the-aftermath.md`, whose
+reasonable"). All four probes have passed (HP3, HP4, HP1 and HP2, 2026-12-22; 4.1): the build can start
+with HB1.** It follows the investigation, `docs/plans/surviving-the-aftermath.md`, whose
 probes passed on Wine 11 with DXMT on 2026-12-22 (its section 4d). No tracking issue yet (HD9). Commits go to
 `main` (CLAUDE.md, "Branches: only when required"). Written on Fable 5.2.
 
@@ -54,8 +55,9 @@ Verified against `1925dcc`.
   684450 (measured in the probe wrapper for this plan, 2026-12-22). The game's log is `Player.log` under
   `drive_c/users/Wineskin/AppData/LocalLow/Iceflake Studios/Surviving the Aftermath/` (the same); it holds the
   player's Steam ID in one line of its own.
-- **The game's command line when started directly is not recorded** (HP2). Started by the Paradox launcher it
-  begins with the bare name `Aftermath64.exe`.
+- **The game's command line when started directly** is the file's own path on the Mac, in the prefix, ending
+  at `Aftermath64.exe` with nothing after it (HP2, four starts). Started by the Paradox launcher it begins with
+  the bare name `Aftermath64.exe`.
 
 ### 1.2 The videos, and the one byte (measured 2026-12-22; Wine's source read at tag `wine-11.0`)
 
@@ -109,8 +111,8 @@ its compiled file)
   below that line calls `_SHCreateSymbolicLink` (`:3032-3033`). A prefix update asks through the same guarded
   path (`:3148`, `:3161`), and Wine 11.0 has no pass that links without asking. So a real folder stays, empty or
   not; an absent one is linked again at the next asking that may create. The path asked is the registry's
-  `Personal` value, by default `%USERPROFILE%\Documents`, which is what the wrappers show. Read, not measured:
-  HP1 measures it.
+  `Personal` value, by default `%USERPROFILE%\Documents`, which is what the wrappers show. Measured by HP1 on
+  2026-12-22 (4.1): the folder held through four starts of Steam and of the game.
 - **The wrapper template's own program does not ask first.** Its `createWrapperHomeFolder:withSymlinkTo:`,
   read from the compiled `wineskinlauncher` of the pinned template (version `3.0.6_2`), sends `removeItemAtPath:`
   to the path and then makes the link, whenever a link target is given; with none it only makes a missing folder.
@@ -212,10 +214,8 @@ Wine 802 MB; the prefix's `windows` 322 MB; Steam with its updates about 2 GB; t
 
 ### 1.7 Not known
 
-- Whether a real Documents folder holds through Wine's and Steam's starts (HP1).
-- Whether 15 s after a fresh sign-in is enough for this game to find its licence and DLC (HP2). Both games here
-  wait 15 s; this game was only ever started with Steam up for minutes.
-- The game's command line when started directly (HP2).
+- Whether 15 s is enough after a sign-in that asks for a code or a password: HP2's four sign-ins were by the
+  saved one, in 4 to 10 s.
 - Whether the run's log of a direct start holds the Steam ID (HL1 counts it).
 - The window: fullscreen, a second display, Cmd-Tab, the Dock. Seen working once on the Studio, not examined.
 - A long session, a grown colony, a mod, and Steam's own Play button.
@@ -735,6 +735,19 @@ this game's own workspace. A record never holds a command line past the program'
     the one it reads (its time moves at the game's end).
   - **Fail:** the folder is a link again, or Steam counts a change. Then part A is redesigned before any code.
   - **After:** the probe wrapper stays with its own folder, which is the state a real install will have.
+  - **Passed 2026-12-22,** on James's word (to "Run probes HP1 and HP2 now in the probe wrapper?": "Yes").
+    One change from the steps above: only `Paradox Interactive/Surviving the Aftermath` was copied (19 files,
+    names, sizes and times equal to the source), not all of `Paradox Interactive`, which holds two other games'
+    folders of James's own. The link pointed at the Mac's Documents folder, and the key was 1 before.
+    - `Documents` was a real folder before and after each of four starts (this one and HP2's three).
+    - Steam's lines for 684450: at sign-in "Starting sync (eval,)", both saves "File is in sync", "Eval
+      complete"; at the game's end "Starting sync (up,AC Exit,)", both saves "Skipping un-modified file",
+      "already synced to global change number '3'". None of the lines that must not come.
+    - The game wrote `settings.ini` in the new folder (its time moved in every start); the other 18 files there
+      are as copied, and the 19 in the Mac's own Documents are unchanged in size and time.
+    - No "null handle" line in `Player.log`: the videos' byte is still in that wrapper.
+    Outputs: `sta-ap/hp1-20261222/` (the record, the three file lists, the wrapper's `Info.plist` as it was,
+    and `round.sh`, the script that ran each start).
 - **HP2. The launcher's order, by hand, three times.** Steam closed. Then: Steam started with
   `-silent -no-cef-sandbox`, its sign-in seen in `connection_log.txt`, 15 s waited, the game started directly,
   45 s at the menu, `WM_CLOSE`, the upload's line waited for, `steam.exe -shutdown`.
@@ -743,6 +756,13 @@ this game's own workspace. A record never holds a command line past the program'
     names is not known), and neither `SteamAPI_Init() failed` nor `Unhandled platform None!`.
   - **Recorded:** how the game's command line begins, cut at the program's name, and the seconds from sign-in to
     the menu. A failure at 15 s is tried at 30 and 45, and the launcher's default follows what was measured.
+  - **Passed 2026-12-22,** three of three, and HP1's start made a fourth. Each time: Steam signed in by its
+    saved sign-in in 4 to 10 s; the game was started 15 s after that; both lines were in `Player.log` 16 or 17 s
+    after the game's start; neither failure line; the game was still running after 45 s (60 s in HP1's) and
+    ended 1 s after `WM_CLOSE`; Steam's exit sync ran and uploaded nothing, as nothing had changed; Steam shut
+    down in 6 s with no `.crash` marker. So the launcher's default stays 15 s. The command line: 1.1. Not seen:
+    the picture (nothing was captured, and whether the Studio's screen was locked was not read); the two lines
+    come well before the menu does. Outputs: `sta-ap/hp2-20261222/`.
 - **HP3. The pinned archive's file. Passed 2026-12-22,** while this plan was written (1.2). The download went to
   the Trash.
 
@@ -880,7 +900,7 @@ decision as it was put to him.
 - **HD9. A tracking issue** for this build, as #29 and #35 were for theirs. It is public the moment it is filed.
   **Recommended: yes,** opened when the build starts, its text shown to you first.
 - **HD10. The probes HP1 and HP2,** each on your word (HP4 is done: "Run HP4", 2026-12-22). Both need the
-  probe wrapper's Steam, so the game there must be closed.
+  probe wrapper's Steam, so the game there must be closed. (Both ran and passed the same night, on his "Yes".)
 - **HD11. When the row lands** (3.7). From HB7 until HL1 and HL2 have passed and the guide's first line is taken
   out, the release check refuses every release: the ones waiting now are wrapper-modes' (KL1b, #29) and the
   all-accounts check (AP1). **Recommended:** HB7 is committed only when you are ready to do HL1 and HL2 soon
@@ -889,7 +909,7 @@ decision as it was put to him.
 
 ## 7. Exit criteria
 
-1. HP1 and HP2 passed (HP3 and HP4 have), or the plan changed for what they found and that change checked.
+1. HP1, HP2, HP3 and HP4 passed (all four have, 2026-12-22).
 2. HB1 to HB8 built; every test file green on the last commit; every mutant of section 5 seen red, or struck
    with its reason.
 3. No byte changed in either shipped game's launcher, installer, setup or app builder, nor in

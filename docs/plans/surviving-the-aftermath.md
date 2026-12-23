@@ -259,12 +259,13 @@ a save that is large enough. Afterwards the session closes the game and Steam an
 
 ## 4d. What the sitting found (2026-12-22, the Studio, James at it; outputs in `sta-ap/sitting-20261222/`)
 
-Wine 11.0 + DXMT v0.80, `probe-wr-dxmt.app`, that wrapper's Steam signed in by itself in 29 s. Four starts.
+Wine 11.0 + DXMT v0.80, `probe-wr-dxmt.app`, that wrapper's Steam signed in by itself in 29 s. Five starts.
 
 | Probe | Result | From |
 |---|---|---|
 | AP1, start | **passed on DXMT:** the menu about a minute after the start, the intro included; a new colony played for about ten minutes | James; the log, with no exception |
 | AP2, videos | black on the stock engine; **they play with one byte of Wine changed** (below) | James: "still no intro video", then "video is workgin" (sic) |
+| AP3, the launcher | **Play works, against what section 4 expected:** `launcher/Paradox Launcher.exe` draws its window, finds the Founder's Pack with Steam up, starts `Aftermath64.exe` and closes itself; the game came up on platform Steam, with no video error. It was started directly, not by Steam's own Play button | James: "Game started"; the processes, the log |
 | AP4, account | none asked for: "Paradox Account" is an entry in the menu, and `settings.ini` says `IsAccountLinked=False` | captures, the file |
 | AP4, Steam Cloud | both saves uploaded within 12 s of the game's end ("Upload complete, result OK"), and the changed one again after the second start | Steam's `cloud_log.txt` |
 | AP5 | **passed:** the colony loaded, and the setting James changed was kept (he did not say which) | James: "Both back" |
@@ -290,7 +291,8 @@ from IDXGIResource::GetSharedHandle." about 30 times a second.
 Wine in its wrapper. How an installer carries that is a decision for the plan; issue #30's `ntdll.dll` change is the
 nearest precedent.
 
-**Left:** AP3 (Play in the Paradox launcher), AP7 (a number), and a long session.
+**Left:** AP7 (a number), Steam's own Play button, a mod (James asked which to add; Mega Maintenance Depot, 3727107418,
+was suggested, and none has been tried), and a long session.
 
 ## 5. Open risks, most serious first
 
@@ -299,7 +301,7 @@ nearest precedent.
 2. **The menu's videos.** *On DXMT the cause is found and a one-byte change to Wine cures it (4d).* Three MP4 files at the first screen, and old reports of colour bars under Proton.
    Measured 2026-11-29 (4a): on Wine 10 + D3DMetal they fail and Unity retries them without end, writing 5 to 7 MB
    of log a minute; on Wine 11 + DXMT, Unity reports no error.
-3. **The launcher cannot be used.** Not serious if the direct start works, which every report says. It does
+3. **The launcher cannot be used.** *It can (4d): Play in it starts the game.* Not serious if the direct start works, which every report says. It does
    mean Steam's own Play button would not start the game, and the guide must say so.
 4. **A Paradox account.** *Not asked for (4d).* If the game insists on a sign-in, that goes through code that has not been seen
    under Wine here (`Paradox.dll`).

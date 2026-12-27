@@ -6,14 +6,14 @@ The decisions HD1 to HD11 are taken, each as recommended (James, 2026-12-22: "Ta
 reasonable"). All four probes have passed (HP3, HP4, HP1 and HP2, 2026-12-22; 4.1): the build can start
 with HB1. The build began on 2026-12-22 on James's word ("Open it and start"); what is built is in the header below.
 HB7, the row, was made on 2026-12-23 on his word ("Do HB7"): from that commit every move of `release` is refused
-until the guide's first line is taken out (3.7, HD11). The build ended the same day (HB8); the live steps are next.** It follows the investigation, `docs/plans/surviving-the-aftermath.md`, whose
+until the guide's first line is taken out (3.7, HD11). The build ended the same day (HB8). HL1 ran on the Studio on 2026-12-23 and 2026-12-26, on his word ("Now"): every line holds but one, the intro seen on the screen (4.3, "HL1's record"). HL2 and HL3 have not run.** It follows the investigation, `docs/plans/surviving-the-aftermath.md`, whose
 probes passed on Wine 11 with DXMT on 2026-12-22 (its section 4d). Tracking issue: #36 (HD9). Commits go to
 `main` (CLAUDE.md, "Branches: only when required"). Written on Fable 5.2.
 
 > **🔧 As-built (2026-12-23):** built, not released; tracking issue #36. HB1 (`adf66dc`), HB2 (`ee29220`), HB3 (`3c1fcfe`),
-> HB4 (`3d58ffd`), HB5 (`ad16494`), HB6 (`29278a9`), HB7 (`2416447`), and HB8, this header's last change. **No live step
-> has been run:** the installer, setup and the launcher have met only the tests' fixtures, never a real wrapper,
-> Steam or the game. HL1 to HL3 are each on James's word. Every test file ended 0 on HB1's commit (54 files), on HB4's (56), on HB6's (58), and on HB7's tree as staged, before its commit (58; this sentence was added after that run). **HB2's check of the source diff by hand** (3.3): `dlls/mfreadwrite/reader.c` fetched
+> HB4 (`3d58ffd`), HB5 (`ad16494`), HB6 (`29278a9`), HB7 (`2416447`), and HB8, this header's last change. **Of the live steps HL1 has run,
+> on the Studio (2026-12-23 and 2026-12-26; its record is in 4.3): every line holds but the intro, which James did not see.
+> HL2 and HL3 have not run;** each is on James's word. Every test file ended 0 on HB1's commit (54 files), on HB4's (56), on HB6's (58), and on HB7's tree as staged, before its commit (58; this sentence was added after that run). **HB2's check of the source diff by hand** (3.3): `dlls/mfreadwrite/reader.c` fetched
 > from `https://gitlab.winehq.org/wine/wine/-/raw/wine-11.0/dlls/mfreadwrite/reader.c` (3,240 lines, sha256
 > `a3a058096b5d87e3c9f220fb8793b3fdee0f910582434c36fefd4840e9dc8a5c`); in a folder holding it at that path,
 > `patch -p1 --dry-run < tools/mfreadwrite-shared.patch` printed `patching file 'dlls/mfreadwrite/reader.c'`
@@ -28,7 +28,7 @@ probes passed on Wine 11 with DXMT on 2026-12-22 (its section 4d). Tracking issu
 > holds 136 checks (the plan's scratch build had 140) and 48 mutants, the seven new ones 42 to 48, each seen
 > red; `common/test-wrappers.sh` 144 checks, with mutants 63 to 66 for the third launcher seen red beside
 > Surviving Mars's four; the feedback, Steam, lock and update-notice tests 183, 44, 32 and 62 checks.
-> The launcher has not been run against a real wrapper: that is HL1.
+> The launcher has not been run against a real wrapper: that is HL1. (It was, on 2026-12-23: 4.3.)
 > **HB4:** `make-app.sh` is Surviving Mars's with the names of 3.1; its shim holds `PREFIX=` (the value of
 > `L1Prefix`) where that one holds `GAME_EXE=`, and reads no command line. `tools/test-make-app.sh`: 61 checks
 > and 20 mutants, each seen red (18 to 20 are this game's: the identifier, the prefix test dropped, the guard
@@ -863,6 +863,43 @@ this game's own workspace. A record never holds a command line past the program'
   - the first `runs/launch-*.log` is counted for Steam IDs (`7656119` and ten digits) and for the Paradox
     options: the counts go into the record, the values never.
   **Looked at once:** fullscreen, Cmd-Tab away and back, the Dock's icon.
+  **HL1's record (the Studio; James, 2026-12-23: "Now").** The installer ran from the checkout at `42853e5` on
+  2026-12-23, 09:51:50 to 09:58:29, and ended "Done." with exit 0; James signed in to Steam in the new wrapper
+  and pressed Install (2.0 GB, build 20299819). The game was started from its tile twice: on 2026-12-23 at
+  13:05, and on 2026-12-26 at 00:04. Line by line:
+  - **step 4 and "Done.": holds.** "Documents: made the wrapper's own folder", "Video fix: applied (one byte of
+    Wine's mfreadwrite.dll)"; step 7 said "Documents: the wrapper's own folder" and "Video fix: in place".
+  - **the wrapper: holds.** `Symlinks In User Folder` 0; `Documents` a real folder of mode 700; the sha256 of
+    `mfreadwrite.dll` equal to the script's fixed one; `bash common/wrappers.sh close <the wrapper> --check`
+    printed nothing and exited 0.
+  - **the tile: holds.** Seen in the signed 14unch3r of `v0.5.0`, which is older than the game's row and shows
+    the installed app by its marker, with the icon setup took from `Aftermath64.exe`. The game started from it
+    (macOS's last-used date of the app, and 14unch3r's `lastAppID`).
+  - **the intro: open.** James, 2026-12-23: "video did not show, but I think it only does once or i hit the
+    mouse button". Read, and not a sight of the picture: the game's `Player.log` of the two runs (193 and 323
+    lines) holds the fault's line of 1.2, "Got null handle from IDXGIResource::GetSharedHandle.", 0 times, and
+    once "D3D11 device created for Microsoft Media Foundation video decoding.". The line passes when James has
+    seen the intro, or the menu's background moving, in this wrapper.
+  - **"ballyhoo": holds.** Steam Cloud put `ballyhoo.save` and `Autosave-ballyhoo.save` into the wrapper's own
+    `Documents/Paradox Interactive/Surviving the Aftermath/SaveGames` during the install (Steam's
+    `cloud_log.txt`, 09:57), and the game's log says "Loading save file ballyhoo" in both runs.
+  - **saves, quits, uploaded, closed: holds, at the second run.** In the first run no save was written (both
+    files unchanged; Steam's log "Skipping un-modified file"), and the launcher said "Steam Cloud: nothing
+    uploaded this session.", which was true. In the second `ballyhoo.save` was written at 00:11:26; Steam's log
+    has "Upload OK" and "Upload complete, result OK" at 00:11:39, and the launcher's "Steam Cloud: saves
+    uploaded." and "Surviving the Aftermath closed." Nothing of Wine ran afterwards.
+  - **the counts: 0 and 0.** Both `runs/launch-*.log` hold no Steam ID in either form and neither Paradox
+    option; the app's log in `~/Library/Logs` holds none either. The game's own `Player.log` holds the Steam ID
+    on 3 lines, as the guide says.
+  - **Looked at once** (fullscreen, Cmd-Tab, the Dock's icon), and whether Steam asked for a code at the
+    sign-in: not reported yet.
+
+  Seen beside the lines: Steam's Auto-Cloud names the folder `C:\users\<the Mac's user>\Documents`, and Wine
+  makes that user's folder a link to `users/Wineskin`, so the files land in the folder step 4 made. The
+  installer made `~/Applications/wrapper-684450.app` (1.3 GB before Steam and the game) in under three minutes.
+  **Kept:** the installer's output and trace and the app's log after each run, in
+  `<workspace>/hl1-20261223/` (16 KB; no ID in them), until the release that carries the game. Nothing else
+  was left: the scratch folder in `/tmp` went to the Trash.
 - **HL2. The installer again:** `bash install.sh 684450 main` a second time says every step is done, runs setup
   again and leaves the same files (the fixed sha256, the key at 0, the folder with the saves);
   `bash surviving-the-aftermath/scripts/setup.sh --check` changes nothing. Then `--video-fix-off`: the sha256 is

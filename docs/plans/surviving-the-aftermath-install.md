@@ -6,13 +6,13 @@ The decisions HD1 to HD11 are taken, each as recommended (James, 2026-12-22: "Ta
 reasonable"). All four probes have passed (HP3, HP4, HP1 and HP2, 2026-12-22; 4.1): the build can start
 with HB1. The build began on 2026-12-22 on James's word ("Open it and start"); what is built is in the header below.
 HB7, the row, was made on 2026-12-23 on his word ("Do HB7"): from that commit every move of `release` is refused
-until the guide's first line is taken out (3.7, HD11). The build ended the same day (HB8). **HL1 passed on the Studio** (run on his word, "Now", on 2026-12-23, 2026-12-26 and 2026-12-27; the last line, the intro, on his word of 2026-12-27: "Intro played"; 4.3, "HL1's record"). HL2 and HL3 have not run.** It follows the investigation, `docs/plans/surviving-the-aftermath.md`, whose
+until the guide's first line is taken out (3.7, HD11). The build ended the same day (HB8). **HL1 passed on the Studio** (run on his word, "Now", on 2026-12-23, 2026-12-26 and 2026-12-27; the last line, the intro, on his word of 2026-12-27: "Intro played"; 4.3, "HL1's record"). HL2 passed there on 2026-12-28 (his word: "I quit, run HL2"). HL3 has not run.** It follows the investigation, `docs/plans/surviving-the-aftermath.md`, whose
 probes passed on Wine 11 with DXMT on 2026-12-22 (its section 4d). Tracking issue: #36 (HD9). Commits go to
 `main` (CLAUDE.md, "Branches: only when required"). Written on Fable 5.2.
 
 > **🔧 As-built (2026-12-23):** built, not released; tracking issue #36. HB1 (`adf66dc`), HB2 (`ee29220`), HB3 (`3c1fcfe`),
-> HB4 (`3d58ffd`), HB5 (`ad16494`), HB6 (`29278a9`), HB7 (`2416447`), and HB8, this header's last change. **Of the live steps HL1 has passed,
-> on the Studio (2026-12-23 to 2026-12-27; its record is in 4.3). HL2 and HL3 have not run;** each is on James's word. Every test file ended 0 on HB1's commit (54 files), on HB4's (56), on HB6's (58), and on HB7's tree as staged, before its commit (58; this sentence was added after that run). **HB2's check of the source diff by hand** (3.3): `dlls/mfreadwrite/reader.c` fetched
+> HB4 (`3d58ffd`), HB5 (`ad16494`), HB6 (`29278a9`), HB7 (`2416447`), and HB8, this header's last change. **Of the live steps HL1 and HL2 have passed,
+> on the Studio (HL1 2026-12-23 to 2026-12-27, HL2 2026-12-28; their records are in 4.3). HL3 has not run;** it is on James's word. Every test file ended 0 on HB1's commit (54 files), on HB4's (56), on HB6's (58), and on HB7's tree as staged, before its commit (58; this sentence was added after that run). **HB2's check of the source diff by hand** (3.3): `dlls/mfreadwrite/reader.c` fetched
 > from `https://gitlab.winehq.org/wine/wine/-/raw/wine-11.0/dlls/mfreadwrite/reader.c` (3,240 lines, sha256
 > `a3a058096b5d87e3c9f220fb8793b3fdee0f910582434c36fefd4840e9dc8a5c`); in a folder holding it at that path,
 > `patch -p1 --dry-run < tools/mfreadwrite-shared.patch` printed `patching file 'dlls/mfreadwrite/reader.c'`
@@ -907,6 +907,27 @@ this game's own workspace. A record never holds a command line past the program'
   `bash surviving-the-aftermath/scripts/setup.sh --check` changes nothing. Then `--video-fix-off`: the sha256 is
   the stock one, the note is there, and a third run of the installer leaves it off; `--video-fix-on` puts it
   back.
+  **HL2's record (the Studio, 2026-12-28, 00:50 to 00:52; James: "I quit, run HL2"). Verdict: passed.** The
+  game and Steam were closed (the launcher's log of the run before ends "saves uploaded", "closed"; nothing of
+  Wine ran). What was compared before and after each step: the key, the kind and mode of `Documents`, the
+  sha256 of `mfreadwrite.dll`, the note, the sha256 of every file under the wrapper's `Documents`, of the state
+  folder's four files and of the app's four files, the stamp, and the wrapper's two doors.
+  - **The installer a second time:** steps 1 to 6 each said OK or "in place" (step 4: "Documents: the
+    wrapper's own folder", "Video fix: in place"), step 7 ran setup, "Done.", exit 0, five seconds, no Steam
+    started. **Nothing compared differed,** the rebuilt app's four files included.
+  - **`setup.sh --check`:** exit 0, "would copy" and "would build", and nothing compared differed; the
+    modification times of the launcher, the app's plist and the stamp stayed those of the run before.
+  - **`--video-fix-off`** (the deployed tool, as the guide gives it): "Video fix: switched off; Wine's own file
+    is back", exit 0; the sha256 is the stock one, the note `Contents/SharedSupport/l1-video-fix-off` is there,
+    and nothing else differed.
+  - **The installer a third time:** steps 4 and 7 said "Video fix: left off, as asked (--video-fix-on puts it
+    back)", "Done.", exit 0; nothing differed from the state after the switch-off.
+  - **`--video-fix-on`:** "Video fix: applied (one byte of Wine's mfreadwrite.dll)", exit 0; the sha256 is the
+    fixed one, the note is gone, and the whole comparison equals the one before HL2 but for the file's inode
+    (the file is replaced by a rename, both times). No `l1-fit.*` file was left, and
+    `bash common/wrappers.sh close <the wrapper> --check` still prints nothing.
+  **Kept:** the three logs, the six comparisons and the script that made them, in `<workspace>/hl2-20261228/`
+  (44 KB; no ID in them), until the release that carries the game.
 - **HL3. A second Mac** (the MacBook): the pasted line with `684450 main`, typed from here:
   `/bin/bash -c "$(curl --proto '=https' --tlsv1.2 -fsSL https://raw.githubusercontent.com/macgameport/1launcher/main/install.sh)" 1launcher-install 684450 main`.
   **Pass:** as HL1's lines, and the save made on the Studio loads there. Whether macOS asks anything at the first

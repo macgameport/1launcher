@@ -6,14 +6,13 @@ The decisions HD1 to HD11 are taken, each as recommended (James, 2026-12-22: "Ta
 reasonable"). All four probes have passed (HP3, HP4, HP1 and HP2, 2026-12-22; 4.1): the build can start
 with HB1. The build began on 2026-12-22 on James's word ("Open it and start"); what is built is in the header below.
 HB7, the row, was made on 2026-12-23 on his word ("Do HB7"): from that commit every move of `release` is refused
-until the guide's first line is taken out (3.7, HD11). The build ended the same day (HB8). HL1 ran on the Studio on 2026-12-23 and 2026-12-26, on his word ("Now"): every line holds but one, the intro seen on the screen (4.3, "HL1's record"). HL2 and HL3 have not run.** It follows the investigation, `docs/plans/surviving-the-aftermath.md`, whose
+until the guide's first line is taken out (3.7, HD11). The build ended the same day (HB8). **HL1 passed on the Studio** (run on his word, "Now", on 2026-12-23, 2026-12-26 and 2026-12-27; the last line, the intro, on his word of 2026-12-27: "Intro played"; 4.3, "HL1's record"). HL2 and HL3 have not run.** It follows the investigation, `docs/plans/surviving-the-aftermath.md`, whose
 probes passed on Wine 11 with DXMT on 2026-12-22 (its section 4d). Tracking issue: #36 (HD9). Commits go to
 `main` (CLAUDE.md, "Branches: only when required"). Written on Fable 5.2.
 
 > **🔧 As-built (2026-12-23):** built, not released; tracking issue #36. HB1 (`adf66dc`), HB2 (`ee29220`), HB3 (`3c1fcfe`),
-> HB4 (`3d58ffd`), HB5 (`ad16494`), HB6 (`29278a9`), HB7 (`2416447`), and HB8, this header's last change. **Of the live steps HL1 has run,
-> on the Studio (2026-12-23 and 2026-12-26; its record is in 4.3): every line holds but the intro, which James did not see.
-> HL2 and HL3 have not run;** each is on James's word. Every test file ended 0 on HB1's commit (54 files), on HB4's (56), on HB6's (58), and on HB7's tree as staged, before its commit (58; this sentence was added after that run). **HB2's check of the source diff by hand** (3.3): `dlls/mfreadwrite/reader.c` fetched
+> HB4 (`3d58ffd`), HB5 (`ad16494`), HB6 (`29278a9`), HB7 (`2416447`), and HB8, this header's last change. **Of the live steps HL1 has passed,
+> on the Studio (2026-12-23 to 2026-12-27; its record is in 4.3). HL2 and HL3 have not run;** each is on James's word. Every test file ended 0 on HB1's commit (54 files), on HB4's (56), on HB6's (58), and on HB7's tree as staged, before its commit (58; this sentence was added after that run). **HB2's check of the source diff by hand** (3.3): `dlls/mfreadwrite/reader.c` fetched
 > from `https://gitlab.winehq.org/wine/wine/-/raw/wine-11.0/dlls/mfreadwrite/reader.c` (3,240 lines, sha256
 > `a3a058096b5d87e3c9f220fb8793b3fdee0f910582434c36fefd4840e9dc8a5c`); in a folder holding it at that path,
 > `patch -p1 --dry-run < tools/mfreadwrite-shared.patch` printed `patching file 'dlls/mfreadwrite/reader.c'`
@@ -866,7 +865,8 @@ this game's own workspace. A record never holds a command line past the program'
   **HL1's record (the Studio; James, 2026-12-23: "Now").** The installer ran from the checkout at `42853e5` on
   2026-12-23, 09:51:50 to 09:58:29, and ended "Done." with exit 0; James signed in to Steam in the new wrapper
   and pressed Install (2.0 GB, build 20299819). The game was started from its tile twice: on 2026-12-23 at
-  13:05, and on 2026-12-26 at 00:04. Line by line:
+  13:05, and on 2026-12-26 at 00:04; a third start, on 2026-12-27 at 22:23, is the one the intro was seen in.
+  **Verdict: passed, 2026-12-27.** Line by line:
   - **step 4 and "Done.": holds.** "Documents: made the wrapper's own folder", "Video fix: applied (one byte of
     Wine's mfreadwrite.dll)"; step 7 said "Documents: the wrapper's own folder" and "Video fix: in place".
   - **the wrapper: holds.** `Symlinks In User Folder` 0; `Documents` a real folder of mode 700; the sha256 of
@@ -875,11 +875,13 @@ this game's own workspace. A record never holds a command line past the program'
   - **the tile: holds.** Seen in the signed 14unch3r of `v0.5.0`, which is older than the game's row and shows
     the installed app by its marker, with the icon setup took from `Aftermath64.exe`. The game started from it
     (macOS's last-used date of the app, and 14unch3r's `lastAppID`).
-  - **the intro: open.** James, 2026-12-23: "video did not show, but I think it only does once or i hit the
-    mouse button". Read, and not a sight of the picture: the game's `Player.log` of the two runs (193 and 323
+  - **the intro: holds.** James, 2026-12-27: "Intro played", asked to start the game with the mouse left
+    alone; the launcher's log has that start at 22:23. On 2026-12-23 he had written "video did not show, but I
+    think it only does once or i hit the mouse button": so a click skips it, and it plays at every start. Read
+    beside his word: the game's `Player.log` of all three runs (193, 323 and, with the game still open, 256
     lines) holds the fault's line of 1.2, "Got null handle from IDXGIResource::GetSharedHandle.", 0 times, and
-    once "D3D11 device created for Microsoft Media Foundation video decoding.". The line passes when James has
-    seen the intro, or the menu's background moving, in this wrapper.
+    once "D3D11 device created for Microsoft Media Foundation video decoding.". This is the fix seen on a
+    second wrapper (HD8).
   - **"ballyhoo": holds.** Steam Cloud put `ballyhoo.save` and `Autosave-ballyhoo.save` into the wrapper's own
     `Documents/Paradox Interactive/Surviving the Aftermath/SaveGames` during the install (Steam's
     `cloud_log.txt`, 09:57), and the game's log says "Loading save file ballyhoo" in both runs.
@@ -888,7 +890,7 @@ this game's own workspace. A record never holds a command line past the program'
     uploaded this session.", which was true. In the second `ballyhoo.save` was written at 00:11:26; Steam's log
     has "Upload OK" and "Upload complete, result OK" at 00:11:39, and the launcher's "Steam Cloud: saves
     uploaded." and "Surviving the Aftermath closed." Nothing of Wine ran afterwards.
-  - **the counts: 0 and 0.** Both `runs/launch-*.log` hold no Steam ID in either form and neither Paradox
+  - **the counts: 0 and 0.** All three `runs/launch-*.log` hold no Steam ID in either form and neither Paradox
     option; the app's log in `~/Library/Logs` holds none either. The game's own `Player.log` holds the Steam ID
     on 3 lines, as the guide says.
   - **Looked at once** (fullscreen, Cmd-Tab, the Dock's icon), and whether Steam asked for a code at the
@@ -910,6 +912,10 @@ this game's own workspace. A record never holds a command line past the program'
   **Pass:** as HL1's lines, and the save made on the Studio loads there. Whether macOS asks anything at the first
   start is written down.
 - **HL4. An hour's play,** whenever James plays one: anything odd is noted here. Not a gate.
+  - 2026-12-27, about 22:58, half an hour into a colony: James: "game brieifly got suddenlly laggy". Not the
+    game's, by what was read at that minute: other work on the Studio had booted two iOS simulators at 22:58:07,
+    and the Mac's load average stood above 200 for a minute; the game's own log and the run's log hold nothing
+    at that time (the game was autosaving every five minutes as before, and went on).
 - **HL5. Clean-up, on James's word for each:** the folder the probes left in the Studio's Documents (HD7); the
   game inside the two probe wrappers stays while Workers & Resources needs them.
 

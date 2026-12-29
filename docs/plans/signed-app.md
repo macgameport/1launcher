@@ -561,6 +561,16 @@ Escape do not. The test is run again at the yes, before anything moves. A no is 
    nor deleted (SP4: macOS refused the signed copy a move of it to the Trash on a Desktop kept in iCloud Drive). Anything
    else by that name is left alone, and where there was none, none is made.
 
+**Seen on 2026-12-29, nothing changed yet (James, of the MacBook's Desktop: "desktop app is goofy").** Where the
+Desktop is kept in iCloud Drive the shortcut is one file on every Mac of the account. The Studio's signed copy wrote
+it over on 2026-12-18 to open `/Applications/14unch3r.app` (read on the Studio: the file names that path and resolves
+there). On the MacBook, the same file (752 bytes, the same date) shows Finder's question mark. Not read from here:
+whether the MacBook holds a signed copy in `/Applications`; if it holds none, step 3 on one Mac is what broke the
+shortcut on the other, and a signed copy dragged into the MacBook's Applications mends it for both, since the path is
+the same on each. Selecting a new original on the MacBook would break it on the Studio instead, and the Trash on one
+Mac removes it from both (`launcher-window-look.md`, section 7). Whether step 3 should say this, or leave a shortcut
+on such a Desktop alone, is James's to decide.
+
 **A limit.** Code published before this plan does not know a signed copy. A `v0.4.0` setup, run between the upload and
 the move of `release` or by a pasted line that names `v0.4.0`, compiles one into `~/Applications`, and where the signed copy lies there it compiles over it (run on a scratch bundle; whether
 macOS blocks that for a notarized one is SP4's to see). 3.8 keeps upload, move

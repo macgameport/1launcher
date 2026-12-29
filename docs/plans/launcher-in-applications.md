@@ -1,9 +1,10 @@
 # One 14unch3r, the signed one, in the Mac's Applications folder
 
 **Status: drafted 2026-12-29; check-it'd 2026-12-29 — needs-rework (pass 1), reworked the same day; re-checked the
-same day (pass 2, fitted): build-ready-with-fixes, folded (both passes are in "Review corrections" at the foot). No
-code is written from it before its decisions QD1 to QD9 are made; each has a recommendation, and two changed in the
-rework (QD2, and QD1 gained QD8).** James asked for it on 2026-12-29, after the MacBook showed a dead Desktop shortcut and no
+same day (pass 2, fitted): build-ready-with-fixes, folded (both passes are in "Review corrections" at the foot). Its
+decisions QD1 to QD9 are all decided as recommended (James, 2026-12-29, to the nine put to him: "Take all nine").
+No code is written from it yet: the probes QP1a and QP1b come first, each on his word, its release follows
+Surviving the Aftermath's (QD7), and the plan is checked again before the build if `main` moved under it.** James asked for it on 2026-12-29, after the MacBook showed a dead Desktop shortcut and no
 14unch3r in the Applications folder Finder's sidebar opens ("we have to relocate the main app rther than leave it in
 the user apps folder"; then, to the three choices recorded in `signed-app.md`, 3.6: "Write that plan", which is
 choice 1 there; then "Check it now"). Tracking issue: none yet; one is opened on his word.
@@ -281,9 +282,12 @@ release note says to put the new one in the Dock.
   `update-games.sh:13-19`. The same sentence in
   `launcher-first-install.md` (a finished plan) gets one dated line under it.
 
-## 4. Decisions (all open; each has a recommendation)
+## 4. Decisions
 
-| # | Question | Recommended |
+**All nine decided as recommended on 2026-12-29** (James, asked whether to take the recommended answer on all nine:
+"Take all nine"). The column holds what was recommended and is now decided; the other choice of each row is not taken.
+
+| # | Question | Decided, as recommended |
 |---|---|---|
 | QD1 | An account that may not write to `/Applications`, with no 14unch3r of its own yet | **(a)** the signed copy goes to its own `~/Applications`, with a line saying why and where. (b) the setup stops and asks for the Mac's administrator. Standard accounts are not tested, by James's word of 2026-12-17; (a) is read from the code and from the check's scratch run only |
 | QD2 | The fetch failed | **(b), changed in the rework: compile one as today, and say so.** The draft recommended (a), no 14unch3r and the release page. The check showed (a) is a dead end on a Mac that has a compiled copy: its `launcher` stamp stays the lowest version, the state stays `ready`, every install is answered "Update first", and every update fails again, until the player downloads and drags by hand. (b) keeps every sentence and exit code of today true, and the next update tries the fetch again. Its cost is the one the draft named: such a Mac keeps a compiled copy for now |
@@ -530,7 +534,7 @@ No Mac below macOS 26 runs any of this; the record says so.
 
 ## 11. Exit criteria
 
-1. QD1 to QD9 are decided, in James's words, in this file.
+1. QD1 to QD9 are decided, in James's words, in this file. **Met 2026-12-29** (section 4).
 2. The plan carries a dated verdict of `check it` that says build-ready, and its fixes are folded.
 3. QP1a and QP1b are recorded.
 4. Every row of section 9 passes and every mutant in it was seen red; the mutants of the existing suites that

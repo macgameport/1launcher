@@ -580,6 +580,24 @@ a second Mac, with nothing said. The choices put to him, none built:
 Whichever he takes gets its own short plan and check before any code (it changes words a player reads, the window's
 code and three setups).
 
+**And the larger point, the same day (James, with a picture of the MacBook's Applications folder, which has no
+14unch3r in the part shown): "we have to relocate the main app rther than leave it in the user apps folder".** Read
+from the code today: a setup compiles 14unch3r into `~/Applications` (`common/make-launcher-app.sh`, `DEST`) unless a
+signed copy is found (`common/signed-app.sh` looks in `/Applications` first); only the downloaded image puts one in
+`/Applications`, the folder Finder's sidebar opens. `/Applications` can be written by an administrator's account
+with no password, and by no other account. The choices put to him, none built:
+- **(1) One 14unch3r, the signed one, in `/Applications`.** A setup stops compiling its own copy: where no signed copy
+  is there it fetches the release's image, tests it as the window's own update does, and puts the app in
+  `/Applications`; an account that may not write there is told to ask the Mac's administrator, or gets it in
+  `~/Applications` (to decide). A checkout keeps its compile, for development. The older compiled copies go to the
+  Trash as 3.6 already offers. The shortcut's path is then the same on every Mac, which mends the fault above.
+- **(2) The compiled copy moved to `/Applications`.** Not recommended: an unsigned copy in the place where the signed
+  one is looked for and updates itself, and the image's drag would then ask to replace it.
+- **(3) No code:** the guides already lead with the download; each Mac gets the signed copy by hand.
+The games' own apps and their wrappers stay in `~/Applications` either way (each belongs to one account and its
+Steam: `wrapper-modes.md`), unless he says otherwise. (1) meets `launcher-all-accounts.md` and the contract of
+`install.sh launcher` (section 9 of `launcher-first-install.md`), so it is a plan of its own, checked before any code.
+
 **A limit.** Code published before this plan does not know a signed copy. A `v0.4.0` setup, run between the upload and
 the move of `release` or by a pasted line that names `v0.4.0`, compiles one into `~/Applications`, and where the signed copy lies there it compiles over it (run on a scratch bundle; whether
 macOS blocks that for a notarized one is SP4's to see). 3.8 keeps upload, move

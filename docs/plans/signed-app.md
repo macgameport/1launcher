@@ -597,6 +597,7 @@ with no password, and by no other account. The choices put to him, none built:
 The games' own apps and their wrappers stay in `~/Applications` either way (each belongs to one account and its
 Steam: `wrapper-modes.md`), unless he says otherwise. (1) meets `launcher-all-accounts.md` and the contract of
 `install.sh launcher` (section 9 of `launcher-first-install.md`), so it is a plan of its own, checked before any code.
+**He took (1)** ("Write that plan", 2026-12-29): `launcher-in-applications.md`, drafted the same day.
 
 **A limit.** Code published before this plan does not know a signed copy. A `v0.4.0` setup, run between the upload and
 the move of `release` or by a pasted line that names `v0.4.0`, compiles one into `~/Applications`, and where the signed copy lies there it compiles over it (run on a scratch bundle; whether

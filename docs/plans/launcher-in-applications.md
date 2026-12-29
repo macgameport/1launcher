@@ -3,7 +3,9 @@
 **Status: drafted 2026-12-29; check-it'd 2026-12-29 — needs-rework (pass 1), reworked the same day; re-checked the
 same day (pass 2, fitted): build-ready-with-fixes, folded (both passes are in "Review corrections" at the foot). Its
 decisions QD1 to QD9 are all decided as recommended (James, 2026-12-29, to the nine put to him: "Take all nine").
-No code is written from it yet: the probes QP1a and QP1b come first, each on his word, its release follows
+**QP1a ran on the Studio the same day and passed** ("Run QP1a"; its record is in section 6, and one finding is
+folded: a run killed with `kill -9` leaves an image attached). No code is written from it yet: QP1b comes first, on
+his word, its release follows
 Surviving the Aftermath's (QD7), and the plan is checked again before the build if `main` moved under it.** James asked for it on 2026-12-29, after the MacBook showed a dead Desktop shortcut and no
 14unch3r in the Applications folder Finder's sidebar opens ("we have to relocate the main app rther than leave it in
 the user apps folder"; then, to the three choices recorded in `signed-app.md`, 3.6: "Write that plan", which is
@@ -94,11 +96,14 @@ finishes and cleans up, and may place the app [measured likewise]. In order:
    "Something named 14unch3r is in <folder> and is not the signed one; it was left as it is. Move it to the Trash,
    then run this again." Nothing is fetched in either case.
 3. **Leftovers of a killed run.** Each `<folder>/.14unch3r-get.*` that is a real folder and not a link, and is
-   owned by this account, is emptied from inside (`cd` into it, relative paths) and removed with `rmdir`.
+   owned by this account, is emptied from inside (`cd` into it, relative paths) and removed with `rmdir`. And each
+   download folder of step 5 that such a run left, `${TMPDIR:-/tmp}/14unch3r-dl.*`, by the same three tests: the
+   image at its `mnt` is detached (`-force`) first, then it is emptied from inside and removed. Without that a
+   `kill -9` after step 7 leaves the image attached, not browsable, until the Mac restarts [measured, QP1a].
 4. **The hidden folder,** before anything is fetched: `mktemp -d "<folder>/.14unch3r-get.XXXXXX"` (mode 700). If
    it cannot be made, return 2. The subshell changes into it and from there on names the copy only by relative
    path, so that a folder renamed under it cannot redirect a later step.
-5. **The fetch,** into a new folder made with `mktemp -d` under `${TMPDIR:-/tmp}` (mode 700), of
+5. **The fetch,** into a new folder made with `mktemp -d "${TMPDIR:-/tmp}/14unch3r-dl.XXXXXX"` (mode 700), of
    `<base>/<tag>/14unch3r.dmg`, where the base is the published one (`signed-app.md`, 3.8) and stands in the file
    as a plain assignment beside the protocol, as in the gate: `/usr/bin/curl -q -sS -L --proto "$PROTO" --tlsv1.2
    --max-redirs 5 --connect-timeout 10 --max-time 120 --max-filesize 52428800`, the answer's code written out.
@@ -349,6 +354,57 @@ release note says to put the new one in the Dock.
   will not, so the installed app is no stand-in); `l1s_notarized` at the final path; each rule of 3.1's step 10
   with a name planted before, and planted by a stand-in `mv`; a kill at each step and what is left. Not read
   there: anything of the window, which does not count a scratch folder as installed.
+
+  **QP1a's record (the Studio, macOS 27.3.1, 2026-12-29; James: "Run QP1a"). Passed.** 3.1 was written as a
+  scratch script with five hooks a real file will not have (a cached image in place of the fetch, stand-ins for
+  `mv` and `ditto`, a trace of the steps reached, a signal to itself at a named step), read after the tree's own
+  `updates.sh` and `signed-app.sh`, with the real `codesign` and no test variable set. One run fetched for real;
+  one plain `curl` with the same options fetched the image once more as the other cases' cache.
+  - **The good case.** Return 0 and the path, in 13 seconds; every step reached once; nothing but the app in the
+    folder, nothing left in `TMPDIR`, nothing attached. GitHub answered 200 after one redirect, 1,508,703 bytes
+    in about a second, and the file's sha256 is the one root `CLAUDE.md` records for `v0.5.0`. The app: 12 items,
+    all owned by the account, group `staff` (the group of the scratch folder it was made in; in `/Applications`
+    that folder's group is `admin`, which QP1b reads), folders `drwxr-xr-x`, the program `-rwxr-xr-x`, files
+    `-rw-r--r--`. **It carries no extended attribute at all,** where the installed, dragged copy carries
+    `com.apple.quarantine` on all 12, `com.apple.provenance` and `com.apple.macl`. `l1s_notarized` and
+    `l1s_check --strict` pass at the final path; `spctl` says accepted, "Notarized Developer ID", for the team;
+    `stapler validate` worked; version `v0.5.0`, its commit, minimum macOS 14.0; about 1 MB on disk. A second run
+    onto it returned its path after step 2 and fetched nothing.
+  - **A name taken before the run** (an unsigned folder, a file, a dangling link, a link to a folder): return 1
+    with the "Move it to the Trash" sentence after step 2, the item as it was by name, mode, inode and link
+    target, nothing behind the link, nothing left.
+  - **A name taken at the `mv`** (stand-ins that plant, then move): a folder, and a link to a folder on the same
+    volume: the copy went inside or behind, was found by its inode and moved back, the planted item was left
+    empty as planted, return 1. A signed copy planted there: the copy went inside it and was moved back out, the
+    planted copy passes strictly again with only `Contents` at its top, return 0 with its path. A signed copy
+    planted at the `ditto`: found by step 10's look, `mv` never ran, return 0. A copy changed after the `mv` (a
+    file added at its top): it failed at the final path, was moved back, nothing was left at the name, return 1.
+    **A link to a folder on another volume: as 3.1 says, not undone:** `mv` ran once and copied, the copy stayed
+    on the other volume, the hidden folder was empty and removed, return 1 with the sentence that says where to
+    look.
+  - **Refusals.** A folder that is a link, or a file: return 1 at step 1. A folder with mode 555: **return 2**
+    at step 4, nothing fetched. `L1_CODESIGN` set alone: return 1 at step 1. The comparison of macOS versions
+    gave the wanted answer for seven pairs (27.4 and 28.0 are above 27.3.1; 9.0, 14.0 and 27 are not).
+  - **A signal at each step** (TERM, HUP and INT at steps 5, 6, 7, 8, 9, after the `ditto`, and 10): exit 143,
+    129, 130; no app, no hidden folder, nothing in `TMPDIR`, nothing attached, 21 of 21. The same three after the
+    `mv`: the app is there, whole, and passes strictly; nothing else is left.
+  - **`kill -9`,** which no trap sees, at step 8 and after the `ditto`: the hidden folder stays (mode 700, empty
+    or with the copy) and **so does the download folder with its image still attached.** The next run swept the
+    hidden folder and returned 0; nothing swept the download folder or the mount. **Folded:** 3.1's step 3 and
+    QT16 now cover it. The sweep's three steps (detach, empty from inside, `rmdir`) were then run by hand on the
+    two leftovers and worked.
+  - **A link named like a leftover** was not swept and its target kept its file.
+  - **Two runs at once into one folder, five times:** both return 0 each time, one app that passes strictly, no
+    hidden folder. In one of the five both reached the `mv`; the second's copy went inside the first's and was
+    moved back out. Not seen, and reasoned only: if the first run's test at the final path fell exactly while the
+    second's copy lay inside, both would return 1 and nothing would be placed, which ends in the compile (QD2).
+  - **Not read by QP1a:** anything in the real `/Applications`, the window, `open`, Spotlight, a second
+    administrator, the notarization test without the network, a Mac that never saw the app, macOS below 27. Those
+    are QP1b's and the live steps'.
+  - **Kept,** in the workspace, `launcher-in-applications-qp1a/` (40 KB, no account's name in it): the script,
+    the three case scripts and their four outputs; QB1 starts from the script. They stay until the build. The
+    scratch folder (36 MB, with the cached image and every case's copy) went to the Trash; nothing was left
+    attached.
 - **QP1b, on the MacBook, in the real `/Applications`, from Terminal, typed by James as a few lines,** with
   Terminal's App Management and Full Disk Access switches read first: the same steps by hand for `v0.5.0`. Read:
   any question or refusal from macOS at the hidden folder, at the rename, and when the hidden folder is removed;
@@ -431,7 +487,7 @@ download folder gone, `l1s_get` returns 1 with its sentence, and the server saw 
 | QT8 | The server answers 404; does not answer; answers 200 with a file that is no image; sends 60 MB with its length; sends 60 MB without a length; cuts the body short of the length it sent | refused, **each with its own sentence** (that is what makes each mutant red: a later test would refuse too, with another sentence) | the 200 test dropped (the 404); the test of `curl`'s exit dropped (the cut body, and 60 MB without a length). The size check has no mutant: this `curl` stops at the limit itself, and the check is kept for an older one. `--max-filesize` is held by QT18 |
 | QT14 | `LSMinimumSystemVersion` is above this macOS (a stand-in `sw_vers`); is missing; is 9.0 on macOS 27.0 | refused; refused; accepted | the comparison dropped; made a comparison of text |
 | QT15 | The image holds no `14unch3r.app`; one that is a link; one that is a file | refused, the link's target untouched, with the sentence for "not a folder" | the real-folder test dropped |
-| QT16 | A hidden folder of an earlier killed run is in `<folder>`; a link of that name pattern is too | the folder is gone, the link and its target are as they were, the run succeeds | the sweep dropped; its link test dropped |
+| QT16 | A hidden folder of an earlier killed run is in `<folder>`; a link of that name pattern is too; a download folder of such a run is in `TMPDIR` with its image still attached | the folder is gone, the link and its target are as they were, the download folder is gone and nothing is attached, the run succeeds | the sweep dropped; its link test dropped; the download folders' half dropped; its detach dropped |
 | QT17 | Run as root (a stand-in `id`); `L1_CODESIGN` set and `L1_APPLICATIONS` unset | refused before any request, each | each refusal dropped |
 | QT18 | The pin, on the file itself before any rewrite | the address is the published `https://` one and the protocol `=https`, each once and assigned from no variable; the fetch line holds `--proto "$PROTO"`, `--tlsv1.2`, `--max-redirs 5`, `--max-filesize 52428800`; and the gate's own two lines (`check-release-move.sh:43`, `:113-114`) hold the same address, protocol, redirect limit and size | each of those changed in `signed-get.sh`, one at a time |
 | QT19 | Two runs at once into one folder | one app, whole and passing; both return 0; no hidden folder | (none: step 10's own undo gives the same end; it holds the claim) |
@@ -536,7 +592,7 @@ No Mac below macOS 26 runs any of this; the record says so.
 
 1. QD1 to QD9 are decided, in James's words, in this file. **Met 2026-12-29** (section 4).
 2. The plan carries a dated verdict of `check it` that says build-ready, and its fixes are folded.
-3. QP1a and QP1b are recorded.
+3. QP1a and QP1b are recorded. **QP1a: recorded 2026-12-29** (section 6).
 4. Every row of section 9 passes and every mutant in it was seen red; the mutants of the existing suites that
    QB2 to QB4 aim again were run again; `git diff` shows no line of the gate or its suite changed; and every
    `test-*.sh` that `git ls-files` lists was run on the commit, one at a time, each exit code read (the
@@ -686,3 +742,4 @@ Key paths: `common/make-launcher-app.sh`, `common/signed-app.sh`, `common/instal
 | 2026-12-29 | draft | none | written from the code read that day | Fable 5.2 | `7e0fd36` | not checked |
 | 2026-12-29 | 1, full | architecture, security, correctness, build simulation, test plan, macOS facts and rollout | six agents, read-only; the build simulation and two others measured in scratch folders; every blocker read against the code by the session | Fable 5.2 | `dcc4da5` | needs-rework; reworked the same day |
 | 2026-12-29 | 2, fitted | the rework against the code and against itself | one agent, read-only, four mechanisms measured in a scratch folder; its three blockers read against the code by the session | Fable 5.2 | `dcc4da5` | build-ready-with-fixes, folded |
+| 2026-12-29 | probe QP1a | none: a run, not a review | 3.1 as a scratch script on the Studio, one real fetch; its one finding (the sweep of a killed run's download folder) folded into 3.1 and QT16, not re-read by a reviewer | Fable 5.2 | `98e7889` | passed |

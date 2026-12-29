@@ -568,8 +568,17 @@ there). On the MacBook, the same file (752 bytes, the same date) shows Finder's 
 whether the MacBook holds a signed copy in `/Applications`; if it holds none, step 3 on one Mac is what broke the
 shortcut on the other, and a signed copy dragged into the MacBook's Applications mends it for both, since the path is
 the same on each. Selecting a new original on the MacBook would break it on the Studio instead, and the Trash on one
-Mac removes it from both (`launcher-window-look.md`, section 7). Whether step 3 should say this, or leave a shortcut
-on such a Desktop alone, is James's to decide.
+Mac removes it from both (`launcher-window-look.md`, section 7). **James, the same day: "i think this would confuse a
+user".** So it is a fault to mend, not a quirk of two Macs: a player whose Desktop is in iCloud gets a dead shortcut on
+a second Mac, with nothing said. The choices put to him, none built:
+- **(a) No shortcut on a Desktop kept in iCloud.** Setup does not offer one there and says why in a line; a signed
+  copy that retires the older one still mends a shortcut that is there, and says in one sentence that the shortcut is
+  shared with the player's other Macs and opens there once 14unch3r is in their Applications too.
+- **(b) Words only:** the sentence of (a) at the rewrite, and setup keeps offering the shortcut.
+- **(c) No Desktop shortcut at all** from the next release: setup stops making it, and one that exists is left alone.
+  The signed copy is in Applications, Spotlight and Launchpad without it.
+Whichever he takes gets its own short plan and check before any code (it changes words a player reads, the window's
+code and three setups).
 
 **A limit.** Code published before this plan does not know a signed copy. A `v0.4.0` setup, run between the upload and
 the move of `release` or by a pasted line that names `v0.4.0`, compiles one into `~/Applications`, and where the signed copy lies there it compiles over it (run on a scratch bundle; whether

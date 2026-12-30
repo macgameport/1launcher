@@ -808,6 +808,24 @@ Apple's, and the yes of a real signature is SP1's and SP6's. Every mutant is app
 | SL4 | The family iMac, a second administrator's account there (no new account is made on the Studio, LFD15; no standard account, 2026-12-17) | It opens the `v0.5.0` copy one account dragged into the iMac's `/Applications` from the release image (the `v0.0.10` probe copy moved to the Trash first) | Its own record and its own games; a grey tile works. At SL5's release: it is offered the release page |
 | SL5 | Studio, both games on `release` | The next release: the first real update of a signed copy | 3.5, as SP6 showed it |
 
+**SL5, 2026-12-30, the Studio, the day `v0.6.0` came out (James: "Yes, the Studio"): the copy's own update passed;
+the games' update was not offered, and why.** Driven by the session in the background, with 14unch3r and Terminal
+granted. Before: nothing of Wine or Steam running; `/Applications/14unch3r.app` the `v0.5.0` copy; the record's offer
+`v0.5.0` from 2026-12-27. Opened, the window fetched the offer within ten seconds and showed "1launcher v0.6.0 is out.
+Click to see what changed." Its sheet: "A newer 14unch3r is out. v0.6.0 is out, and this copy is v0.5.0. Update
+downloads it from GitHub, checks that it is signed as this one is, puts it in this one's place and opens it.", the
+changelog's section `v0.6.0` under it, buttons Update and Not Now. Update, and twelve seconds later: the copy in
+`/Applications` is 0.6.0 with `L1Commit` `40389e9`, owned by the account as before, `l1s_check --strict` and
+`l1s_notarized` 0 for the team, `spctl` "accepted", "Notarized Developer ID"; no hidden folder is left in
+`/Applications`; the new copy had opened by itself, with four tiles and no foot line; `updating` is gone from the
+record. **Not read:** the old copy in the Trash (a session cannot list it), and macOS asked nothing that was seen.
+**The games:** the sheet had no sentence about them and nothing ran in Terminal, because this Mac's update state is
+`manual`: Surviving the Aftermath's stamp says `checkout` (HL1 installed it from a checkout), and the other two
+stay on `release` `v0.5.0`. That is the rule as built (a setup from a checkout switches the offer off), not a
+fault; so the half of SL5 that 3.5 calls "the games after 14unch3r's own" is **still not run**, here or anywhere.
+It needs a Mac whose games are all on `release`.
+
+
 ## 10. Exit criteria
 
 1. SA1 to SA12 answered by James, with his words and the date (done 2026-12-14), and SA3's half settled by SP3.

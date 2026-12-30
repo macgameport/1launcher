@@ -1029,6 +1029,16 @@ this is such a case.)
   (`refs/heads/release/CHANGELOG.md`) is headed `v0.6.0`; `releases/latest/download/14unch3r.dmg` serves the
   new image. No install of the game was run from `release` in this sitting: the first one is LFL6's, or the
   Studio's and the MacBook's own, whose stamps for this game still say `checkout` and `main`.
+- **The published line, run for the first time, 2026-12-30** (the Studio; James: "Yes, run it"):
+  `/bin/bash -c "$(curl … /release/install.sh)" 1launcher-install 684450`, 12:13:33 to 12:13:39, exit 0, on the
+  finished install of HL1. Steps 1 to 6 each said OK or "in place" (step 4: "Documents: the wrapper's own
+  folder", "Video fix: in place"), step 7 ran setup, which said of the window "the signed copy at
+  /Applications/14unch3r.app is used", then "Done.". No Steam was started and nothing of Wine ran before or
+  after. The game's stamp went from `checkout v0.5.0` to `release v0.6.0 40389e9`, and with it this Mac's
+  update state from `manual` to `ready` (the other two games are on `release` `v0.5.0`). The wrapper's door is
+  still `drwx------` and `wrappers.sh close --check` prints nothing. The log has no Steam ID
+  (`<workspace of Cities: Skylines II>/release-v060/install-684450-from-release.log`). **Not shown by this run:**
+  an install from nothing by the published line, which is LFL6's.
 - **The sitting, in order, each step on James's word:** KL1b read on the MacBook and on the family iMac
   (`wrapper-modes.md`, 4.3: one read-only line per wrapper); the branch joined to `main`, the changelog's date
   set, every test file on that commit; then CLAUDE.md's "Releases" from its probe of the image to the mark

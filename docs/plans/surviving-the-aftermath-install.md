@@ -981,6 +981,10 @@ this is such a case.)
   README's three tables, its roadmap line and "All three games"; `CHANGELOG.md`'s section `v0.6.0`, dated the
   day it was written, **to be set to the tag's day**; `wrapper-modes.md`'s words for the guides (KB8); root
   `CLAUDE.md`'s layout row.
+- **Every test file on that commit:** all 58 ended 0 on `ebb297d` (the Studio, 2026-12-30, 02:25 to 02:52; one
+  after another, each file's output kept in the workspace's `release-v060-prep/`). It is a rehearsal: the
+  commit that is tagged will be another one, with the changelog's date and whatever `main` gained, and is run
+  again.
 - **Departs from KB8** in one thing: it asks for a row in each guide's Troubleshooting, and only Cities:
   Skylines II's guide has that table. The other two guides have a short section, "Other accounts of this Mac",
   with the same words.

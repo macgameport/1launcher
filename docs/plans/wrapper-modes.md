@@ -623,7 +623,12 @@ scratch file in the tree that spells an old wrapper name fails WT12's census in 
   Tried on the Studio first: four wrappers read, each "nothing owned by another account", in two seconds; in a
   home with no Applications folder it prints `wrappers read: 0`. On the iMac it is run in each account that
   holds a game. A wrapper that still has an old name is read too, since the marker is what is looked for; one
-  with no marker (never set up since `v0.3.0`) is not, and the count shows it. Not run on the other two Macs yet.
+  with no marker (never set up since `v0.3.0`) is not, and the count shows it.
+  **One reading back, 2026-12-30,** pasted by James without the Mac's name: `wrapper-0.app`,
+  `wrapper-3215050.app`, `wrapper-684450.app` and `wrapper-949230.app`, each "nothing owned by another
+  account", `wrappers read: 4`. A wrapper for 684450 exists only on the Studio and on the MacBook (the game is
+  not released), so this is not the iMac's; it is taken as the MacBook's until he says otherwise. **The family
+  iMac is not read yet.**
 - **KL2. The MacBook,** at the release, by the update it is offered. Expected: an S1 line per wrapper in the
   update's output, and James plays.
 - **KL3. Two accounts,** on the family iMac at the release, with `launcher-all-accounts.md`'s AP1, only if a

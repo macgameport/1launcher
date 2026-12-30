@@ -627,7 +627,7 @@ scratch file in the tree that spells an old wrapper name fails WT12's census in 
   **One reading back, 2026-12-30,** pasted by James without the Mac's name: `wrapper-0.app`,
   `wrapper-3215050.app`, `wrapper-684450.app` and `wrapper-949230.app`, each "nothing owned by another
   account", `wrappers read: 4`. A wrapper for 684450 exists only on the Studio and on the MacBook (the game is
-  not released), so this is not the iMac's; it is taken as the MacBook's until he says otherwise. **The family
+  not released), so this is not the iMac's; asked, he said: "Yes, the MacBook". **KL1b is passed for the MacBook. The family
   iMac is not read yet.**
 - **KL2. The MacBook,** at the release, by the update it is offered. Expected: an S1 line per wrapper in the
   update's output, and James plays.

@@ -695,7 +695,7 @@ sentences, and are raised in the commit that changes them.
 | N3 One identifier | Met: kept (SA4) |
 | N4 The Team ID in the repository, and one command that says signed and notarized | Met by `signed-app.sh` (3.6) for an app, from the first release with an image (SA8) |
 | N5 Its own `games.tsv` and `updates.sh` | Met: 3.1, 3.2 |
-| N6 A signed installer package | **Not met:** a disk image (SA2). A package stays that plan's |
+| N6 A signed installer package | **Not met:** a disk image (SA2). A package stays that plan's, which dropped it on 2026-12-19 and finished without one on 2026-12-30 (`launcher-all-accounts.md`) |
 | N7 A fixed address | Met: 3.8 |
 | N8 Not sandboxed | Met; SP4 checks the hardened runtime |
 | N9 `install.sh launcher` | Met: 3.6 |

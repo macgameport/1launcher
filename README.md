@@ -117,10 +117,6 @@ says so.
 - **Workers & Resources: Soviet Republic**, as a game after it.
 - **An install that runs inside the 14unch3r window** in place of a Terminal window, after the launcher-first
   install has run on players' Macs.
-- **14unch3r for every account of a Mac.** The downloaded 14unch3r, dragged into Applications, already opens in every
-  account, and each account keeps its own games. Left: how an account other than the one that dragged it in updates
-  it, and the guides' words for it. Plan:
-  [`docs/plans/launcher-all-accounts.md`](docs/plans/launcher-all-accounts.md), checked; nothing built.
 
 ## Layout
 

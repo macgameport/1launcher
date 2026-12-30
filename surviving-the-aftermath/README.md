@@ -217,7 +217,8 @@ rm -f ~/Library/Logs/surviving-the-aftermath-launcher.log
   ```
 
   If a **14unch3r** is also in the Applications folder at the top of the disk (`/Applications`, not the one in
-  your home folder), it is this project's too: move it to the Trash in the Finder.
+  your home folder), it is this project's too: move it to the Trash in the Finder. That removes it for every
+  account of the Mac. Each other account's games, and its own record and preferences, stay.
 
 ## How it is made
 

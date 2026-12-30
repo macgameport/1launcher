@@ -80,8 +80,17 @@ Good to know:
   Terminal opens and runs the installer again for every game set up on this Mac. Nothing is installed until
   you click Update. Pasting the installer line again does the same. On a Mac with no 14unch3r, paste the line
   with the word `update` where the game's ID stands. A 14unch3r downloaded from the release page updates itself
-  the same way: Update fetches the new 14unch3r from this project's release page on GitHub, checks its signature,
-  and puts it in place of the old one before it runs the installers.
+  the same way, in the account that put it in Applications: Update fetches the new 14unch3r from this project's
+  release page on GitHub, checks its signature, and puts it in place of the old one before it runs the
+  installers. Another account of the Mac is sent to the release page instead (the next point).
+- **More than one account on this Mac.** A 14unch3r in Applications is one copy for every account of the
+  Mac. Each account opens the same app and installs its own games, with its own Steam sign-in and saves. To
+  keep 14unch3r to one account, drag it into the Applications folder in your home folder instead. Only the
+  account that put the copy in Applications updates it from the window. Any other account is sent to the
+  release page: download the new 14unch3r.dmg, quit 14unch3r in every account, and drag the new one over the
+  old one in Applications. Finder asks for a password before it replaces it. The copy then belongs to the
+  account that dragged it, so from then on that account is the one that updates it from the window. This was
+  tried between two administrator accounts; a standard account has not been tried.
 - **What the check sends.** By itself at most once a day, when you open 14unch3r or start a game, this Mac
   asks GitHub for one public file, the list of changes. GitHub sees this Mac's network address and the time,
   as for any page. Nothing about you or your games is sent. An update also downloads the new 14unch3r from
@@ -637,6 +646,7 @@ Then delete the wrappers (the game's, and the Windows Steam's if the engine buil
 common/wrappers.sh list` prints them) via Porting Kit or the Finder, and the **14unch3r** shortcut on the
 Desktop if you made one: move it to the Trash in the Finder. If a **14unch3r** is also in the Applications folder at
 the top of the disk (`/Applications`, not the one in your home folder), it is this project's too: move it to the Trash
-in the Finder. Nothing is installed outside those paths.
+in the Finder. That removes it for every account of the Mac. Each other account's games, and its own record and
+preferences, stay. Nothing is installed outside those paths.
 Rosetta 2 and Apple's Command Line Tools, if the installer added them, stay: they are Apple's, and other
 programs may use them.

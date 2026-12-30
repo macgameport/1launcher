@@ -1,6 +1,17 @@
 # 14unch3r for every account of a Mac: what the signed copy leaves open
 
-**Status: Reworked 2026-12-19; check-it'd 2026-12-19 — needs-rework (pass 1), reworked the same day (fold below); re-checked the same day (pass 2, fitted): build-ready-with-fixes, folded. AD1 and AD2 decided as recommended the same day: AP1 at the next release, then the guides. AP1 ran on the family iMac on 2026-12-30, the day `v0.6.0` came out (3, "Handed over"): the drag works for a second administrator after a password, and the owner moves. Next is A1, the guides' paragraph, read by James before it is pushed.** James asked for it on 2026-12-01 ("Plan it now, but make it dependent
+> **🔧 As-built (2026-12-30): finished; no code, by AD1 (a).** AP1 ran on the family iMac the day `v0.6.0` came out
+> (section 3, "Handed over"): a second administrator is sent to the release page, Finder replaces the first one's
+> copy after a password, and the copy then belongs to the account that dragged it. The guides say so since the
+> same day (A1; James read the draft: "Use it as drafted"). **Deviations:** A1 also changed Surviving the
+> Aftermath's guide, which did not exist when the plan was written (its uninstall sentence only); two sentences of
+> G4 were left out of the guides because nothing measured them (another account's Desktop shortcut, and its next
+> setup building a 14unch3r of its own); AP3 and A2 were not run, as decided. **Not read:** a standard account,
+> and the foot of either window after the drag. **Verify against:** `cities-skylines-2/INSTALL.md` and
+> `surviving-mars-relaunched/INSTALL.md` ("More than one account on this Mac"), `surviving-the-aftermath/README.md`
+> ("Uninstall"), `common/launcher-window.swift` (`canReplace()`, `Look.byHand`). Tracking: none of its own (no code).
+
+**Status: Reworked 2026-12-19; check-it'd 2026-12-19 — needs-rework (pass 1), reworked the same day (fold below); re-checked the same day (pass 2, fitted): build-ready-with-fixes, folded. AD1 and AD2 decided as recommended the same day: AP1 at the next release, then the guides. AP1 ran on the family iMac on 2026-12-30, the day `v0.6.0` came out (3, "Handed over"): the drag works for a second administrator after a password, and the owner moves. A1, the guides' paragraph, was drafted, read by James and pushed the same day, and A3 with it: the plan is finished.** James asked for it on 2026-12-01 ("Plan it now, but make it dependent
 on the signed app"): 14unch3r installed once for every account of a Mac, in `/Applications`, as an option. The draft of
 that day designed an Apple Installer package for it (its last text is `3ff9495:docs/plans/launcher-all-accounts.md`).
 The signed app (`docs/plans/signed-app.md`, released as `v0.5.0` on 2026-12-17) did most of it another way, by the drag
@@ -210,7 +221,9 @@ not measured: probably harmless until it is quit.] `Look.byHand`'s "quit 14unch3
 - **A1. The guides' paragraph** (G4), in both `INSTALL.md`s, and the update sentence of 1.4, worded from A0's results,
   read by James before it is pushed; `python3 common/check-links.py` after the edit. The uninstall lines gain "for every
   account" and what each other account keeps.
-  **Drafted 2026-12-30** (James: "Draft it"), shown to him, **in no guide yet**. Three changes, the same in
+  **Drafted 2026-12-30** (James: "Draft it"), shown to him, and **put into the guides the same day as drafted**
+  (James: "Use it as drafted"); the checks that read the guides passed afterwards (`check-links.py`,
+  `test-make-installer-app.sh`, `test-game-contract.sh`, `test-launcher-parity.sh` and four more). Three changes, the same in
   Cities: Skylines II's and Surviving Mars's `INSTALL.md`; the third also in Surviving the Aftermath's guide, whose
   uninstall lines have the same sentence (its updates are said by a pointer to Surviving Mars's "Good to know").
   1. A new point in "Good to know", directly after "Updates":

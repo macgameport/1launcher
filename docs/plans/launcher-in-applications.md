@@ -10,8 +10,7 @@ the lines"): the placing in `/Applications` worked and macOS asked nothing; its 
 them in"; sections 3.5, 5 and 10), and of its three open readings one is answered and
 two ride QL1 (section 6). **Pass 3 (James, 2026-12-30: "Check it now") read both folds and built the sweep of 3.1's
 step 3 in a scratch folder: as worded it tore down a run that was still going, so a run now marks its two folders
-with its process number and the sweep leaves a marked folder alone (3.1, QT16, QT16b, QT19c). A re-read of that fold the same day found that the mark, taken the natural way, names a process that has ended; 3.1's step 4 now gives the one form that works, and QT19c holds it. That second fold was re-read too (the Review log).** No code is written
-from it yet: its release follows Surviving the Aftermath's (QD7), which is out since 2026-12-30 (`v0.6.0`), and the
+with its process number and the sweep leaves a marked folder alone (3.1, QT16, QT16b, QT19c). A re-read of that fold the same day found that the mark, taken the natural way, names a process that has ended; 3.1's step 4 now gives the one form that works, and QT19c holds it. That second fold was re-read too (the Review log).** **The build started on 2026-12-30 on James's word (asked "Start building it now, beginning with the new fetch file and its tests?": "Start now"), with QB1, on `main`.** Its release follows Surviving the Aftermath's (QD7), which is out since 2026-12-30 (`v0.6.0`), and the
 plan is checked again before the build if `main` moved under it.** James asked for it on 2026-12-29, after the MacBook showed a dead Desktop shortcut and no
 14unch3r in the Applications folder Finder's sidebar opens ("we have to relocate the main app rther than leave it in
 the user apps folder"; then, to the three choices recorded in `signed-app.md`, 3.6: "Write that plan", which is

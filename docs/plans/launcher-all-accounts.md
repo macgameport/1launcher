@@ -153,7 +153,11 @@ not measured: probably harmless until it is quit.] `Look.byHand`'s "quit 14unch3
     password, and the new copy is the second account's throughout, group `admin`, not writable by the group.
     **And G2 follows** from `canReplace()`'s uid test: the first account is sent to the release page at the next
     version, and the owner moves with each such drag. `Look.byHand`'s words do not mention the password.
-    Step 5 not run yet.
+    **Step 5, the same day, in part** (a capture James sent, not kept): at the first open in the second account,
+    macOS asked its question for a downloaded app once, "“14unch3r” is an app downloaded from the Internet. Are
+    you sure you want to open it?", with "Firefox downloaded this file today at 11:45. Apple checked it for
+    malicious software and none was detected.", buttons Cancel and Open. That is the question the guides tell a
+    player to expect. What the window showed after Open, and the open in the first account, are not back yet.
   - **AP3 (G3), only if AD1 (b) is wanted, after AP1, on the Studio**, no second account needed, each signing on James's
     yes (it sends files to Apple), as SP3 was run:
     1. Two probe builds of one commit, both new numbers, `v0.0.<n>` and `v0.0.<n+1>`, made with `bash

@@ -991,6 +991,12 @@ this is such a case.)
 - **Joined to `main` 2026-12-30** (James: "Yes, join it"), by a merge, after KL1b was read on the MacBook
   (clean) and on the family iMac (no wrapper in the account read; `wrapper-modes.md`, 4.3). The changelog's
   date is that day's and stays if the tag is made the same day.
+- **The trial image, 2026-12-30** (James: "Yes, run the trial signing"): `bash common/sign-launcher.sh --probe
+  40389e9 v0.0.12`, 10:32 to 10:34 on the Studio, exit 0. Apple accepted the app and the image, each with no
+  issue in its log; the tool's own checks of both passed. `14unch3r-probe.dmg`, 1,516,209 bytes, sha256
+  `d4cba6415377d051fb716f4932c8c3d690785d43bd3e55d7c4e707b0055deaff`, in the workspace's `signed/v0.0.12/`;
+  never uploaded. The next trial's number is `v0.0.13`. It ran beside the test run of the same commit, which
+  works in scratch homes and temporary folders of its own (`common/test-sign-launcher.sh:29-32`, `:149`).
 - **The sitting, in order, each step on James's word:** KL1b read on the MacBook and on the family iMac
   (`wrapper-modes.md`, 4.3: one read-only line per wrapper); the branch joined to `main`, the changelog's date
   set, every test file on that commit; then CLAUDE.md's "Releases" from its probe of the image to the mark

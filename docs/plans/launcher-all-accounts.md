@@ -210,6 +210,26 @@ not measured: probably harmless until it is quit.] `Look.byHand`'s "quit 14unch3
 - **A1. The guides' paragraph** (G4), in both `INSTALL.md`s, and the update sentence of 1.4, worded from A0's results,
   read by James before it is pushed; `python3 common/check-links.py` after the edit. The uninstall lines gain "for every
   account" and what each other account keeps.
+  **Drafted 2026-12-30** (James: "Draft it"), shown to him, **in no guide yet**. Three changes, the same in
+  Cities: Skylines II's and Surviving Mars's `INSTALL.md`; the third also in Surviving the Aftermath's guide, whose
+  uninstall lines have the same sentence (its updates are said by a pointer to Surviving Mars's "Good to know").
+  1. A new point in "Good to know", directly after "Updates":
+     > - **More than one account on this Mac.** A 14unch3r in Applications is one copy for every account of the
+     >   Mac. Each account opens the same app and installs its own games, with its own Steam sign-in and saves. To
+     >   keep 14unch3r to one account, drag it into the Applications folder in your home folder instead. Only the
+     >   account that put the copy in Applications updates it from the window. Any other account is sent to the
+     >   release page: download the new 14unch3r.dmg, quit 14unch3r in every account, and drag the new one over the
+     >   old one in Applications. Finder asks for a password before it replaces it. The copy then belongs to the
+     >   account that dragged it, so from then on that account is the one that updates it from the window. This was
+     >   tried between two administrator accounts; a standard account has not been tried.
+  2. The update sentence of 1.4: "A 14unch3r downloaded from the release page updates itself the same way**, in
+     the account that put it in Applications**: Update fetches the new 14unch3r from this project's release page on
+     GitHub, checks its signature, and puts it in place of the old one before it runs the installers. **Another
+     account of the Mac is sent to the release page instead (the next point).**"
+  3. The uninstall sentence, after "move it to the Trash in the Finder.": "**That removes it for every account of
+     the Mac. Each other account's games, and its own record and preferences, stay.**"
+  **Left out on purpose,** because nothing measured them: that another account's Desktop shortcut then opens
+  nothing, and that its next setup builds a 14unch3r of its own (G4, both inferred from `l1s_find`).
 - **A2. Only if AD1 (b) is decided and AP3 passed:** `canReplace()` asks for membership of `admin` and a writable
   folder in place of ownership (in `/Applications` a writable folder already means `admin`; the group test matters in a
   folder any account can write to, such as `/Users/Shared`). Its tests in `common/test-launcher-replace.sh`: the splice

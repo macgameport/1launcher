@@ -169,8 +169,11 @@ not measured: probably harmless until it is quit.] `Look.byHand`'s "quit 14unch3
     Desktop, to make it open this copy."), buttons Don't Allow and Allow. It comes after Move to Trash, as the
     sheet before it said it may. What was answered there is not back yet.
     **All three captures are the second account's** (James, the same day), the one that did the drag. So that
-    account held a compiled 14unch3r of its own, and chose Move to Trash. The open in the first account is not
-    back yet.
+    account held a compiled 14unch3r of its own, and chose Move to Trash.
+    **The second account's window, the same day** (a fourth capture, not kept): "Not set up on this Mac" over
+    three grey tiles with the initials CS, SM and ST (Cities: Skylines II, Surviving Mars: Relaunched,
+    Surviving the Aftermath), each "Not set up. Click to install.". The capture ends above the foot of the
+    window, so its foot line is not read. The open in the first account is not back yet.
   - **AP3 (G3), only if AD1 (b) is wanted, after AP1, on the Studio**, no second account needed, each signing on James's
     yes (it sends files to Apple), as SP3 was run:
     1. Two probe builds of one commit, both new numbers, `v0.0.<n>` and `v0.0.<n+1>`, made with `bash

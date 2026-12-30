@@ -842,6 +842,14 @@ Steam runs; the update's temporary folder and its lock are gone; 14unch3r had qu
 output had a "Closed to the other accounts" line per wrapper (the window was read in parts, and it is closed now),
 and no game was started afterwards. So **SL5 is passed in both halves**, with those two things not read.
 
+**A start after the update, the same day** (James: "Yes, run it"): `cities-skylines-2/scripts/boot-verify.sh`, detached,
+13:25:04 to 13:28:06, through `v0.6.0`'s deployed launcher. The game was up at +45 s, `MainMenu reached` at 13:26:51,
+`WM_CLOSE` after the 120 s dwell, the game gone five seconds later, "Game exited (rc=0)", Steam down and no crash
+marker; `GameManager destroyed` 1, `InvalidProgramException` 0; **`GRACEFUL: yes`, `VERDICT: PASS`**. Run folder
+`<workspace>/boot-verify/20261230-132504` (96 KB, no ID in its logs). The start left one crash-report dump of 108 MB
+(`GOTCHAS.md`, 2026-11-26), which went to the Trash; two older ones there (2026-12-19 and 2026-12-22) are not this
+run's and stay. **Not started:** Surviving Mars and Surviving the Aftermath, which have no unattended check.
+
 
 ## 10. Exit criteria
 

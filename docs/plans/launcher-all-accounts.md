@@ -133,7 +133,13 @@ not measured: probably harmless until it is quit.] `Look.byHand`'s "quit 14unch3
     ```bash
     /bin/bash -c 'a=/Applications/14unch3r.app; stat -f "%Su:%Sg %Sp %N" "$a" "$a/Contents"; ls -led "$a"; echo "xattr: $(xattr "$a" | tr "\n" " ")"; echo "version: $(/usr/libexec/PlistBuddy -c "Print :CFBundleShortVersionString" "$a/Contents/Info.plist")"; o=$(stat -f %Su "$a"); g=$(stat -f %Sg "$a"); echo "of another owner: $(find "$a" ! -user "$o" | head -3)"; echo "of another group: $(find "$a" ! -group "$g" | head -3)"; echo "I am: $(id -un), administrator: $(id -Gn | tr " " "\n" | grep -cx admin)"'
     ```
-    The iMac is the one that arrived in mid-December, the one SL4 ran on. Not run yet.
+    The iMac is the one that arrived in mid-December, the one SL4 ran on.
+    **Step 1, read 2026-12-30** (pasted by James, run in the account that owns the copy, an administrator): the
+    bundle and its `Contents` are `<first account>:admin drwxr-xr-x`; `ls -led` shows no access control list
+    (the `@` is the extended attributes) and the date Dec 17 22:38; the attributes are `com.apple.macl`,
+    `com.apple.provenance` and `com.apple.quarantine`; the version is 0.5.0; nothing in it has another owner or
+    another group. So 1.2's inference holds as measured: Finder's drag left the bundle owned by the account
+    that dragged it, group `admin`, not writable by the group. Steps 2 to 5 not run yet.
   - **AP3 (G3), only if AD1 (b) is wanted, after AP1, on the Studio**, no second account needed, each signing on James's
     yes (it sends files to Apple), as SP3 was run:
     1. Two probe builds of one commit, both new numbers, `v0.0.<n>` and `v0.0.<n+1>`, made with `bash

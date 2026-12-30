@@ -997,6 +997,12 @@ this is such a case.)
   `d4cba6415377d051fb716f4932c8c3d690785d43bd3e55d7c4e707b0055deaff`, in the workspace's `signed/v0.0.12/`;
   never uploaded. The next trial's number is `v0.0.13`. It ran beside the test run of the same commit, which
   works in scratch homes and temporary folders of its own (`common/test-sign-launcher.sh:29-32`, `:149`).
+- **Every test file on `40389e9`, the commit to be tagged:** all 58 ended 0 (the Studio, 2026-12-30, 10:17 to
+  10:47; outputs in the workspace's `release-v060/`). **Before the tag,** on that commit: `gh` is the
+  project's account; the changelog's section `v0.6.0` has 13 lines with text and its first version heading
+  reads `v0.6.0`; no tag `v0.6.0` exists here or on `origin`; and `common/check-release-move.sh` answers ok to
+  questions 1 to 4 and 7, and fails only 5 and 6, which ask for the tag and the image. The worktree in `/tmp`
+  is removed and the branch deleted, here and on `origin`.
 - **The sitting, in order, each step on James's word:** KL1b read on the MacBook and on the family iMac
   (`wrapper-modes.md`, 4.3: one read-only line per wrapper); the branch joined to `main`, the changelog's date
   set, every test file on that commit; then CLAUDE.md's "Releases" from its probe of the image to the mark

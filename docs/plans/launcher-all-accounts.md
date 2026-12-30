@@ -145,8 +145,15 @@ not measured: probably harmless until it is quit.] `Look.byHand`'s "quit 14unch3
     **Step 2, the same day, passed:** in the second account the foot line came and its sheet had the buttons
     Not Now and Open the Release Page (James: "Not Now and Release Page"), and no Update.
     **Step 3, the same day, in part:** at the drag over the first account's copy, **Finder asked for a password**
-    (James: "Asked for a password"). Whether the copy was then replaced, and who owns it, is step 4's reading,
-    not back yet; step 5 not run yet.
+    (James: "Asked for a password"), and with it replaced the copy.
+    **Step 4, the same day** (the same line, in the second account): the bundle and its `Contents` are now
+    `<second account>:admin drwxr-xr-x`, dated Dec 30 11:25; no access control list; the one attribute left is
+    `com.apple.quarantine`; the version is 0.6.0; nothing in it has another owner or another group.
+    **So G1 is measured:** for a second administrator, Finder replaces a copy the first one owns after a
+    password, and the new copy is the second account's throughout, group `admin`, not writable by the group.
+    **And G2 follows** from `canReplace()`'s uid test: the first account is sent to the release page at the next
+    version, and the owner moves with each such drag. `Look.byHand`'s words do not mention the password.
+    Step 5 not run yet.
   - **AP3 (G3), only if AD1 (b) is wanted, after AP1, on the Studio**, no second account needed, each signing on James's
     yes (it sends files to Apple), as SP3 was run:
     1. Two probe builds of one commit, both new numbers, `v0.0.<n>` and `v0.0.<n+1>`, made with `bash

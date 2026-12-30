@@ -1007,6 +1007,13 @@ this is such a case.)
   `origin`, and its page exists (https://github.com/macgameport/1launcher/releases/tag/v0.6.0), created with
   `--latest=false`: `v0.5.0` is still the latest release, the page has no image yet, and `release` has not
   moved. Every line with text on the page equals the changelog's section.
+- **The image, 2026-12-30** (James: "Yes, sign and upload"): `bash common/sign-launcher.sh v0.6.0`, 11:24 to
+  11:26 on the Studio, exit 0; Apple accepted the app and the image, each with no issue in its log.
+  `14unch3r.dmg`, 1,508,726 bytes, sha256
+  `9783c7e7e7855a5e772a8b2607de91f97ed6ca6785994087911162f6b8c9229b`, uploaded to the page of `v0.6.0` (no
+  `--clobber`; the page had no asset before) and fetched back from its public address with the same size and
+  sha256. **`common/check-release-move.sh 40389e9` then answered ok to all seven questions**, the sixth on the
+  fetched image, the seventh on the three guides. `release` has not moved, and `v0.5.0` is still marked latest.
 - **The sitting, in order, each step on James's word:** KL1b read on the MacBook and on the family iMac
   (`wrapper-modes.md`, 4.3: one read-only line per wrapper); the branch joined to `main`, the changelog's date
   set, every test file on that commit; then CLAUDE.md's "Releases" from its probe of the image to the mark

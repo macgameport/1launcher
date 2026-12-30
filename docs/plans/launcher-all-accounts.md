@@ -139,7 +139,9 @@ not measured: probably harmless until it is quit.] `Look.byHand`'s "quit 14unch3
     (the `@` is the extended attributes) and the date Dec 17 22:38; the attributes are `com.apple.macl`,
     `com.apple.provenance` and `com.apple.quarantine`; the version is 0.5.0; nothing in it has another owner or
     another group. So 1.2's inference holds as measured: Finder's drag left the bundle owned by the account
-    that dragged it, group `admin`, not writable by the group. Steps 2 to 5 not run yet.
+    that dragged it, group `admin`, not writable by the group. **The same line in the second account, the same
+    day:** every line equal, and that account is an administrator too. So the "before" reading is taken in the
+    account that does the drag. Steps 2 to 5 not run yet.
   - **AP3 (G3), only if AD1 (b) is wanted, after AP1, on the Studio**, no second account needed, each signing on James's
     yes (it sends files to Apple), as SP3 was run:
     1. Two probe builds of one commit, both new numbers, `v0.0.<n>` and `v0.0.<n+1>`, made with `bash

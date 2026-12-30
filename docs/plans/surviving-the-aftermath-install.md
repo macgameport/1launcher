@@ -1,6 +1,6 @@
 # Surviving the Aftermath: the plan to build its installer, launcher and app
 
-**Released in `v0.6.0` on 2026-12-30** (the tag names `40389e9`; `release` moved there the same day on James's word, "Yes, move release"; 4.3, "The release prepared", has the sitting's record). Left: #36's closing, `launcher-first-install.md`'s LFL6, HD7 and HD8.
+**Released in `v0.6.0` on 2026-12-30** (the tag names `40389e9`; `release` moved there the same day on James's word, "Yes, move release"; 4.3, "The release prepared", has the sitting's record). **#36 closed 2026-12-30** on James's word ("Post and close"), with a comment that names the build's, the live steps' and the release's commits (issuecomment-8231407332); all three games had been started on the Studio after the update first (`signed-app.md`, SL5). Left: `launcher-first-install.md`'s LFL6, HD7 and HD8.
 
 **Status: check-it'd 2026-12-22 — build-ready-with-fixes (pass 1), the fixes folded the same day and the fold
 re-checked ("Review corrections" below). No code yet. HP4 passed on 2026-12-22 (4.1), so part A of 3.3 stands.

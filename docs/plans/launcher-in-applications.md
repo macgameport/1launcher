@@ -5,8 +5,9 @@ same day (pass 2, fitted): build-ready-with-fixes, folded (both passes are in "R
 decisions QD1 to QD9 are all decided as recommended (James, 2026-12-29, to the nine put to him: "Take all nine").
 **QP1a ran on the Studio the same day and passed** ("Run QP1a"; its record is in section 6, and one finding is
 folded: a run killed with `kill -9` leaves an image attached). **QP1b ran on the MacBook on 2026-12-30** ("Give me
-the lines"): the placing in `/Applications` worked and macOS asked nothing; three readings are open and its
-findings are not folded yet (section 6). No code is written from it yet: its release follows
+the lines"): the placing in `/Applications` worked and macOS asked nothing; its findings were folded the same day ("fold
+them in"; sections 3.5, 5 and 10, not re-read by a reviewer), and of its three open readings one is answered and
+two ride QL1 (section 6). No code is written from it yet: its release follows
 Surviving the Aftermath's (QD7), and the plan is checked again before the build if `main` moved under it.** James asked for it on 2026-12-29, after the MacBook showed a dead Desktop shortcut and no
 14unch3r in the Applications folder Finder's sidebar opens ("we have to relocate the main app rther than leave it in
 the user apps folder"; then, to the three choices recorded in `signed-app.md`, 3.6: "Write that plan", which is
@@ -249,11 +250,18 @@ Nothing new is built for them. On an administrator's Mac with a compiled copy, t
 the release that carries this plan puts the signed copy in `/Applications`, beside the compiled one in the home's
 folder, and opens it (3.4). The signed copy asks whether the older one may go to the Trash, and mends the
 shortcut (`signed-app.md`, 3.6). Until the player says yes there are two, as there are today for anyone who
-dragged the signed copy in; a "Keep It" is kept for that version, and from then on every install and update ends
+dragged the signed copy in, and Spotlight lists both [measured, QP1b]; a "Keep It" is kept for that version, and from then on every install and update ends
 by opening the signed copy (3.4). **A kept compiled copy is never rebuilt again** (the builder finds the signed
 one and exits 4), so it stays at its version and lists the games of its own bundle; the question's words say so
 from this release on (QD9). A Dock tile of the older copy follows it into the Trash and is not mended; the
 release note says to put the new one in the Dock.
+
+**The Desktop shortcut before the answer** [measured, QP1b]. A shortcut a setup made stores the compiled copy's
+path and opens that copy until the signed one mends it. A shortcut whose file already stores
+`/Applications/14unch3r.app` (a Desktop kept in iCloud, shared with a Mac whose signed copy wrote it over) opens
+the signed copy from the moment one is placed, whatever was answered; and while `/Applications` holds none, macOS
+resolves it to the compiled copy, which shares its name and identifier. Either way the signed copy asks its
+question at its own start, however it was opened, so nothing in 3.4 changes.
 
 ### 3.6 Words
 
@@ -324,17 +332,25 @@ release note says to put the new one in the Dock.
   Applications.
 - **`/Applications` can be changed by every administrator of the Mac, before, during and after.** Scripts test the
   copy again at each use (`l1s_find`); a double-click does not. `l1s_find` has no lowest version, so an older
-  genuine release put there is accepted. All of that is true today of a copy that was dragged in. **New with this
+  genuine release put there is accepted. All of that is true today of a copy that was dragged in. A placed copy
+  is the placing account's, group `staff`, its folders `drwxr-xr-x`, in a folder that is `drwxrwxr-x root admin`
+  with no sticky bit [measured, QP1b]: another administrator cannot change what is in it, and can rename or
+  remove it whole. **New with this
   plan:** such a copy becomes the usual case, it is used by every account of the Mac, and its owner is whichever
   administrator's setup ran first (`launcher-all-accounts.md`, 1.1, whose last bullet this widens).
 - **No quarantine mark, so no "downloaded from the Internet" question, and no copy on such a Mac was ever shown
-  to the player by macOS.** Since macOS 13 Gatekeeper checks the signature of every notarized app at its first
+  to the player by macOS.** A copy placed in `/Applications` carried `com.apple.provenance` on every item and
+  nothing else, and its first open, from the Desktop shortcut, brought the app's own question and none from
+  macOS that James saw [measured, QP1b]. Since macOS 13 Gatekeeper checks the signature of every notarized app at its first
   launch, quarantined or not [documented: Apple, WWDC22 session 10096]. Whether an app with no mark gets an
   online look for its ticket or a revocation at first launch is [not established].
-- **Whether the notarization test needs the network is [not established].** `man codesign` calls
-  `--check-notarization` "an online notarization check"; the check's run passed with the stapled ticket removed
-  and with `codesign` denied the network, on a Mac that had seen the app before. The release staples the ticket.
-  QP1 reads it on a Mac that never saw the app.
+- **The notarization test needs no network for a stapled app** [measured, QP1b: Wi-Fi off, on a Mac that had
+  never seen the app, `codesign --check-notarization` with the requirement, `l1s_notarized` and `spctl` all
+  passed; only `stapler validate`, which nothing here uses, asks Apple's server and timed out]. `man codesign`
+  calls `--check-notarization` "an online notarization check"; the check's own run had passed with the stapled
+  ticket removed and `codesign` denied the network, on a Mac that had seen the app before. The release staples
+  the ticket; an image whose ticket is not stapled, on a Mac that never saw the app and has no network, is not
+  measured.
 - **The two test variables.** `L1_APPLICATIONS` names the folder that is written to, and `L1_CODESIGN` stands in
   for `codesign` in `signed-app.sh` today. `l1s_get` refuses `L1_CODESIGN` without `L1_APPLICATIONS` (3.1), so a
   stray stand-in cannot decide what goes into the real folder. No variable names the address or the protocol:
@@ -342,10 +358,14 @@ release note says to put the new one in the Dock.
   `.curlrc` only; a proxy set in the environment still carries the fetch, and the signature tests are what bound
   that.
 - **Nothing is written as root, and nothing asks for a password.** `l1s_get` refuses root itself.
-- **Whether macOS asks or refuses anything when Terminal's shell puts a new app into `/Applications`, or removes
-  one it just put there** (the App Management permission) is [not established]: no document of Apple's answers
-  it, and a scratch folder is not `/Applications`. The design does not depend on the answer: a refusal to make
-  the hidden folder leads to the home's folder, a refused rename to the compile (3.2). QP1 measures it.
+- **macOS asked and refused nothing when a shell put a new app into `/Applications`** [measured, QP1b, macOS
+  27.2.1, an administrator's account, from Ghostty]: not at the hidden folder, not at the rename, not when the
+  hidden folder was removed; and the Finder then moved the app to the Trash with no password. Read for Ghostty
+  and not for Terminal, whose App Management switch James found not listed; Ghostty's own switches are not read
+  (James, 2026-12-30, asked for them: "not sure i understand why this is needed", so they are not asked for
+  again). QL1's first step runs in Terminal and is where Terminal is read. The design does not depend on the
+  answer: a refusal to make the hidden folder leads to the home's folder, a refused rename to the compile
+  (3.2).
 
 ## 6. Probes, each on James's word
 
@@ -487,15 +507,15 @@ release note says to put the new one in the Dock.
   - **Afterwards** (James, 2026-12-30: "finder did not ask for a password and the desktop icon appears normal
     but i have not touched it"): the Finder moved the copy to the Trash and asked for no password. The shortcut
     keeps the app's icon with nothing in `/Applications`; whether it opens the compiled copy is not tried.
-  - **Still open:** what `open` does while the *compiled* copy's window runs (it was not running); by which way
-    James opened 14unch3r at the script's request (the Desktop shortcut, Spotlight, Launchpad or the Dock);
-    Ghostty's App Management and Full Disk Access switches, and with them whether Terminal itself would be
-    asked anything.
-  - **What it means for the design, none of it folded yet:** with a signed copy in `/Applications` the shared
-    Desktop shortcut and at least one usual way of opening lead to it while the compiled copy still lies in
-    `~/Applications`, which is what QD3 leaves to the signed copy's question; and section 5's sentence on a
-    second administrator can cite the modes read here (owner-only writing, group `staff`, in a folder any
-    administrator can rename in).
+  - **The three readings left open, and James's answers (2026-12-30).** By which way he opened 14unch3r at the
+    script's request: **"desktop"**, the Desktop shortcut, as its resolution above says it would. Ghostty's App
+    Management and Full Disk Access switches: "not sure i understand why this is needed"; dropped as a reading
+    of its own, and Terminal is read by QL1's first step instead. What `open` does while the *compiled* copy's
+    window runs (it was not running): "we shall see"; QL1's second step reads it.
+  - **Folded 2026-12-30 (James: "fold them in"), by the session and not re-read by a reviewer:** 3.5 (the
+    Desktop shortcut before the answer; Spotlight's two entries), section 5 (the placed copy's owner, group and
+    modes; its one extended attribute; the notarization test without the network; what macOS asked), QL1's first
+    two steps, and `signed-app.md` 3.6. No decision and no step of 3.1 to 3.4 changed.
 - **QP2 is answered, by reading:** `install.sh update <tag>` is accepted (`install.sh:105-108`, `:132`), but the
   driver updates only what was set up from that same line (`update-games.sh:128-129`, `:196-197`), and a checkout
   refuses `update` (`install.sh:84`). QL2 is designed around that.
@@ -641,11 +661,15 @@ what one account can, and section 5 says the rest.
 
 - **QL1. The MacBook, between the upload of the release's image and the move of `release`,** in this order, so
   that the one Mac with a compiled copy shows each path once:
-  1. A game's pasted line with the tag named. Pass: the `14unch3r (signed): ` fetch line is printed; 14unch3r is
-     in `/Applications`, signed, and opens with no question from macOS; it asks about the older copy.
-  2. **Keep It** is chosen. Pass: both copies are there; the Desktop shortcut still opens the older one. A second
-     run of the line prints no fetch line, says the signed copy is used, and ends by opening the signed copy,
-     which does not ask again.
+  1. A game's pasted line with the tag named, **pasted into Terminal** (QP1b ran in Ghostty). Pass: the
+     `14unch3r (signed): ` fetch line is printed; macOS asks nothing while it is placed; 14unch3r is in
+     `/Applications`, signed, and opens with no question from macOS; it asks about the older copy.
+  2. **Keep It** is chosen. Pass: both copies are there. The Desktop shortcut opens the signed copy on this Mac
+     already, since its file is the one the Studio's signed copy wrote [QP1b]; a shortcut a setup made on a Mac
+     of its own would still open the older one. Then the older copy is opened from `~/Applications` in the
+     Finder and its window left open, and the line is run a second time. Pass: it prints no fetch line, says the
+     signed copy is used, and ends by opening the signed copy, which does not ask again. **Read there:** what
+     that `open` does while the older copy's window is running, which QP1b did not measure.
   3. The plain line of each game is pasted, so that the stamps are on `release` again and the state is not
      `manual` (a tag's line leaves it so).
 - **QL2. The update's path, before `release` moves,** in a scratch home on the Studio with `L1_APPLICATIONS` set,
@@ -672,7 +696,7 @@ No Mac below macOS 26 runs any of this; the record says so.
 
 1. QD1 to QD9 are decided, in James's words, in this file. **Met 2026-12-29** (section 4).
 2. The plan carries a dated verdict of `check it` that says build-ready, and its fixes are folded.
-3. QP1a and QP1b are recorded. **QP1a: recorded 2026-12-29; QP1b: recorded 2026-12-30, three readings open** (section 6).
+3. QP1a and QP1b are recorded. **QP1a: recorded 2026-12-29; QP1b: recorded 2026-12-30** (section 6; of its three open readings one is answered and two are read by QL1).
 4. Every row of section 9 passes and every mutant in it was seen red; the mutants of the existing suites that
    QB2 to QB4 aim again were run again; `git diff` shows no line of the gate or its suite changed; and every
    `test-*.sh` that `git ls-files` lists was run on the commit, one at a time, each exit code read (the
@@ -823,4 +847,4 @@ Key paths: `common/make-launcher-app.sh`, `common/signed-app.sh`, `common/instal
 | 2026-12-29 | 1, full | architecture, security, correctness, build simulation, test plan, macOS facts and rollout | six agents, read-only; the build simulation and two others measured in scratch folders; every blocker read against the code by the session | Fable 5.2 | `dcc4da5` | needs-rework; reworked the same day |
 | 2026-12-29 | 2, fitted | the rework against the code and against itself | one agent, read-only, four mechanisms measured in a scratch folder; its three blockers read against the code by the session | Fable 5.2 | `dcc4da5` | build-ready-with-fixes, folded |
 | 2026-12-29 | probe QP1a | none: a run, not a review | 3.1 as a scratch script on the Studio, one real fetch; its one finding (the sweep of a killed run's download folder) folded into 3.1 and QT16, not re-read by a reviewer | Fable 5.2 | `98e7889` | passed |
-| 2026-12-30 | probe QP1b | none: a run, not a review | the same steps as one script on the MacBook, in the real `/Applications`, run by James; nothing folded from it yet | Fable 5.2 | `e9e7a63` | ran: the placing worked and macOS asked nothing; three readings open; the script left the `launcher` stamp removed, which James put back by one typed line |
+| 2026-12-30 | probe QP1b | none: a run, not a review | the same steps as one script on the MacBook, in the real `/Applications`, run by James; nothing folded from it yet | Fable 5.2 | `e9e7a63` | ran: the placing worked and macOS asked nothing; the script left the `launcher` stamp removed, which James put back by one typed line; its findings folded 2026-12-30 into 3.5, 5 and QL1 by the session, not re-read by a reviewer |

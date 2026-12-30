@@ -567,7 +567,10 @@ it over on 2026-12-18 to open `/Applications/14unch3r.app` (read on the Studio: 
 there). On the MacBook, the same file (752 bytes, the same date) shows Finder's question mark. Not read from here:
 whether the MacBook holds a signed copy in `/Applications`; if it holds none, step 3 on one Mac is what broke the
 shortcut on the other, and a signed copy dragged into the MacBook's Applications mends it for both, since the path is
-the same on each. Selecting a new original on the MacBook would break it on the Studio instead, and the Trash on one
+the same on each (**read 2026-12-30** by the probe QP1b of `launcher-in-applications.md`, section 6: the MacBook
+held none; with none there macOS resolved the shortcut to the compiled copy in the home's folder, which is what Get
+Info showed, and with a signed copy placed in its Applications the shortcut opened that copy and showed its icon).
+Selecting a new original on the MacBook would break it on the Studio instead, and the Trash on one
 Mac removes it from both (`launcher-window-look.md`, section 7). **James, the same day: "i think this would confuse a
 user".** So it is a fault to mend, not a quirk of two Macs: a player whose Desktop is in iCloud gets a dead shortcut on
 a second Mac, with nothing said. The choices put to him, none built:

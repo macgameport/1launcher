@@ -168,6 +168,9 @@ not measured: probably harmless until it is quit.] `Look.byHand`'s "quit 14unch3
     your Desktop folder.", with the program's own reason under it ("14unch3r looks for its own shortcut on your
     Desktop, to make it open this copy."), buttons Don't Allow and Allow. It comes after Move to Trash, as the
     sheet before it said it may. What was answered there is not back yet.
+    **All three captures are the second account's** (James, the same day), the one that did the drag. So that
+    account held a compiled 14unch3r of its own, and chose Move to Trash. The open in the first account is not
+    back yet.
   - **AP3 (G3), only if AD1 (b) is wanted, after AP1, on the Studio**, no second account needed, each signing on James's
     yes (it sends files to Apple), as SP3 was run:
     1. Two probe builds of one commit, both new numbers, `v0.0.<n>` and `v0.0.<n+1>`, made with `bash

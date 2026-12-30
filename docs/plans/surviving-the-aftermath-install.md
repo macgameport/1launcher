@@ -966,6 +966,32 @@ this game's own workspace. A record never holds a command line past the program'
 in, with the test's case for its pasted line; the root README's three tables; `release` moves to the `v` tag as
 CLAUDE.md's "Releases" says, the seventh question among the others.
 
+**The release prepared, 2026-12-30 (James: "Prepare it"); nothing tagged, nothing on `main`.** It would be
+`v0.6.0`. Its words are one commit on the branch `prep-v0.6.0` (`ebb297d`, on `origin`; a worktree at
+`/tmp/1l-v060`), and not on `main`, for a reason the session saw only after it had told James the preparation
+"reaches no player": the guides and the root README are read from `main` (`common/games.tsv` names them there),
+and a guide that shows a pasted line with 684450 fails for anyone who pastes it while `release` holds no such
+row. The seventh question wants the line out of the tagged commit, so that window cannot be closed, only kept
+short: the branch joins `main` in the release's sitting, not before. (CLAUDE.md, "Branches: only when required":
+this is such a case.)
+- **On the branch:** the guide without its first line, with "The install" (the download first, then the pasted
+  line), what was seen on two Macs, and what was not looked at on the second (HL3's three lines); three checks
+  in `common/test-make-installer-app.sh` that hold the guide's pasted line, its address and the missing mark,
+  each seen red (another game's ID in the line; another branch in the address; the mark put back); the root
+  README's three tables, its roadmap line and "All three games"; `CHANGELOG.md`'s section `v0.6.0`, dated the
+  day it was written, **to be set to the tag's day**; `wrapper-modes.md`'s words for the guides (KB8); root
+  `CLAUDE.md`'s layout row.
+- **Departs from KB8** in one thing: it asks for a row in each guide's Troubleshooting, and only Cities:
+  Skylines II's guide has that table. The other two guides have a short section, "Other accounts of this Mac",
+  with the same words.
+- **The sitting, in order, each step on James's word:** KL1b read on the MacBook and on the family iMac
+  (`wrapper-modes.md`, 4.3: one read-only line per wrapper); the branch joined to `main`, the changelog's date
+  set, every test file on that commit; then CLAUDE.md's "Releases" from its probe of the image to the mark
+  `--latest`, with all seven questions before `release` moves. **After it:** KL2 on the MacBook by the update
+  it is offered; on the iMac AP1 (`launcher-all-accounts.md`; its second account before the first updates) and
+  KL3; `launcher-first-install.md`'s LFL6; then the records, #29's and #36's closing, and the guides' paragraph
+  that waits for AP1.
+
 ## 5. Tests
 
 Every new test file sets `export L1_APPLICATIONS=/var/empty/...` as `common/test-paths.sh:121-135` asks, runs in

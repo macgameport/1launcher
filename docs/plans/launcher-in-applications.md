@@ -416,6 +416,29 @@ release note says to put the new one in the Dock.
   Studio) is not explained by Foundation's rules for a bookmark, which go by path first and never by identifier
   [measured 2026-12-29 by the check]. Afterwards James moves the probe's copy to the Trash in the Finder, so that
   QL1 meets the MacBook as players' Macs are.
+
+  **Prepared 2026-12-30 (James: "Give me the lines"); not run yet.** The steps are one script, `qp1b.sh`, kept in
+  the workspace's `launcher-in-applications-qp1b/` and fetched by the MacBook from the Studio, so that James
+  types two lines and each step's exit code and error text are recorded as they come; it asks him by words for
+  what only eyes can read (the two switches, any question from macOS, the Desktop shortcut, Spotlight's list,
+  the new window). It takes the signing rules from `common/signed-app.sh` of `v0.5.0`, fetched and held to their
+  sha256. It stops, changing nothing, where `/Applications` already holds something named 14unch3r. A run with
+  its test hooks on the Studio, into a scratch folder with a scratch record and a scratch preferences name,
+  ended as written; its report is kept beside the script. Read while it was written:
+  - **A signed copy's first open changes two things the probe must put back,** both read from the code: it runs
+    the tool with `--signed-ready`, which removes the record's file `launcher`, the compiled copy's stamp
+    (`common/updates.sh`, `l1u_signed_ready`; `common/launcher-window.swift:1112`), and "Keep It" writes
+    `keptOldCopy` (`:2733`). The script copies the stamp before the open and puts it back after the new window
+    is quit, and takes `keptOldCopy` out again where there was none. What one open adds to the daily check's
+    files is left.
+  - **The Desktop shortcut's file names the app's identifier** (`local.1launcher.window`) beside its path [read
+    from the Studio's file, sha256 `5463fa6a…`, 752 bytes]. A compiled copy has the same identifier, so a Finder
+    that falls back to the identifier where the path holds nothing would show `~/Applications/14unch3r.app` as
+    the original: a candidate for the screenshot, which the script's reading on the MacBook confirms or drops
+    (the file's sha256, its stored path and where Foundation resolves it, before and after the placing).
+  - **Launch Services on the Studio holds 151 copies in scratch folders** that suites and probes made and no one
+    opened, QP1a's among them. So "known to Launch Services before any `open`" can come from a test of the app
+    alone; the script reads it at once and 20 seconds after the placing, and Spotlight with it.
 - **QP2 is answered, by reading:** `install.sh update <tag>` is accepted (`install.sh:105-108`, `:132`), but the
   driver updates only what was set up from that same line (`update-games.sh:128-129`, `:196-197`), and a checkout
   refuses `update` (`install.sh:84`). QL2 is designed around that.

@@ -852,7 +852,11 @@ run's and stay. **Surviving Mars: Relaunched, the same afternoon:** James starte
 to 13:46 (his word: "SMR runs fine"). Its launcher's log of that run, through `v0.6.0`'s deployed launcher: the five
 start-up steps, "Steam Cloud: saves up to date.", "Game build 27381670 is current.", then "Game exited (rc=0)",
 "Steam Cloud: saves uploaded.", "closed"; afterwards nothing of Wine or Steam ran and there was no crash marker.
-**Not started:** Surviving the Aftermath, which has no unattended check.
+**Surviving the Aftermath, right after it:** James played from 13:47 to 13:57 (his word: "STA runs fine"). Its
+launcher's log: the five start-up steps, "Steam Cloud: saves up to date.", "Game build 20299819 is current.", "Game
+exited (rc=0)", "Steam Cloud: saves uploaded.", "closed"; nothing of Wine or Steam ran afterwards and there was no
+crash marker. It is the game's first start since it was set up from `release`. **So all three games have been
+started on the Studio after the update,** and SL5 has nothing unread but the "Closed to the other accounts" lines.
 
 
 ## 10. Exit criteria

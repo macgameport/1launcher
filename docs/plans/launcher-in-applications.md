@@ -4,8 +4,9 @@
 same day (pass 2, fitted): build-ready-with-fixes, folded (both passes are in "Review corrections" at the foot). Its
 decisions QD1 to QD9 are all decided as recommended (James, 2026-12-29, to the nine put to him: "Take all nine").
 **QP1a ran on the Studio the same day and passed** ("Run QP1a"; its record is in section 6, and one finding is
-folded: a run killed with `kill -9` leaves an image attached). No code is written from it yet: QP1b comes first, on
-his word, its release follows
+folded: a run killed with `kill -9` leaves an image attached). **QP1b ran on the MacBook on 2026-12-30** ("Give me
+the lines"): the placing in `/Applications` worked and macOS asked nothing; three readings are open and its
+findings are not folded yet (section 6). No code is written from it yet: its release follows
 Surviving the Aftermath's (QD7), and the plan is checked again before the build if `main` moved under it.** James asked for it on 2026-12-29, after the MacBook showed a dead Desktop shortcut and no
 14unch3r in the Applications folder Finder's sidebar opens ("we have to relocate the main app rther than leave it in
 the user apps folder"; then, to the three choices recorded in `signed-app.md`, 3.6: "Write that plan", which is
@@ -414,7 +415,7 @@ release note says to put the new one in the Dock.
   **Before it:** the sha256 of the Desktop shortcut on both Macs and the path it stores, read on the MacBook: the
   screenshot of 2026-12-29 ("Original: ~/Applications/14unch3r.app" on a file that stores `/Applications/…` on the
   Studio) is not explained by Foundation's rules for a bookmark, which go by path first and never by identifier
-  [measured 2026-12-29 by the check]. Afterwards James moves the probe's copy to the Trash in the Finder, so that
+  [measured 2026-12-29 by the check; **QP1b measured otherwise on the MacBook, below**]. Afterwards James moves the probe's copy to the Trash in the Finder, so that
   QL1 meets the MacBook as players' Macs are.
 
   **Prepared 2026-12-30 (James: "Give me the lines"); not run yet.** The steps are one script, `qp1b.sh`, kept in
@@ -439,6 +440,61 @@ release note says to put the new one in the Dock.
   - **Launch Services on the Studio holds 151 copies in scratch folders** that suites and probes made and no one
     opened, QP1a's among them. So "known to Launch Services before any `open`" can come from a test of the app
     alone; the script reads it at once and 20 seconds after the placing, and Spotlight with it.
+
+  **QP1b's record (the MacBook, macOS 27.2.1, an administrator's account, 2026-12-30; run by James, the report
+  sent to the Studio and kept beside the script). The placing worked and macOS asked nothing; two readings are
+  still open, and the script left one thing undone.**
+  - **Before.** `/Applications` is `drwxrwxr-x root admin` and held no 14unch3r. `~/Applications/14unch3r.app`
+    was there, built on that Mac (its own word: `compiled`), not running. The record held the stamp `launcher`
+    (line `main`, `v0.5.0`, commit `b1b566d`) and the state was `manual`, `v0.4.0` installed, `v0.4.0` on offer.
+    Spotlight and Launch Services knew the compiled copy alone. **The script ran in Ghostty, not in Terminal;**
+    James read the two switches for Terminal as asked (App Management: not listed; Full Disk Access: on), so
+    Ghostty's own switches are not read.
+  - **The Desktop shortcut,** the same file as on the Studio (752 bytes, the same sha256), stores
+    `/Applications/14unch3r.app`. With nothing at that path, **Foundation resolved it to
+    `~/Applications/14unch3r.app`, and called it stale.** The two share the name and the identifier and not the
+    path, so the check's "never by identifier" does not hold on a Mac where Launch Services knows another app of
+    that identifier, and the screenshot of 2026-12-29 is explained. After the placing it resolved to
+    `/Applications/14unch3r.app`, and the icon on the Desktop was the app's, not a question mark.
+  - **The fetch.** 200 after one redirect, 1,508,703 bytes in 1.3 s, the recorded sha256; the image's signature
+    passed; attached.
+  - **Notarization with the network off, on a Mac that had never seen the app.** `codesign
+    --check-notarization` with the requirement: exit 0. `l1s_notarized`: 0. `spctl`: accepted, "Notarized
+    Developer ID". Only `stapler validate` failed (68: it asks Apple's server, and timed out), and nothing of
+    3.1 uses it. So section 5's open point is closed for a stapled app: the test needs no network.
+    The network was not back within the script's 60 seconds; the placing ran without it, and needs none.
+  - **The placing.** `mktemp -d` in `/Applications`: 0, the folder `drwx------`, group `admin`. `ditto`: 0. The
+    copy passed `l1s_notarized`, `v0.5.0`, its commit, minimum macOS 14.0; 12 items, all the account's, **group
+    `staff`**, folders `drwxr-xr-x`. `mv`: 0, the same inode at the name, `l1s_check --strict` 0,
+    `l1s_notarized` 0. `rmdir`: 0, no leftover. **macOS showed no question, notice or password prompt** (James
+    pressed Return for nothing). The copy carries `com.apple.provenance` on all 12 items and no quarantine mark
+    (QP1a's copy in a scratch folder carried nothing; whether the folder or the terminal app makes the
+    difference is not established).
+  - **Before any open.** Launch Services knew `/Applications/14unch3r.app` at once (and the copy in the mounted
+    image, which was only tested). Spotlight knew it 20 seconds later and not at once; `mdls` gave its
+    identifier and version. The placed copy's own word (`--own`): `signed`, `v0.5.0`, no notice, so it counts
+    as installed and whole and can replace itself. **Spotlight then lists two 14unch3r apps** (James: "2").
+  - **The open.** No window was running, so the script asked James to open 14unch3r as he usually does, and
+    **what opened was the placed copy, not the compiled one:** the script's own `open` then met it already
+    running and changed nothing (one window, one Dock icon). The window asked about the older copy and Keep It
+    was taken; it shows no foot line. Its first call removed the record's `launcher` and fetched the offer
+    (`v0.4.0` to `v0.5.0`, the notes with it); the state stayed `manual`.
+  - **Put back, and not.** `keptOldCopy`, which Keep It set, was taken out again. **The stamp `launcher` was not
+    put back: a defect of the script,** which copied it just before its own `open`, by when the copy opened by
+    hand had removed it; so it reported "none before", which its own first lines contradict. Its four fields
+    are in the report, and one typed line writes the file again (given to James 2026-12-30).
+  - **Afterwards** (James, 2026-12-30: "finder did not ask for a password and the desktop icon appears normal
+    but i have not touched it"): the Finder moved the copy to the Trash and asked for no password. The shortcut
+    keeps the app's icon with nothing in `/Applications`; whether it opens the compiled copy is not tried.
+  - **Still open:** what `open` does while the *compiled* copy's window runs (it was not running); by which way
+    James opened 14unch3r at the script's request (the Desktop shortcut, Spotlight, Launchpad or the Dock);
+    Ghostty's App Management and Full Disk Access switches, and with them whether Terminal itself would be
+    asked anything.
+  - **What it means for the design, none of it folded yet:** with a signed copy in `/Applications` the shared
+    Desktop shortcut and at least one usual way of opening lead to it while the compiled copy still lies in
+    `~/Applications`, which is what QD3 leaves to the signed copy's question; and section 5's sentence on a
+    second administrator can cite the modes read here (owner-only writing, group `staff`, in a folder any
+    administrator can rename in).
 - **QP2 is answered, by reading:** `install.sh update <tag>` is accepted (`install.sh:105-108`, `:132`), but the
   driver updates only what was set up from that same line (`update-games.sh:128-129`, `:196-197`), and a checkout
   refuses `update` (`install.sh:84`). QL2 is designed around that.
@@ -615,7 +671,7 @@ No Mac below macOS 26 runs any of this; the record says so.
 
 1. QD1 to QD9 are decided, in James's words, in this file. **Met 2026-12-29** (section 4).
 2. The plan carries a dated verdict of `check it` that says build-ready, and its fixes are folded.
-3. QP1a and QP1b are recorded. **QP1a: recorded 2026-12-29** (section 6).
+3. QP1a and QP1b are recorded. **QP1a: recorded 2026-12-29; QP1b: recorded 2026-12-30, three readings open** (section 6).
 4. Every row of section 9 passes and every mutant in it was seen red; the mutants of the existing suites that
    QB2 to QB4 aim again were run again; `git diff` shows no line of the gate or its suite changed; and every
    `test-*.sh` that `git ls-files` lists was run on the commit, one at a time, each exit code read (the
@@ -766,3 +822,4 @@ Key paths: `common/make-launcher-app.sh`, `common/signed-app.sh`, `common/instal
 | 2026-12-29 | 1, full | architecture, security, correctness, build simulation, test plan, macOS facts and rollout | six agents, read-only; the build simulation and two others measured in scratch folders; every blocker read against the code by the session | Fable 5.2 | `dcc4da5` | needs-rework; reworked the same day |
 | 2026-12-29 | 2, fitted | the rework against the code and against itself | one agent, read-only, four mechanisms measured in a scratch folder; its three blockers read against the code by the session | Fable 5.2 | `dcc4da5` | build-ready-with-fixes, folded |
 | 2026-12-29 | probe QP1a | none: a run, not a review | 3.1 as a scratch script on the Studio, one real fetch; its one finding (the sweep of a killed run's download folder) folded into 3.1 and QT16, not re-read by a reviewer | Fable 5.2 | `98e7889` | passed |
+| 2026-12-30 | probe QP1b | none: a run, not a review | the same steps as one script on the MacBook, in the real `/Applications`, run by James; nothing folded from it yet | Fable 5.2 | `e9e7a63` | ran: the placing worked and macOS asked nothing; three readings open; the script left the `launcher` stamp removed |

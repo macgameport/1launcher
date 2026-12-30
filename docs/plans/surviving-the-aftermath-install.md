@@ -6,13 +6,13 @@ The decisions HD1 to HD11 are taken, each as recommended (James, 2026-12-22: "Ta
 reasonable"). All four probes have passed (HP3, HP4, HP1 and HP2, 2026-12-22; 4.1): the build can start
 with HB1. The build began on 2026-12-22 on James's word ("Open it and start"); what is built is in the header below.
 HB7, the row, was made on 2026-12-23 on his word ("Do HB7"): from that commit every move of `release` is refused
-until the guide's first line is taken out (3.7, HD11). The build ended the same day (HB8). **HL1 passed on the Studio** (run on his word, "Now", on 2026-12-23, 2026-12-26 and 2026-12-27; the last line, the intro, on his word of 2026-12-27: "Intro played"; 4.3, "HL1's record"). HL2 passed there on 2026-12-28 (his word: "I quit, run HL2"). HL3 ran on the MacBook on 2026-12-29 and is not closed: three of its lines wait for James (4.3).** It follows the investigation, `docs/plans/surviving-the-aftermath.md`, whose
+until the guide's first line is taken out (3.7, HD11). The build ended the same day (HB8). **HL1 passed on the Studio** (run on his word, "Now", on 2026-12-23, 2026-12-26 and 2026-12-27; the last line, the intro, on his word of 2026-12-27: "Intro played"; 4.3, "HL1's record"). HL2 passed there on 2026-12-28 (his word: "I quit, run HL2"). HL3 ran on the MacBook on 2026-12-29 and three of its lines were never read (4.3); James, 2026-12-30: "the release does not wait for them", so exit criterion 5 is met and the release that carries the game is next, on his word.** It follows the investigation, `docs/plans/surviving-the-aftermath.md`, whose
 probes passed on Wine 11 with DXMT on 2026-12-22 (its section 4d). Tracking issue: #36 (HD9). Commits go to
 `main` (CLAUDE.md, "Branches: only when required"). Written on Fable 5.2.
 
 > **🔧 As-built (2026-12-23):** built, not released; tracking issue #36. HB1 (`adf66dc`), HB2 (`ee29220`), HB3 (`3c1fcfe`),
 > HB4 (`3d58ffd`), HB5 (`ad16494`), HB6 (`29278a9`), HB7 (`2416447`), and HB8, this header's last change. **Of the live steps HL1 and HL2 have passed,
-> on the Studio (HL1 2026-12-23 to 2026-12-27, HL2 2026-12-28; their records are in 4.3). HL3 ran on 2026-12-29 and three of its lines are open (4.3).** Every test file ended 0 on HB1's commit (54 files), on HB4's (56), on HB6's (58), and on HB7's tree as staged, before its commit (58; this sentence was added after that run). **HB2's check of the source diff by hand** (3.3): `dlls/mfreadwrite/reader.c` fetched
+> on the Studio (HL1 2026-12-23 to 2026-12-27, HL2 2026-12-28; their records are in 4.3). HL3 ran on 2026-12-29; three of its lines were never read, and the release does not wait for them (James, 2026-12-30; 4.3).** Every test file ended 0 on HB1's commit (54 files), on HB4's (56), on HB6's (58), and on HB7's tree as staged, before its commit (58; this sentence was added after that run). **HB2's check of the source diff by hand** (3.3): `dlls/mfreadwrite/reader.c` fetched
 > from `https://gitlab.winehq.org/wine/wine/-/raw/wine-11.0/dlls/mfreadwrite/reader.c` (3,240 lines, sha256
 > `a3a058096b5d87e3c9f220fb8793b3fdee0f910582434c36fefd4840e9dc8a5c`); in a folder holding it at that path,
 > `patch -p1 --dry-run < tools/mfreadwrite-shared.patch` printed `patching file 'dlls/mfreadwrite/reader.c'`
@@ -949,8 +949,10 @@ this game's own workspace. A record never holds a command line past the program'
     of 2026-12-27 23:06:39, day 8.
   - **the counts: 0 and 0** in its one run log; the videos' fault line stands 0 times in `Player.log`.
   - **closed: holds.** "Steam Cloud: nothing uploaded this session.", which is true, and "closed".
-  - **Open, each waiting for James:** the intro seen on the MacBook; a save made there and uploaded; what macOS
-    asked at the first start, and whether the start was from the tile with the game's own icon.
+  - **Never read:** the intro seen on the MacBook; a save made there and uploaded; what macOS asked at the first
+    start, and whether the start was from the tile with the game's own icon. **James, 2026-12-30, asked for them
+    or for his word that the release does not wait: "the release does not wait for them".** HL3 is closed on
+    that word, not passed; the three lines stay unread, and the game's guide claims none of them.
   **Kept:** both readings, in `<workspace>/hl3-20261228/` on the Studio, until the release that carries the game.
 - **HL4. An hour's play,** whenever James plays one: anything odd is noted here. Not a gate.
   - 2026-12-27, about 22:58, half an hour into a colony: James: "game brieifly got suddenlly laggy". Not the
@@ -1062,7 +1064,7 @@ decision as it was put to him.
    `common/install-core.sh`, `common/update-games.sh` or `common/updates.sh` (`git diff --stat` of the build
    names none of them), and both games still start on the Studio.
 4. HL1 and HL2 passed on the Studio.
-5. HL3 passed on the MacBook, or James has said the release does not wait for it.
+5. HL3 passed on the MacBook, or James has said the release does not wait for it. **Met 2026-12-30, by his word** (4.3, HL3's record).
 6. The guide exists, starts with its "Not released" line, and says what the installer changes in Wine.
    CLAUDE.md, `CHANGELOG.md` and this plan's as-built header are true.
 

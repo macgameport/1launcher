@@ -164,6 +164,10 @@ not measured: probably harmless until it is quit.] `Look.byHand`'s "quit 14unch3
     with "Click to install". So that account holds a compiled 14unch3r in its own Applications folder, and the
     `v0.6.0` copy offers it for the Trash as `signed-app.md` 3.6 says (once per version). Which account, what
     was answered, the foot of the window, and the other account's open are not back yet.
+    **A third capture, the same day** (not kept): macOS's question "“14unch3r” would like to access files in
+    your Desktop folder.", with the program's own reason under it ("14unch3r looks for its own shortcut on your
+    Desktop, to make it open this copy."), buttons Don't Allow and Allow. It comes after Move to Trash, as the
+    sheet before it said it may. What was answered there is not back yet.
   - **AP3 (G3), only if AD1 (b) is wanted, after AP1, on the Studio**, no second account needed, each signing on James's
     yes (it sends files to Apple), as SP3 was run:
     1. Two probe builds of one commit, both new numbers, `v0.0.<n>` and `v0.0.<n+1>`, made with `bash

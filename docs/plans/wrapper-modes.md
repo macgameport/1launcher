@@ -615,6 +615,15 @@ scratch file in the tree that spells an old wrapper name fails WT12's census in 
 - **KL1b. The other two Macs, read before `release` moves.** On the MacBook and on the family iMac, for each
   wrapper: `/usr/bin/find -P <wrapper> ! -user "$(id -u)" -print -quit`. It changes nothing. Expected: no
   line. A line there is an S2 waiting for that Mac, to be looked at before a release carries the stop.
+  **Handed over 2026-12-30** (James: "Give me the line"), as one line that needs no checkout: it finds the
+  wrappers in the account's own Applications folder by their marker and runs that `find` on each.
+  ```bash
+  /bin/bash -c 'n=0; for a in "$HOME"/Applications/*.app; do r="$(/usr/libexec/PlistBuddy -c "Print :L1Role" "$a/Contents/Info.plist" 2>/dev/null)"; case "$r" in game-wrapper|steam-wrapper) n=$((n+1)); f="$(/usr/bin/find -P "$a" ! -user "$(id -u)" -print -quit 2>&1)"; echo "${a##*/}: ${f:-nothing owned by another account}";; esac; done; echo "wrappers read: $n"'
+  ```
+  Tried on the Studio first: four wrappers read, each "nothing owned by another account", in two seconds; in a
+  home with no Applications folder it prints `wrappers read: 0`. On the iMac it is run in each account that
+  holds a game. A wrapper that still has an old name is read too, since the marker is what is looked for; one
+  with no marker (never set up since `v0.3.0`) is not, and the count shows it. Not run on the other two Macs yet.
 - **KL2. The MacBook,** at the release, by the update it is offered. Expected: an S1 line per wrapper in the
   update's output, and James plays.
 - **KL3. Two accounts,** on the family iMac at the release, with `launcher-all-accounts.md`'s AP1, only if a

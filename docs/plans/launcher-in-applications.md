@@ -10,7 +10,7 @@ the lines"): the placing in `/Applications` worked and macOS asked nothing; its 
 them in"; sections 3.5, 5 and 10), and of its three open readings one is answered and
 two ride QL1 (section 6). **Pass 3 (James, 2026-12-30: "Check it now") read both folds and built the sweep of 3.1's
 step 3 in a scratch folder: as worded it tore down a run that was still going, so a run now marks its two folders
-with its process number and the sweep leaves a marked folder alone (3.1, QT16, QT16b, QT19c).** No code is written
+with its process number and the sweep leaves a marked folder alone (3.1, QT16, QT16b, QT19c). A re-read of that fold the same day found that the mark, taken the natural way, names a process that has ended; 3.1's step 4 now gives the one form that works, and QT19c holds it. That second fold was re-read too (the Review log).** No code is written
 from it yet: its release follows Surviving the Aftermath's (QD7), which is out since 2026-12-30 (`v0.6.0`), and the
 plan is checked again before the build if `main` moved under it.** James asked for it on 2026-12-29, after the MacBook showed a dead Desktop shortcut and no
 14unch3r in the Applications folder Finder's sidebar opens ("we have to relocate the main app rther than leave it in
@@ -102,12 +102,14 @@ finishes and cleans up, and may place the app [measured likewise]. In order:
    "Something named 14unch3r is in <folder> and is not the signed one; it was left as it is. Move it to the Trash,
    then run this again." Nothing is fetched in either case.
 3. **Leftovers of a killed run.** One test, of four parts, serves both kinds of folder such a run leaves: it is a
-   folder; it is not a link; it is owned by this account; **and no run that is still going holds it** (it has no
-   regular file `pid`, or what that file holds is not a number above 1, or `kill -0` of that number fails). Each
+   folder; it is not a link; it is owned by this account (`stat -f %u` of it against `id -u`, the script's form,
+   and not `[ -O ]`); **and no run that is still going holds it.** The fourth part: it has no `pid` that is a
+   regular file and not a link; or the first line of that file, read with `read -r`, is not all digits, or is
+   not above 1 (`kill -0` of 0 and of -1 both return 0); or `kill -0` of that number fails. Each
    `<folder>/.14unch3r-get.*` and each download folder of step 5, `${TMPDIR:-/tmp}/14unch3r-dl.*`, that passes
    is swept: when it has an `mnt` that is a real folder and not a link, the image there is detached (`hdiutil
-   detach … -force -quiet`, its output to `/dev/null`, its exit not read: with nothing attached it returns 1 and
-   prints two lines, and that is no fault); then the folder is emptied from inside (`cd` into it, relative paths)
+   detach … -force -quiet`, its output to `/dev/null`, its exit not read: with nothing attached it returns 1,
+   and that is no fault); then the folder is emptied from inside (`cd` into it, relative paths)
    and removed with `rmdir`. A folder that will not empty is left, no line says so, and the run goes on.
    - **Why the download folders:** without that half a `kill -9` after step 7 leaves the image attached, not
      browsable, until it is detached by hand or the Mac restarts [the leftover measured, QP1a; the restart not].
@@ -115,25 +117,31 @@ finishes and cleans up, and may place the app [measured likewise]. In order:
      with a file of it open, and its download folder removed, by a second run into the same folder and by one
      into another folder alike [measured 2026-12-30 by the check, pass 3]. The locks `installing` and `updating`
      keep two installs or updates of one account apart already (`install-core.sh:307`,
-     `install-launcher.sh:92-97`, `update-games.sh:69`); the mark is for what they do not cover: a body whose
+     `install-launcher.sh:92-97`, `update-games.sh:69-70`); the mark is for what they do not cover: a body whose
      caller was killed and that runs on (above), and suites (section 8).
    - **Why the test of `mnt`:** `hdiutil detach` follows a link. An `mnt` that was a link to the mount point of
      another image ejected that other volume [measured likewise]. Only this account can plant one.
    - **Not swept:** a leftover of a run that had another `TMPDIR` (one started where the variable was unset
      looks in `/tmp`); a leftover whose number has since been given to another process of this account, until
      that process ends; and anything at all once a signed copy is at the name, since step 2 answers first and
-     the builder does not call this function then. So a `kill -9` just after step 10's `mv` leaves an empty
-     hidden folder and an attached image that no later run removes [reasoned: QP1a's kills were at steps 8
+     the builder does not call this function then. So a `kill -9` just after step 10's `mv` leaves a
+     hidden folder that holds only its `pid`, and an attached image that no later run removes [reasoned: QP1a's kills were at steps 8
      and 9].
 4. **The hidden folder,** before anything is fetched: `mktemp -d "<folder>/.14unch3r-get.XXXXXX"` (mode 700). If
    it cannot be made, return 2. The subshell changes into it and from there on names the copy only by relative
    path, so that a folder renamed under it cannot redirect a later step. Its first act there is the mark of
-   step 3: its own process number, written to `./pid`. That number is the subshell's, and `$$` is not it: in a
-   `( … )` body `$$` is still the caller's, and `sh -c 'echo $PPID'` gives the body's [measured 2026-12-30 by
-   the check, pass 3, and again by the session, bash 3.2.57]. Between the `mktemp` and the write, a few
-   milliseconds, another run's sweep would take the folder for a leftover; this run then fails at its next step
-   with a sentence and ends in the compile (QD2).
-5. **The fetch,** into a new folder made with `mktemp -d "${TMPDIR:-/tmp}/14unch3r-dl.XXXXXX"` (mode 700), marked at once with the same number in its `pid`, of
+   step 3: `sh -c 'echo $PPID' > ./pid`, **a redirect and never `$( … )`**, and the write is tested (if it
+   fails: one sentence, return 1). That number is the subshell's own. `$$` is not it: in a `( … )` body `$$` is
+   still the caller's. And the same words inside a command substitution, `n="$(sh -c 'echo $PPID')"`, give the
+   number of a process that has already ended whenever the function is itself called inside `$( … )`, as every
+   caller does to read the path [measured 2026-12-30 by the check's re-read of pass 3's fold, and by the
+   session, bash 3.2.57: the redirect names the running body in both ways of calling, the substitution only
+   when called plainly]. A mark taken that way would name no running process, and step 3 would tear the run
+   down as if there were no mark. Between the `mktemp` and the write, a few milliseconds, another run's sweep
+   would take the folder for a leftover. Then one of two things follows: the `cd` fails, which is return 2 as
+   when the folder cannot be made (`qp1a-get.sh:58`), and the builder goes on as 3.2 says for 2; or the write
+   fails, which is return 1 and the compile (QD2).
+5. **The fetch,** into a new folder made with `mktemp -d "${TMPDIR:-/tmp}/14unch3r-dl.XXXXXX"` (mode 700), marked at once by a copy of the hidden folder's `./pid` (`cp`; the number is not asked for a second time), of
    `<base>/<tag>/14unch3r.dmg`, where the base is the published one (`signed-app.md`, 3.8) and stands in the file
    as a plain assignment beside the protocol, as in the gate: `/usr/bin/curl -q -sS -L --proto "$PROTO" --tlsv1.2
    --max-redirs 5 --connect-timeout 10 --max-time 120 --max-filesize 52428800`, the answer's code written out.
@@ -461,7 +469,7 @@ question at its own start, however it was opened, so nothing in 3.4 changes.
     administrator, the notarization test without the network, a Mac that never saw the app, macOS below 27. Those
     are QP1b's and the live steps'.
   - **Kept,** in the workspace, `launcher-in-applications-qp1a/` (40 KB, no account's name in it): the script,
-    the three case scripts and their four outputs; QB1 starts from the script, which holds the hidden folders' half of step 3 only (`qp1a-get.sh:51-54`): the download folders' half, the mark and the test of `mnt` are written from 3.1's words [pass 3]. They stay until the build. The
+    the three case scripts and their four outputs; QB1 starts from the script, which holds the hidden folders' half of step 3 only (`qp1a-get.sh:51-54`): the download folders' half, the mark and the test of `mnt` are written from 3.1's words, and so is step 11's emptying: the script removes the app only before its `rmdir` (`qp1a-get.sh:31`), which with a `pid` in the folder would leave the hidden folder behind after every run [pass 3 and its re-read, measured]. They stay until the build. The
     scratch folder (36 MB, with the cached image and every case's copy) went to the Trash; nothing was left
     attached.
 - **QP1b, on the MacBook, in the real `/Applications`, from Terminal, typed by James as a few lines,** with
@@ -599,13 +607,16 @@ case that wants the first place sets a scratch folder it can write to.
 
 **And a scratch `TMPDIR`** [pass 3]. Step 3 sweeps the account's whole temporary folder, where the hidden
 folders' half is bound to one `<folder>`. So every suite that can reach the fetch exports a scratch `TMPDIR`
-(a line that starts `export TMPDIR=`, after its own scratch folder is made), or its sweep would work in the
-Mac's real one, where another session's suite may be in a case and a real run's leftover may lie. "Can reach the
-fetch" is read from the file: it names `L1_FETCHED_COMMIT` outside a comment, since `l1s_from_release` says no
-without it. `common/test-paths.sh` gains that check, and `common/test-signed-get.sh` is held by it too. Today 11
-suites name the variable and two of them have the line (Surviving Mars's and Surviving the Aftermath's
-`test-install.sh`); `common/test-update-games.sh` passes `TMPDIR` to each call and gains the line all the same
-[counted 2026-12-30 at `9dbb331`].
+(a line that starts `export ` and sets `TMPDIR=`, after its own scratch folder is made), or its sweep would
+work in the Mac's real one, where another session's suite may be in a case and a real run's leftover may lie.
+"Can reach the fetch" is read from the file: outside a comment it names `L1_FETCHED_COMMIT` (`l1s_from_release`
+says no without it), `signed-get.sh` or `l1s_get` (`common/test-signed-get.sh` calls the function with a tag
+and a commit and need not name the variable). `common/test-paths.sh` gains that check; it names those words
+only in the check and leaves itself out by name. Today 11 of the 58 suites name the variable, and two of them
+have such a line (`surviving-mars-relaunched/scripts/test-install.sh:166`,
+`surviving-the-aftermath/scripts/test-install.sh:87`, each within a longer `export`); the other nine gain one,
+`common/test-update-games.sh` among them, which passes `TMPDIR` to each call today [counted 2026-12-30 at
+`9dbb331`, and again by the re-read at `d0323fd`].
 
 **Existing cases that stay true because of QD2 (b):** the ones that set `L1_FETCHED_REF=release` with a commit,
 a builder that exits 0, and expect the launcher's stamp (`common/test-install-launcher.sh:198-200`; the three
@@ -624,10 +635,10 @@ download folder gone, `l1s_get` returns 1 with its sentence, and the server saw 
 
 | # | Test | Passes when | Mutant that must fail it |
 |---|---|---|---|
-| QT1 | A good image | the app is at `<folder>/14unch3r.app` with the mode it has in the image and no quarantine mark; the path is printed; one request, for `/<tag>/14unch3r.dmg` | the `mv` dropped |
+| QT1 | A good image | the app is at `<folder>/14unch3r.app` with the mode it has in the image and no quarantine mark; the path is printed; one request, for `/<tag>/14unch3r.dmg`; nothing else is in `<folder>`, nothing is in `TMPDIR`, nothing is attached | the `mv` dropped; step 11's emptying made the removal of the app alone (the hidden folder then stays, with its `pid`) |
 | QT2 | The image is not signed for the team | refused | `l1s_check_image` dropped |
 | QT3 | The app's version is another; its commit is another | refused, each with its sentence | each comparison dropped, one at a time |
-| QT4 | The app is signed and not notarized, as the stand-in answers for the mounted app; and, apart, only for the copy | refused in both; in the first nothing but the empty hidden folder was ever written into `<folder>` | `l1s_notarized` on the mounted app dropped; and, apart, the one on the copy made `l1s_check` (the stand-in answers by path, so each is seen alone) |
+| QT4 | The app is signed and not notarized, as the stand-in answers for the mounted app; and, apart, only for the copy | refused in both; in the first nothing but the hidden folder and its `pid` was ever written into `<folder>` | `l1s_notarized` on the mounted app dropped; and, apart, the one on the copy made `l1s_check` (the stand-in answers by path, so each is seen alone) |
 | QT5 | The name is taken by an unsigned folder, a file, a dangling link, a link to a folder | each is as it was, nothing lies behind the link, refused with the "Move it to the Trash" sentence, no request | the look at the name dropped; its `-L` half dropped (the dangling link) |
 | QT5b | The name is taken by a signed copy | its path is printed, return 0, no request, nothing else changed | the `l1s_check` of a taken name dropped |
 | QT5c | A folder is planted between the look and the `mv` (a stand-in `mv` written into the scratch copy plants it, then moves) | the planted folder is as planted, the copy is not inside it, refused | the inode test dropped |
@@ -635,12 +646,12 @@ download folder gone, `l1s_get` returns 1 with its sentence, and the server saw 
 | QT8 | The server answers 404; does not answer; answers 200 with a file that is no image; sends 60 MB with its length; sends 60 MB without a length; cuts the body short of the length it sent | refused, **each with its own sentence** (that is what makes each mutant red: a later test would refuse too, with another sentence) | the 200 test dropped (the 404); the test of `curl`'s exit dropped (the cut body, and 60 MB without a length). The size check has no mutant: this `curl` stops at the limit itself, and the check is kept for an older one. `--max-filesize` is held by QT18 |
 | QT14 | `LSMinimumSystemVersion` is above this macOS (a stand-in `sw_vers`); is missing; is 9.0 on macOS 27.0 | refused; refused; accepted | the comparison dropped; made a comparison of text |
 | QT15 | The image holds no `14unch3r.app`; one that is a link; one that is a file | refused, the link's target untouched, with the sentence for "not a folder" | the real-folder test dropped |
-| QT16 | Leftovers that must go: a hidden folder of an earlier killed run in `<folder>`; a download folder of such a run in `TMPDIR` with its image still attached, its `pid` naming no running process; one with an image and no `mnt`; one whose `mnt` has nothing attached; one named with a space and one with a dash after the dot. And beside them a link of each name pattern, to a folder that holds a file | every leftover is gone and nothing of theirs is attached; each link and each link's target is as it was; the run succeeds | the sweep dropped; the link part of the test dropped (where the build writes the test once for each kind of folder: each one's, one at a time; the link in `TMPDIR` is what turns the download half's red); the download folders' half dropped; its detach dropped |
+| QT16 | Leftovers that must go: a hidden folder of an earlier killed run in `<folder>`; a download folder of such a run in `TMPDIR` with its image still attached, its `pid` naming no running process; one with an image and no `mnt`; one whose `mnt` has nothing attached; one named with a space and one with a dash after the dot; and one each whose `pid` is empty, holds text, holds `0`, holds `-1`. And beside them a link of each name pattern, to a folder that holds a file | every leftover is gone and nothing of theirs is attached; each link and each link's target is as it was; the run succeeds | the sweep dropped; the link part of the test dropped (where the build writes the test once for each kind of folder: each one's, one at a time; the link in `TMPDIR` is what turns the download half's red); the download folders' half dropped; its detach dropped; the "all digits and above 1" of the fourth part dropped (the folders with `0` and `-1` then stay) |
 | QT16b | Leftovers that must stay: the two folders of a run that is still going (each with a `pid` that names a process the suite started and later stops, its image attached); a leftover of each kind while a stand-in `id -u` answers another number that is not 0; a download folder whose `mnt` is a link to the mount point of a second image the suite attached | the going run's two folders are as they were and its image is attached; under the stand-in both leftovers are as they were; the second image is still attached, and the folder that held the link is gone | the fourth part of the test dropped; the owner part dropped; the test of `mnt` dropped |
 | QT17 | Run as root (a stand-in `id`); `L1_CODESIGN` set and `L1_APPLICATIONS` unset | refused before any request, each | each refusal dropped |
 | QT18 | The pin, on the file itself before any rewrite | the address is the published `https://` one and the protocol `=https`, each once and assigned from no variable; the fetch line holds `--proto "$PROTO"`, `--tlsv1.2`, `--max-redirs 5`, `--max-filesize 52428800`; and the gate's own two lines (`check-release-move.sh:43`, `:113-114`) hold the same address, protocol, redirect limit and size | each of those changed in `signed-get.sh`, one at a time |
 | QT19 | Two runs at once into one folder | one app, whole and passing; both return 0; no hidden folder | (none: step 10's own undo gives the same end; it holds the claim) |
-| QT19c | A second run is started while the first is held at step 9 (a stand-in `ditto` written into the scratch copy holds the first caller only, until the suite lets it go) | while the first is held, its two folders are as they were and its image is attached; the second returns 0 with the app placed; the first, let go, returns 0 with the same path (step 10's look finds the signed copy); nothing is left of either | the fourth part of step 3's test dropped (the first then loses its folders and returns 1) |
+| QT19c | A second run is started while the first is held at step 9 (a stand-in `ditto` written into the scratch copy holds the first caller only, until the suite lets it go). **Both runs are called inside `$( … )`, as the builder calls them** | while the first is held, the number in each of its two `pid` files passes `kill -0`, its two folders are as they were and its image is attached; the second returns 0 with the app placed; the first, let go, returns 0 with the same path (step 10's look finds the signed copy); nothing is left of either | the fourth part of step 3's test dropped (the first then loses its folders and returns 1); the mark of step 4 taken through `$( … )` (the numbers then name no running process) |
 | QT19b | A signed copy is planted after step 2 (a stand-in `ditto` written into the scratch copy plants it, then copies) | the planted copy byte for byte, its path printed, return 0, and a counting stand-in `mv` never ran | the look at the name in step 10 dropped |
 | QT26 | `<folder>` is a link to a folder; is a file; the hidden folder cannot be made in it (a stand-in `mktemp`) | return 1; return 1; return 2; no request in any | the step 1 test dropped; 2 made 1 |
 | QT27 | `l1s_compiled`: a compiled copy in `~/Applications`; a signed copy there; a Wine wrapper by that name; a link; nothing | 0; 1; 1; 1; 1 | the `l1s_check` half dropped (the signed copy) |
@@ -705,8 +716,10 @@ of that suite changed: that is the test of "the gate is untouched".
 **Not written as a test, with the reason:** "one update fetches the image at most once" needs the real driver,
 real setups and Wine wrappers; QT1b's second run holds that a placed copy is not fetched again, and a failed
 fetch is tried once per builder call, each within two minutes, which 3.2 says. A second administrator's account
-(the hidden folder renamed away, another owner's leftovers) cannot be made without a second account: QP1b reads
-what one account can, and section 5 says the rest.
+(the hidden folder renamed away) cannot be made without a second account, and another owner's leftovers are
+held only through a stand-in `id` (QT16b), not with a real second owner: QP1b reads what one account can, and
+section 5 says the rest. And "a folder that will not empty is left, and the run goes on" (3.1, step 3) has no
+row: it needs a forced detach that fails, which no suite can make.
 
 ## 10. Live steps, each on James's word
 
@@ -715,18 +728,20 @@ what one account can, and section 5 says the rest.
   1. A game's pasted line with the tag named, **pasted into Terminal** (QP1b ran in Ghostty). Pass: the
      `14unch3r (signed): ` fetch line is printed; 14unch3r is in `/Applications`, signed; it opens with no
      question from macOS and asks about the older copy. **Read there, and no pass condition** (the design does
-     not depend on it, section 5): whether macOS asks or refuses anything while the copy is placed, with
-     Terminal's Full Disk Access as it is on that Mac (on, QP1b) written beside the reading. A refusal there
-     ends in the home's folder or the compile (3.2) and is recorded.
+     not depend on it, section 5): whether macOS asks anything while the copy is placed, with Terminal's Full
+     Disk Access as it is on that Mac (on, QP1b) written beside the reading. If macOS refuses the placing, the
+     run ends in the compile on this Mac (it holds a compiled copy: QT6e) and no signed copy exists; step 1 is
+     then not passed as written, the reading is recorded with where the run ended, and the rest of QL1 waits
+     for James's word.
   2. **Keep It** is chosen. Pass: both copies are there. The Desktop shortcut opens the signed copy on this Mac
      already, since its file is the one the Studio's signed copy wrote [QP1b]; a shortcut a setup made on a Mac
      of its own, while the compiled copy was the only one, would still open the older one. Then **the signed
      copy is quit**, the older copy is opened from `~/Applications` in the Finder and its window left open, and
      the line is run a second time. Pass: it prints no fetch line, says the signed copy is used, and prints the
      line that 14unch3r opens now. **Read there, and no pass condition:** whether that `open` starts the signed
-     copy beside the older window or only brings the older one forward, which QP1b did not measure. If the
-     signed copy starts, it must not ask again. If it does not, that is recorded as a limit of 3.4's rule for
-     a line pasted by hand, and the signed copy is opened by hand to see that it does not ask.
+     copy beside the older window or only brings the older one forward, which QP1b did not measure; the second
+     is recorded as a limit of 3.4's rule for a line pasted by hand. **Pass, either way:** the signed copy,
+     started by that `open` or then by hand, does not ask again.
   3. The plain line of each game is pasted, so that the stamps are on `release` again and the state is not
      `manual` (a tag's line leaves it so).
 - **QL2. The update's path, before `release` moves,** in a scratch home on the Studio with `L1_APPLICATIONS` set,
@@ -758,7 +773,7 @@ No Mac below macOS 26 runs any of this; the record says so.
    QB2 to QB4 aim again were run again; `git diff` shows no line of the gate or its suite changed; and every
    `test-*.sh` that `git ls-files` lists was run on the commit, one at a time, each exit code read (the
    repository has no runner).
-5. QL1 and QL2 passed before `release` moved; QL2b and QL3 are recorded after it, and QL2's record names what
+5. QL1 and QL2 passed, with QL1's readings recorded, before `release` moved; QL2b and QL3 are recorded after it, and QL2's record names what
    it did not see.
 6. The three guides, `cities-skylines-2/CLAUDE.md`, root `CLAUDE.md` and `CHANGELOG.md` say what is true of the
    release, and no header of 3.6 says what the code no longer does.
@@ -940,6 +955,30 @@ marked measured that the kept files do not show as worded ("until the Mac restar
 in a kept file of QP1a (section 6); QL2b's last pass line, which the MacBook's shortcut meets before the click
 (section 10); what is never swept (3.1 step 3); the deprecation of `hdiutil detach -force` (section 13).
 
+**The fold above, re-read the same day** (one agent on Fable 5.2, read-only in the tree, which also wrote step 3
+from the new words in a scratch folder and ran QT16's and QT16b's fixtures and every mutant of both): build-ready-with-fixes.
+
+- **One blocker, in the fix itself:** the mark. "`sh -c 'echo $PPID'` gives the body's" was true of a redirect
+  only; taken into a variable through `$( … )`, which "the same number" in step 5 invited, it names a process
+  that has ended whenever the function is called inside `$( … )`, as every caller calls it. The session measured
+  the same under `/bin/bash`. QT16b could not see it (the suite writes those `pid` files itself). **Folded:**
+  step 4 gives the one form and tests the write, step 5 copies the file, QT19c calls both runs inside `$( … )`,
+  looks at the numbers and has the mutant.
+- **Should-fix, folded:** section 8's count ("two of them have the line" was none by the words then used: the
+  two set `TMPDIR` within a longer `export`; the check's form now says so) and its selector, which did not
+  surely take `test-signed-get.sh` and would have taken `test-paths.sh` itself; the kept script's clean-up,
+  which with a `pid` in the hidden folder leaves that folder behind (section 6, QT1); "a number above 1", which
+  had no row and whose mutant stayed green (QT16); QL1's step 1, where a refusal was called no pass condition
+  though the pass asks for the signed copy, and step 2, where "must not ask again" had slid into a reading.
+- **Minor, folded:** the two outcomes of a sweep in the gap before the mark (step 4); two "empty hidden folder"
+  that now holds a `pid` (step 3, QT4); "prints two lines", which is of a call without `-quiet`; the lock's
+  line (`update-games.sh:69-70`); the form of the owner part and of the `pid` test (step 3); what no row holds
+  (section 9's foot).
+- **Every mutant of QT16 and QT16b was seen red in that scratch build,** but the number part, which the fold
+  then gave its fixtures. Its eight "passes when" could each be observed as worded.
+- **A run of the session's own that does not count:** its first run of the corrected step was read by zsh, not
+  bash; nothing is taken from it.
+
 **Not measured by this pass:** `l1s_get` as a whole with the new sweep (QT16's "the run succeeds", and what a
 torn-down run returns, are reasoned); QT19 with two whole runs; a folder owned by another account; a forced
 detach that fails; anything below macOS 27. No suite was run: no code is written.
@@ -960,3 +999,4 @@ sections 2 and 3.6 cite (they moved on 2026-12-30).
 | 2026-12-29 | probe QP1a | none: a run, not a review | 3.1 as a scratch script on the Studio, one real fetch; its one finding (the sweep of a killed run's download folder) folded into 3.1 and QT16; re-read, and built, by pass 3 | Fable 5.2 | `98e7889` | passed |
 | 2026-12-30 | probe QP1b | none: a run, not a review | the same steps as one script on the MacBook, in the real `/Applications`, run by James | Fable 5.2 | `e9e7a63` | ran: the placing worked and macOS asked nothing; the script left the `launcher` stamp removed, which James put back by one typed line; its findings folded 2026-12-30 into 3.5, 5 and QL1 by the session; re-read by pass 3 |
 | 2026-12-30 | 3, fitted | the two probes' folds against the plan, the code and the probes' kept files; the sweep of 3.1's step 3 built from its words | two agents: one read-only; one built the sweep in a scratch folder with the real `v0.6.0` image, ran QT16's fixture and its four mutants and seven cases beside them; both blockers reproduced by the session | Fable 5.2 | `9dbb331` | build-ready-with-fixes, folded |
+| 2026-12-30 | 3b, fitted | pass 3's fold against the plan and the code; step 3 written from the new words, QT16's and QT16b's fixtures and mutants run | one agent, read-only in the tree, a scratch build under `/bin/bash`; its blocker measured again by the session | Fable 5.2 | `d0323fd` | build-ready-with-fixes, folded |

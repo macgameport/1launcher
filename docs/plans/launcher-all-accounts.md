@@ -173,7 +173,13 @@ not measured: probably harmless until it is quit.] `Look.byHand`'s "quit 14unch3
     **The second account's window, the same day** (a fourth capture, not kept): "Not set up on this Mac" over
     three grey tiles with the initials CS, SM and ST (Cities: Skylines II, Surviving Mars: Relaunched,
     Surviving the Aftermath), each "Not set up. Click to install.". The capture ends above the foot of the
-    window, so its foot line is not read. The open in the first account is not back yet.
+    window, so its foot line is not read.
+    **The reading line in the first account, afterwards, the same day:** the bundle is the second account's
+    (`<second account>:admin drwxr-xr-x`, uniform), version 0.6.0, and its attributes are again
+    `com.apple.macl`, `com.apple.provenance` and `com.apple.quarantine`: the first two came back after the copy
+    was opened (step 4, before any open, had `com.apple.quarantine` alone). So in the first account
+    `canReplace()` is now false by its uid test, which is G2 as measured from the owner. What the open in the
+    first account showed is not back yet.
   - **AP3 (G3), only if AD1 (b) is wanted, after AP1, on the Studio**, no second account needed, each signing on James's
     yes (it sends files to Apple), as SP3 was run:
     1. Two probe builds of one commit, both new numbers, `v0.0.<n>` and `v0.0.<n+1>`, made with `bash

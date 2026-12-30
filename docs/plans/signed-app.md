@@ -848,7 +848,11 @@ and no game was started afterwards. So **SL5 is passed in both halves**, with th
 marker; `GameManager destroyed` 1, `InvalidProgramException` 0; **`GRACEFUL: yes`, `VERDICT: PASS`**. Run folder
 `<workspace>/boot-verify/20261230-132504` (96 KB, no ID in its logs). The start left one crash-report dump of 108 MB
 (`GOTCHAS.md`, 2026-11-26), which went to the Trash; two older ones there (2026-12-19 and 2026-12-22) are not this
-run's and stay. **Not started:** Surviving Mars and Surviving the Aftermath, which have no unattended check.
+run's and stay. **Surviving Mars: Relaunched, the same afternoon:** James started it himself and played from 13:30
+to 13:46 (his word: "SMR runs fine"). Its launcher's log of that run, through `v0.6.0`'s deployed launcher: the five
+start-up steps, "Steam Cloud: saves up to date.", "Game build 27381670 is current.", then "Game exited (rc=0)",
+"Steam Cloud: saves uploaded.", "closed"; afterwards nothing of Wine or Steam ran and there was no crash marker.
+**Not started:** Surviving the Aftermath, which has no unattended check.
 
 
 ## 10. Exit criteria

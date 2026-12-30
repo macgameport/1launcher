@@ -1023,6 +1023,12 @@ this is such a case.)
   before `release` held the version: the reverse of the order CLAUDE.md gives. In that minute the guides'
   download link served the new image, whose window would have offered a game the pasted line did not yet know.
   Afterwards `origin/release` is `40389e9` and `v0.6.0` is the latest release.
+  **What a player gets, read five minutes after the move:** the archive the root `install.sh` fetches
+  (`archive/refs/heads/release.tar.gz`) holds the table with three rows, the changelog headed `v0.6.0` and the
+  game's guide without its first line; the address an installed Mac reads for its daily check
+  (`refs/heads/release/CHANGELOG.md`) is headed `v0.6.0`; `releases/latest/download/14unch3r.dmg` serves the
+  new image. No install of the game was run from `release` in this sitting: the first one is LFL6's, or the
+  Studio's and the MacBook's own, whose stamps for this game still say `checkout` and `main`.
 - **The sitting, in order, each step on James's word:** KL1b read on the MacBook and on the family iMac
   (`wrapper-modes.md`, 4.3: one read-only line per wrapper); the branch joined to `main`, the changelog's date
   set, every test file on that commit; then CLAUDE.md's "Releases" from its probe of the image to the mark

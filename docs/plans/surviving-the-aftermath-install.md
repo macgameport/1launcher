@@ -988,6 +988,9 @@ this is such a case.)
 - **Departs from KB8** in one thing: it asks for a row in each guide's Troubleshooting, and only Cities:
   Skylines II's guide has that table. The other two guides have a short section, "Other accounts of this Mac",
   with the same words.
+- **Joined to `main` 2026-12-30** (James: "Yes, join it"), by a merge, after KL1b was read on the MacBook
+  (clean) and on the family iMac (no wrapper in the account read; `wrapper-modes.md`, 4.3). The changelog's
+  date is that day's and stays if the tag is made the same day.
 - **The sitting, in order, each step on James's word:** KL1b read on the MacBook and on the family iMac
   (`wrapper-modes.md`, 4.3: one read-only line per wrapper); the branch joined to `main`, the changelog's date
   set, every test file on that commit; then CLAUDE.md's "Releases" from its probe of the image to the mark

@@ -7,18 +7,23 @@ the pasted line installs it.
 
 ## Unreleased
 
-- **A third game: Surviving the Aftermath. After the update, 14unch3r shows it as a grey tile, and a click on the
-  tile installs it; you need the game on Steam.** It gets a Wine wrapper of its own, with Wine 11.0 and DXMT. Its saves
-  are kept inside that wrapper, not in your Documents folder, and Steam Cloud carries them. The installer changes one
-  byte in that wrapper's Wine so that the game's videos play, and the game's guide says how to switch that off
-  (docs/plans/surviving-the-aftermath-install.md, issue #36).
-- **The install guides now lead with the download: 14unch3r.dmg, dragged into Applications, then a click on the
-  game.** The pasted line still works and does the same install.
-- **Other accounts of the same Mac can no longer read or change your games' files. Nothing to do: the next update or
-  the next start closes them, and says so once.** The folder a game's Wine lives in (its wrapper, in Applications in
-  your home folder) used to be readable by every account of the Mac, and much of it writable. If something in it was
-  written by another account, the game does not start and the message says what to do
-  (docs/plans/wrapper-modes.md, issue #29).
+## v0.6.0 (2026-12-30)
+
+**A third game: Surviving the Aftermath. After the update, 14unch3r shows it as a grey tile, and a click on the
+tile installs it; you need the game on Steam.** It gets a Wine wrapper of its own, with Wine 11.0 and DXMT. Its saves
+are kept inside that wrapper, not in your Documents folder, and Steam Cloud carries them. The installer changes one
+byte in that wrapper's Wine so that the game's videos play, and the game's guide says how to switch that off:
+https://github.com/macgameport/1launcher/blob/v0.6.0/surviving-the-aftermath/README.md
+(docs/plans/surviving-the-aftermath-install.md, issue #36).
+
+**Other accounts of the same Mac can no longer read or change your games' files. Nothing to do: the next update or
+the next start closes them, and says so once.** The folder a game's Wine lives in (its wrapper, in Applications in
+your home folder) used to be readable by every account of the Mac, and much of it writable. If something in it was
+written by another account, the game does not start and the message says what to do
+(docs/plans/wrapper-modes.md, issue #29).
+
+**The install guides now lead with the download: 14unch3r.dmg, dragged into Applications, then a click on the
+game.** The pasted line still works and does the same install.
 
 ## v0.5.0 (2026-12-17)
 

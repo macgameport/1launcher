@@ -603,7 +603,8 @@ Opening the wrapper itself from Finder does not do the same: a wrapper made by P
 starts Steam outside the game's app, and one made by the installer shows Wineskin's settings window instead
 ([#27](https://github.com/macgameport/1launcher/issues/27)). With the wine 11.16 engine of step 6 in the
 wrapper, Steam's visible windows are black (step 6 says why): this section is written for the engine the installer
-puts in, and has not been tried on 11.16.
+puts in, and has not been tried on 11.16. Opening a wrapper directly does not let another account open it by its
+path; the next start of the game through its app closes the inside again.
 
 ## Troubleshooting
 
@@ -619,6 +620,7 @@ puts in, and has not been tried on 11.16.
 | "IOEXCEPTION — Failed to read settings file with GUID ... Invalid handle to path [Unknown]" | **Cosmetic — press Continue.** The game asks for optional settings files that were never created; on Wine an absent file surfaces as an invalid handle instead of a clean not-found, so the game shows its error dialog. Your settings are still applied and saved. Most common right after changing graphics options or at boot. |
 | Mods show a ⚠ badge | Usually not a real conflict, and the same on Windows: it clears when you open that Options section. The section "Mod keybinding ⚠ badges" above says what it is and how to hide it. |
 | Second display goes black | Refresh-rate mismatch. Match both displays' refresh rates. |
+| A start or an install stops with "Something in … does not belong to your account" | A file or folder inside the game's wrapper is owned by another account of this Mac. If you put it there yourself, take it out and try again. If you did not, another account wrote into the folder while it was open to them, and may have changed other files in it too: to be safe, remove the game ([Uninstall](#uninstall)) and install it again. Removing what another account put there may need an administrator. From v0.6.0 the wrapper is closed to the other accounts: an update or the next start closes an older install's, and says so once. |
 | Steam's store/library window is black (game still works) | Expected on the wine 11.16 engine — upstream limitation ([dxmt#141](https://github.com/3Shain/dxmt/issues/141)), not a setup error. Double-click **S734M.app** (installed by the engine build; retrofit with `bash scripts/make-steam-shortcut.sh`) — it opens Steam in the preserved wine 11.0 wrapper; licences are account-level so purchases apply to both. See README "Three things worth knowing". |
 
 More traps, each with its root cause, in **[GOTCHAS.md](GOTCHAS.md)**. What every patch does and why

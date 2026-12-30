@@ -1,6 +1,6 @@
 # 14unch3r for every account of a Mac: what the signed copy leaves open
 
-**Status: Reworked 2026-12-19; check-it'd 2026-12-19 — needs-rework (pass 1), reworked the same day (fold below); re-checked the same day (pass 2, fitted): build-ready-with-fixes, folded. AD1 and AD2 decided as recommended the same day: AP1 at the next release, then the guides.** James asked for it on 2026-12-01 ("Plan it now, but make it dependent
+**Status: Reworked 2026-12-19; check-it'd 2026-12-19 — needs-rework (pass 1), reworked the same day (fold below); re-checked the same day (pass 2, fitted): build-ready-with-fixes, folded. AD1 and AD2 decided as recommended the same day: AP1 at the next release, then the guides. AP1 ran on the family iMac on 2026-12-30, the day `v0.6.0` came out (3, "Handed over"): the drag works for a second administrator after a password, and the owner moves. Next is A1, the guides' paragraph, read by James before it is pushed.** James asked for it on 2026-12-01 ("Plan it now, but make it dependent
 on the signed app"): 14unch3r installed once for every account of a Mac, in `/Applications`, as an option. The draft of
 that day designed an Apple Installer package for it (its last text is `3ff9495:docs/plans/launcher-all-accounts.md`).
 The signed app (`docs/plans/signed-app.md`, released as `v0.5.0` on 2026-12-17) did most of it another way, by the drag
@@ -50,7 +50,8 @@ account sees is read from the code (1.2), not run.
 **1.2 Who can update it in place.** `canReplace()` (`common/launcher-window.swift:504-510`, its comment at `:502`) holds
 only when the copy is installed and whole, carries both requirements, **is owned by the running account**
 (`st_uid == getuid()`, `:508`), and its folder is writable by it (`:509`). A drag by Finder leaves the bundle owned by the
-account that dragged it [inferred, not measured]. Every account sees the same foot line, "1launcher <version> is out.
+account that dragged it, group `admin`, mode `drwxr-xr-x`, the same throughout [measured, AP1, 2026-12-30, on both the
+first drag and the second account's]. Every account sees the same foot line, "1launcher <version> is out.
 Click to see what changed." (`footText`, `:1140-1141`; `Look.foot`, `:1447`). In an account where `canReplace()` is false,
 the sheet behind it says "<version> is out, and this copy is <version>. It cannot replace itself here. On the release
 page, download 14unch3r.dmg, quit 14unch3r, and drag the new one over the old one in Applications." (`Look.pageText`,
@@ -66,8 +67,8 @@ hidden folder, to the running account's Trash (`:675`, its failure silent) (`doc
 rewrites its `..` entry, which needs write permission on the folder itself: `rename(2)` gives `EACCES` when "the
 requested operation requires writing in a directory (e.g., new, new/.., or old/..) whose modes disallow this" [record:
 `man 2 rename`, macOS 27, read 2026-12-19]. Both the exchange and the move to the Trash cross parents. A second
-administrator has no write permission on a bundle the first one owns, if Finder leaves it `drwxr-xr-x` (group `admin`
-from its parent) [inferred, not measured]. So for a second administrator the exchange would likely fail; and if it did
+administrator has no write permission on a bundle the first one owns: Finder leaves it `drwxr-xr-x`, group `admin`
+[measured, AP1, 2026-12-30]. So for a second administrator the exchange would likely fail; and if it did
 not, the move to the Trash could, leaving the old bundle in a `0700` folder in `/Applications` that neither account can
 empty. The owner test keeps the window from offering that.
 
@@ -87,9 +88,11 @@ not measured: probably harmless until it is quit.] `Look.byHand`'s "quit 14unch3
 
 - **G1. A second administrator's update.** Does the drag the window asks for work over a copy another administrator
   owns: does Finder replace it, ask for a password, or refuse? Who owns the result, with which group and mode, and is
-  the ownership the same throughout the bundle? [not measured]
+  the ownership the same throughout the bundle? **[measured, AP1, 2026-12-30]: Finder asks for a password, then
+  replaces it; the new copy is the second administrator's, group `admin`, `drwxr-xr-x`, the same throughout. At its
+  first open there macOS asks its question for a downloaded app, and in the first account nothing is asked.**
 - **G2. The first administrator afterwards.** If G1's drag makes the second administrator the owner, the first one is
-  sent to the release page next time, and the copy's owner moves with each drag. It follows from `canReplace()`'s uid
+  sent to the release page next time, and the copy's owner moves with each drag (**the owner did move: AP1, 2026-12-30**). It follows from `canReplace()`'s uid
   test once G1's owner is read, so it needs no step of its own. Harmless, but a player meets it, and the guides should
   say so or the rule should change (AD1).
 - **G3. In-place update for any administrator** (AD1 (b)). Would the exchange and the move to the Trash of 1.3 work for
@@ -178,8 +181,14 @@ not measured: probably harmless until it is quit.] `Look.byHand`'s "quit 14unch3
     (`<second account>:admin drwxr-xr-x`, uniform), version 0.6.0, and its attributes are again
     `com.apple.macl`, `com.apple.provenance` and `com.apple.quarantine`: the first two came back after the copy
     was opened (step 4, before any open, had `com.apple.quarantine` alone). So in the first account
-    `canReplace()` is now false by its uid test, which is G2 as measured from the owner. What the open in the
-    first account showed is not back yet.
+    `canReplace()` is now false by its uid test, which is G2 as measured from the owner.
+    **The open in the first account, the same day** (a fifth capture, not kept; James: "no warning or password
+    prompt on launch", and, asked which account, "under my account"): no question from macOS and none from the
+    program, and the same three grey tiles.
+    **AP1 is run, in its order, and every step is back.** Not read: the foot of either window (both captures end
+    above it; the copy is current, so none is expected), and what the second account answered at the Desktop
+    question. Left on the iMac by the step: the downloaded image in the second account, for its Trash, and that
+    account's older compiled copy, in its Trash already.
   - **AP3 (G3), only if AD1 (b) is wanted, after AP1, on the Studio**, no second account needed, each signing on James's
     yes (it sends files to Apple), as SP3 was run:
     1. Two probe builds of one commit, both new numbers, `v0.0.<n>` and `v0.0.<n+1>`, made with `bash

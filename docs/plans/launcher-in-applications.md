@@ -16,7 +16,7 @@ plan is checked again before the build if `main` moved under it.** James asked f
 the user apps folder"; then, to the three choices recorded in `signed-app.md`, 3.6: "Write that plan", which is
 choice 1 there; then "Check it now"). Tracking issue: none yet; one is opened on his word.
 
-> **🔧 As-built (2026-12-30): partial, on `main`, not released; no tracking issue.** **QB1 is built:**
+> **🔧 As-built (2026-12-30): partial, on `main`, not released; no tracking issue.** **QB1 is built (`44f72a3`):**
 > `common/signed-get.sh` (`l1s_from_release`, `l1s_compiled`, `l1s_get`) and `common/test-signed-get.sh` (224 checks
 > against real disk images and a server on 127.0.0.1; each of its 48 mutants was applied to the final code and seen
 > to fail it; QT19, two runs at once, was run 40 times apart and passed 40), the check in `common/test-paths.sh`
@@ -29,6 +29,7 @@ choice 1 there; then "Check it now"). Tracking issue: none yet; one is opened on
 > number of at most nine digits; a body over the limit has its own sentence (`curl` 63), apart from the size
 > check's; the suite has a row of its own for `l1s_from_release` (QT7a) and three mutants the table did not list
 > (step 11's detach dropped, the download folder not marked, the folder's full path not tested).
+> Every one of the repository's 59 test files was run on that commit's tree, one at a time, and passed.
 > **Verify against:** `common/signed-get.sh`, `common/test-signed-get.sh`, `common/test-paths.sh`.
 
 Facts are marked **[record]** (a file of this repository, read on 2026-12-29 at `dcc4da5`), **[measured]** (a run,

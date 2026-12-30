@@ -482,7 +482,8 @@ release note says to put the new one in the Dock.
   - **Put back, and not.** `keptOldCopy`, which Keep It set, was taken out again. **The stamp `launcher` was not
     put back: a defect of the script,** which copied it just before its own `open`, by when the copy opened by
     hand had removed it; so it reported "none before", which its own first lines contradict. Its four fields
-    are in the report, and one typed line writes the file again (given to James 2026-12-30).
+    are in the report, and one typed line writes the file again (given to James 2026-12-30, and run by him the
+    same day: "I've run it"; the file is not read from the Studio).
   - **Afterwards** (James, 2026-12-30: "finder did not ask for a password and the desktop icon appears normal
     but i have not touched it"): the Finder moved the copy to the Trash and asked for no password. The shortcut
     keeps the app's icon with nothing in `/Applications`; whether it opens the compiled copy is not tried.
@@ -822,4 +823,4 @@ Key paths: `common/make-launcher-app.sh`, `common/signed-app.sh`, `common/instal
 | 2026-12-29 | 1, full | architecture, security, correctness, build simulation, test plan, macOS facts and rollout | six agents, read-only; the build simulation and two others measured in scratch folders; every blocker read against the code by the session | Fable 5.2 | `dcc4da5` | needs-rework; reworked the same day |
 | 2026-12-29 | 2, fitted | the rework against the code and against itself | one agent, read-only, four mechanisms measured in a scratch folder; its three blockers read against the code by the session | Fable 5.2 | `dcc4da5` | build-ready-with-fixes, folded |
 | 2026-12-29 | probe QP1a | none: a run, not a review | 3.1 as a scratch script on the Studio, one real fetch; its one finding (the sweep of a killed run's download folder) folded into 3.1 and QT16, not re-read by a reviewer | Fable 5.2 | `98e7889` | passed |
-| 2026-12-30 | probe QP1b | none: a run, not a review | the same steps as one script on the MacBook, in the real `/Applications`, run by James; nothing folded from it yet | Fable 5.2 | `e9e7a63` | ran: the placing worked and macOS asked nothing; three readings open; the script left the `launcher` stamp removed |
+| 2026-12-30 | probe QP1b | none: a run, not a review | the same steps as one script on the MacBook, in the real `/Applications`, run by James; nothing folded from it yet | Fable 5.2 | `e9e7a63` | ran: the placing worked and macOS asked nothing; three readings open; the script left the `launcher` stamp removed, which James put back by one typed line |

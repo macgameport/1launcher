@@ -4,6 +4,10 @@
 re-checked the same day and that pass's corrections folded too.** Probes KP1 to KP4 ran on 2026-12-21 and passed, and so did KP5a and KP5b, which James typed (4.1, "What the probes read"). **check-it'd 2026-12-21 — build-ready-with-fixes (the pass after the probes), corrections folded;** that fold changed 3.2's step 5, and its re-check the same day found nothing that stops the build (its corrections are folded too). **Built 2026-12-21 (KB1 to KB7), and KL0 passed the same day; KL1 passed on the Studio 2026-12-22; not released.** Tracking: #29 (refs #29). Commits go to `main` (CLAUDE.md, "Branches: only when required").
 Written on Fable 5.2.
 
+> **Released in `v0.6.0` on 2026-12-30** (`40389e9`), with KB8, the guides' lines: a row in Cities: Skylines II's
+> Troubleshooting, and in the other two guides, which have no such table, a section "Other accounts of this Mac" with
+> the same words. KL1b passed first (4.3). Left: KL2, KL3, #29's closing.
+>
 > **🔧 As-built (2026-12-21): KB1 to KB7 built on `main`, not released.** `d7bf206` (KB1), `a9bbc52` (KB2), `93be55a`
 > (KB3 and KB4, one commit since they share the installer's transcript), `0de0224` (KB5), `3a557cd` and `c25cf23` (KB6),
 > `5b6ef11` (KB7). All 54 test files green on `c25cf23`; every mutant of section 5 applied and seen red, with some

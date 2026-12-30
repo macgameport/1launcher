@@ -1,5 +1,7 @@
 # Surviving the Aftermath: the plan to build its installer, launcher and app
 
+**Released in `v0.6.0` on 2026-12-30** (the tag names `40389e9`; `release` moved there the same day on James's word, "Yes, move release"; 4.3, "The release prepared", has the sitting's record). Left: #36's closing, `launcher-first-install.md`'s LFL6, HD7 and HD8.
+
 **Status: check-it'd 2026-12-22 — build-ready-with-fixes (pass 1), the fixes folded the same day and the fold
 re-checked ("Review corrections" below). No code yet. HP4 passed on 2026-12-22 (4.1), so part A of 3.3 stands.
 The decisions HD1 to HD11 are taken, each as recommended (James, 2026-12-22: "Take them. They look
@@ -1014,6 +1016,13 @@ this is such a case.)
   `--clobber`; the page had no asset before) and fetched back from its public address with the same size and
   sha256. **`common/check-release-move.sh 40389e9` then answered ok to all seven questions**, the sixth on the
   fetched image, the seventh on the three guides. `release` has not moved, and `v0.5.0` is still marked latest.
+- **`release` moved, 2026-12-30** (James: "Yes, move release"): the release check answered ok to all seven
+  once more, then `git push origin 40389e9:release`. The first push failed, with a message that was not kept
+  (the command showed only its last line), and the command went on to `gh release edit v0.6.0 --latest`; a
+  second push a minute later moved the branch (`c870990..40389e9`). So the page was latest for about a minute
+  before `release` held the version: the reverse of the order CLAUDE.md gives. In that minute the guides'
+  download link served the new image, whose window would have offered a game the pasted line did not yet know.
+  Afterwards `origin/release` is `40389e9` and `v0.6.0` is the latest release.
 - **The sitting, in order, each step on James's word:** KL1b read on the MacBook and on the family iMac
   (`wrapper-modes.md`, 4.3: one read-only line per wrapper); the branch joined to `main`, the changelog's date
   set, every test file on that commit; then CLAUDE.md's "Releases" from its probe of the image to the mark

@@ -126,7 +126,7 @@ LIST
   # --- ST21 (docs/plans/signed-app.md, 3.6): every suite that names a script which looks for the signed 14unch3r
   # points it away from this Mac's own Applications folder, or it would find the real one and test nothing
   bare="$(git -C "$REPO" ls-files -co --exclude-standard | grep -E '(^|/)test-[^/]*\.sh$' | while IFS= read -r f; do
-      grep -Ev '^[[:space:]]*#' "$REPO/$f" | grep -qE '(make-launcher-app|install-launcher|update-games|setup|install|signed-app|mac-inventory|make-app)\.sh' || continue
+      grep -Ev '^[[:space:]]*#' "$REPO/$f" | grep -qE '(make-launcher-app|install-launcher|update-games|setup|install|signed-app|signed-get|mac-inventory|make-app)\.sh' || continue
       grep -q '^export L1_APPLICATIONS=/var/empty/' "$REPO/$f" || echo "$f"
     done)"
   check "every suite that runs a script which looks in /Applications points it elsewhere" "$bare" ""
@@ -134,10 +134,22 @@ LIST
   # --- ST21 (docs/plans/signed-app.md, 3.6): every suite that names a script which looks for the signed 14unch3r
   # points it away from this Mac's own Applications folder, or it would find the real one and test nothing
   bare="$(git -C "$REPO" ls-files -co --exclude-standard | grep -E '(^|/)test-[^/]*\.sh$' | while IFS= read -r f; do
-      grep -Ev '^[[:space:]]*#' "$REPO/$f" | grep -qE '(make-launcher-app|install-launcher|update-games|setup|install|signed-app|mac-inventory|make-app)\.sh' || continue
+      grep -Ev '^[[:space:]]*#' "$REPO/$f" | grep -qE '(make-launcher-app|install-launcher|update-games|setup|install|signed-app|signed-get|mac-inventory|make-app)\.sh' || continue
       grep -q '^export L1_APPLICATIONS=/var/empty/' "$REPO/$f" || echo "$f"
     done)"
   check "every suite that runs a script which looks in /Applications points it elsewhere" "$bare" ""
+
+  # --- QB1 (docs/plans/launcher-in-applications.md, section 8): the fetch of the signed 14unch3r removes what killed
+  # runs left in the temporary folder, so every suite that can reach it has a temporary folder of its own: a line
+  # that starts with export and sets the variable of that very name. "Can reach" is read from the file: outside a
+  # comment it names the fetched commit's variable (without it nothing counts as fetched from a release), the
+  # fetch's file, or its function. This file names the three only here, and leaves itself out by name.
+  loose="$(git -C "$REPO" ls-files -co --exclude-standard | grep -E '(^|/)test-[^/]*\.sh$' | while IFS= read -r f; do
+      [ "$f" = common/test-paths.sh ] && continue
+      grep -Ev '^[[:space:]]*#' "$REPO/$f" | grep -qE 'L1_FETCHED_COMMIT|signed-get\.sh|l1s_get' || continue
+      grep -qE '^export ([^#]*[[:space:]])?TMPDIR=' "$REPO/$f" || echo "$f"
+    done)"
+  check "every suite that can reach the fetch of the signed 14unch3r has a temporary folder of its own" "$loose" ""
 
   # --- LT15: the two folders are not swapped. In tracked shell and Python files, a name joined to $CS2_DATA is
   # a runtime name (the plan's section 2), and a name joined to $CS2_WORK is not. Shell spellings only.

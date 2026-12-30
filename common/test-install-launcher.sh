@@ -30,6 +30,7 @@ REPO="$(cd "$(dirname "$0")/.." && pwd)"
 T="$(mktemp -d /tmp/install-launcher-test.XXXX)"
 BG=""; LIVE=""
 trap '[ -n "$BG" ] && kill "$BG" 2>/dev/null; [ -n "$LIVE" ] && { kill "$LIVE" 2>/dev/null; wait "$LIVE" 2>/dev/null; }; rm -rf "$T"' EXIT
+export TMPDIR="$T/tmpdir"; mkdir -p "$TMPDIR"   # its own temporary folder: the fetch of the signed 14unch3r sweeps it (docs/plans/launcher-in-applications.md, section 8)
 M="${MUTANT:-0}"
 fails=0
 check() {  # <name> <got> <want>

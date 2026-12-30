@@ -95,6 +95,7 @@ export L1_APPLICATIONS=/var/empty/Applications   # never this Mac's own signed 1
 REPO="$(cd "$(dirname "$0")/.." && pwd)"
 T="$(mktemp -d /tmp/setup-test.XXXX)"
 trap 'chflags -R nouchg "$T"; rm -rf "$T"' EXIT
+export TMPDIR="$T/tmpdir"; mkdir -p "$TMPDIR"   # its own temporary folder: the fetch of the signed 14unch3r sweeps it (docs/plans/launcher-in-applications.md, section 8)
 R="$T/repo"; mkdir -p "$R/patches" "$T/bin"
 cp -R "$REPO/scripts" "$REPO/launchers" "$REPO/repatch.sh" "$R/"
 S="$R/scripts/setup.sh"

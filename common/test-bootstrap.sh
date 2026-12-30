@@ -47,6 +47,7 @@ REPO="$(cd "$(dirname "$0")/.." && pwd)"
 REAL="$REPO/install.sh"
 T="$(mktemp -d /tmp/bootstrap-test.XXXX)"
 trap 'rm -rf "$T"' EXIT
+export TMPDIR="$T/tmpdir"; mkdir -p "$TMPDIR"   # its own temporary folder: the fetch of the signed 14unch3r sweeps it (docs/plans/launcher-in-applications.md, section 8)
 S="$T/install.sh"; cp "$REAL" "$S"
 mutate() {  # <sed expression> <grep that proves it applied>
   sed -i '' "$1" "$S"; grep -q -- "$2" "$S" || { echo "REFUSED: mutant did not apply"; exit 2; }

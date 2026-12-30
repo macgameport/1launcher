@@ -107,6 +107,7 @@ LAUNCHER="$REPO/cities-skylines-2/launchers/launch-cs2-dxmt11.sh"
 T="$(mktemp -d /tmp/install-test.XXXX)"
 LIVE=""
 trap '[ -n "$LIVE" ] && { kill "$LIVE" 2>/dev/null; wait "$LIVE" 2>/dev/null; }; chflags -R nouchg "$T"; rm -rf "$T"' EXIT
+export TMPDIR="$T/tmpdir"; mkdir -p "$TMPDIR"   # its own temporary folder: the fetch of the signed 14unch3r sweeps it (docs/plans/launcher-in-applications.md, section 8)
 R="$T/repo"; mkdir -p "$R/cities-skylines-2/scripts" "$R/cities-skylines-2/patches" "$R/common"
 S="$R/cities-skylines-2/scripts/install.sh"; cp "$HERE/install.sh" "$S"
 C="$R/common/install-core.sh"; cp "$REPO/common/install-core.sh" "$C"   # the shared stages: mutants apply in either file

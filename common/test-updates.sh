@@ -65,6 +65,7 @@ export L1_APPLICATIONS=/var/empty/Applications   # never this Mac's own signed 1
 HERE="$(cd "$(dirname "$0")" && pwd)"
 T="$(mktemp -d /tmp/updates-test.XXXX)"
 trap 'rm -rf "$T"' EXIT
+export TMPDIR="$T/tmpdir"; mkdir -p "$TMPDIR"   # its own temporary folder: the fetch of the signed 14unch3r sweeps it (docs/plans/launcher-in-applications.md, section 8)
 S="$T/updates.sh"; cp "$HERE/updates.sh" "$S"
 mutate() {  # <sed expression> <grep that proves it applied>
   sed -i '' "$1" "$S"; grep -q -- "$2" "$S" || { echo "REFUSED: mutant did not apply"; exit 2; }

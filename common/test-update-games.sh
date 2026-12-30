@@ -58,6 +58,7 @@ HERE="$(cd "$(dirname "$0")" && pwd)"
 T="$(mktemp -d /tmp/update-games-test.XXXX)"
 LIVE=""
 trap '[ -n "$LIVE" ] && { kill "$LIVE" 2>/dev/null; wait "$LIVE" 2>/dev/null; }; rm -rf "$T"' EXIT
+export TMPDIR="$T/tmpdir"; mkdir -p "$TMPDIR"   # its own temporary folder: the fetch of the signed 14unch3r sweeps it (docs/plans/launcher-in-applications.md, section 8)
 TREE="$T/tree"; mkdir -p "$TREE/common" "$T/bin" "$T/tmp" "$T/exits"
 D="$TREE/common/update-games.sh"; U="$TREE/common/updates.sh"
 cp "$HERE/update-games.sh" "$D"; cp "$HERE/updates.sh" "$U"

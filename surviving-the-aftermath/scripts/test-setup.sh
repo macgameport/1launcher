@@ -55,6 +55,7 @@ REPO="$(cd "$HERE/.." && pwd)"
 T="$(mktemp -d /tmp/sta-setup-test.XXXX)"
 OTHER=""
 trap '[ -n "$OTHER" ] && kill "$OTHER" 2>/dev/null; chflags -R nouchg "$T"; rm -rf "$T"' EXIT
+export TMPDIR="$T/tmpdir"; mkdir -p "$TMPDIR"   # its own temporary folder: the fetch of the signed 14unch3r sweeps it (docs/plans/launcher-in-applications.md, section 8)
 M="${MUTANT:-0}"
 fails=0
 check() {  # <name> <got> <want>

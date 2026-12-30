@@ -16,6 +16,21 @@ plan is checked again before the build if `main` moved under it.** James asked f
 the user apps folder"; then, to the three choices recorded in `signed-app.md`, 3.6: "Write that plan", which is
 choice 1 there; then "Check it now"). Tracking issue: none yet; one is opened on his word.
 
+> **🔧 As-built (2026-12-30): partial, on `main`, not released; no tracking issue.** **QB1 is built:**
+> `common/signed-get.sh` (`l1s_from_release`, `l1s_compiled`, `l1s_get`) and `common/test-signed-get.sh` (224 checks
+> against real disk images and a server on 127.0.0.1; each of its 48 mutants was applied to the final code and seen
+> to fail it; QT19, two runs at once, was run 40 times apart and passed 40), the check in `common/test-paths.sh`
+> that every suite able to reach the fetch has a temporary folder of its own, and that one line in nine suites.
+> **No script calls the fetch yet:** QB2 to QB6 are not built, so nothing a player runs has changed. What differs
+> from the plan as checked, each folded where it belongs: `l1s_get` refuses two more things at step 1 (a tag or
+> commit of the wrong form; a folder not named by its full path); `l1s_from_release` is three tests, since the
+> fourth followed from them (3.1); step 3's test is written once, as a function both kinds of folder pass through,
+> and its emptying and step 11's never cross into a mounted volume (`find -x`); `kill -0` is asked only of a
+> number of at most nine digits; a body over the limit has its own sentence (`curl` 63), apart from the size
+> check's; the suite has a row of its own for `l1s_from_release` (QT7a) and three mutants the table did not list
+> (step 11's detach dropped, the download folder not marked, the folder's full path not tested).
+> **Verify against:** `common/signed-get.sh`, `common/test-signed-get.sh`, `common/test-paths.sh`.
+
 Facts are marked **[record]** (a file of this repository, read on 2026-12-29 at `dcc4da5`), **[measured]** (a run,
 with its date; "by the check" means one of the review's lenses ran it in a scratch folder that day),
 **[documented]** (Apple's or another named source) or **[not established]**.
@@ -79,6 +94,9 @@ otherwise: `L1_FETCHED_REF` is `release` or has the form of a version (`_L1U_VER
 digits (`_L1U_COMMIT`); the tree's own version (`l1u_version_of <tree>/CHANGELOG.md`) has the form of a version;
 and, when the ref is a tag, the two are the same. The tag it prints is the tree's version. It is the one test of
 "from a release"; the builder and the launcher's installer both call it and neither has a test of its own.
+As built (QB1) it is three tests, not four: the commit's form, the tree's version, and "the ref is `release` or is
+that version". The ref's own form follows from the third, and `l1u_version_of` prints nothing but a version; a
+mutant that dropped the ref's form alone left every case green, which is how the build found it.
 
 **`l1s_compiled`** returns 0 when `~/Applications/14unch3r.app` is a copy built on this Mac: a real folder and no
 link, with the identifier `local.1launcher.window` and no `Contents/SharedSupport`, **that fails `l1s_check`**. The
@@ -94,8 +112,10 @@ folder cannot be written to, try another". It asks nothing. A kill of the caller
 finishes and cleans up, and may place the app [measured likewise]. In order:
 
 1. **Refusals.** It refuses when run as root; when `L1_CODESIGN` is set and `L1_APPLICATIONS` is not (a test's
-   stand-in for `codesign` must never decide what goes into the real `/Applications`); and when `<folder>` is not a
-   real folder.
+   stand-in for `codesign` must never decide what goes into the real `/Applications`); when `<tag>` has not the
+   form of a version or `<commit>` is not 40 hex digits (the tag becomes part of an address); and when `<folder>`
+   is not a real folder named by its full path, from `/` (the body changes into the hidden folder, where a
+   relative name would mean another place) [the last two added at the build, QB1].
 2. **A look at the name.** When `<folder>/14unch3r.app` exists in any form (`-e` or `-L`): if it passes
    `l1s_check`, that path is printed and it returns 0 (a signed copy came meanwhile); otherwise it returns 1 with
    "Something named 14unch3r is in <folder> and is not the signed one; it was left as it is. Move it to the Trash,
@@ -618,7 +638,9 @@ only in the check and leaves itself out by name. Today 11 of the 58 suites name 
 have such a line (`surviving-mars-relaunched/scripts/test-install.sh:166`,
 `surviving-the-aftermath/scripts/test-install.sh:87`, each within a longer `export`); the other nine gain one,
 `common/test-update-games.sh` among them, which passes `TMPDIR` to each call today [counted 2026-12-30 at
-`9dbb331`, and again by the re-read at `d0323fd`].
+`9dbb331`, and again by the re-read at `d0323fd`]. **Done at QB1:** each of the nine has the line
+`export TMPDIR="$T/tmpdir"; mkdir -p "$TMPDIR"` after its scratch folder is made, the new suite has its own, and
+the check went red for all nine while the line began with `mkdir`.
 
 **Existing cases that stay true because of QD2 (b):** the ones that set `L1_FETCHED_REF=release` with a commit,
 a builder that exits 0, and expect the launcher's stamp (`common/test-install-launcher.sh:198-200`; the three
@@ -650,14 +672,15 @@ download folder gone, `l1s_get` returns 1 with its sentence, and the server saw 
 | QT15 | The image holds no `14unch3r.app`; one that is a link; one that is a file | refused, the link's target untouched, with the sentence for "not a folder" | the real-folder test dropped |
 | QT16 | Leftovers that must go: a hidden folder of an earlier killed run in `<folder>`; a download folder of such a run in `TMPDIR` with its image still attached, its `pid` naming no running process; one with an image and no `mnt`; one whose `mnt` has nothing attached; one named with a space and one with a dash after the dot; and one each whose `pid` is empty, holds text, holds `0`, holds `-1`. And beside them a link of each name pattern, to a folder that holds a file | every leftover is gone and nothing of theirs is attached; each link and each link's target is as it was; the run succeeds | the sweep dropped; the link part of the test dropped (where the build writes the test once for each kind of folder: each one's, one at a time; the link in `TMPDIR` is what turns the download half's red); the download folders' half dropped; its detach dropped; the "all digits and above 1" of the fourth part dropped (the folders with `0` and `-1` then stay) |
 | QT16b | Leftovers that must stay: the two folders of a run that is still going (each with a `pid` that names a process the suite started and later stops, its image attached); a leftover of each kind while a stand-in `id -u` answers another number that is not 0; a download folder whose `mnt` is a link to the mount point of a second image the suite attached | the going run's two folders are as they were and its image is attached; under the stand-in both leftovers are as they were; the second image is still attached, and the folder that held the link is gone | the fourth part of the test dropped; the owner part dropped; the test of `mnt` dropped |
-| QT17 | Run as root (a stand-in `id`); `L1_CODESIGN` set and `L1_APPLICATIONS` unset | refused before any request, each | each refusal dropped |
+| QT17 | Run as root (a stand-in `id`); `L1_CODESIGN` set and `L1_APPLICATIONS` unset; a tag that is no version; a commit that is not 40 digits [the last two added at the build] | refused before any request, each | each refusal dropped (the tag's and the commit's are one line) |
 | QT18 | The pin, on the file itself before any rewrite | the address is the published `https://` one and the protocol `=https`, each once and assigned from no variable; the fetch line holds `--proto "$PROTO"`, `--tlsv1.2`, `--max-redirs 5`, `--max-filesize 52428800`; and the gate's own two lines (`check-release-move.sh:43`, `:113-114`) hold the same address, protocol, redirect limit and size | each of those changed in `signed-get.sh`, one at a time |
 | QT19 | Two runs at once into one folder | one app, whole and passing; both return 0; no hidden folder | (none: step 10's own undo gives the same end; it holds the claim) |
 | QT19c | A second run is started while the first is held at step 9 (a stand-in `ditto` written into the scratch copy holds the first caller only, until the suite lets it go). **Both runs are called inside `$( … )`, as the builder calls them** | while the first is held, the number in each of its two `pid` files is the `$PPID` the stand-in `ditto` saw (the body runs it) and passes `kill -0`, its two folders are as they were and its image is attached; the second returns 0 with the app placed; the first, let go, returns 0 with the same path (step 10's look finds the signed copy); nothing is left of either | the fourth part of step 3's test dropped (the first then loses its folders and returns 1); the mark of step 4 taken through `$( … )` (the numbers then name no running process); the mark made `$$` (the number is then the caller's, which runs, and only the comparison sees it) |
 | QT19b | A signed copy is planted after step 2 (a stand-in `ditto` written into the scratch copy plants it, then copies) | the planted copy byte for byte, its path printed, return 0, and a counting stand-in `mv` never ran | the look at the name in step 10 dropped |
-| QT26 | `<folder>` is a link to a folder; is a file; the hidden folder cannot be made in it (a stand-in `mktemp`); it is made with mode 000 (the same stand-in), so that the `cd` fails; it is made with mode 500, so that the `cd` works and the mark's write fails | return 1; return 1; return 2; return 2; return 1 with the mark's sentence; no request in any, and no hidden folder left | the step 1 test dropped; 2 made 1; the `cd`'s failure made 1; the test of the write dropped (a request is then made) |
+| QT26 | `<folder>` is a link to a folder; is a file; is named by a relative path [added at the build]; the hidden folder cannot be made in it (a stand-in `mktemp`); it is made with mode 000 (the same stand-in), so that the `cd` fails; it is made with mode 500, so that the `cd` works and the mark's write fails | return 1; return 1; return 1; return 2; return 2; return 1 with the mark's sentence; no request in any, and no hidden folder left | the step 1 test dropped; its "from `/`" half dropped; 2 made 1; the `cd`'s failure made 1; the test of the write dropped (as built no request is made then either: the `cp` of step 5 fails first, and the case is red by its sentence) |
 | QT27 | `l1s_compiled`: a compiled copy in `~/Applications`; a signed copy there; a Wine wrapper by that name; a link; nothing | 0; 1; 1; 1; 1 | the `l1s_check` half dropped (the signed copy) |
 | QT25 | The way back: `v0.5.0`'s own builder and `signed-app.sh` (from `git show`) against a home where `l1s_get` placed the copy | exit 4, not a byte changed | (none: it holds the claim of section 12) |
+| QT7a | Added at the build, so that `l1s_from_release` has its test in the commit that brings it (QT7 holds it again through the builder, QB2): fetched from `release` with its commit; by the tag the tree is; a checkout; the ref `main`; `release` with no commit; a commit that is not 40 digits; a tag whose tree holds another version; a tree with no changelog | 0 with `<tag>TAB<commit>` for the first two; 1 and no line for each of the rest | each of its three tests dropped, one at a time (3.1) |
 
 **`common/test-make-launcher-app.sh`: the real builder in a copied tree, the compiler a counting stand-in.**
 
@@ -670,7 +693,7 @@ download folder gone, `l1s_get` returns 1 with its sentence, and the server saw 
 | QT6d | It can be written to by its mode, and the hidden folder cannot be made there (a stand-in `mktemp` fails for that folder) | the app is in `~/Applications`, with the line; one request; exit 4 | the builder's second call for 2 dropped |
 | QT6e | The hidden folder cannot be made there (the same stand-in), and a compiled copy is in `~/Applications` | no request, the compiler ran, exit 0, QD8's line, and no "Move it to the Trash" sentence | the "unless a compiled copy is there" of 3.2 dropped (the sentence is then printed about the player's own copy) |
 | QT6c | It can be written to, and a compiled copy is in `~/Applications` (QL1's own case) | the signed copy in `$L1_APPLICATIONS`, the compiled one byte for byte, exit 4, the compiler never ran | the place made `$DEST` |
-| QT7 | A checkout; the ref `main`; `release` with no commit; a tag whose tree holds another version | the compile, no request, each | one conjunct of `l1s_from_release` dropped at a time, each with its own case |
+| QT7 | A checkout; the ref `main`; `release` with no commit; a tag whose tree holds another version | the compile, no request, each | each of `l1s_from_release`'s three tests (3.1) dropped, one at a time, each with its own case |
 | QT7b | `--dest "$HOME/Applications"` and `--name`, each with the release variables set (`--release` is held by the builder's `:68` already) | as today, no request | the "no option was given" test dropped |
 | QT8b | From a release, the server answers 404 | the two `14unch3r (signed): ` lines, then the compile: exit 0 and a compiled copy; with no compiler, exit 3 as today | the fallback taken out |
 | QT9 | TERM to the builder's whole process group while the image is attached (the suite waits for a marker and checks the mount is there before it signals; a signal to the builder alone would only wait for the fetch to finish) | nothing attached, no hidden folder, no download folder; at the name either nothing or a whole app that passes | the subshell's detach dropped |

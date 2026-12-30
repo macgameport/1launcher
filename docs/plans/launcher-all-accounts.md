@@ -141,7 +141,9 @@ not measured: probably harmless until it is quit.] `Look.byHand`'s "quit 14unch3
     another group. So 1.2's inference holds as measured: Finder's drag left the bundle owned by the account
     that dragged it, group `admin`, not writable by the group. **The same line in the second account, the same
     day:** every line equal, and that account is an administrator too. So the "before" reading is taken in the
-    account that does the drag. Steps 2 to 5 not run yet.
+    account that does the drag.
+    **Step 2, the same day, passed:** in the second account the foot line came and its sheet had the buttons
+    Not Now and Open the Release Page (James: "Not Now and Release Page"), and no Update. Steps 3 to 5 not run yet.
   - **AP3 (G3), only if AD1 (b) is wanted, after AP1, on the Studio**, no second account needed, each signing on James's
     yes (it sends files to Apple), as SP3 was run:
     1. Two probe builds of one commit, both new numbers, `v0.0.<n>` and `v0.0.<n+1>`, made with `bash

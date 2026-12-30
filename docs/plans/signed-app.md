@@ -825,6 +825,23 @@ stay on `release` `v0.5.0`. That is the rule as built (a setup from a checkout s
 fault; so the half of SL5 that 3.5 calls "the games after 14unch3r's own" is **still not run**, here or anywhere.
 It needs a Mac whose games are all on `release`.
 
+**SL5's second half, the same day, the Studio: passed** (James: "Yes, run it", for the published line that came
+first). The published line for Surviving the Aftermath put that game on `release` `v0.6.0`
+(`surviving-the-aftermath-install.md`, 4.3), and the state went to `ready`. Opened again, the `v0.6.0` window showed
+the foot line, and its sheet was the games' own: "1launcher v0.6.0 is out. This Mac has v0.5.0. Update opens Terminal
+and runs the installer again for each game set up here. It may ask you a question there.", buttons Update and Not Now.
+Update: Terminal ran the update in under twenty seconds and asked nothing. Read from its window: Cities: Skylines
+II's setup from "a temporary copy of macgameport/1launcher at release", all 8 checks passed, "10 of 10 patch scripts
+finished without error", each already applied; "The signed 14unch3r is at /Applications/14unch3r.app; nothing was
+built"; S734M rebuilt; Surviving Mars's seven steps each OK and its setup complete; and the closing lines "Surviving
+the Aftermath: updated. Cities: Skylines II: updated. Surviving Mars: Relaunched: updated. Everything is up to date:
+1launcher v0.6.0. Updated. You can close this window." **Afterwards, on disk:** the three stamps are `release`
+`v0.6.0`, the state `current`; each deployed launcher and the deployed `updates.sh` are byte for byte the tag's; the
+four wrappers' doors are `drwx------` and `wrappers.sh close --check` prints nothing for any; nothing of Wine or
+Steam runs; the update's temporary folder and its lock are gone; 14unch3r had quit. **Not read:** whether the
+output had a "Closed to the other accounts" line per wrapper (the window was read in parts, and it is closed now),
+and no game was started afterwards. So **SL5 is passed in both halves**, with those two things not read.
+
 
 ## 10. Exit criteria
 

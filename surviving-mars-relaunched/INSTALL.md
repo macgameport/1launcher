@@ -229,6 +229,20 @@ W="$(bash "$HOME/Library/Application Support/1launcher/surviving-mars-relaunched
 
 Opening the wrapper itself from Finder does not do the same: a wrapper made by Porting Kit, or cloned from one,
 then starts Steam outside the game's app, and one made by the installer shows Wineskin's settings window instead ([#27](https://github.com/macgameport/1launcher/issues/27)).
+Opening a wrapper directly does not let another account open it by its path; the next start of the game through
+its app closes the inside again.
+
+## Other accounts of this Mac
+
+From v0.6.0 the game's wrapper is closed to the other accounts of the Mac: only your account can open the
+folder, so no other account can read or change the game, its Steam or your saves. An update or the next start
+closes an older install's, and says so once.
+
+If an install or a start stops with **"Something in … does not belong to your account"**, a file or folder
+inside the wrapper is owned by another account. If you put it there yourself, take it out and try again. If you
+did not, another account of this Mac wrote into the folder while it was open to them, and may have changed
+other files in it too: to be safe, remove the game ([Uninstall](#uninstall)) and install it again. Removing
+what another account put there may need an administrator.
 
 ## A Steam Cloud conflict
 

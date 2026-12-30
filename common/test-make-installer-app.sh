@@ -219,6 +219,16 @@ n="$(grep -c 'install\.sh)"' "$G2")"
 with="$(grep -cE 'install\.sh\)" 1launcher-install 3215050( |$|`)' "$G2")"
 check "  ...and every pasted line in it names that game by its ID" "$([ "$n" -ge 1 ] && echo some):$((n - with))" "some:0"
 check "  ...the table's guide for that game is that file" "$(awk -F'\t' '$1 == 3215050 { print $4 }' "$T/common/games.tsv")" "https://github.com/macgameport/1launcher/blob/main/surviving-mars-relaunched/INSTALL.md"
+# --- the third game's guide (docs/plans/surviving-the-aftermath-install.md, 3.7): from its release it holds the pasted line
+G3="$REPO/surviving-the-aftermath/README.md"
+n="$(grep -o 'raw\.githubusercontent\.com/macgameport/1launcher/[^ )"`]*' "$G3" | wc -l | tr -d ' ')"
+same="$(grep -o 'raw\.githubusercontent\.com/macgameport/1launcher/[^ )"`]*' "$G3" | grep -cx 'raw.githubusercontent.com/macgameport/1launcher/release/install.sh')"
+check "the pasted line in Surviving the Aftermath's guide: there, and the same address" "$([ "$n" -ge 1 ] && echo some):$((n - same))" "some:0"
+n="$(grep -c 'install\.sh)"' "$G3")"
+with="$(grep -cE 'install\.sh\)" 1launcher-install 684450( |$|`)' "$G3")"
+check "  ...and every pasted line in it names that game by its ID" "$([ "$n" -ge 1 ] && echo some):$((n - with))" "some:0"
+check "  ...the table's guide for that game is that file, and it does not open with the mark of a game not released" \
+  "$(awk -F'\t' '$1 == 684450 { print $4 }' "$T/common/games.tsv"):$(head -n 1 "$G3" | grep -c '^> \*\*Not released')" "https://github.com/macgameport/1launcher/blob/main/surviving-the-aftermath/README.md:0"
 printf 'x12\tbad-id-game\tBad Id Game\thttps://example.invalid/\n' >> "$T/common/games.tsv"
 check "a row whose ID is not digits: exit 2, nothing built" \
   "$(env HOME="$T/home" TMPDIR="$T/tmp" bash "$S" --dest "$T/d6" --game bad-id-game --no-icon > "$T/build.out" 2>&1; echo $?):$([ -e "$T/d6" ] && echo made || echo none):$(grep -c 'no Steam app ID of digits' "$T/build.out")" "2:none:1"

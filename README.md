@@ -20,6 +20,7 @@ publisher's support team: they cannot help with it. See also the [security polic
 |---|---|---|---|
 | **Cities: Skylines II** | [`cities-skylines-2/`](cities-skylines-2/README.md) | Wine 11 + DXMT, free, no CrossOver | Playable; details in its README |
 | **Surviving Mars: Relaunched** | [`surviving-mars-relaunched/`](surviving-mars-relaunched/README.md) | Wine 10 + Apple's D3DMetal 3.0, free, no CrossOver: its [installer](surviving-mars-relaunched/INSTALL.md) fetches each piece from its publisher | Plays on its maintainer's Macs; integration glue, not a product |
+| **Surviving the Aftermath** | [`surviving-the-aftermath/`](surviving-the-aftermath/README.md) | Wine 11 + DXMT, free, no CrossOver | Plays on its maintainer's Macs, from v0.6.0; integration glue, not a product |
 
 Everything that used to sit at the top level of this repository is now in `cities-skylines-2/`. What
 changed in each release is in the [changelog](CHANGELOG.md).
@@ -75,13 +76,13 @@ Cloned this before the folders moved? `git pull`, then run setup the way you alw
 
 ## Compatibility
 
-Apple Silicon Macs only. Both games run Intel (x86-64) Wine under Rosetta 2, so Rosetta must be installed.
+Apple Silicon Macs only. All three games run Intel (x86-64) Wine under Rosetta 2, so Rosetta must be installed.
 
-| | Cities: Skylines II | Surviving Mars: Relaunched |
-|---|---|---|
-| **Tested** | macOS 26 on an M3 Max and macOS 27.0.1 on an M5 Max: played and benchmarked. macOS 27.2 on an M3 Max: boots to the main menu. One user report from an M4 Pro on macOS 27.0 | macOS 27.2, on an M3 Max and an M5 Max. One user report from a Mac mini M4 on macOS 27.2.1: installed by the pasted line and played (on 26.7.3 the installer had stopped at its tools step) |
-| **Untested** | macOS 14 and 15. DXMT's own minimum is macOS 14, but the DXMT library inside the Porting Kit engine that the install guide uses is built for macOS 26, and macOS does not load a library built for a newer release. Treat macOS 26 as the floor until someone reports otherwise | macOS 14 to 26. Apple's D3DMetal 3.0 is built for macOS 14.0, and the wrapper and Wine the installer fetches for 10.15 (read from the files, 2026-11-13), but nobody has run this there |
-| **Not supported** | Intel Macs; macOS 13 and earlier; macOS 28 and later | Intel Macs; macOS before 14; macOS 28 and later |
+| | Cities: Skylines II | Surviving Mars: Relaunched | Surviving the Aftermath |
+|---|---|---|---|
+| **Tested** | macOS 26 on an M3 Max and macOS 27.0.1 on an M5 Max: played and benchmarked. macOS 27.2 on an M3 Max: boots to the main menu. One user report from an M4 Pro on macOS 27.0 | macOS 27.2, on an M3 Max and an M5 Max. One user report from a Mac mini M4 on macOS 27.2.1: installed by the pasted line and played (on 26.7.3 the installer had stopped at its tools step) | macOS 27 on an M5 Max: installed from nothing, and played. macOS 27.2 on an M3 Max: installed, and a save from the other Mac loaded |
+| **Untested** | macOS 14 and 15. DXMT's own minimum is macOS 14, but the DXMT library inside the Porting Kit engine that the install guide uses is built for macOS 26, and macOS does not load a library built for a newer release. Treat macOS 26 as the floor until someone reports otherwise | macOS 14 to 26. Apple's D3DMetal 3.0 is built for macOS 14.0, and the wrapper and Wine the installer fetches for 10.15 (read from the files, 2026-11-13), but nobody has run this there | macOS 14 to 26. Its Wine and DXMT are the ones Cities: Skylines II's installer uses, so the same holds: treat macOS 26 as the floor until someone reports otherwise |
+| **Not supported** | Intel Macs; macOS 13 and earlier; macOS 28 and later | Intel Macs; macOS before 14; macOS 28 and later | Intel Macs; macOS 13 and earlier; macOS 28 and later |
 
 Two things to know about macOS 27:
 
@@ -110,16 +111,16 @@ says so.
   download above does the same with no line to paste.
 - **A shorter wait for Apple's Command Line Tools** during an install: asked for at the start, so that the wait
   can overlap the downloads.
-- **Surviving the Aftermath**, as the third game: built, in testing. On Wine 11 with DXMT it plays, saves and
-  loads, and its videos play with a one-byte change to Wine. Its installer is written and has not been run whole
-  yet ([its guide](surviving-the-aftermath/README.md), [what was found](docs/plans/surviving-the-aftermath.md)).
+- **Surviving the Aftermath**, the third game: released in v0.6.0. On Wine 11 with DXMT it plays, saves and
+  loads, and its videos play with a one-byte change to Wine
+  ([its guide](surviving-the-aftermath/README.md), [what was found](docs/plans/surviving-the-aftermath.md)).
 - **Workers & Resources: Soviet Republic**, as a game after it.
 - **An install that runs inside the 14unch3r window** in place of a Terminal window, after the launcher-first
   install has run on players' Macs.
 - **14unch3r for every account of a Mac.** The downloaded 14unch3r, dragged into Applications, already opens in every
   account, and each account keeps its own games. Left: how an account other than the one that dragged it in updates
   it, and the guides' words for it. Plan:
-  [`docs/plans/launcher-all-accounts.md`](docs/plans/launcher-all-accounts.md), not checked.
+  [`docs/plans/launcher-all-accounts.md`](docs/plans/launcher-all-accounts.md), checked; nothing built.
 
 ## Layout
 
@@ -127,6 +128,7 @@ says so.
 |---|---|
 | [`cities-skylines-2/`](cities-skylines-2/) | everything for Cities: Skylines II |
 | [`surviving-mars-relaunched/`](surviving-mars-relaunched/) | everything for Surviving Mars: Relaunched |
+| [`surviving-the-aftermath/`](surviving-the-aftermath/) | everything for Surviving the Aftermath |
 | `common/` | what every game shares: 14unch3r, the window that lists the games, its builder and its table of games; checks and tests |
 | `docs/plans/` | plans for the repository as a whole |
 | `scripts/` | compatibility only: old paths that existing clones and outside links still use |

@@ -1,5 +1,3 @@
-> **Not released.** The installer for this game is built and its tests pass, but it has not yet been run whole on a Mac, so this guide gives no line to paste and the released 14unch3r does not offer the game yet.
-
 # Surviving the Aftermath on Apple Silicon
 
 An installer, a launcher and one small tool that run the Windows build of *Surviving the Aftermath* (Steam app
@@ -12,13 +10,19 @@ Iceflake Studios, and none of the game's files are in this repository: you need 
 
 ## What has been seen to work
 
-Measured on one Mac (a Mac Studio, macOS 27) on 2026-12-22, in a test wrapper, on Wine 11.0 with DXMT v0.80. The installer described below makes the same setup, and has not itself been run yet.
+Measured in December 2026 on two Macs, a Mac Studio and a MacBook Pro, both on macOS 27, on Wine 11.0 with
+DXMT v0.80.
 
+- The installer below ran from its first step to its last on both, on the first from nothing, and the game
+  then started and played; on the first Mac from its tile in 14unch3r. A second run on a finished install
+  found every step done.
 - The game starts, and its menu comes about a minute after the start.
 - A new colony was played, saved, the game quit, and the save loaded again. Settings and sound work.
 - The intro and the menu's background video play, with one changed byte in Wine
-  ([below](#what-the-installer-changes-in-wine)). Without it they stay black, and the game still plays.
-- Steam Cloud uploaded the saves within 12 seconds of the game's end.
+  ([below](#what-the-installer-changes-in-wine)). Without it they stay black, and the game still plays. Seen on
+  the first Mac.
+- Steam Cloud uploaded the saves within 12 seconds of the game's end, and the save made on the first Mac
+  loaded on the second.
 - The game did not ask for a Paradox account.
 
 ## What you need
@@ -32,9 +36,54 @@ Measured on one Mac (a Mac Studio, macOS 27) on 2026-12-22, in a test wrapper, o
 
 ## The install
 
-There is no line to paste yet: see the first line of this page. When the game is released, this section gets
-the same two ways in as the other games' guides: 14unch3r's download with a click on the game, and one pasted
-line.
+Two ways in, and both run the same installer. The game is offered from v0.6.0 of this project on.
+
+### With the download
+
+1. Download **[14unch3r.dmg](https://github.com/macgameport/1launcher/releases/latest/download/14unch3r.dmg)**
+   and open it. Drag **14unch3r** onto the **Applications** folder beside it, then eject the disk image. If you
+   have 14unch3r already, update it instead: it says at the foot of its window when a new version is out.
+2. Open 14unch3r from Applications. macOS asks once whether to open an app downloaded from the Internet:
+   click **Open**.
+3. Click **Surviving the Aftermath**, a grey tile until the game is installed, then **Install** at the
+   question. Terminal opens and runs the same installer as the line below: from here, follow step 2.
+
+### Or with one pasted line
+
+1. Open **Terminal** (in Applications → Utilities), paste this line and press Return:
+
+   ```bash
+   /bin/bash -c "$(curl --proto '=https' --tlsv1.2 -fsSL https://raw.githubusercontent.com/macgameport/1launcher/release/install.sh)" 1launcher-install 684450
+   ```
+
+   The number at its end is the game's Steam app ID: it tells the installer which game is meant.
+
+   macOS 26.4 and later can stop a pasted command with "Possible malware, paste blocked"; it is reported
+   to let you paste it anyway. What the line runs is the script at that address, which you can read in a
+   browser first.
+2. The window works through seven steps and says what each one is doing. It can ask for two things on the
+   way: to install Rosetta 2 (type `y`), and, in a box from Apple, to install Apple's Command Line Tools
+   (press Install, then Agree). Leave the window open; the Mac is kept awake while it runs. macOS 27 may show
+   "App Update Required ... will not open in macOS 28", during the install or when the game starts. That is
+   expected and nothing needs updating: macOS 28 will not run these games, so do not upgrade to it
+   ([Compatibility](../README.md#compatibility)).
+3. When Steam's sign-in window appears, sign in with the account that owns the game, with "Remember me"
+   ticked. Steam may ask for a code from your email or the Steam app. Before the sign-in window, a small
+   window that says "Updating Steam..." shows Steam downloading its own update: leave it, and do not press
+   its Cancel.
+4. In Steam, click **Library**, then **Surviving the Aftermath**, then **Install**. The download is about
+   2 GB. When it finishes Steam shows a green Play button: do not press it. The installer's window sees the
+   download finish and goes on by itself.
+5. The installer closes Steam and builds the app. It ends with `Done.`
+6. Play: **Surviving the Aftermath** in Applications, or **14unch3r**, the window that lists every game set up
+   on this Mac.
+
+To look before it touches anything, give it `--check`. With the pasted form the words after the closing quote
+are a name and then the arguments: `... install.sh)" 1launcher-install 684450 release --check`
+
+What the Surviving Mars: Relaunched guide says under
+["Good to know"](../surviving-mars-relaunched/INSTALL.md#the-quick-way) about a VPN, an install stopped part
+way, updates and what the daily check for them sends holds here too: the installer's stages are the same.
 
 What the installer does, in seven steps, each said in its window:
 
@@ -120,13 +169,26 @@ Relaunched; they have not been needed, and so not been tried, on this game.
 2. In the saves' folder, delete the files the app named. In Steam's folder, delete `remotecache.vdf`.
 3. Start the game. Steam fetches the cloud's copy when it signs in.
 
+## Other accounts of this Mac
+
+The game's wrapper is closed to the other accounts of the Mac: only your account can open the folder, so no
+other account can read or change the game, its Steam or your saves. The installer closes it, and every start of
+the game looks again. Opening the wrapper directly does not let another account open it by its path; the next
+start of the game through its app closes the inside again.
+
+If an install or a start stops with **"Something in … does not belong to your account"**, a file or folder
+inside the wrapper is owned by another account. If you put it there yourself, take it out and try again. If you
+did not, another account of this Mac wrote into the folder while it was open to them, and may have changed
+other files in it too: to be safe, remove the game ([Uninstall](#uninstall)) and install it again. Removing
+what another account put there may need an administrator.
+
 ## Not tried, or not known
 
 - **The frame rate** has not been measured, in a new colony or a grown one.
 - **Mods** have not been tried.
 - **The five DLC on sale** have not been tried: the account these tests ran on owns none of them.
 - **Steam's own Play button** has not been tried. The game is started by its app.
-- **A second Mac.** Everything above is from one.
+- **On the second Mac** the intro was not watched for, and no save was made there and uploaded.
 
 ## If you ask for help
 

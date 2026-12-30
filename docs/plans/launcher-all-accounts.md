@@ -143,7 +143,10 @@ not measured: probably harmless until it is quit.] `Look.byHand`'s "quit 14unch3
     day:** every line equal, and that account is an administrator too. So the "before" reading is taken in the
     account that does the drag.
     **Step 2, the same day, passed:** in the second account the foot line came and its sheet had the buttons
-    Not Now and Open the Release Page (James: "Not Now and Release Page"), and no Update. Steps 3 to 5 not run yet.
+    Not Now and Open the Release Page (James: "Not Now and Release Page"), and no Update.
+    **Step 3, the same day, in part:** at the drag over the first account's copy, **Finder asked for a password**
+    (James: "Asked for a password"). Whether the copy was then replaced, and who owns it, is step 4's reading,
+    not back yet; step 5 not run yet.
   - **AP3 (G3), only if AD1 (b) is wanted, after AP1, on the Studio**, no second account needed, each signing on James's
     yes (it sends files to Apple), as SP3 was run:
     1. Two probe builds of one commit, both new numbers, `v0.0.<n>` and `v0.0.<n+1>`, made with `bash

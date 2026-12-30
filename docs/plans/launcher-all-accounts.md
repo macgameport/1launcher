@@ -126,6 +126,14 @@ not measured: probably harmless until it is quit.] `Look.byHand`'s "quit 14unch3
        throughout). G2 is read from the owner here: if it moved, the first account is sent to the release page next
        time, by `canReplace()`'s uid test.
     5. It opens in both accounts; record any question macOS asks in either.
+    **Handed over 2026-12-30**, the day `v0.6.0` came out (James: "Give me the steps"). Steps 1 and 4 are one
+    line, the same before and after, tried on the Studio first (it prints the owner, the group and the modes of the
+    bundle and its `Contents`, the `ls -led` line, the names of the extended attributes, the version, the first
+    three entries of another owner or group, and who ran it):
+    ```bash
+    /bin/bash -c 'a=/Applications/14unch3r.app; stat -f "%Su:%Sg %Sp %N" "$a" "$a/Contents"; ls -led "$a"; echo "xattr: $(xattr "$a" | tr "\n" " ")"; echo "version: $(/usr/libexec/PlistBuddy -c "Print :CFBundleShortVersionString" "$a/Contents/Info.plist")"; o=$(stat -f %Su "$a"); g=$(stat -f %Sg "$a"); echo "of another owner: $(find "$a" ! -user "$o" | head -3)"; echo "of another group: $(find "$a" ! -group "$g" | head -3)"; echo "I am: $(id -un), administrator: $(id -Gn | tr " " "\n" | grep -cx admin)"'
+    ```
+    The iMac is the one that arrived in mid-December, the one SL4 ran on. Not run yet.
   - **AP3 (G3), only if AD1 (b) is wanted, after AP1, on the Studio**, no second account needed, each signing on James's
     yes (it sends files to Apple), as SP3 was run:
     1. Two probe builds of one commit, both new numbers, `v0.0.<n>` and `v0.0.<n+1>`, made with `bash

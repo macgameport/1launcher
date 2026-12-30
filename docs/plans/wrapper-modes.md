@@ -627,8 +627,11 @@ scratch file in the tree that spells an old wrapper name fails WT12's census in 
   **One reading back, 2026-12-30,** pasted by James without the Mac's name: `wrapper-0.app`,
   `wrapper-3215050.app`, `wrapper-684450.app` and `wrapper-949230.app`, each "nothing owned by another
   account", `wrappers read: 4`. A wrapper for 684450 exists only on the Studio and on the MacBook (the game is
-  not released), so this is not the iMac's; asked, he said: "Yes, the MacBook". **KL1b is passed for the MacBook. The family
-  iMac is not read yet.**
+  not released), so this is not the iMac's; asked, he said: "Yes, the MacBook". **KL1b is passed for the MacBook.**
+  **The family iMac, the same day:** James pasted `wrappers read: 0`. The account it ran in holds no wrapper, so
+  no stop waits there. He did not say which account it was, and the other one is not known to have been read; a
+  game installed there would be read by the same line. With no wrapper in an account, KL3 has nothing to look
+  at there either, and KP5b stands for it (as KL3 says).
 - **KL2. The MacBook,** at the release, by the update it is offered. Expected: an S1 line per wrapper in the
   update's output, and James plays.
 - **KL3. Two accounts,** on the family iMac at the release, with `launcher-all-accounts.md`'s AP1, only if a

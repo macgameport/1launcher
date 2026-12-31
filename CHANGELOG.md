@@ -7,6 +7,23 @@ the pasted line installs it.
 
 ## Unreleased
 
+## v0.7.0 (2026-12-31)
+
+**14unch3r is now installed in the Mac's Applications folder, as the copy Apple checked. After this update it
+opens and asks about the older copy in your home folder: choose Move to Trash, so that one 14unch3r is left.**
+Until now an install built 14unch3r on the Mac and put it in the Applications folder of your home folder, which
+is not the one the Finder's sidebar opens. An install or an update now fetches the 14unch3r of this release's
+page, checks its signature, and puts it in the Mac's Applications folder. If you choose Keep It, the older
+window stays at its version and no longer updates, and you are asked again after the next update. If the older
+14unch3r was in your Dock, put the new one there. With a Desktop that is kept in iCloud, the 14unch3r shortcut
+is shared with your other Macs: on a second Mac it may open nothing, or the older copy, until that Mac is
+updated too. On an account that is not an administrator's the new copy goes to the Applications folder of
+your home folder. If the copy cannot be fetched, 14unch3r is built on the Mac as before. If you dragged
+14unch3r into Applications yourself, nothing changes (docs/plans/launcher-in-applications.md).
+
+**The line that installs 14unch3r alone no longer needs Apple's Command Line Tools.** It fetches the same
+copy. A game's install still needs them, for the game's own app.
+
 ## v0.6.0 (2026-12-30)
 
 **A third game: Surviving the Aftermath. After the update, 14unch3r shows it as a grey tile, and a click on the

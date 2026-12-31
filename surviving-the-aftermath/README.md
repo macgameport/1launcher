@@ -210,15 +210,14 @@ rm -f ~/Library/Logs/surviving-the-aftermath-launcher.log
 - `~/Library/Application Support/1launcher/surviving-the-aftermath/runs/` holds logs. Look before you delete
   them.
 - **14unch3r** and its preferences are shared with the other games of this project. Remove them only when no
-  other game here uses them:
+  other game here uses them. Move **14unch3r** to the Trash in the Finder: it is in the Applications folder at
+  the top of the disk (`/Applications`), and that removes it for every account of the Mac. Each other account's
+  games, and its own record and preferences, stay. Then remove this account's preferences, and a copy that an
+  older version built on this Mac, or that this account keeps in the Applications folder of its home folder:
 
   ```bash
   rm -rf ~/Applications/14unch3r.app; rm -f ~/Library/Preferences/local.1launcher.window.plist
   ```
-
-  If a **14unch3r** is also in the Applications folder at the top of the disk (`/Applications`, not the one in
-  your home folder), it is this project's too: move it to the Trash in the Finder. That removes it for every
-  account of the Mac. Each other account's games, and its own record and preferences, stay.
 
 ## How it is made
 

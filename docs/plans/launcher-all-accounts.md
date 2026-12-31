@@ -57,6 +57,9 @@ account sees is read from the code (1.2), not run.
   option, with one per account the default. The image's window points at `/Applications` (SA11), so the copy for every
   account is now the default; a copy for one account is still had by dragging into `~/Applications` instead (`l1s_find`
   looks there; SP3 replaced a copy there), or by the pasted line on a Mac with no signed copy in `/Applications`.
+  (From `v0.7.0` that last way is gone on an administrator's account: the pasted line, run from a release, puts
+  the signed copy in `/Applications`, for every account, unless one is in `~/Applications` already:
+  `docs/plans/launcher-in-applications.md`, 3.2.)
 
 **1.2 Who can update it in place.** `canReplace()` (`common/launcher-window.swift:504-510`, its comment at `:502`) holds
 only when the copy is installed and whole, carries both requirements, **is owned by the running account**

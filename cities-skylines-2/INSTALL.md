@@ -83,9 +83,20 @@ Good to know:
   the same way, in the account that put it in Applications: Update fetches the new 14unch3r from this project's
   release page on GitHub, checks its signature, and puts it in place of the old one before it runs the
   installers. Another account of the Mac is sent to the release page instead (the next point).
+- **A 14unch3r that was built on this Mac (from v0.7.0).** Until v0.7.0 an install that found no 14unch3r
+  from the release page built one on the Mac and put it in the Applications folder of your home folder.
+  From v0.7.0 an install or an update fetches
+  the 14unch3r of the release page instead, the copy this project signed and Apple checked, puts it in the
+  Mac's Applications folder and opens it. It asks whether the older copy may go to the Trash: choose Move to
+  Trash, so that one 14unch3r is left. An older copy that is kept stays at its version and no longer
+  updates. If the older one was in your Dock, put the new one there. On an account that is not an
+  administrator's the new copy goes to the Applications folder of your home folder, since that account may
+  not change the Mac's own. If the copy cannot be fetched, the installer builds one on the Mac as before.
 - **More than one account on this Mac.** A 14unch3r in Applications is one copy for every account of the
   Mac. Each account opens the same app and installs its own games, with its own Steam sign-in and saves. To
-  keep 14unch3r to one account, drag it into the Applications folder in your home folder instead. Only the
+  keep 14unch3r to one account, drag it into the Applications folder in your home folder instead, and do
+  that before the first install: from v0.7.0 an install that finds no 14unch3r from the release page puts
+  one in the Mac's Applications folder, for every account. Only the
   account that put the copy in Applications updates it from the window. Any other account is sent to the
   release page: download the new 14unch3r.dmg, quit 14unch3r in every account, and drag the new one over the
   old one in Applications. Finder asks for a password before it replaces it. The copy then belongs to the
@@ -638,15 +649,24 @@ is in **[docs/patch-inventory.md](docs/patch-inventory.md)**.
 ## Uninstall
 
 ```bash
-rm -rf ~/Applications/"Cities Skylines II.app" ~/Applications/"S734M.app" ~/Applications/14unch3r.app ~/cs2-patch "$HOME/Library/Application Support/1launcher/cities-skylines-2"
-defaults delete local.1launcher.window 2>/dev/null; rm -f ~/Library/Preferences/local.1launcher.window.plist
+rm -rf ~/Applications/"Cities Skylines II.app" ~/Applications/"S734M.app" ~/cs2-patch "$HOME/Library/Application Support/1launcher/cities-skylines-2"
 ```
 
 Then delete the wrappers (the game's, and the Windows Steam's if the engine build created one: `bash
 common/wrappers.sh list` prints them) via Porting Kit or the Finder, and the **14unch3r** shortcut on the
-Desktop if you made one: move it to the Trash in the Finder. If a **14unch3r** is also in the Applications folder at
-the top of the disk (`/Applications`, not the one in your home folder), it is this project's too: move it to the Trash
-in the Finder. That removes it for every account of the Mac. Each other account's games, and its own record and
-preferences, stay. Nothing is installed outside those paths.
+Desktop if you made one: move it to the Trash in the Finder.
+
+**14unch3r** and its preferences are shared with the other games of this project. Remove them only when no other
+game here uses them. Move **14unch3r** to the Trash in the Finder: it is in the Applications folder at the top of
+the disk (`/Applications`), and that removes it for every account of the Mac. Each other account's games, and its
+own record and preferences, stay. Then remove this account's preferences, and a copy that an older version built
+on this Mac, or that this account keeps in the Applications folder of its home folder:
+
+```bash
+rm -rf ~/Applications/14unch3r.app
+defaults delete local.1launcher.window 2>/dev/null; rm -f ~/Library/Preferences/local.1launcher.window.plist
+```
+
+Nothing is installed outside those paths.
 Rosetta 2 and Apple's Command Line Tools, if the installer added them, stay: they are Apple's, and other
 programs may use them.

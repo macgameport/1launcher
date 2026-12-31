@@ -934,7 +934,9 @@ with the root `install.sh` of another version (3.3, section 9).
   asked of GitHub and nothing is offered; pasting the line again carries on. Accepted, and said.
 - **It does not keep the Mac awake.** A game's installer starts `caffeinate` (`common/install-core.sh:297`)
   because it downloads for hours. This script downloads nothing itself; Apple's download is Apple's own
-  process, and the wait goes on after a sleep (RC16).
+  process, and the wait goes on after a sleep (RC16). (From `v0.7.0`, run from a release, it has the builder
+  fetch the signed 14unch3r first, a download of about 1.5 MB, and asks for Apple's tools only when that
+  fails: `docs/plans/launcher-in-applications.md`, 3.4.)
 
 ### 3.5 The record, the update, and how a new game arrives (LFD5)
 

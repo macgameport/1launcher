@@ -10,15 +10,15 @@ the lines"): the placing in `/Applications` worked and macOS asked nothing; its 
 them in"; sections 3.5, 5 and 10), and of its three open readings one is answered and
 two ride QL1 (section 6). **Pass 3 (James, 2026-12-30: "Check it now") read both folds and built the sweep of 3.1's
 step 3 in a scratch folder: as worded it tore down a run that was still going, so a run now marks its two folders
-with its process number and the sweep leaves a marked folder alone (3.1, QT16, QT16b, QT19c). A re-read of that fold the same day found that the mark, taken the natural way, names a process that has ended; 3.1's step 4 now gives the one form that works, and QT19c holds it. That second fold was re-read too (the Review log).** **The build started on 2026-12-30 on James's word (asked "Start building it now, beginning with the new fetch file and its tests?": "Start now"), with QB1, on `main`.** **QB2 to QB4, the one unit, were built on 2026-12-30 and 31 (asked "Go on with the next build unit, QB2 to QB4, now?": "Go on with QB2"), and QB5 on 2026-12-31 (asked "Go on with QB5, the new words of the window's question about an older copy?": "Go on with QB5"); QB6 was written on 2026-12-31 (asked "Prepare the release that carries this plan, starting with QB6 (the guides and the changelog)?": "Prepare it") on the branch `prep-v0.7.0`, which joins `main` when the release's sitting begins, since `common/games.tsv` points at the guides on `main`; nothing is released (the as-built header below).** Its release follows Surviving the Aftermath's (QD7), which is out since 2026-12-30 (`v0.6.0`), and the
+with its process number and the sweep leaves a marked folder alone (3.1, QT16, QT16b, QT19c). A re-read of that fold the same day found that the mark, taken the natural way, names a process that has ended; 3.1's step 4 now gives the one form that works, and QT19c holds it. That second fold was re-read too (the Review log).** **The build started on 2026-12-30 on James's word (asked "Start building it now, beginning with the new fetch file and its tests?": "Start now"), with QB1, on `main`.** **QB2 to QB4, the one unit, were built on 2026-12-30 and 31 (asked "Go on with the next build unit, QB2 to QB4, now?": "Go on with QB2"), and QB5 on 2026-12-31 (asked "Go on with QB5, the new words of the window's question about an older copy?": "Go on with QB5"); QB6 was written on 2026-12-31 (asked "Prepare the release that carries this plan, starting with QB6 (the guides and the changelog)?": "Prepare it") on the branch `prep-v0.7.0`, since `common/games.tsv` points at the guides on `main`; the branch joined `main` the same day (asked "Join prep-v0.7.0 into main and begin the release sitting?": "Yes, join it"; `a3bc491`), which began the release's sitting; nothing is released (the as-built header below).** Its release follows Surviving the Aftermath's (QD7), which is out since 2026-12-30 (`v0.6.0`), and the
 plan is checked again before the build if `main` moved under it.** James asked for it on 2026-12-29, after the MacBook showed a dead Desktop shortcut and no
 14unch3r in the Applications folder Finder's sidebar opens ("we have to relocate the main app rther than leave it in
 the user apps folder"; then, to the three choices recorded in `signed-app.md`, 3.6: "Write that plan", which is
 choice 1 there; then "Check it now"). Tracking issue: none yet; one is opened on his word.
 
-> **🔧 As-built (2026-12-31): partial, on `main`, not released; no tracking issue.** QB1 to QB5 are built and on `main`; QB6 (the guides and the changelog) is written on the branch
-> `prep-v0.7.0`, in a worktree of its own, and joins `main` when the release's sitting begins; no live step has
-> run. **QB6 as written (2026-12-31):** `CHANGELOG.md`'s section `v0.7.0`, which opens with 3.6's sentence word
+> **🔧 As-built (2026-12-31): partial, on `main`, not released; no tracking issue.** QB1 to QB5 are built and on `main`; QB6 (the guides and the changelog) was written on the branch
+> `prep-v0.7.0`, in a worktree of its own, and joined `main` on 2026-12-31 (`a3bc491`, James: "Yes, join it"),
+> which began the release's sitting; the branch and its worktree are deleted; no live step has run. **QB6 as written (2026-12-31):** `CHANGELOG.md`'s section `v0.7.0`, which opens with 3.6's sentence word
 > for word; in Surviving Mars's and Cities: Skylines II's guides a point of its own for a 14unch3r that was built
 > on the Mac, one clause in "More than one account" (the drag into the home's folder comes before the first
 > install), and Surviving Mars's table row; in all three guides the uninstall section, which now moves 14unch3r
@@ -678,7 +678,7 @@ builder's header says so. `common/signed-get.sh` is read only from the tree it l
   with their code; the one line each in `launcher-first-install.md`, `launcher-all-accounts.md` (1.1) and
   `signed-app.md` (3.6) that this plan makes untrue.
 
-**Built: QB1 on 2026-12-30, QB2 to QB4 on 2026-12-30 and 31, QB5 on 2026-12-31 (the header names the commits). QB6 is written on the branch `prep-v0.7.0` (2026-12-31) and joins `main` at the release's sitting.**
+**Built: QB1 on 2026-12-30, QB2 to QB4 on 2026-12-30 and 31, QB5 on 2026-12-31 (the header names the commits). QB6 was written on the branch `prep-v0.7.0` and joined `main` on 2026-12-31 (`a3bc491`).**
 **Read at QB4, and read again on 2026-12-31 before QB6: neither file needs a change.** `common/mac-inventory.sh`
 reports 14unch3r in both places already (`:137` for the home's folder and `:138` for the Mac's own, since the
 signed app); the first reading here saw only the first of the two lines. `common/make-installer-app.sh:13` names

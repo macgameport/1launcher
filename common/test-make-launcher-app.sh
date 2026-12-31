@@ -42,20 +42,49 @@
 #   MUTANT=26 ...  exit 3, a skip, for exit 4; must exit 1
 #   MUTANT=27 ...  a signed copy at another --dest built over; must exit 1
 #   MUTANT=28 ...  the usual place known by its spelling alone; must exit 1
+# The signed copy of a release, fetched (docs/plans/launcher-in-applications.md, 3.2 and section 9; QT1b to QT21):
+# the real builder in a tree of its own, where common/signed-get.sh asks a server on 127.0.0.1 for real disk
+# images, codesign (L1_CODESIGN) takes an app for signed when the suite put a seal in it, and xcrun is a stand-in
+# that counts and writes a program of two lines. No host is reached. A mutant of this part runs this part alone,
+# and so does PART=fetch.
+#   MUTANT=29 ...  the fetch never called (QT1b); must exit 1
+#   MUTANT=30 ...  the fetch put before the look for a signed copy (QT1b's second run, QT1c); must exit 1
+#   MUTANT=31 ...  the first place not tested: neither "a folder" nor "this account can change it" (QT6)
+#   MUTANT=32 ...  only "a folder" tested (QT6: the line about the home's folder then comes after the fetch line)
+#   MUTANT=33 ...  ~/Applications not made (QT6)
+#   MUTANT=34 ...  a copy built on this Mac in ~/Applications not looked for (QT6b, QT6e)
+#   MUTANT=35 ...  no second call when the first place took nothing (QT6d)
+#   MUTANT=36 ...  the place made the builder's own target (QT6c)
+#   MUTANT=37, 38, 39 ...  l1s_from_release's three tests, one at a time: the commit, the tree's version, the ref (QT7)
+#   MUTANT=40 ...  the fetch tried with --dest and --name too (QT7b)
+#   MUTANT=41 ...  a failed fetch ends the run (QT8b)
+#   MUTANT=42 ...  the fetch's way out does not detach the image (QT9)
+#   MUTANT=43 ...  --fetch let through to the compile (QT20)
+#   MUTANT=44 ...  the three files not looked for before they are read (QT21)
+#   MUTANT=45 ...  --fetch taken with another option (QT20)
+#   MUTANT=46 ...  a copy that came is exit 3, a skip (QT1b)
 set -u
 export L1_APPLICATIONS=/var/empty/Applications   # never this Mac's own signed 14unch3r (docs/plans/signed-app.md, 3.6; ST21)
 HERE="$(cd "$(dirname "$0")" && pwd)"
-for f in make-launcher-app.sh launcher-window.swift games.tsv paths.sh install-launcher.sh updates.sh tools.sh signed-app.sh; do
+for f in make-launcher-app.sh launcher-window.swift games.tsv paths.sh install-launcher.sh updates.sh tools.sh signed-app.sh signed-get.sh; do
   [ -f "$HERE/$f" ] || { echo "REFUSED: common/$f not found"; exit 2; }
 done
 xcrun -f swiftc >/dev/null 2>&1 || { echo "REFUSED: swiftc is missing (install the Xcode Command Line Tools); nothing was tested"; exit 2; }
+[ "$(id -u)" != 0 ] || { echo "REFUSED: this suite is not run as root (a folder it cannot write to is one of its cases)"; exit 2; }
 T="$(mktemp -d /tmp/make-launcher-app-test.XXXX)"
-trap 'rm -rf "$T"' EXIT
+QSERVER=""; QPIDS=""
+finish() {   # the local server and a held run stopped, by their numbers; what is still attached under the scratch folder detached
+  { [ -n "$QSERVER" ] && kill "$QSERVER"; for p in $QPIDS; do kill -TERM -- "-$p"; done; touch "$T/qctl/release"; wait; } 2> /dev/null
+  mount | sed -n "s|^/dev/[^ ]* on \\(/private$T/.*\\) (.*\$|\\1|p" | while IFS= read -r m; do /usr/bin/hdiutil detach "$m" -force -quiet > /dev/null 2>&1; done
+  chmod -R u+rwx "$T" 2> /dev/null; rm -rf "$T"
+}
+trap finish EXIT
 export TMPDIR="$T/tmpdir"; mkdir -p "$TMPDIR"   # its own temporary folder: the fetch of the signed 14unch3r sweeps it (docs/plans/launcher-in-applications.md, section 8)
 mkdir -p "$T/repo/common" "$T/home/Applications"
 cp "$HERE/make-launcher-app.sh" "$HERE/launcher-window.swift" "$HERE/games.tsv" "$T/repo/common/"
 BUILDER="$T/repo/common/make-launcher-app.sh"; SRC="$T/repo/common/launcher-window.swift"
 INSTALLER="$T/installer.sh"; cp "$HERE/install-launcher.sh" "$INSTALLER"   # LFT12's copy, which mutant 11 edits
+GETSRC="$T/get.sh"; cp "$HERE/signed-get.sh" "$GETSRC"   # the fetch, before its address is rewritten; mutants 37 to 39 and 42 edit it
 
 mutated() { echo "REFUSED: mutant did not apply"; exit 2; }
 drop() {   # <file> <fixed text>: delete the one line that holds it
@@ -103,6 +132,33 @@ PY
   26) sed -i '' 's|nothing was built"; exit 4; }$|nothing was built"; exit 3; }|' "$BUILDER"; grep -q 'nothing was built"; exit 3; }$' "$BUILDER" || mutated ;;
   27) drop "$BUILDER" '! l1s_check "$APP" "$L1S_TEAM" || signed "$APP"' ;;
   28) sed -i '' 's/^  if \[ "\$DEST" = "\$HOME\/Applications" \] || .*/  if [ "$DEST" = "$HOME\/Applications" ]; then/' "$BUILDER"; grep -q '^  if \[ "\$DEST" = "\$HOME/Applications" \]; then$' "$BUILDER" || mutated ;;
+  29) drop "$BUILDER" '[ "$PLAIN" = 0 ] || fetch_signed' ;;
+  30) python3 -I - "$BUILDER" << 'PY' || mutated
+import sys
+p = sys.argv[1]; s = open(p).read()
+a = 'if [ -f "$HERE/signed-app.sh" ]; then\n'; c = '[ "$PLAIN" = 0 ] || fetch_signed\n'
+assert s.count(a) == 1 and s.count(c) == 1
+i = s.index(a); j = s.index("\nfi\n", i) + 4; blk = s[i:j]; s = s[:i] + s[j:]
+k = s.index(c) + len(c); s = s[:k] + blk + s[k:]
+open(p, "w").write(s)
+PY
+      bash -n "$BUILDER" || mutated ;;
+  31) drop "$BUILDER" '{ [ -d "$sys" ] && [ -w "$sys" ]; } || place="$home"' ;;
+  32) sed -i '' 's/^  { \[ -d "\$sys" \] && \[ -w "\$sys" \]; } || place=/  [ -d "$sys" ] || place=/' "$BUILDER"; grep -q '^  \[ -d "\$sys" \] || place="\$home"' "$BUILDER" || mutated ;;
+  33) drop "$BUILDER" '      mkdir -p "$home" 2> /dev/null' ;;
+  34) sed -i '' 's/^      if l1s_compiled; then /      if false; then /' "$BUILDER"; grep -q '^      if false; then ' "$BUILDER" || mutated ;;
+  35) sed -i '' 's/^  for try in 1 2; do$/  for try in 1; do/' "$BUILDER"; grep -q '^  for try in 1; do$' "$BUILDER" || mutated ;;
+  36) sed -i '' 's/^  place="\$sys"$/  place="$DEST"/' "$BUILDER"; grep -q '^  place="\$DEST"$' "$BUILDER" || mutated ;;
+  37) drop "$GETSRC" '  [[ "$commit" =~ $_L1U_COMMIT ]] || return 1' ;;
+  38) sed -i '' 's|/CHANGELOG.md")" \|\| return 1|/CHANGELOG.md")" \|\| v=v0.9.0|' "$GETSRC"; grep -q '/CHANGELOG.md")" || v=v0.9.0' "$GETSRC" || mutated ;;
+  39) drop "$GETSRC" '  { [ "$ref" = release ] || [ "$ref" = "$v" ]; } || return 1' ;;
+  40) sed -i '' 's/^\[ "\$PLAIN" = 0 \] || fetch_signed$/fetch_signed/' "$BUILDER"; grep -q '^fetch_signed$' "$BUILDER" || mutated ;;
+  41) sed -i '' 's/SAID=1; FELL=1; return 0$/SAID=1; FELL=1; exit 1/' "$BUILDER"; grep -q 'SAID=1; FELL=1; exit 1$' "$BUILDER" || mutated ;;
+  42) drop "$GETSRC" '    [ -n "$DL" ] && [ -d "$DL/mnt" ] && /usr/bin/hdiutil detach' ;;
+  43) drop "$BUILDER" 'if [ "$FETCH" = 1 ]; then [ "$SAID" = 1 ] ||' ;;
+  44) drop "$BUILDER" '    [ -f "$HERE/$f" ] || { WHY="common/$f is not in this tree' ;;
+  45) drop "$BUILDER" '[ "$FETCH" = 0 ] || [ "$PLAIN" = 1 ] ||' ;;
+  46) sed -i '' 's|; nothing was built"; exit 4; fi$|; nothing was built"; exit 3; fi|' "$BUILDER"; grep -q '; nothing was built"; exit 3; fi$' "$BUILDER" || mutated ;;
   *) echo "REFUSED: no mutant ${MUTANT}"; exit 2 ;;
 esac
 
@@ -126,6 +182,227 @@ fake() {   # <bundle> <identifier> [wrapper]: an app of someone else's shape at 
   [ "${3:-}" = wrapper ] && mkdir -p "$1/Contents/SharedSupport/prefix"
   return 0
 }
+
+# --- The signed copy of a release, fetched (docs/plans/launcher-in-applications.md, 3.2; QT1b to QT21). The tree
+# $QT holds the builder (the copy a mutant may edit), the fetch with its address rewritten to the local server's,
+# and a changelog that says v0.9.0. Each case has a home and a system Applications folder of its own.
+QT="$T/qt"; QC=0123456789abcdef0123456789abcdef01234567
+mkdir -p "$QT/common" "$T/qbin" "$T/qpath" "$T/qctl" "$T/qsrv" "$T/qimg"
+QTEAM="$(sed -n 's/^L1S_TEAM="\([A-Z0-9]\{10\}\)"$/\1/p' "$HERE/signed-app.sh")"
+[ -n "$QTEAM" ] || { echo "REFUSED: no team is set in common/signed-app.sh"; exit 2; }
+qcounted() { [ "$(grep -cF -- "$1" "$HERE/signed-get.sh")" = "$2" ] || { echo "REFUSED: signed-get.sh has moved from under this suite ($1)"; exit 2; }; }
+qcounted 'IMAGES="https://github.com/macgameport/1launcher/releases/download" PROTO="=https"' 1
+qcounted '/usr/bin/mktemp -d "$F/' 1; qcounted '/usr/bin/ditto ' 1
+cat > "$T/qbin/codesign" <<STUB
+#!/bin/bash
+text="" path=""
+for a in "\$@"; do case "\$a" in -R=*) text="\${a#-R=}" ;; -*) ;; *) path="\$a" ;; esac; done
+case "\$text" in *'subject.OU] = "$QTEAM"'*) ;; *) exit 3 ;; esac
+case "\$path" in *.dmg) case "\$text" in *'"local.1launcher.window.dmg"'*) exit 0 ;; esac; exit 3 ;; esac
+[ -f "\$path/Contents/_CodeSignature/CodeResources" ]
+STUB
+cat > "$T/qbin/mktemp" <<STUB
+#!/bin/bash
+if [ -f "$T/qctl/mktemp-fail" ]; then case "\${2:-}" in "\$(cat "$T/qctl/mktemp-fail")"/.14unch3r-get.*) exit 1 ;; esac; fi
+exec /usr/bin/mktemp "\$@"
+STUB
+cat > "$T/qbin/ditto" <<STUB
+#!/bin/bash
+if [ -e "$T/qctl/hold" ] && [ ! -e "$T/qctl/held" ]; then
+  : > "$T/qctl/held.new"; /bin/mv "$T/qctl/held.new" "$T/qctl/held"
+  while [ ! -e "$T/qctl/release" ]; do sleep 0.1; done
+fi
+exec /usr/bin/ditto "\$@"
+STUB
+cat > "$T/qpath/xcrun" <<STUB
+#!/bin/bash
+# the compiler, counted: it writes a program of two lines, which draws no icon
+echo "\$*" >> "$T/qcalls"
+[ -e "$T/qctl/no-compiler" ] && exit 1
+if [ "\${1:-}" = swiftc ]; then
+  out=""; while [ \$# -gt 0 ]; do [ "\$1" = -o ] && out="\${2:-}"; shift; done
+  [ -n "\$out" ] || exit 1
+  printf '#!/bin/sh\nexit 1\n' > "\$out"; chmod 755 "\$out"
+fi
+exit 0
+STUB
+chmod 755 "$T/qbin/"* "$T/qpath/xcrun"
+cat > "$T/qserver.py" <<'PY'
+import http.server, os, sys
+t = sys.argv[1]
+class H(http.server.BaseHTTPRequestHandler):
+    def log_message(self, *a): pass
+    def do_GET(self):
+        with open(t + "/qreq", "a") as f: f.write(self.path + "\n")
+        p = t + "/qsrv" + self.path
+        if os.path.exists(t + "/qctl/404") or ".." in self.path or not os.path.isfile(p):
+            b = b"Not Found"; self.send_response(404); self.send_header("Content-Length", str(len(b))); self.end_headers(); self.wfile.write(b); return
+        b = open(p, "rb").read(); self.send_response(200); self.send_header("Content-Length", str(len(b))); self.end_headers(); self.wfile.write(b)
+s = http.server.ThreadingHTTPServer(("127.0.0.1", 0), H)
+open(t + "/qport.new", "w").write(str(s.server_address[1])); os.rename(t + "/qport.new", t + "/qport")
+s.serve_forever()
+PY
+python3 -I "$T/qserver.py" "$T" & QSERVER=$!
+for _ in $(seq 1 50); do [ -f "$T/qport" ] && break; sleep 0.1; done
+[ -f "$T/qport" ] || { echo "REFUSED: the local server did not start"; exit 2; }
+qtree() {   # <tree>: the builder and what it reads, the fetch asking the local server and using the stand-ins by name
+  mkdir -p "$1/common"
+  cp "$BUILDER" "$HERE/games.tsv" "$HERE/updates.sh" "$HERE/signed-app.sh" "$1/common/"
+  echo '// the stand-in compiler reads no source' > "$1/common/launcher-window.swift"
+  sed -e "s|IMAGES=\"https://github.com/macgameport/1launcher/releases/download\" PROTO=\"=https\"|IMAGES=\"http://127.0.0.1:$(cat "$T/qport")\" PROTO=\"=http\"|" \
+    -e "s|/usr/bin/mktemp -d \"\$F/|$T/qbin/mktemp -d \"\$F/|" -e "s|/usr/bin/ditto |$T/qbin/ditto |" "$GETSRC" > "$1/common/signed-get.sh"
+  grep -qF "IMAGES=\"http://127.0.0.1:$(cat "$T/qport")\" PROTO=\"=http\"" "$1/common/signed-get.sh" || { echo "REFUSED: the address was not rewritten"; exit 2; }
+  if grep -q 'github\.com.*releases/download' "$1/common/signed-get.sh"; then echo "REFUSED: the fetch under test still names the release pages"; exit 2; fi
+  printf '%s\n' '# Changelog' '' '## Unreleased' '' '## v0.9.0 (2026-12-30)' '' 'Words.' > "$1/CHANGELOG.md"
+}
+qtree "$QT"
+qapp() {   # <folder> <version without v>: a 14unch3r.app the stand-in codesign takes for signed
+  local a="$1/14unch3r.app" pl
+  mkdir -p "$a/Contents/MacOS" "$a/Contents/Resources" "$a/Contents/_CodeSignature"
+  pl="$a/Contents/Info.plist"; plutil -create xml1 "$pl"
+  plutil -replace CFBundleIdentifier -string local.1launcher.window "$pl"
+  plutil -replace CFBundleShortVersionString -string "$2" "$pl"; plutil -replace L1Commit -string "$QC" "$pl"
+  plutil -replace LSMinimumSystemVersion -string 14.0 "$pl"
+  printf '#!/bin/sh\n' > "$a/Contents/MacOS/launcher-window"; chmod 755 "$a/Contents/MacOS/launcher-window"
+  echo seal > "$a/Contents/_CodeSignature/CodeResources"
+}
+qapp "$T/qimg" 0.9.0; mkdir -p "$T/qsrv/v0.9.0"
+hdiutil create -quiet -fs HFS+ -format UDZO -volname 14unch3r -srcfolder "$T/qimg" "$T/qsrv/v0.9.0/14unch3r.dmg" || { echo "REFUSED: no disk image could be made"; exit 2; }
+qn=0; QV=(); QTREE="$QT"
+qnew() {   # a new case: its home, QH, and its system Applications folder, QS; the run is from a release unless a case says otherwise
+  qn=$((qn + 1)); QH="$T/q$qn/home"; QS="$T/q$qn/sys"; mkdir -p "$QH" "$QS"
+  QV=(L1_FETCHED_REF=release L1_FETCHED_COMMIT=$QC); QTREE="$QT"; rm -f "$T/qctl/"*
+}
+qrun() {   # [builder arguments]: one run of the tree's builder; sets rc, its output is in $T/out, and the requests and the compiler's calls are counted anew
+  : > "$T/qreq"; : > "$T/qcalls"
+  rc=$(env -u L1_FETCHED_REF -u L1_FETCHED_COMMIT -u L1_UPDATE_DIR HOME="$QH" L1_APPLICATIONS="$QS" L1_CODESIGN="$T/qbin/codesign" PATH="$T/qpath:$PATH" \
+    "${QV[@]}" /bin/bash "$QTREE/common/make-launcher-app.sh" "$@" > "$T/out" 2>&1; echo $?)
+}
+qasked() { tr '\n' ' ' < "$T/qreq" | sed 's/ $//'; }
+qcompiles() { grep -c '^swiftc ' "$T/qcalls"; }
+qlines() { grep '^14unch3r (signed): ' "$T/out" | sed "s|$T/q$qn/||g" | tr '\n' '|'; }   # the step's own lines, in order
+qleft() { { ls -d "$QS"/.14unch3r-* "$QH/Applications"/.14unch3r-* "$TMPDIR"/14unch3r-dl.* 2> /dev/null; mount | grep -F "$T/"; } | sed "s|$T/||g"; }
+qis() { if [ ! -e "$1" ]; then echo absent; elif [ -f "$1/Contents/_CodeSignature/CodeResources" ]; then echo signed; elif [ -x "$1/Contents/MacOS/launcher-window" ]; then echo built; else echo other; fi; }
+qsame() { diff -r "$T/qimg/14unch3r.app" "$1" > /dev/null 2>&1 && echo same; }
+FETCHING='14unch3r (signed): fetching the copy of v0.9.0 from the release page'
+HOMELINE='14unch3r (signed): this account cannot change sys, so the copy goes to the Applications folder in your home folder'
+QD8LINE='14unch3r (signed): this account cannot change sys and has a 14unch3r built on this Mac in its own Applications folder: that one stays, and no copy is fetched'
+AS_TODAY='0|built|||0'   # a run that fetched nothing and said nothing of it: built in ~/Applications, no request, no line of the step, no noise
+
+# QT1b: from a release, nothing on the Mac
+qnew; qrun
+check "QT1b from a release, nothing on this Mac: exit 4, the app is the image's, in the Mac's Applications folder" "$rc:$(qsame "$QS/14unch3r.app")" "4:same"
+check "QT1b ...the compiler never ran, nothing is in ~/Applications, one request, nothing left" "$(qcompiles)|$(ls -A "$QH")|$(qasked)|$(qleft)" "0||/v0.9.0/14unch3r.dmg|"
+check "QT1b ...its two lines, and no other" "$(qlines)|$(grep -vc '^14unch3r (signed): ' "$T/out")" "$FETCHING|14unch3r (signed): the copy of v0.9.0 is at sys/14unch3r.app; nothing was built||0"
+was="$(snap "$QS")"; qrun
+check "QT1b a second run: exit 4, no request, no line of the fetch, not a byte changed" "$rc|$(qasked)|$(qlines)|$(said "^The signed 14unch3r is at $QS/14unch3r.app; nothing was built\$")|$(snap "$QS")" "4|||1|$was"
+
+# QT1c: a signed copy is there already
+qnew; qapp "$QS" 0.8.0; was="$(snap "$QS")"; qrun
+check "QT1c a signed copy in the Mac's Applications folder: exit 4, no request, no line of the fetch, not a byte changed" "$rc|$(qasked)|$(qlines)|$(snap "$QS")|$(ls -A "$QH")" "4|||$was|"
+qnew; mkdir -p "$QH/Applications"; qapp "$QH/Applications" 0.8.0; was="$(snap "$QH/Applications")"; qrun
+check "QT1c ...in ~/Applications: the same, and nothing is put into the Mac's own" "$rc|$(qasked)|$(qlines)|$(snap "$QH/Applications")|$(ls -A "$QS")" "4|||$was|"
+qnew; mkdir -p "$QH/Applications"; qapp "$QH/Applications" 0.8.0; qapp "$QS" 0.8.0; was="$(snap "$QH/Applications")$(snap "$QS")"; qrun
+check "QT1c ...in both: the same" "$rc|$(qasked)|$(qlines)|$(snap "$QH/Applications")$(snap "$QS")" "4|||$was"
+
+# QT6: the Mac's Applications folder cannot be changed by this account, or is not there
+qnew; chmod 555 "$QS"; qrun
+check "QT6 the Mac's Applications folder cannot be written to: exit 4, the copy in ~/Applications, which was made" "$rc:$(qsame "$QH/Applications/14unch3r.app"):$(ls -A "$QS")" "4:same:"
+check "QT6 ...the line that says why comes first, then the fetch; one request, the compiler never ran" "$(qlines)|$(qasked)|$(qcompiles)" \
+  "$HOMELINE|$FETCHING|14unch3r (signed): the copy of v0.9.0 is at home/Applications/14unch3r.app; nothing was built||/v0.9.0/14unch3r.dmg|0"
+chmod 755 "$QS"
+qnew; rmdir "$QS"; qrun
+check "QT6 ...it is absent, and so is ~/Applications: the same" "$rc:$(qsame "$QH/Applications/14unch3r.app"):$(qlines | cut -d'|' -f1,2):$([ -e "$QS" ] && echo made)" "4:same:$HOMELINE|$FETCHING:"
+
+# QT6b: it cannot be written to, and a copy built on this Mac is in ~/Applications (QD8)
+qnew; chmod 555 "$QS"; fake "$QH/Applications/14unch3r.app" local.1launcher.window; qrun
+check "QT6b it cannot be written to and a built copy is in ~/Applications: no request, that copy is built again, exit 0" "$rc|$(qasked)|$(qcompiles)|$(qis "$QH/Applications/14unch3r.app")|$(ls -A "$QS")" "0||1|built|"
+check "QT6b ...one line says why, and nothing tells the player to move the copy to the Trash" "$(qlines)|$(said 'Move it to the Trash')" "$QD8LINE||0"
+chmod 755 "$QS"
+
+# QT6d: its mode says yes, and the hidden folder cannot be made in it
+qnew; echo "$QS" > "$T/qctl/mktemp-fail"; qrun
+check "QT6d the folder takes nothing, whatever its mode says: exit 4, the copy in ~/Applications, one request" "$rc:$(qsame "$QH/Applications/14unch3r.app"):$(ls -A "$QS"):$(qasked)" "4:same::/v0.9.0/14unch3r.dmg"
+check "QT6d ...the fetch line once, then the line that says why" "$(qlines)" "$FETCHING|$HOMELINE|14unch3r (signed): the copy of v0.9.0 is at home/Applications/14unch3r.app; nothing was built|"
+
+# QT6e: the same, and a copy built on this Mac is in ~/Applications
+qnew; echo "$QS" > "$T/qctl/mktemp-fail"; fake "$QH/Applications/14unch3r.app" local.1launcher.window; qrun
+check "QT6e the folder takes nothing and a built copy is in ~/Applications: no request, that copy is built again, exit 0" "$rc|$(qasked)|$(qcompiles)|$(qis "$QH/Applications/14unch3r.app")|$(ls -A "$QS")" "0||1|built|"
+check "QT6e ...the line that says why, and nothing about the Trash" "$(qlines)|$(said 'Move it to the Trash')" "$FETCHING|$QD8LINE||0"
+
+# QT6c: it can be written to, and a copy built on this Mac is in ~/Applications (the first update of such a Mac)
+qnew; fake "$QH/Applications/14unch3r.app" local.1launcher.window; was="$(snap "$QH/Applications")"; qrun
+check "QT6c a built copy in ~/Applications and a folder that can be written to: exit 4, the signed copy there, the built one as it was, the compiler never ran" \
+  "$rc:$(qsame "$QS/14unch3r.app"):$([ "$(snap "$QH/Applications")" = "$was" ] && echo untouched):$(qcompiles)" "4:same:untouched:0"
+
+# QT7: what is no release is built as before, with no request and no line of this step
+qtoday() { echo "$rc|$(qis "$QH/Applications/14unch3r.app")|$(qasked)|$(qlines)|$(grep -c 'No such file\|unbound variable\|command not found' "$T/out")"; }
+qnew; QV=(A=1); qrun
+check "QT7 a checkout: built as before, no request" "$(qtoday)" "$AS_TODAY"
+qnew; QV=(L1_FETCHED_REF=main L1_FETCHED_COMMIT=$QC); qrun
+check "QT7 the ref main: the same" "$(qtoday)" "$AS_TODAY"
+qnew; QV=(L1_FETCHED_REF=release); qrun
+check "QT7 release with no commit: the same" "$(qtoday)" "$AS_TODAY"
+qnew; QV=(L1_FETCHED_REF=v0.8.0 L1_FETCHED_COMMIT=$QC); qrun
+check "QT7 a tag whose tree holds another version: the same" "$(qtoday)" "$AS_TODAY"
+qtree "$T/qt2"; rm "$T/qt2/CHANGELOG.md"
+qnew; QTREE="$T/qt2"; qrun
+check "QT7 a tree with no changelog: the same" "$(qtoday)" "$AS_TODAY"
+qnew; QV=(L1_FETCHED_REF=v0.9.0 L1_FETCHED_COMMIT=$QC); qrun
+check "QT7 ...and the tag the tree is, with its commit, is a release: exit 4, the copy fetched" "$rc:$(qsame "$QS/14unch3r.app")" "4:same"
+
+# QT7b: an option names another place or another name
+qnew; mkdir -p "$QH/Applications"; qrun --dest "$QH/Applications"
+check "QT7b --dest, though it names the usual place: built as before, no request" "$(qtoday)|$(ls -A "$QS")" "$AS_TODAY|"
+qnew; qrun --name other
+check "QT7b --name: the same" "$rc|$(qis "$QH/Applications/other.app")|$(qasked)|$(qlines)|$(ls -A "$QS")" "0|built|||"
+
+# QT8b: the release has no image
+qnew; touch "$T/qctl/404"; qrun
+check "QT8b the server answers 404: its two lines, then the build: exit 0 and a built copy" "$rc|$(qis "$QH/Applications/14unch3r.app")|$(qlines)" \
+  "0|built|$FETCHING|14unch3r (signed): The release v0.9.0 has no 14unch3r.dmg (GitHub answered 404).|14unch3r (signed): building one on this Mac instead, as before|"
+check "QT8b ...one request, one compile, nothing in the Mac's own folder, nothing left" "$(qasked)|$(qcompiles)|$(ls -A "$QS")|$(qleft)" "/v0.9.0/14unch3r.dmg|1||"
+qnew; touch "$T/qctl/404" "$T/qctl/no-compiler"; qrun
+check "QT8b ...and with no compiler: exit 3, as before" "$rc:$(said 'window: skipped (swiftc is missing'):$(qis "$QH/Applications/14unch3r.app")" "3:1:absent"
+
+# QT9: the builder's whole process group is ended while the image is attached
+qnew; touch "$T/qctl/hold"; : > "$T/qreq"
+env -u L1_FETCHED_REF -u L1_FETCHED_COMMIT -u L1_UPDATE_DIR HOME="$QH" L1_APPLICATIONS="$QS" L1_CODESIGN="$T/qbin/codesign" PATH="$T/qpath:$PATH" "${QV[@]}" \
+  python3 -I -c 'import os, sys; os.setpgrp(); os.execv("/bin/bash", ["/bin/bash"] + sys.argv[1:])' "$QT/common/make-launcher-app.sh" > "$T/out" 2>&1 &
+qp=$!; QPIDS="$qp"
+for _ in $(seq 1 150); do [ -e "$T/qctl/held" ] && break; sleep 0.1; done
+check "QT9 a run held at its copy: the image is attached, and its two folders are there" "$([ -e "$T/qctl/held" ] && echo held):$(mount | grep -c "$T/tmpdir/14unch3r-dl\..*/mnt "):$(ls -d "$QS"/.14unch3r-get.* 2> /dev/null | wc -l | tr -d ' ')" "held:1:1"
+kill -TERM -- "-$qp" 2> /dev/null; wait "$qp" 2> /dev/null; QPIDS=""
+for _ in $(seq 1 100); do [ -z "$(qleft)" ] && break; sleep 0.1; done
+check "QT9 TERM to the whole group: nothing attached, no hidden folder, no download folder, nothing at the name" "$(qleft)|$(ls -A "$QS")" "|"
+
+# QT20: --fetch, the first half alone
+qnew; qrun --fetch
+check "QT20 --fetch from a release: exit 4 and the copy" "$rc:$(qsame "$QS/14unch3r.app"):$(wc -c < "$T/qcalls" | tr -d ' ')" "4:same:0"
+qnew; touch "$T/qctl/404"; qrun --fetch
+check "QT20 ...the server answers 404: exit 5, its sentence, nothing built, xcrun never run" "$rc|$(qlines)|$(ls -A "$QH")$(ls -A "$QS")|$(wc -c < "$T/qcalls" | tr -d ' ')|$(grep -vc '^14unch3r (signed): ' "$T/out")" \
+  "5|$FETCHING|14unch3r (signed): The release v0.9.0 has no 14unch3r.dmg (GitHub answered 404).|||0|0"
+qnew; QV=(A=1); qrun --fetch
+check "QT20 ...from a checkout: exit 5, its sentence, no request" "$rc|$(qlines)|$(qasked)|$(wc -c < "$T/qcalls" | tr -d ' ')" "5|14unch3r (signed): this tree was not fetched from a release, so no signed copy is fetched|||0"
+qnew; chmod 555 "$QS"; fake "$QH/Applications/14unch3r.app" local.1launcher.window; was="$(snap "$QH/Applications")"; qrun --fetch
+check "QT20 ...a built copy in ~/Applications and a folder that cannot be written to: exit 5, that line once, no request, the copy as it was" \
+  "$rc|$(qlines)|$(qasked)|$(wc -c < "$T/qcalls" | tr -d ' ')|$([ "$(snap "$QH/Applications")" = "$was" ] && echo untouched)" "5|$QD8LINE|||0|untouched"
+chmod 755 "$QS"
+qnew; qrun --fetch --dest "$T/q$qn/other"
+check "QT20 ...with --dest beside it: exit 2, nothing made, no request" "$rc|$(said '^--fetch goes with no other option$')|$([ -e "$T/q$qn/other" ] && echo made)|$(qasked)|$(wc -c < "$T/qcalls" | tr -d ' ')" "2|1|||0"
+qnew; qapp "$QS" 0.8.0; qrun --fetch
+check "QT20 ...a signed copy is there already: exit 4, no request" "$rc|$(qasked)|$(wc -c < "$T/qcalls" | tr -d ' ')" "4||0"
+
+# QT21: a tree without the fetch, or without the update's rules
+qtree "$T/qt3"; rm "$T/qt3/common/signed-get.sh"; qtree "$T/qt4"; rm "$T/qt4/common/updates.sh"
+qnew; QTREE="$T/qt3"; qrun
+check "QT21 common/signed-get.sh is not in the tree: built as before, and nothing of a missing file is printed" "$(qtoday)" "$AS_TODAY"
+qnew; QTREE="$T/qt4"; qrun
+check "QT21 common/updates.sh is not: the same" "$(qtoday)" "$AS_TODAY"
+qnew; QTREE="$T/qt3"; qrun --fetch
+check "QT21 ...and --fetch says which file" "$rc|$(qlines)" "5|14unch3r (signed): common/signed-get.sh is not in this tree, so no signed copy is fetched|"
+
+case "${MUTANT:-0}:${PART:-}" in 29:*|3[0-9]:*|4[0-6]:*|*:fetch) echo "$fails failure(s)"; [ "$fails" = 0 ]; exit ;; esac   # a mutant of this part, and PART=fetch, end here
 
 # --- built from nothing
 D="$T/apps"; mkdir -p "$D"; A="$D/14unch3r.app"
@@ -258,7 +535,7 @@ check "no paths.sh beside the builder, as in every build further up: no key, and
 # compiler is this Mac's. Run with L1_FETCHED_REF=release, so that the Mac is not manual. Without this case a
 # window that was installed from nothing and cannot find its tool would pass every other test.
 J="$T/join"; JH="$T/jhome"; mkdir -p "$J/common" "$JH" "$T/jbin"
-cp "$BUILDER" "$SRC" "$HERE/games.tsv" "$HERE/paths.sh" "$HERE/updates.sh" "$HERE/tools.sh" "$HERE/signed-app.sh" "$J/common/"
+cp "$BUILDER" "$SRC" "$HERE/games.tsv" "$HERE/paths.sh" "$HERE/updates.sh" "$HERE/tools.sh" "$HERE/signed-app.sh" "$HERE/signed-get.sh" "$J/common/"
 cp "$INSTALLER" "$J/common/install-launcher.sh"
 printf '%s\n' '# Changelog' '' '## Unreleased' '' '## v0.4.2 (2026-11-24)' '' 'Words.' > "$J/CHANGELOG.md"
 printf '#!/bin/bash\ncase "$1" in -p) echo /Library/Developer/CommandLineTools ;; *) echo "XS $*" >> "%s/jcalls"; exit 1 ;; esac\n' "$T" > "$T/jbin/xcode-select"

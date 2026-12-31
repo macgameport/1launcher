@@ -2,7 +2,9 @@
 # scripts/install.sh after its settings are set, never run by itself. It parses the options, defines the
 # stages a game calls in order (core_begin, core_mac, core_tools, core_space, core_wine, core_lock,
 # core_steam, core_game, and core_after_setup on the line after the game's setup), and holds the copies of the
-# launcher's lock and Steam helpers. It reads common/wrappers.sh, the rule for finding a wrapper. A game puts its own
+# launcher's lock and Steam helpers. It reads common/wrappers.sh, the rule for finding a wrapper. At an end that
+# worked it opens the signed 14unch3r, when the run brought it or an older copy built on this Mac is still there
+# (docs/plans/launcher-in-applications.md, 3.4). A game puts its own
 # stages between these and after them, and gives every stage its number. No line here names a game, a size
 # or a step: each comes from a setting.
 # Settings the game sets first: GAME_TITLE GAME_APPID GAME_DIR GAME_EXE WRAPPER_VAR STEPS NEED_GB
@@ -38,11 +40,16 @@ MAKE_WRAPPER="$CORE_DIR/make-wrapper.sh"
 # the install's lock (docs/plans/launcher-first-install.md, 3.8): its rule is common/updates.sh's, and the record's
 # folder, where the lock lies, is the one folder common/paths.sh names. Only that folder is taken from paths.sh,
 # and it is not exported: each setup this runs reads paths.sh for itself.
-for _f in paths.sh updates.sh; do
+# The signed 14unch3r (docs/plans/launcher-in-applications.md, 3.4): signed-app.sh finds one, and signed-get.sh
+# tells a copy built on this Mac; both are read for on_exit's rule, and nothing is fetched here (the setup's
+# builder does that).
+for _f in paths.sh updates.sh signed-app.sh signed-get.sh; do
   [ -f "$CORE_DIR/$_f" ] || { echo "The installer's own files are gone (macOS clears old temporary files)."; exit 4; }
 done
 L1_UPDATE_DIR="$( . "$CORE_DIR/paths.sh" 2>/dev/null; printf '%s' "$L1_UPDATE_DIR" )"
 . "$CORE_DIR/updates.sh"
+. "$CORE_DIR/signed-app.sh"
+. "$CORE_DIR/signed-get.sh"
 STEAM_URLS="https://cdn.fastly.steamstatic.com/client/installer/SteamSetup.exe https://cdn.akamai.steamstatic.com/client/installer/SteamSetup.exe"
 STEAM_TESTED_SHA=7d3654531c32d941b8cae81c4137fc542172bfa9635f169cb392f245a0a12bcb
 POLL=5            # seconds between looks at Steam and the download
@@ -99,7 +106,36 @@ on_exit() {
          *) echo "The install stopped. The lines above say why. Open the installer again to carry on from that step." ;;
        esac ;;
   esac
+  open_signed "$rc"
   declare -F game_cleanup > /dev/null && game_cleanup
+}
+# The signed 14unch3r is opened once at an end that worked (exit 0, or 5 where the game has its words for it), when
+# it is on the Mac and either was not there when the install began (SIGNED_AT_START, noted by install_lock and
+# unset under --check) or a copy built on this Mac still lies in the home's Applications folder: a player who
+# kept that one would go on opening a window that no setup rebuilds. Never under --check, and never under an
+# update, whose driver opens it. It is called after the install's lock is let go: a window that opened under a
+# live lock would answer every click on a game with "An install is running".
+open_signed() {   # <the exit code>
+  local app
+  [ "$CHECK" = 0 ] || return 0
+  [ "${L1_UPDATE:-}" != 1 ] || return 0
+  { [ "$1" = 0 ] || { [ "$1" = 5 ] && [ -n "${WORDS_NOFIX:-}" ]; }; } || return 0
+  app="$(l1s_find)" || return 0
+  if [ -z "${SIGNED_AT_START:-}" ]; then
+    echo
+    if [ "$app" = "$HOME/Applications/14unch3r.app" ]; then
+      echo "14unch3r is now at ~/Applications/14unch3r.app, the Applications folder in your home folder, because this account may not change the Mac's own, and opens now. In the Finder: Go, Home, Applications."
+    else
+      echo "14unch3r is now at $app, the Mac's Applications folder, and opens now. If it asks about an older copy, that is the one in your home folder's Applications folder: Move to Trash leaves one 14unch3r."
+    fi
+  elif l1s_compiled; then
+    echo
+    echo "14unch3r opens now: it is the window that lists every game."
+  else
+    return 0
+  fi
+  open "$app"
+  return 0
 }
 trap on_exit EXIT
 # Control-C, a closed window, a kill: without these the EXIT trap saw exit code 0 and said "Done." (measured
@@ -295,6 +331,7 @@ other_steam() {   # a Steam for Windows that is not this prefix's: its wrapper's
 # the install here, before anything is downloaded.
 install_lock() {
   local d who=""
+  SIGNED_AT_START="$(l1s_find)" || SIGNED_AT_START=""   # for open_signed: before anything of this run could bring one
   if [ "${L1_UPDATE:-}" = 1 ] && l1u_lock_live updating; then return 0; fi
   for d in "$(dirname "$L1_UPDATE_DIR")" "$L1_UPDATE_DIR" "$L1_UPDATE_DIR/installed"; do
     if [ -e "$d" ] || [ -L "$d" ]; then

@@ -141,7 +141,7 @@ for f in "$SETUP" "$GAME_ROOT/launch-aftermath.sh" "$GAME_ROOT/make-app.sh" "$FI
          "$GAME_ROOT/../common/make-launcher-app.sh" "$GAME_ROOT/../common/wrappers.sh"; do
   [ -e "$f" ] || { say "The installer's own files are gone (macOS clears old temporary files)."; exit 4; }
 done
-for f in "$GAME_ROOT/../common/paths.sh" "$GAME_ROOT/../common/updates.sh" "$GAME_ROOT/../common/games.tsv" "$GAME_ROOT/../common/signed-app.sh"; do   # setup's record of versions (docs/plans/built-in-update.md, 3.3)
+for f in "$GAME_ROOT/../common/paths.sh" "$GAME_ROOT/../common/updates.sh" "$GAME_ROOT/../common/games.tsv" "$GAME_ROOT/../common/signed-app.sh" "$GAME_ROOT/../common/signed-get.sh"; do   # setup's record of versions (docs/plans/built-in-update.md, 3.3)
   [ -e "$f" ] || { say "The installer's own files are gone (macOS clears old temporary files)."; exit 4; }
 done
 set --

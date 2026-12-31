@@ -48,6 +48,14 @@
 #   MUTANT=34 ..  an older signed copy counted as up to date
 #   MUTANT=35 ..  exit 3 for a Mac that has it and no game
 #   MUTANT=36 ..  one newer than the fetch counted as up to date
+# The signed copy brought by an update (docs/plans/launcher-in-applications.md, 3.4; QT12 to QT12d); each must exit 1:
+#   MUTANT=37 ..  the sentence before the open dropped        MUTANT=38 ..  the open dropped
+#   MUTANT=39 ..  the update's lock let go after the open     MUTANT=40 ..  the record not made ready after the launcher's installer
+#   MUTANT=41 ..  the look before the games dropped           MUTANT=42 ..  "an older copy is still there" dropped
+#   MUTANT=43 ..  any 14unch3r in the home's folder taken for an older copy
+#   MUTANT=44 ..  exit 3 after an installer ran not counted   MUTANT=45 ..  the test of the exit code dropped
+#   MUTANT=46 ..  exit 3 counted with no installer run        MUTANT=47 ..  "installed at" made "updated" for a fetched copy
+#   MUTANT=48 ..  the sentence for a copy in the home's folder made the other one
 # The file `updates.sh --open` writes; each must exit 1:
 #   MUTANT=12 ..  `release` made `main` in the address it fetches
 #   MUTANT=16 ..  the fetched file run whatever the answer's code
@@ -62,13 +70,19 @@ export TMPDIR="$T/tmpdir"; mkdir -p "$TMPDIR"   # its own temporary folder: the 
 TREE="$T/tree"; mkdir -p "$TREE/common" "$T/bin" "$T/tmp" "$T/exits"
 D="$TREE/common/update-games.sh"; U="$TREE/common/updates.sh"
 cp "$HERE/update-games.sh" "$D"; cp "$HERE/updates.sh" "$U"
-cp "$HERE/paths.sh" "$HERE/wrappers.sh" "$TREE/common/"
+cp "$HERE/paths.sh" "$HERE/wrappers.sh" "$HERE/signed-get.sh" "$TREE/common/"
 # a signed 14unch3r (docs/plans/signed-app.md, 3.6): the tree's signed-app.sh names a made-up team, and codesign is a stub
 # that says yes to a bundle with a signature folder. Whether a real signature is told from a false one is
 # common/test-signed-app.sh's
 sed 's/^L1S_TEAM=.*/L1S_TEAM="ABCDE12345"/' "$HERE/signed-app.sh" > "$TREE/common/signed-app.sh"
 printf '#!/bin/bash\nfor l; do :; done\n[ -d "$l/Contents/_CodeSignature" ]\n' > "$T/bin/l1codesign"; chmod +x "$T/bin/l1codesign"
 export L1_CODESIGN="$T/bin/l1codesign"
+# `open` is a stand-in for the whole suite (docs/plans/launcher-in-applications.md, section 8): the driver opens the
+# signed 14unch3r at its end. It records what it was given, and whether the update's lock was there at that moment
+mkdir -p "$T/obin"
+printf '#!/bin/bash\necho "OPENED $* updating=$( { [ -e "$L1_UPDATE_DIR/updating" ] || [ -L "$L1_UPDATE_DIR/updating" ]; } && echo held || echo none)" >> "$CALLS"\n' > "$T/obin/open"; chmod +x "$T/obin/open"
+export PATH="$T/obin:$PATH"
+[ "$(command -v open)" = "$T/obin/open" ] || { echo "REFUSED: this suite runs only with its stand-in for open first on PATH"; exit 2; }
 mksigned() {   # <folder> <version without v>: a signed 14unch3r.app in it
   local c="$1/14unch3r.app/Contents"
   mkdir -p "$c/_CodeSignature" "$c/MacOS"
@@ -133,8 +147,27 @@ PY
   32) inst 'if [ "$rc" = 0 ] && [ "$code" = 200 ]; then' 'if true; then' ;;
   33) mutate 's#^  ready="\$(l1u_signed_ready)" .*#  ready=ready#' '^  ready=ready$' ;;
   34) mutate 's#it offers its own update\."; BEHIND=1$#it offers its own update."; SETUP=$((SETUP + 1)); CURRENT=1#' 'own update\."; SETUP=\$((SETUP + 1)); CURRENT=1$' ;;
-  35) sed -i '' '/^\[ "\$LEFT\$SETUP\$BEHIND" = 001 \]/d' "$D"; grep -q 'BEHIND" = 001' "$D" && { echo "REFUSED: mutant did not apply"; exit 2; } ;;
+  35) sed -i '' '/^elif \[ "\$LEFT\$SETUP\$BEHIND" = 001 \]; then RC=0 /d' "$D"; grep -q 'BEHIND" = 001' "$D" && { echo "REFUSED: mutant did not apply"; exit 2; } ;;
   36) mutate 's#^  elif l1u_newer "\$ver" "\$T"; then$#  elif false; then#' '^  elif false; then$' ;;
+  37) sed -i '' '/^    echo "\$WORDS"$/d' "$D"; grep -q '^    echo "\$WORDS"$' "$D" && { echo "REFUSED: mutant did not apply"; exit 2; } ;;
+  38) sed -i '' '/^    open "\$SIGNED_NOW"$/d' "$D"; grep -q '^    open "\$SIGNED_NOW"$' "$D" && { echo "REFUSED: mutant did not apply"; exit 2; } ;;
+  39) python3 -I - "$D" << 'PY' || { echo "REFUSED: mutant did not apply"; exit 2; }
+import sys
+p = sys.argv[1]; s = open(p).read()
+a = '    release_lock\n    open "$SIGNED_NOW"\n'
+assert s.count(a) == 1
+open(p, "w").write(s.replace(a, '    open "$SIGNED_NOW"\n    release_lock\n'))
+PY
+      ;;
+  40) mutate 's#^         ready="\$(l1u_signed_ready)"$#         ready=ready#' '^         ready=ready$' ;;
+  41) mutate 's#^SIGNED_BEFORE="\$(l1s_find)" || SIGNED_BEFORE="" .*#SIGNED_BEFORE=""#' '^SIGNED_BEFORE=""$' ;;
+  42) mutate 's#^  elif l1s_compiled; then$#  elif false; then   \# no older copy#' '^  elif false; then   # no older copy$' ;;
+  43) mutate 's#^  elif l1s_compiled; then$#  elif launcher_app; then#' '^  elif launcher_app; then$' ;;
+  44) mutate 's#^if { \[ "\$RC" = 0 \] || { \[ "\$RC" = 3 \] \&\& \[ "\$RAN" -gt 0 \]; }; } \&\& SIGNED_NOW=#if [ "$RC" = 0 ] \&\& SIGNED_NOW=#' '^if \[ "\$RC" = 0 \] && SIGNED_NOW=' ;;
+  45) mutate 's#^if { \[ "\$RC" = 0 \] || { \[ "\$RC" = 3 \] \&\& \[ "\$RAN" -gt 0 \]; }; } \&\& SIGNED_NOW=#if SIGNED_NOW=#' '^if SIGNED_NOW=' ;;
+  46) mutate 's#^if { \[ "\$RC" = 0 \] || { \[ "\$RC" = 3 \] \&\& \[ "\$RAN" -gt 0 \]; }; } \&\& SIGNED_NOW=#if { [ "$RC" = 0 ] || [ "$RC" = 3 ]; } \&\& SIGNED_NOW=#' '^if { \[ "\$RC" = 0 \] || \[ "\$RC" = 3 \]; } && SIGNED_NOW=' ;;
+  47) mutate 's#^         else closing "14unch3r: installed at \$signed, the signed copy\."; fi$#         else closing "14unch3r: updated."; fi#' '^         else closing "14unch3r: updated\."; fi$' ;;
+  48) mutate 's#^    if \[ "\$SIGNED_NOW" = "\$HOME/Applications/14unch3r\.app" \]; then$#    if false; then   \# one form#' '^    if false; then   # one form$' ;;
   *) echo "REFUSED: no mutant ${MUTANT}"; exit 2 ;;
 esac
 bash -n "$D" && bash -n "$U" || { echo "REFUSED: the mutant does not parse"; exit 2; }
@@ -165,11 +198,16 @@ echo "INSTALLER $game args=$* argc=$# update=${L1_UPDATE:-} ref=${L1_FETCHED_REF
 echo "the installer of $game ran"
 # a game whose setup rebuilt the window writes the launcher stamp at the tree version, as the real setups do
 [ -f "$EXITS/$game.lstamp" ] && printf "release\\tv0.3.0\\t-\\t100\\n" > "$L1_UPDATE_DIR/launcher"
+# a game whose setup fetched the signed 14unch3r puts it into the folder its .plant file names (QT12)
+[ -f "$EXITS/$game.plant" ] && cp -R "$PLANT_SRC" "$(cat "$EXITS/$game.plant")/"
 exit "$(cat "$EXITS/$game" 2>/dev/null || echo 0)"'
 # the tree's installer of the launcher: a recorder (docs/plans/launcher-first-install.md, 3.5; LFT4)
 LREC='#!/bin/bash
 echo "LAUNCHER args=$* argc=$# update=${L1_UPDATE:-} ref=${L1_FETCHED_REF:-}" >> "$CALLS"
 echo "the installer of the launcher ran"
+# it fetched the signed copy (launcher.plant names the folder), or built one and wrote its stamp (launcher.lstamp): QT12b, QT12d
+[ -f "$EXITS/launcher.plant" ] && cp -R "$PLANT_SRC" "$(cat "$EXITS/launcher.plant")/"
+[ -f "$EXITS/launcher.lstamp" ] && printf "release\\tv0.3.0\\t-\\t100\\n" > "$L1_UPDATE_DIR/launcher"
 exit "$(cat "$EXITS/launcher" 2>/dev/null || echo 0)"'
 printf '%s\n' "$LREC" > "$TREE/common/install-launcher.sh"
 for g in first-game second-game unknown-game bad-id; do
@@ -552,6 +590,51 @@ check "ST14 a folder of the record that others can write: refused before it, as 
 chmod g-w "$UD/installed"
 newh; mksigned "$H/Applications" 0.3.0; printf 'release\tv0.1.0\t-\t100\n' > "$UD/launcher"
 check "ST14 in ~/Applications, beside a compiled copy's stamp: it is not rebuilt, exit 0" "$(sdrv):$(lruns):$([ -e "$UD/launcher" ] && echo there)" "0:0:"
+
+# --- QT12 to QT12d (docs/plans/launcher-in-applications.md, 3.4): a setup or the launcher's installer brought the
+#     signed copy in this run, fetched from the release page; the driver opens it at an end that worked
+mksigned "$T/plant" 0.3.0; export PLANT_SRC="$T/plant/14unch3r.app"
+plant() { mkdir -p "$2"; echo "$2" > "$EXITS/$1.plant"; }   # <first-game|second-game|launcher> <folder>
+opened() { grep '^OPENED ' "$CALLS" | tr '\n' '|'; }
+appsum() { (cd "$H/Applications/14unch3r.app" && find . -type f -exec shasum {} + | LC_ALL=C sort | shasum | cut -c1-12); }
+qsys() { echo "14unch3r is now at $H/sa/14unch3r.app, the Mac's Applications folder, and opens now. If it asks about an older copy, that is the one in your home folder's Applications folder: Move to Trash leaves one 14unch3r."; }
+Q_HOME="14unch3r is now at ~/Applications/14unch3r.app, the Applications folder in your home folder, because this account may not change the Mac's own, and opens now. In the Finder: Go, Home, Applications."
+Q_NOW="14unch3r opens now: it is the window that lists every game."
+line() { grep -c -F -x -e "$1" "$T/out"; }
+qsaid() { echo "$(line "$(qsys)")$(line "$Q_HOME")$(line "$Q_NOW")"; }   # how often each of the three sentences was said
+newh; first; stamp 949230; app; lstamp release v0.2.0; plant first-game "$H/sa"; keep="$(appsum)"
+rc="$(sdrv)"
+check "QT12 a compiled copy with an older stamp, and a game whose setup brings the signed copy: exit 0, the stamp gone, the launcher's installer not run" \
+  "$rc:$(lkept):$(lran):$(ran):$(said "$UPTODATE")" "0:removed:0:first-game :1"
+check "QT12 ...the sentence that says where the signed copy is, as the last line, then one open, with the update's lock gone at that moment" \
+  "$(qsaid):$(tail -n 1 "$T/out"):$(opened):$(lock)" "100:$(qsys):OPENED $H/sa/14unch3r.app updating=none|:none"
+check "QT12 ...and the compiled copy is untouched" "$([ "$(appsum)" = "$keep" ] && echo untouched)" untouched
+newh; first; stamp 949230; plant first-game "$H/Applications"
+check "QT12 ...brought into the home's Applications folder: the sentence in that form, and that copy opened" \
+  "$(sdrv):$(qsaid):$(opened)" "0:010:OPENED $H/Applications/14unch3r.app updating=none|"
+newh; app; lstamp release v0.0.9; plant launcher "$H/sa"
+rc="$(sdrv)"
+check "QT12b a compiled copy with an older stamp and no game, the launcher's installer brings the signed copy: its line says installed, the stamp is gone, exit 0" \
+  "$rc:$(lran):$(saidF "14unch3r: installed at $H/sa/14unch3r.app, the signed copy."):$(said '^14unch3r: updated\.$'):$(lkept):$(said "$UPTODATE")" "0:1:1:0:removed:1"
+check "QT12b ...the state is no longer ready (it is none: nothing is recorded), so the next install is not refused; and the signed copy is opened once, after its sentence" \
+  "$(L1_UPDATE_DIR="$UD" bash "$U" | cut -f1):$(qsaid):$(opened)" "none:100:OPENED $H/sa/14unch3r.app updating=none|"
+newh; first; stamp 949230; mksigned "$H/sa" 0.3.0
+check "QT12c a signed copy there before and no compiled one: no line and nothing opened" "$(sdrv):$(qsaid):$(opened)" "0:000:"
+newh; first; stamp 949230; mksigned "$H/Applications" 0.3.0
+check "QT12c a signed copy alone in the home's Applications folder: no line and nothing opened" "$(sdrv):$(qsaid):$(opened)" "0:000:"
+newh; first; stamp 949230; mksigned "$H/sa" 0.3.0; app
+check "QT12c a signed copy there before and a compiled one: the line that it opens now, and one open with the lock gone" \
+  "$(sdrv):$(qsaid):$(opened)" "0:001:OPENED $H/sa/14unch3r.app updating=none|"
+newh; first; second; stamp 949230; stamp 3215050; exits second-game=3; plant first-game "$H/sa"
+check "QT12c the first game's installer brings the copy and a second game's stops (exit 3): the sentence and one open all the same" \
+  "$(sdrv):$(ran):$(qsaid):$(opened)" "3:first-game second-game :100:OPENED $H/sa/14unch3r.app updating=none|"
+newh; first; stamp 949230; exits first-game=1; plant first-game "$H/sa"
+check "QT12c an installer failed (exit 1), though it brought the copy: no line and nothing opened" "$(sdrv):$(qsaid):$(opened)" "1:000:"
+newh; first; stamp 949230 main; mksigned "$H/sa" 0.3.0; app
+check "QT12c nothing ran (the game follows another line, exit 3), a signed copy and a compiled one there: nothing opened" "$(sdrv):$(ran):$(qsaid):$(opened)" "3::000:"
+newh; app; lstamp release v0.0.9; : > "$EXITS/launcher.lstamp"
+check "QT12d the fetch failed everywhere, so the launcher's installer compiled and returned 0: updated, its stamp at the new version, exit 0, nothing opened" \
+  "$(sdrv):$(said '^14unch3r: updated\.$'):$(cut -f2 "$UD/launcher"):$(said "$UPTODATE"):$(qsaid):$(opened)" "0:1:v0.3.0:1:000:"
 
 echo "$fails failure(s)"
 [ "$fails" = 0 ]

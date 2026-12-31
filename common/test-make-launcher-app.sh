@@ -21,8 +21,8 @@
 # The real parts joined (docs/plans/launcher-first-install.md, 3.4; LFT12): the tree's real
 # common/install-launcher.sh runs the real builder in a scratch home, with stubs only for xcode-select, sw_vers
 # and open, and the window it built is asked where its tool is.
-#   MUTANT=11 ...  the launcher's installer makes the record's folders and the tool's copy after the build (no
-#                  L1UpdateDir in the first window); must exit 1
+#   MUTANT=11 ...  the launcher's installer makes the tool's copy after the build (no L1UpdateDir in the first
+#                  window); must exit 1
 #   MUTANT=12 ...  the minimum macOS in the Info.plist left at 13.0; must exit 1
 #   MUTANT=13 ...  the table of games not copied into the bundle (LFT12's listing case, with LF5a); must exit 1
 # The app that is then signed (docs/plans/signed-app.md, 3.1; ST10 and ST5):
@@ -63,6 +63,8 @@
 #   MUTANT=44 ...  the three files not looked for before they are read (QT21)
 #   MUTANT=45 ...  --fetch taken with another option (QT20)
 #   MUTANT=46 ...  a copy that came is exit 3, a skip (QT1b)
+# The launcher's real installer with the real builder, from a release (the same plan, 3.4; QT11, QT11e); must exit 1:
+#   MUTANT=47 ...  the installer's trap does not let the install's lock go (QT11e)
 set -u
 export L1_APPLICATIONS=/var/empty/Applications   # never this Mac's own signed 14unch3r (docs/plans/signed-app.md, 3.6; ST21)
 HERE="$(cd "$(dirname "$0")" && pwd)"
@@ -108,11 +110,11 @@ case "${MUTANT:-0}" in
   11) python3 -I - "$INSTALLER" << 'PY' || mutated
 import sys
 p = sys.argv[1]; s = open(p).read()
-a = "# --- 3. the record's folders, made"; b = "# --- 4. the wait for Apple's tools"; c = "# --- 7. the launcher's own stamp"
-assert s.count(a) == 1 and s.count(b) == 1 and s.count(c) == 1
-i = s.index(a); j = s.index(b); blk = s[i:j]; s = s[:i] + s[j:]
-k = s.index(c); s = s[:k] + blk + s[k:]
-open(p, "w").write(s)
+i = s.index('  TOOL="$L1_UPDATE_DIR/updates.sh"\n'); j = s.index("\n}\n", i) + 1
+blk = s[i:j]; s = s[:i] + s[j:]
+c = "# --- 7. the launcher's own stamp"
+assert s.count(c) == 1 and blk.count("\n") == 4
+open(p, "w").write(s.replace(c, blk + c))
 PY
       bash -n "$INSTALLER" || mutated ;;
   12) sed -i '' 's|<string>14.0</string>$|<string>13.0</string>|' "$BUILDER"; grep -q '<key>LSMinimumSystemVersion</key>  <string>13.0</string>$' "$BUILDER" || mutated ;;
@@ -159,6 +161,7 @@ PY
   44) drop "$BUILDER" '    [ -f "$HERE/$f" ] || { WHY="common/$f is not in this tree' ;;
   45) drop "$BUILDER" '[ "$FETCH" = 0 ] || [ "$PLAIN" = 1 ] ||' ;;
   46) sed -i '' 's|; nothing was built"; exit 4; fi$|; nothing was built"; exit 3; fi|' "$BUILDER"; grep -q '; nothing was built"; exit 3; fi$' "$BUILDER" || mutated ;;
+  47) drop "$INSTALLER" "l1u_lock_release installing' EXIT" ;;
   *) echo "REFUSED: no mutant ${MUTANT}"; exit 2 ;;
 esac
 
@@ -563,6 +566,44 @@ check "LFT12 ...and --grid gives each of those tiles a line that ends with its l
 check "LFT12 the built window, with its own table and its own record's folder: a click on the first tile gives ask-install, and its words say that a click installs" \
   "$(HOME="$JH" "$JW" --act start --games "$JT" --update-dir "$JU" - "$JH/Applications" 2>&1 | cut -f2):$(HOME="$JH" "$JW" --grid --games "$JT" --update-dir "$JU" - "$JH/Applications" 2>&1 | awk -F'\t' '$1 == "tile" { print $14 }' | sort -u)" \
   "ask-install:Not set up. Click to install."
+
+# --- QT11 and QT11e (docs/plans/launcher-in-applications.md, 3.4): the real parts joined, from a release, on a Mac
+# without Apple's tools (xcode-select answers no). The launcher's real installer runs the real builder, whose fetch
+# asks the local server: the signed copy comes into $L1_APPLICATIONS, and neither Apple's box nor a compiler is run.
+QJ="$T/qj"; qtree "$QJ"; cp "$INSTALLER" "$QJ/common/install-launcher.sh"; cp "$HERE/paths.sh" "$HERE/tools.sh" "$QJ/common/"
+mkdir -p "$T/qjbin"
+printf '#!/bin/bash\necho "XS $*" >> "%s/qjcalls"\nexit 1\n' "$T" > "$T/qjbin/xcode-select"
+printf '#!/bin/bash\necho 27.2.1\n' > "$T/qjbin/sw_vers"
+printf '#!/bin/bash\necho "OPEN $*" >> "%s/qjcalls"\n' "$T" > "$T/qjbin/open"
+chmod +x "$T/qjbin"/*
+[ "$(PATH="$T/qjbin:$PATH" command -v open)" = "$T/qjbin/open" ] || { echo "REFUSED: this part runs only with its stand-in for open first on PATH"; exit 2; }
+qjlock() {   # held or none: the install's lock in the case's record folder, which common/paths.sh names
+  local ud; ud="$(env -u L1_DATA_ROOT -u L1_WORK_ROOT -u L1_UPDATE_DIR HOME="$QH" bash "$HERE/paths.sh" 2>/dev/null | sed -n 's/^L1_UPDATE_DIR=//p')"
+  [ -n "$ud" ] || { echo unknown; return; }
+  if [ -e "$ud/installing" ] || [ -L "$ud/installing" ]; then echo held; else echo none; fi
+}
+qjenv() { env -u L1_UPDATE_DIR -u L1_UPDATE -u L1_DATA_ROOT -u L1_WORK_ROOT HOME="$QH" L1_APPLICATIONS="$QS" L1_CODESIGN="$T/qbin/codesign" PATH="$T/qjbin:$T/qpath:$PATH" "${QV[@]}" "$@"; }
+qnew; : > "$T/qjcalls"; : > "$T/qreq"; : > "$T/qcalls"
+rc=$(qjenv /bin/bash "$QJ/common/install-launcher.sh" > "$T/out" 2>&1; echo $?)
+check "QT11 the launcher's real installer with the real builder, from a release, without Apple's tools: exit 0, the signed copy is in \$L1_APPLICATIONS and is opened once" \
+  "$rc:$(qsame "$QS/14unch3r.app"):$(grep -c "^OPEN $QS/14unch3r.app\$" "$T/qjcalls"):$(grep -c '^OPEN ' "$T/qjcalls")" "0:same:1:1"
+check "QT11 ...Apple's tools were never asked about, no compiler ran, nothing was built in the home's folder, and the install's lock is gone" \
+  "$(grep -c '^XS ' "$T/qjcalls"):$(wc -c < "$T/qcalls" | tr -d ' '):$(qis "$QH/Applications/14unch3r.app"):$(qjlock)" "0:0:absent:none"
+check "QT11 ...its last line says where the signed copy is" "$(tail -n 1 "$T/out")" "Done. The signed 14unch3r is at $QS/14unch3r.app: choose a game in it. You can close this window."
+# QT11e: the installer's whole process group is ended while its builder holds the image attached
+qnew; touch "$T/qctl/hold"; : > "$T/qjcalls"; : > "$T/qreq"
+# started by env itself, not through qjenv: a function in the background runs in a subshell, and $! would be that
+# subshell's number, not the number of the group the signal is for
+env -u L1_UPDATE_DIR -u L1_UPDATE -u L1_DATA_ROOT -u L1_WORK_ROOT HOME="$QH" L1_APPLICATIONS="$QS" L1_CODESIGN="$T/qbin/codesign" PATH="$T/qjbin:$T/qpath:$PATH" "${QV[@]}" \
+  python3 -I -c 'import os, sys; os.setpgrp(); os.execv("/bin/bash", ["/bin/bash"] + sys.argv[1:])' "$QJ/common/install-launcher.sh" > "$T/out" 2>&1 &
+qp=$!; QPIDS="$qp"
+for _ in $(seq 1 150); do [ -e "$T/qctl/held" ] && break; sleep 0.1; done
+check "QT11e the installer held at its fetch's copy: the image is attached, and the install's lock is held" \
+  "$([ -e "$T/qctl/held" ] && echo held):$(mount | grep -c "$T/tmpdir/14unch3r-dl\..*/mnt "):$(qjlock)" "held:1:held"
+kill -TERM -- "-$qp" 2> /dev/null; wait "$qp" 2> /dev/null; qrc=$?; QPIDS=""
+for _ in $(seq 1 100); do [ -z "$(qleft)" ] && break; sleep 0.1; done
+check "QT11e TERM to the installer's whole group: exit 143, the lock gone, nothing attached, nothing at the name, nothing opened" \
+  "$qrc:$(qjlock):$(qleft)|$(ls -A "$QS"):$(grep -c '^OPEN ' "$T/qjcalls")" "143:none:|:0"
 
 # --- ST10 (docs/plans/signed-app.md, 3.1): the app that is then signed, from a scratch common/ of its own. Nothing
 # here is signed with a certificate: an ad hoc signature needs none.

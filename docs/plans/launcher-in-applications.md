@@ -10,18 +10,20 @@ the lines"): the placing in `/Applications` worked and macOS asked nothing; its 
 them in"; sections 3.5, 5 and 10), and of its three open readings one is answered and
 two ride QL1 (section 6). **Pass 3 (James, 2026-12-30: "Check it now") read both folds and built the sweep of 3.1's
 step 3 in a scratch folder: as worded it tore down a run that was still going, so a run now marks its two folders
-with its process number and the sweep leaves a marked folder alone (3.1, QT16, QT16b, QT19c). A re-read of that fold the same day found that the mark, taken the natural way, names a process that has ended; 3.1's step 4 now gives the one form that works, and QT19c holds it. That second fold was re-read too (the Review log).** **The build started on 2026-12-30 on James's word (asked "Start building it now, beginning with the new fetch file and its tests?": "Start now"), with QB1, on `main`.** Its release follows Surviving the Aftermath's (QD7), which is out since 2026-12-30 (`v0.6.0`), and the
+with its process number and the sweep leaves a marked folder alone (3.1, QT16, QT16b, QT19c). A re-read of that fold the same day found that the mark, taken the natural way, names a process that has ended; 3.1's step 4 now gives the one form that works, and QT19c holds it. That second fold was re-read too (the Review log).** **The build started on 2026-12-30 on James's word (asked "Start building it now, beginning with the new fetch file and its tests?": "Start now"), with QB1, on `main`.** **QB2 to QB4, the one unit, were built on 2026-12-30 and 31 (asked "Go on with the next build unit, QB2 to QB4, now?": "Go on with QB2"); QB5 and QB6 are not built, and nothing is released (the as-built header below).** Its release follows Surviving the Aftermath's (QD7), which is out since 2026-12-30 (`v0.6.0`), and the
 plan is checked again before the build if `main` moved under it.** James asked for it on 2026-12-29, after the MacBook showed a dead Desktop shortcut and no
 14unch3r in the Applications folder Finder's sidebar opens ("we have to relocate the main app rther than leave it in
 the user apps folder"; then, to the three choices recorded in `signed-app.md`, 3.6: "Write that plan", which is
 choice 1 there; then "Check it now"). Tracking issue: none yet; one is opened on his word.
 
-> **🔧 As-built (2026-12-30): partial, on `main`, not released; no tracking issue.** **QB1 is built (`44f72a3`):**
+> **🔧 As-built (2026-12-31): partial, on `main`, not released; no tracking issue.** QB1 to QB4 are built; QB5 (the
+> question's words in the window) and QB6 (the guides and the changelog, in the release's commit) are not, and no
+> live step has run. **QB1 is built (`44f72a3`, 2026-12-30):**
 > `common/signed-get.sh` (`l1s_from_release`, `l1s_compiled`, `l1s_get`) and `common/test-signed-get.sh` (224 checks
 > against real disk images and a server on 127.0.0.1; each of its 48 mutants was applied to the final code and seen
 > to fail it; QT19, two runs at once, was run 40 times apart and passed 40), the check in `common/test-paths.sh`
 > that every suite able to reach the fetch has a temporary folder of its own, and that one line in nine suites.
-> **No script calls the fetch yet:** QB2 to QB6 are not built, so nothing a player runs has changed. What differs
+> What differs
 > from the plan as checked, each folded where it belongs: `l1s_get` refuses two more things at step 1 (a tag or
 > commit of the wrong form; a folder not named by its full path); `l1s_from_release` is three tests, since the
 > fourth followed from them (3.1); step 3's test is written once, as a function both kinds of folder pass through,
@@ -30,7 +32,31 @@ choice 1 there; then "Check it now"). Tracking issue: none yet; one is opened on
 > check's; the suite has a row of its own for `l1s_from_release` (QT7a) and three mutants the table did not list
 > (step 11's detach dropped, the download folder not marked, the folder's full path not tested).
 > Every one of the repository's 59 test files was run on that commit's tree, one at a time, and passed.
-> **Verify against:** `common/signed-get.sh`, `common/test-signed-get.sh`, `common/test-paths.sh`.
+> **QB2 to QB4, the one unit, are built (James, 2026-12-30: "Go on with QB2"; `d92a46a`, `6e62876`, and the commit
+> that carries this header's date).** From it a setup, the launcher's installer and an update that run from a
+> release fetch the signed 14unch3r and open it by 3.4's rule; nothing of it reaches a player before a release.
+> **QB2 (`d92a46a`):** `common/make-launcher-app.sh` tries the fetch (3.2) and takes `--fetch`;
+> `common/test-make-launcher-app.sh` has a fetch part of 39 checks against a real image and a server on 127.0.0.1
+> (`PART=fetch` runs it alone), mutants 29 to 46, and its mutants 25 to 28 aimed again. **QB3 (`6e62876`):** the
+> three setups say whether the signed copy came with this run or was there (3.3), the contract holds their three
+> strings (its mutants 10 and 11), and the three `scripts/test-setup.sh` hold QT10 and QT10b. **QB4:**
+> `common/install-core.sh` (`open_signed`, called from `on_exit`), `common/install-launcher.sh` (its old step 3
+> is the function `record`, run before the fetch from a release), `common/update-games.sh` (its step 7), and
+> `signed-get.sh` in every list of own files; `open` is a stand-in for the whole of each of the five suites, and
+> each refuses to run without it. **Every mutant section 9 lists for QT1b to QT23 was applied and seen to fail
+> its suite, with the aimed-again ones** (`test-make-launcher-app.sh` 11, 25 to 28; `test-install-launcher.sh` 3
+> and 17; `test-update-games.sh` 35; the two games' `test-setup.sh` 32 and 35). What differs from the plan as
+> checked is said under 3.2, 3.3, 3.4, 3.6 and section 9, each marked "As built"; the three that change what a
+> player reads: the home-folder form of 3.6's sentence also says "and opens now"; a game's installer run with
+> `--no-setup` that ends 0 opens the copy too (the rule is "exit 0"); and Cities: Skylines II's setup prints the
+> builder's lines as they come, so QT10b's printing is Surviving Mars's and Surviving the Aftermath's alone.
+> Root `CLAUDE.md`'s sentence about where the signed copy may lie (3.6) was changed with QB4, not with QB1.
+> Cities: Skylines II's recorded transcript (`scripts/test-install.golden`) was recorded again: 234 cases, the
+> old ones changed only by the window's new heading. Every one of the repository's 59 test files was run on the
+> tree of QB4's commit, one at a time, and passed (59 of 59, exit code 0 each; among them the builder's suite with 126 checks, the launcher's installer's with 93, the update's driver's with 130, and the three games' installer suites with 207, 116 and 80).
+> **Verify against:** `common/signed-get.sh`, `common/make-launcher-app.sh`, `common/install-core.sh`
+> (`open_signed`), `common/install-launcher.sh` (step 1b), `common/update-games.sh` (step 7), the three
+> `scripts/setup.sh` (`signed_window`), and the suites of section 9.
 
 Facts are marked **[record]** (a file of this repository, read on 2026-12-29 at `dcc4da5`), **[measured]** (a run,
 with its date; "by the check" means one of the review's lenses ran it in a scratch folder that day),
@@ -245,6 +271,16 @@ wrong option, exit 2. Exit 5 exists for this option alone.
 
 `--release` and `--dest` builds are untouched: the Studio builds the next release's app as it does now.
 
+**As built (QB2, `d92a46a`).** The three files the step reads (`updates.sh`, `signed-app.sh`, `signed-get.sh`) are
+looked for in one loop before any is read; one test of `l1s_compiled` serves both QD8's case and the second call
+after a 2; the `fetching` line is printed once, also when the second place is tried. QD1's line reads
+"14unch3r (signed): this account cannot change <place>, so the copy goes to the Applications folder in your home
+folder", QD8's "14unch3r (signed): this account cannot change <place> and has a 14unch3r built on this Mac in
+its own Applications folder: that one stays, and no copy is fetched". `--fetch` has two sentences this section
+did not word: "this tree was not fetched from a release, so no signed copy is fetched" and "common/signed-get.sh
+is not in this tree, so no signed copy is fetched" (the same for `updates.sh`); with another option it says
+"--fetch goes with no other option".
+
 ### 3.3 The three setups
 
 - Before the builder is called, the setup notes whether `l1s_find` finds a signed copy. After exit 4 with none
@@ -257,6 +293,10 @@ wrong option, exit 2. Exit 5 exists for this option alone.
 - **The setups open nothing.** They run inside the installer's lock or the update's.
 - The lines for exit 0 and for "not built", `launcher_stamp` and `launcher_stays` stay as they are: after a failed
   fetch the builder compiled or did not, and both sentences are true of that.
+
+**As built (QB3, `6e62876`).** Cities: Skylines II's setup does not hold the builder's output back: its lines
+print as they come, under the new heading, so nothing is filtered there and QT10b is the other two games'. In
+its place that game's suite has a mutant of the heading.
 
 ### 3.4 The launcher's installer, a game's installer, and the update's driver
 
@@ -303,6 +343,13 @@ from, a checkout too: it only ever opens a signed copy that is there.
     (`release_lock`; today only the EXIT trap does), and opens the copy with `open`, as
     `install-launcher.sh:108` does. Its exit code is as today.
 
+**As built (QB4).** In `install-launcher.sh` the whole of the old step 3 is the function `record` (the folders,
+the lock and the copy of the update tool), run once: before the fetch from a release, else where step 3 was. In
+`install-core.sh` the rule is the function `open_signed`, which `on_exit` calls with the exit code; "exit 0"
+is taken as written, so a run with `--no-setup` that ends 0 opens the copy too when the rule's other half
+holds. In `update-games.sh` the exit code is worked out first (as before, into one variable) and the rule is
+the step after it. In all three a blank line stands before the rule's line.
+
 ### 3.5 Compiled copies that exist
 
 Nothing new is built for them. On an administrator's Mac with a compiled copy, the first setup or update from
@@ -332,7 +379,8 @@ question at its own start, however it was opened, so nothing in 3.4 changes.
   is): "14unch3r is now at /Applications/14unch3r.app, the Mac's Applications folder, and opens now. If it asks
   about an older copy, that is the one in your home folder's Applications folder: Move to Trash leaves one
   14unch3r." For a copy in the home's folder: "… at ~/Applications/14unch3r.app, the Applications folder in your
-  home folder, because this account may not change the Mac's own. In the Finder: Go, Home, Applications."
+  home folder, because this account may not change the Mac's own, and opens now. In the Finder: Go, Home,
+  Applications." (As built, QB4: "and opens now" was added to this form, so that both say what happens next.)
 - **The signed copy's question** (QD9), both strings whole: "An older 14unch3r, built on this Mac, is in the
   Applications folder of your home folder. Move it to the Trash?" and "This copy is the one to use from now on.
   If the 14unch3r shortcut on your Desktop opens the older one, it is made to open this one, and macOS may ask
@@ -617,6 +665,12 @@ builder's header says so. `common/signed-get.sh` is read only from the tree it l
   with their code; the one line each in `launcher-first-install.md`, `launcher-all-accounts.md` (1.1) and
   `signed-app.md` (3.6) that this plan makes untrue.
 
+**Built: QB1 on 2026-12-30, QB2 to QB4 on 2026-12-30 and 31 (the header names the commits). Not built: QB5, QB6.**
+**Left for QB6, read at QB4:** `common/mac-inventory.sh:137` reports `14unch3r.app` only for the home's
+Applications folder, so on a Mac whose one copy is the signed one in `/Applications` its line says absent
+(section 14's "read at the build" list); `common/make-installer-app.sh:13` names the home's copy only as the
+place its icon may be taken from, which stays true where a compiled copy is.
+
 QB2 to QB4 are one unit: no commit between them is released. `common/check-release-move.sh` and its suite are
 not touched, and the build ends with `git diff` showing so.
 
@@ -733,6 +787,29 @@ download folder gone, `l1s_get` returns 1 with its sentence, and the server saw 
 | QT12b | A compiled copy with an older stamp and no game; the launcher's installer brings the signed copy and returns 0 | the stamp gone, "14unch3r: installed at …", one `open`, exit 0 | the `l1u_signed_ready` after the installer dropped |
 | QT12c | A signed copy there before and no compiled one; a signed copy alone in `~/Applications`; a signed copy there before and a compiled one; the first game's installer runs, a second game is "left as it is" (exit 3) and the copy came with the run; an installer failed (exit 1) | no line and no `open`; none; "14unch3r opens now" and one `open`; 3.6's sentence and one `open`; none | the look before the games dropped; the "compiled copy still there" half dropped; the exit 3 half dropped; the exit 1 test dropped |
 | QT12d | The fetch failed everywhere: the installer compiled and returned 0 | "14unch3r: updated.", the stamp at the new version, exit 0, nothing opened | (none new: it holds that QD2 (b) leaves no dead end) |
+
+**As built (QB2 to QB4, 2026-12-31).** Every row from QT1b to QT23 has its cases, and each mutant was applied to
+the code as committed and seen to fail its suite. What the suites hold beyond the rows, or differently:
+- `common/test-make-launcher-app.sh`: QT7 has two more cases (a tree with no changelog; and, as the control,
+  the tag the tree is with its commit, which is fetched), and three mutants the rows do not list (32: the first
+  place tested only for being a folder; 45: `--fetch` taken with
+  another option; 46: a copy that came counted as a skip). The real-builder cases are QT11 (three checks) and
+  QT11e, with mutant 47; the suite refuses to run as root, and its exit trap stops its server and detaches what a
+  killed case left.
+- The three `scripts/test-setup.sh`: QT10 and QT10b as rows; Surviving the Aftermath's mutants 47 to 49, Surviving
+  Mars's 39 to 41, Cities: Skylines II's 76 and 77 (the look dropped; the heading left as "Building").
+- The three `scripts/test-install.sh`: QT23's case (8) needs a game with words for exit 5, which only Cities:
+  Skylines II has. There (8) is as the row says, and a second form (a game given no such words) opens nothing;
+  in the other two games (8) is that second form alone. Each has one mutant more than the row: the look at the
+  start dropped (case 1 then says "opens now" for a copy that came). Cities: Skylines II's also has "exit 5
+  taken out of the rule". Mutants: Surviving the Aftermath 16 to 27, Surviving Mars 51 to 62, Cities: Skylines
+  II 95 to 107.
+- `common/test-install-launcher.sh`: mutants 22 to 26; 26 is one the row does not list (the fetch tried from a
+  checkout too), and QT11c's mutant is 25.
+- `common/test-update-games.sh`: mutants 37 to 48. Beyond the rows: 46 (exit 3 counted when no installer ran,
+  with its own case: a game on another line, a signed copy and a compiled one there, nothing opened), 47 (the
+  launcher's line left at "updated" for a fetched copy) and 48 (the home-folder form made the other). QT12b
+  reads the state after the run as `none`, which is what a Mac with no stamp at all gives.
 
 **`common/test-launcher-window.sh`, QT28:** the question's two strings (QD9) through the window's text mode
 (`launcher-window.swift:2563` prints them), equal to 3.6's; mutant: either string left as it is today. (There is

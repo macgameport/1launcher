@@ -17,6 +17,11 @@
 # to date. A stamp with neither the app nor a game set up is removed, as a game's is.
 # A signed 14unch3r (common/signed-app.sh) is never built here and has no stamp: it updates itself. Its version is read
 # from its bundle, an old stamp is removed, and the closing lines say where it stands (docs/plans/signed-app.md, 3.5).
+# A setup or the launcher's installer may bring the signed copy in this run, fetched from the release page
+# (docs/plans/launcher-in-applications.md, 3.4). After the closing lines, at an end that worked (exit 0, or 3 when
+# at least one installer ran), the signed copy is opened once when it is on the Mac and either was not there when
+# this began or a copy built on this Mac still lies in the home's Applications folder; the update's lock is let go
+# first. No installer opens it: under L1_UPDATE=1 each leaves that to this script.
 #   exit 0 = every game set up here was updated
 #        1 = something failed: an installer (any exit but 0, 3 and 5; the launcher's: any but 0 and 3), a game
 #            with two wrappers marked alike, or a game this version has no installer for
@@ -39,13 +44,14 @@ if [ -z "${L1_FETCHED_REF:-}" ] || [ $# -gt 0 ]; then
   echo "update-games.sh is run by the root install.sh, with no argument: install.sh update"
   exit 2
 fi
-for f in paths.sh updates.sh wrappers.sh games.tsv signed-app.sh; do
+for f in paths.sh updates.sh wrappers.sh games.tsv signed-app.sh signed-get.sh; do
   [ -f "$HERE/$f" ] || { echo "The update's own files are gone (macOS clears old temporary files). Try the update again."; exit 1; }
 done
 L1_UPDATE_DIR="$( . "$HERE/paths.sh" 2>/dev/null; printf '%s' "$L1_UPDATE_DIR" )"   # that one folder, and nothing else of paths.sh
 . "$HERE/updates.sh"
 . "$HERE/wrappers.sh"
 . "$HERE/signed-app.sh"
+. "$HERE/signed-get.sh"   # l1s_compiled
 export L1_UPDATE=1
 
 # 2. the record's folder must be the player's own, and one update runs at a time
@@ -93,6 +99,7 @@ if l1u_newer "$OFFERED" "$T"; then
 fi
 
 # 4. the games set up on this Mac, one after the other
+SIGNED_BEFORE="$(l1s_find)" || SIGNED_BEFORE=""   # before any installer runs: one that is there afterwards and was not came with this run
 SETUP=0; RAN=0; LEFT=0; FAILED=0; CLOSING=""
 closing() { CLOSING="$CLOSING$1
 "; }
@@ -185,7 +192,7 @@ the_signed() {   # <its path>
   return 0
 }
 the_launcher() {
-  local stamp line ver rc signed
+  local stamp line ver rc signed ready
   if signed="$(l1s_find)"; then the_signed "$signed"; return 0; fi
   stamp="$(l1u_stamp_of_launcher)" || return 0   # no stamp: a Mac whose games' setups write it at this update
   if [ "$SETUP" = 0 ] && ! launcher_app; then    # an update does not bring back what the player removed
@@ -205,7 +212,11 @@ the_launcher() {
   bash "$HERE/install-launcher.sh" 3<&-; rc=$?   # no argument; its standard input is this script's own
   RAN=$((RAN + 1))   # 14unch3r's installer ran
   case "$rc" in
-    0) closing "14unch3r: updated." ;;
+    0) if signed="$(l1s_find)"; then   # its installer fetched the signed copy: the old stamp would hold the state on ready
+         ready="$(l1u_signed_ready)"
+         if [ "$ready" != ready ]; then closing "14unch3r: ${ready#*$'\t'}"; LEFT=$((LEFT + 1))
+         else closing "14unch3r: installed at $signed, the signed copy."; fi
+       else closing "14unch3r: updated."; fi ;;
     3) closing "14unch3r: its installer stopped. Its lines above say why."; LEFT=$((LEFT + 1)) ;;
     *) closing "!! 14unch3r: not rebuilt (exit $rc). Its lines above say why."; FAILED=$((FAILED + 1)) ;;
   esac
@@ -226,7 +237,31 @@ else
 fi
 
 # 6. the exit code
-[ "$FAILED" -gt 0 ] && exit 1
-[ "$LEFT$SETUP$BEHIND" = 001 ] && exit 0   # the signed 14unch3r alone, which updates itself
-if [ "$LEFT" -gt 0 ] || [ "$SETUP" = 0 ]; then exit 3; fi
-exit 0
+if [ "$FAILED" -gt 0 ]; then RC=1
+elif [ "$LEFT$SETUP$BEHIND" = 001 ]; then RC=0   # the signed 14unch3r alone, which updates itself
+elif [ "$LEFT" -gt 0 ] || [ "$SETUP" = 0 ]; then RC=3
+else RC=0; fi
+
+# 7. the signed 14unch3r, opened once at an end that worked (docs/plans/launcher-in-applications.md, 3.4): when it
+# came with this run, or when a copy built on this Mac is still there, whose player would otherwise go on opening
+# a window that no setup rebuilds. The lock is let go first: a window that opened under a live lock would answer
+# every click with "An update is running".
+if { [ "$RC" = 0 ] || { [ "$RC" = 3 ] && [ "$RAN" -gt 0 ]; }; } && SIGNED_NOW="$(l1s_find)"; then
+  WORDS=""
+  if [ -z "$SIGNED_BEFORE" ]; then
+    if [ "$SIGNED_NOW" = "$HOME/Applications/14unch3r.app" ]; then
+      WORDS="14unch3r is now at ~/Applications/14unch3r.app, the Applications folder in your home folder, because this account may not change the Mac's own, and opens now. In the Finder: Go, Home, Applications."
+    else
+      WORDS="14unch3r is now at $SIGNED_NOW, the Mac's Applications folder, and opens now. If it asks about an older copy, that is the one in your home folder's Applications folder: Move to Trash leaves one 14unch3r."
+    fi
+  elif l1s_compiled; then
+    WORDS="14unch3r opens now: it is the window that lists every game."
+  fi
+  if [ -n "$WORDS" ]; then
+    echo
+    echo "$WORDS"
+    release_lock
+    open "$SIGNED_NOW"
+  fi
+fi
+exit "$RC"

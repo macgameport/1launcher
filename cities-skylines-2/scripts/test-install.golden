@@ -3541,6 +3541,252 @@ You can open the installer again at any point: it carries on from where it stopp
   !! T/h105/Library/Application Support/1launcher/_update is not a folder of your own that only you can write to. In Terminal: chmod go-w "T/h105/Library/Application Support/1launcher/_update", then try again.
 
 The install stopped. The lines above say why. Open the installer again to carry on from that step.
+== QT23 (1) the setup brought the signed copy: exit 0, it is opened once with the install's lock gone, after one sentence that says where it is :: 0:OPEN T/h106/sys/14unch3r.app installing=none|:100:14unch3r is now at T/h106/sys/14unch3r.app, the Mac's Applications folder, and opens now. If it asks about an older copy, that is the one in your home folder's Applications folder: Move to Trash leaves one 14unch3r.
+Cities: Skylines II for Apple Silicon Macs: the installer
+You need a Steam account that owns the game, about 105 GB free, and time for a download of about 100 GB.
+You can open the installer again at any point: it carries on from where it stopped.
+  The Mac is kept awake while this runs.
+
+Step 1 of 6: This Mac
+
+Step 2 of 6: Apple's Command Line Tools
+  OK
+
+Step 3 of 6: Wine, which runs Windows programs (about 235 MB)
+  OK: ~/Applications/wrapper-949230.app
+  Closed to the other accounts of this Mac: ~/Applications/wrapper-949230.app. Until now they could read what is in it.
+
+Step 4 of 6: Steam for Windows
+  OK
+
+Step 5 of 6: The game
+  OK
+
+Step 6 of 6: The Mac fixes and the game's app
+
+Done. Start the game from Applications: Cities Skylines II, or 14unch3r.
+
+14unch3r is now at T/h106/sys/14unch3r.app, the Mac's Applications folder, and opens now. If it asks about an older copy, that is the one in your home folder's Applications folder: Move to Trash leaves one 14unch3r.
+== QT23 (1) ...brought into the home's Applications folder: the sentence in that form, and that copy opened :: 0:OPEN T/h107/Applications/14unch3r.app installing=none|:010
+Cities: Skylines II for Apple Silicon Macs: the installer
+You need a Steam account that owns the game, about 105 GB free, and time for a download of about 100 GB.
+You can open the installer again at any point: it carries on from where it stopped.
+  The Mac is kept awake while this runs.
+
+Step 1 of 6: This Mac
+
+Step 2 of 6: Apple's Command Line Tools
+  OK
+
+Step 3 of 6: Wine, which runs Windows programs (about 235 MB)
+  OK: ~/Applications/wrapper-949230.app
+  Closed to the other accounts of this Mac: ~/Applications/wrapper-949230.app. Until now they could read what is in it.
+
+Step 4 of 6: Steam for Windows
+  OK
+
+Step 5 of 6: The game
+  OK
+
+Step 6 of 6: The Mac fixes and the game's app
+
+Done. Start the game from Applications: Cities Skylines II, or 14unch3r.
+
+14unch3r is now at ~/Applications/14unch3r.app, the Applications folder in your home folder, because this account may not change the Mac's own, and opens now. In the Finder: Go, Home, Applications.
+== QT23 (2) a signed copy there before and a copy built on this Mac beside it: opened once, lock gone, with the line that it opens now :: 0:OPEN T/h108/sys/14unch3r.app installing=none|:001
+Cities: Skylines II for Apple Silicon Macs: the installer
+You need a Steam account that owns the game, about 105 GB free, and time for a download of about 100 GB.
+You can open the installer again at any point: it carries on from where it stopped.
+  The Mac is kept awake while this runs.
+
+Step 1 of 6: This Mac
+
+Step 2 of 6: Apple's Command Line Tools
+  OK
+
+Step 3 of 6: Wine, which runs Windows programs (about 235 MB)
+  OK: ~/Applications/wrapper-949230.app
+  Closed to the other accounts of this Mac: ~/Applications/wrapper-949230.app. Until now they could read what is in it.
+
+Step 4 of 6: Steam for Windows
+  OK
+
+Step 5 of 6: The game
+  OK
+
+Step 6 of 6: The Mac fixes and the game's app
+
+Done. Start the game from Applications: Cities Skylines II, or 14unch3r.
+
+14unch3r opens now: it is the window that lists every game.
+== QT23 (3) a signed copy there before and no other: nothing opened, nothing said :: 0::000
+Cities: Skylines II for Apple Silicon Macs: the installer
+You need a Steam account that owns the game, about 105 GB free, and time for a download of about 100 GB.
+You can open the installer again at any point: it carries on from where it stopped.
+  The Mac is kept awake while this runs.
+
+Step 1 of 6: This Mac
+
+Step 2 of 6: Apple's Command Line Tools
+  OK
+
+Step 3 of 6: Wine, which runs Windows programs (about 235 MB)
+  OK: ~/Applications/wrapper-949230.app
+  Closed to the other accounts of this Mac: ~/Applications/wrapper-949230.app. Until now they could read what is in it.
+
+Step 4 of 6: Steam for Windows
+  OK
+
+Step 5 of 6: The game
+  OK
+
+Step 6 of 6: The Mac fixes and the game's app
+
+Done. Start the game from Applications: Cities Skylines II, or 14unch3r.
+== QT23 (4) the signed copy lies in the home's Applications folder and nothing else: nothing opened, nothing said :: 0::000
+Cities: Skylines II for Apple Silicon Macs: the installer
+You need a Steam account that owns the game, about 105 GB free, and time for a download of about 100 GB.
+You can open the installer again at any point: it carries on from where it stopped.
+  The Mac is kept awake while this runs.
+
+Step 1 of 6: This Mac
+
+Step 2 of 6: Apple's Command Line Tools
+  OK
+
+Step 3 of 6: Wine, which runs Windows programs (about 235 MB)
+  OK: ~/Applications/wrapper-949230.app
+  Closed to the other accounts of this Mac: ~/Applications/wrapper-949230.app. Until now they could read what is in it.
+
+Step 4 of 6: Steam for Windows
+  OK
+
+Step 5 of 6: The game
+  OK
+
+Step 6 of 6: The Mac fixes and the game's app
+
+Done. Start the game from Applications: Cities Skylines II, or 14unch3r.
+== QT23 (5) an install that failed, in the state of (2): nothing opened :: 1::000
+Cities: Skylines II for Apple Silicon Macs: the installer
+You need a Steam account that owns the game, about 105 GB free, and time for a download of about 100 GB.
+You can open the installer again at any point: it carries on from where it stopped.
+  The Mac is kept awake while this runs.
+
+Step 1 of 6: This Mac
+
+Step 2 of 6: Apple's Command Line Tools
+  OK
+
+Step 3 of 6: Wine, which runs Windows programs (about 235 MB)
+  OK: ~/Applications/wrapper-949230.app
+  Closed to the other accounts of this Mac: ~/Applications/wrapper-949230.app. Until now they could read what is in it.
+
+Step 4 of 6: Steam for Windows
+  OK
+
+Step 5 of 6: The game
+  OK
+
+Step 6 of 6: The Mac fixes and the game's app
+
+The install stopped. The lines above say why. Open the installer again to carry on from that step.
+== QT23 (6) --check, in the state of (2): nothing opened :: 0::000
+Cities: Skylines II for Apple Silicon Macs: the installer
+You need a Steam account that owns the game, about 105 GB free, and time for a download of about 100 GB.
+You can open the installer again at any point: it carries on from where it stopped.
+
+Step 1 of 6: This Mac
+
+Step 2 of 6: Apple's Command Line Tools
+  OK
+
+Step 3 of 6: Wine, which runs Windows programs (about 235 MB)
+  OK: ~/Applications/wrapper-949230.app
+  Would close ~/Applications/wrapper-949230.app to the other accounts of this Mac: they can read what is in it.
+
+Step 4 of 6: Steam for Windows
+  OK
+
+Step 5 of 6: The game
+  OK
+
+Step 6 of 6: The Mac fixes and the game's app
+  would run setup.sh
+== QT23 (7) under an update, in the state of (2): nothing opened, the update's driver does that :: 0::000
+Cities: Skylines II for Apple Silicon Macs: the installer
+You need a Steam account that owns the game, about 105 GB free, and time for a download of about 100 GB.
+You can open the installer again at any point: it carries on from where it stopped.
+  The Mac is kept awake while this runs.
+
+Step 1 of 6: This Mac
+
+Step 2 of 6: Apple's Command Line Tools
+  OK
+
+Step 3 of 6: Wine, which runs Windows programs (about 235 MB)
+  OK: ~/Applications/wrapper-949230.app
+  Closed to the other accounts of this Mac: ~/Applications/wrapper-949230.app. Until now they could read what is in it.
+
+Step 4 of 6: Steam for Windows
+  OK
+
+Step 5 of 6: The game
+  OK
+
+Step 6 of 6: The Mac fixes and the game's app
+
+Done. Start the game from Applications: Cities Skylines II, or 14unch3r.
+== QT23 (8) an install that ended with the game's exit 5, in the state of (2): opened once, lock gone, with the line that it opens now :: 5:OPEN T/h114/sys/14unch3r.app installing=none|:001
+Cities: Skylines II for Apple Silicon Macs: the installer
+You need a Steam account that owns the game, about 105 GB free, and time for a download of about 100 GB.
+You can open the installer again at any point: it carries on from where it stopped.
+  The Mac is kept awake while this runs.
+
+Step 1 of 6: This Mac
+
+Step 2 of 6: Apple's Command Line Tools
+  OK
+
+Step 3 of 6: Wine, which runs Windows programs (about 235 MB)
+  OK: ~/Applications/wrapper-949230.app
+  Closed to the other accounts of this Mac: ~/Applications/wrapper-949230.app. Until now they could read what is in it.
+
+Step 4 of 6: Steam for Windows
+  OK
+
+Step 5 of 6: The game
+  OK
+
+Step 6 of 6: The Mac fixes and the game's app
+
+The install is finished, but not every Mac fix is out yet for this build of the game: the lines marked >> above say more. You can try the game from Applications: Cities Skylines II, or 14unch3r.
+
+14unch3r opens now: it is the window that lists every game.
+== QT23 (8) ...and for a game with no words for 5 the install stopped: nothing opened :: 5::000
+Cities: Skylines II for Apple Silicon Macs: the installer
+You need a Steam account that owns the game, about 105 GB free, and time for a download of about 100 GB.
+You can open the installer again at any point: it carries on from where it stopped.
+  The Mac is kept awake while this runs.
+
+Step 1 of 6: This Mac
+
+Step 2 of 6: Apple's Command Line Tools
+  OK
+
+Step 3 of 6: Wine, which runs Windows programs (about 235 MB)
+  OK: ~/Applications/wrapper-949230.app
+  Closed to the other accounts of this Mac: ~/Applications/wrapper-949230.app. Until now they could read what is in it.
+
+Step 4 of 6: Steam for Windows
+  OK
+
+Step 5 of 6: The game
+  OK
+
+Step 6 of 6: The Mac fixes and the game's app
+
+The install stopped. The lines above say why. Open the installer again to carry on from that step.
 == the game started during the wait: exit 3 at step 6, setup not run :: 3:0
 Cities: Skylines II for Apple Silicon Macs: the installer
 You need a Steam account that owns the game, about 105 GB free, and time for a download of about 100 GB.
@@ -3634,30 +3880,9 @@ Step 6 of 6: The Mac fixes and the game's app
 
 Open the installer again: it carries on from here.
 == common/signed-app.sh gone: exit 4 in the own-files words, setup not run :: 4:0:1
-Cities: Skylines II for Apple Silicon Macs: the installer
-You need a Steam account that owns the game, about 105 GB free, and time for a download of about 100 GB.
-You can open the installer again at any point: it carries on from where it stopped.
-  The Mac is kept awake while this runs.
-
-Step 1 of 6: This Mac
-
-Step 2 of 6: Apple's Command Line Tools
-  OK
-
-Step 3 of 6: Wine, which runs Windows programs (about 235 MB)
-  OK: ~/Applications/wrapper-949230.app
-  Closed to the other accounts of this Mac: ~/Applications/wrapper-949230.app. Until now they could read what is in it.
-
-Step 4 of 6: Steam for Windows
-  OK
-
-Step 5 of 6: The game
-  OK
-
-Step 6 of 6: The Mac fixes and the game's app
-  The installer's own files are gone (macOS clears old temporary files).
-
-Open the installer again: it carries on from here.
+The installer's own files are gone (macOS clears old temporary files).
+== common/signed-get.sh gone: exit 4 in the own-files words, setup not run :: 4:0:1
+The installer's own files are gone (macOS clears old temporary files).
 == scripts/move-install.sh gone: exit 4, setup not run :: 4:0
 Cities: Skylines II for Apple Silicon Macs: the installer
 You need a Steam account that owns the game, about 105 GB free, and time for a download of about 100 GB.
@@ -4094,7 +4319,7 @@ The Wine wrappers' names:
   moved: ~/Applications/CS2dxmt11.app -> ~/Applications/wrapper-949230.app
 
 Applying binary patches (idempotent — safe to re-run after every game update):
-Target game dir: T/h126/Applications/wrapper-949230.app/Contents/SharedSupport/prefix/drive_c/Program Files (x86)/Steam/steamapps/common/Cities Skylines II
+Target game dir: T/h137/Applications/wrapper-949230.app/Contents/SharedSupport/prefix/drive_c/Program Files (x86)/Steam/steamapps/common/Cities Skylines II
 == Re-applying the Cities: Skylines II patches ==
   (the six errno-tolerance patches are off; CS2_ERRNO_PATCHES=1 applies them)
 10 of 10 patch scripts finished without error
@@ -4103,15 +4328,15 @@ JetBrains Toolbox stub: written
   every patch script finished without error.
 
 Building the double-clickable app:
-=== building T/h126/Applications/Cities Skylines II.app ===
-    launcher: T/h126/Library/Application Support/1launcher/cities-skylines-2/launch-cs2-dxmt11.sh
+=== building T/h137/Applications/Cities Skylines II.app ===
+    launcher: T/h137/Library/Application Support/1launcher/cities-skylines-2/launch-cs2-dxmt11.sh
     icon:     skipped (generic icon) — game exe or python3 not found; the app still works
     progress: skipped (swiftc is missing: install the Xcode Command Line Tools) — notifications only
 === done ===
-Double-click: T/h126/Applications/Cities Skylines II.app
+Double-click: T/h137/Applications/Cities Skylines II.app
 Log:          ~/Library/Logs/cs2-launcher.log
 
-Building 14unch3r, the window that lists the games:
+14unch3r, the window that lists the games:
 
 === setup complete ===
 
@@ -4135,7 +4360,7 @@ Renamed:   ~/Applications/CS2dxmt11.app -> ~/Applications/wrapper-949230.app
            entry) must be pointed at the new one. To keep the old names on a Mac not renamed yet: L1_KEEP_WRAPPER_NAMES=1 bash scripts/install.sh
 
 Done. Start the game from Applications: Cities Skylines II, or 14unch3r.
-==   ...the app's L1Prefix names the renamed wrapper, and no .launcher.lock is left in it :: T/h126/Applications/wrapper-949230.app/Contents/SharedSupport/prefix:none
+==   ...the app's L1Prefix names the renamed wrapper, and no .launcher.lock is left in it :: T/h137/Applications/wrapper-949230.app/Contents/SharedSupport/prefix:none
 Cities: Skylines II for Apple Silicon Macs: the installer
 You need a Steam account that owns the game, about 105 GB free, and time for a download of about 100 GB.
 You can open the installer again at any point: it carries on from where it stopped.
@@ -4196,7 +4421,7 @@ The Wine wrappers' names:
   moved: ~/Applications/CS2dxmt11.app -> ~/Applications/wrapper-949230.app
 
 Applying binary patches (idempotent — safe to re-run after every game update):
-Target game dir: T/h126/Applications/wrapper-949230.app/Contents/SharedSupport/prefix/drive_c/Program Files (x86)/Steam/steamapps/common/Cities Skylines II
+Target game dir: T/h137/Applications/wrapper-949230.app/Contents/SharedSupport/prefix/drive_c/Program Files (x86)/Steam/steamapps/common/Cities Skylines II
 == Re-applying the Cities: Skylines II patches ==
   (the six errno-tolerance patches are off; CS2_ERRNO_PATCHES=1 applies them)
 10 of 10 patch scripts finished without error
@@ -4205,15 +4430,15 @@ JetBrains Toolbox stub: written
   every patch script finished without error.
 
 Building the double-clickable app:
-=== building T/h126/Applications/Cities Skylines II.app ===
-    launcher: T/h126/Library/Application Support/1launcher/cities-skylines-2/launch-cs2-dxmt11.sh
+=== building T/h137/Applications/Cities Skylines II.app ===
+    launcher: T/h137/Library/Application Support/1launcher/cities-skylines-2/launch-cs2-dxmt11.sh
     icon:     skipped (generic icon) — game exe or python3 not found; the app still works
     progress: skipped (swiftc is missing: install the Xcode Command Line Tools) — notifications only
 === done ===
-Double-click: T/h126/Applications/Cities Skylines II.app
+Double-click: T/h137/Applications/Cities Skylines II.app
 Log:          ~/Library/Logs/cs2-launcher.log
 
-Building 14unch3r, the window that lists the games:
+14unch3r, the window that lists the games:
 
 === setup complete ===
 
@@ -4299,7 +4524,7 @@ The Wine wrappers' names:
 Nothing was renamed.
 
 Applying binary patches (idempotent — safe to re-run after every game update):
-Target game dir: T/h127/Applications/CS2dxmt11.app/Contents/SharedSupport/prefix/drive_c/Program Files (x86)/Steam/steamapps/common/Cities Skylines II
+Target game dir: T/h138/Applications/CS2dxmt11.app/Contents/SharedSupport/prefix/drive_c/Program Files (x86)/Steam/steamapps/common/Cities Skylines II
 == Re-applying the Cities: Skylines II patches ==
   (the six errno-tolerance patches are off; CS2_ERRNO_PATCHES=1 applies them)
 10 of 10 patch scripts finished without error
@@ -4308,15 +4533,15 @@ JetBrains Toolbox stub: written
   every patch script finished without error.
 
 Building the double-clickable app:
-=== building T/h127/Applications/Cities Skylines II.app ===
-    launcher: T/h127/Library/Application Support/1launcher/cities-skylines-2/launch-cs2-dxmt11.sh
+=== building T/h138/Applications/Cities Skylines II.app ===
+    launcher: T/h138/Library/Application Support/1launcher/cities-skylines-2/launch-cs2-dxmt11.sh
     icon:     skipped (generic icon) — game exe or python3 not found; the app still works
     progress: skipped (swiftc is missing: install the Xcode Command Line Tools) — notifications only
 === done ===
-Double-click: T/h127/Applications/Cities Skylines II.app
+Double-click: T/h138/Applications/Cities Skylines II.app
 Log:          ~/Library/Logs/cs2-launcher.log
 
-Building 14unch3r, the window that lists the games:
+14unch3r, the window that lists the games:
 
 === setup complete ===
 
@@ -4373,7 +4598,7 @@ The Wine wrappers' names:
 Nothing was renamed.
 
 Applying binary patches (idempotent — safe to re-run after every game update):
-Target game dir: T/h128/Applications/CS2dxmt11.app/Contents/SharedSupport/prefix/drive_c/Program Files (x86)/Steam/steamapps/common/Cities Skylines II
+Target game dir: T/h139/Applications/CS2dxmt11.app/Contents/SharedSupport/prefix/drive_c/Program Files (x86)/Steam/steamapps/common/Cities Skylines II
 == Re-applying the Cities: Skylines II patches ==
   (the six errno-tolerance patches are off; CS2_ERRNO_PATCHES=1 applies them)
 10 of 10 patch scripts finished without error
@@ -4382,15 +4607,15 @@ JetBrains Toolbox stub: written
   every patch script finished without error.
 
 Building the double-clickable app:
-=== building T/h128/Applications/Cities Skylines II.app ===
-    launcher: T/h128/Library/Application Support/1launcher/cities-skylines-2/launch-cs2-dxmt11.sh
+=== building T/h139/Applications/Cities Skylines II.app ===
+    launcher: T/h139/Library/Application Support/1launcher/cities-skylines-2/launch-cs2-dxmt11.sh
     icon:     skipped (generic icon) — game exe or python3 not found; the app still works
     progress: skipped (swiftc is missing: install the Xcode Command Line Tools) — notifications only
 === done ===
-Double-click: T/h128/Applications/Cities Skylines II.app
+Double-click: T/h139/Applications/Cities Skylines II.app
 Log:          ~/Library/Logs/cs2-launcher.log
 
-Building 14unch3r, the window that lists the games:
+14unch3r, the window that lists the games:
 
 === setup complete ===
 
@@ -4471,7 +4696,7 @@ The Wine wrappers' names:
   moved: ~/Applications/CS2dxmt11.app -> ~/Applications/wrapper-949230.app
 
 Applying binary patches (idempotent — safe to re-run after every game update):
-Target game dir: T/h129/Applications/wrapper-949230.app/Contents/SharedSupport/prefix/drive_c/Program Files (x86)/Steam/steamapps/common/Cities Skylines II
+Target game dir: T/h140/Applications/wrapper-949230.app/Contents/SharedSupport/prefix/drive_c/Program Files (x86)/Steam/steamapps/common/Cities Skylines II
 == Re-applying the Cities: Skylines II patches ==
   (the six errno-tolerance patches are off; CS2_ERRNO_PATCHES=1 applies them)
 10 of 10 patch scripts finished without error
@@ -4480,15 +4705,15 @@ JetBrains Toolbox stub: written
   every patch script finished without error.
 
 Building the double-clickable app:
-=== building T/h129/Applications/Cities Skylines II.app ===
-    launcher: T/h129/Library/Application Support/1launcher/cities-skylines-2/launch-cs2-dxmt11.sh
+=== building T/h140/Applications/Cities Skylines II.app ===
+    launcher: T/h140/Library/Application Support/1launcher/cities-skylines-2/launch-cs2-dxmt11.sh
     icon:     skipped (generic icon) — game exe or python3 not found; the app still works
     progress: skipped (swiftc is missing: install the Xcode Command Line Tools) — notifications only
 === done ===
-Double-click: T/h129/Applications/Cities Skylines II.app
+Double-click: T/h140/Applications/Cities Skylines II.app
 Log:          ~/Library/Logs/cs2-launcher.log
 
-Building 14unch3r, the window that lists the games:
+14unch3r, the window that lists the games:
 
 === setup complete ===
 
@@ -4574,7 +4799,7 @@ The Wine wrappers' names:
 Nothing was renamed.
 
 Applying binary patches (idempotent — safe to re-run after every game update):
-Target game dir: T/h130/Applications/CS2dxmt11.app/Contents/SharedSupport/prefix/drive_c/Program Files (x86)/Steam/steamapps/common/Cities Skylines II
+Target game dir: T/h141/Applications/CS2dxmt11.app/Contents/SharedSupport/prefix/drive_c/Program Files (x86)/Steam/steamapps/common/Cities Skylines II
 == Re-applying the Cities: Skylines II patches ==
   (the six errno-tolerance patches are off; CS2_ERRNO_PATCHES=1 applies them)
 10 of 10 patch scripts finished without error
@@ -4583,15 +4808,15 @@ JetBrains Toolbox stub: written
   every patch script finished without error.
 
 Building the double-clickable app:
-=== building T/h130/Applications/Cities Skylines II.app ===
-    launcher: T/h130/Library/Application Support/1launcher/cities-skylines-2/launch-cs2-dxmt11.sh
+=== building T/h141/Applications/Cities Skylines II.app ===
+    launcher: T/h141/Library/Application Support/1launcher/cities-skylines-2/launch-cs2-dxmt11.sh
     icon:     skipped (generic icon) — game exe or python3 not found; the app still works
     progress: skipped (swiftc is missing: install the Xcode Command Line Tools) — notifications only
 === done ===
-Double-click: T/h130/Applications/Cities Skylines II.app
+Double-click: T/h141/Applications/Cities Skylines II.app
 Log:          ~/Library/Logs/cs2-launcher.log
 
-Building 14unch3r, the window that lists the games:
+14unch3r, the window that lists the games:
 
 === setup complete ===
 
@@ -4679,7 +4904,7 @@ The Wine wrappers' names:
   nothing to rename
 
 Applying binary patches (idempotent — safe to re-run after every game update):
-Target game dir: T/h131/Applications/wrapper-949230.app/Contents/SharedSupport/prefix/drive_c/Program Files (x86)/Steam/steamapps/common/Cities Skylines II
+Target game dir: T/h142/Applications/wrapper-949230.app/Contents/SharedSupport/prefix/drive_c/Program Files (x86)/Steam/steamapps/common/Cities Skylines II
 == Re-applying the Cities: Skylines II patches ==
   (the six errno-tolerance patches are off; CS2_ERRNO_PATCHES=1 applies them)
 10 of 10 patch scripts finished without error
@@ -4688,15 +4913,15 @@ JetBrains Toolbox stub: written
   every patch script finished without error.
 
 Building the double-clickable app:
-=== building T/h131/Applications/Cities Skylines II.app ===
-    launcher: T/h131/Library/Application Support/1launcher/cities-skylines-2/launch-cs2-dxmt11.sh
+=== building T/h142/Applications/Cities Skylines II.app ===
+    launcher: T/h142/Library/Application Support/1launcher/cities-skylines-2/launch-cs2-dxmt11.sh
     icon:     skipped (generic icon) — game exe or python3 not found; the app still works
     progress: skipped (swiftc is missing: install the Xcode Command Line Tools) — notifications only
 === done ===
-Double-click: T/h131/Applications/Cities Skylines II.app
+Double-click: T/h142/Applications/Cities Skylines II.app
 Log:          ~/Library/Logs/cs2-launcher.log
 
-Building 14unch3r, the window that lists the games:
+14unch3r, the window that lists the games:
 
 === setup complete ===
 
@@ -4784,7 +5009,7 @@ The Wine wrappers' names:
   nothing to rename
 
 Applying binary patches (idempotent — safe to re-run after every game update):
-Target game dir: T/h132/Applications/wrapper-949230.app/Contents/SharedSupport/prefix/drive_c/Program Files (x86)/Steam/steamapps/common/Cities Skylines II
+Target game dir: T/h143/Applications/wrapper-949230.app/Contents/SharedSupport/prefix/drive_c/Program Files (x86)/Steam/steamapps/common/Cities Skylines II
 == Re-applying the Cities: Skylines II patches ==
   (the six errno-tolerance patches are off; CS2_ERRNO_PATCHES=1 applies them)
 10 of 10 patch scripts finished without error
@@ -4793,15 +5018,15 @@ JetBrains Toolbox stub: written
   every patch script finished without error.
 
 Building the double-clickable app:
-=== building T/h132/Applications/Cities Skylines II.app ===
-    launcher: T/h132/Library/Application Support/1launcher/cities-skylines-2/launch-cs2-dxmt11.sh
+=== building T/h143/Applications/Cities Skylines II.app ===
+    launcher: T/h143/Library/Application Support/1launcher/cities-skylines-2/launch-cs2-dxmt11.sh
     icon:     skipped (generic icon) — game exe or python3 not found; the app still works
     progress: skipped (swiftc is missing: install the Xcode Command Line Tools) — notifications only
 === done ===
-Double-click: T/h132/Applications/Cities Skylines II.app
+Double-click: T/h143/Applications/Cities Skylines II.app
 Log:          ~/Library/Logs/cs2-launcher.log
 
-Building 14unch3r, the window that lists the games:
+14unch3r, the window that lists the games:
 
 === setup complete ===
 
@@ -4894,7 +5119,7 @@ The Wine wrappers' names:
   nothing to rename
 
 Applying binary patches (idempotent — safe to re-run after every game update):
-Target game dir: T/h133/Applications/wrapper-949230.app/Contents/SharedSupport/prefix/drive_c/Program Files (x86)/Steam/steamapps/common/Cities Skylines II
+Target game dir: T/h144/Applications/wrapper-949230.app/Contents/SharedSupport/prefix/drive_c/Program Files (x86)/Steam/steamapps/common/Cities Skylines II
 == Re-applying the Cities: Skylines II patches ==
   (the six errno-tolerance patches are off; CS2_ERRNO_PATCHES=1 applies them)
 10 of 10 patch scripts finished without error
@@ -4903,15 +5128,15 @@ JetBrains Toolbox stub: written
   every patch script finished without error.
 
 Building the double-clickable app:
-=== building T/h133/Applications/Cities Skylines II.app ===
-    launcher: T/h133/Library/Application Support/1launcher/cities-skylines-2/launch-cs2-dxmt11.sh
+=== building T/h144/Applications/Cities Skylines II.app ===
+    launcher: T/h144/Library/Application Support/1launcher/cities-skylines-2/launch-cs2-dxmt11.sh
     icon:     skipped (generic icon) — game exe or python3 not found; the app still works
     progress: skipped (swiftc is missing: install the Xcode Command Line Tools) — notifications only
 === done ===
-Double-click: T/h133/Applications/Cities Skylines II.app
+Double-click: T/h144/Applications/Cities Skylines II.app
 Log:          ~/Library/Logs/cs2-launcher.log
 
-Building 14unch3r, the window that lists the games:
+14unch3r, the window that lists the games:
 
 === setup complete ===
 
@@ -4996,7 +5221,7 @@ The Wine wrappers' names:
   nothing to rename
 
 Applying binary patches (idempotent — safe to re-run after every game update):
-Target game dir: T/h133/Applications/wrapper-949230.app/Contents/SharedSupport/prefix/drive_c/Program Files (x86)/Steam/steamapps/common/Cities Skylines II
+Target game dir: T/h144/Applications/wrapper-949230.app/Contents/SharedSupport/prefix/drive_c/Program Files (x86)/Steam/steamapps/common/Cities Skylines II
 == Re-applying the Cities: Skylines II patches ==
   (the six errno-tolerance patches are off; CS2_ERRNO_PATCHES=1 applies them)
 10 of 10 patch scripts finished without error
@@ -5005,15 +5230,15 @@ JetBrains Toolbox stub: written
   every patch script finished without error.
 
 Building the double-clickable app:
-=== building T/h133/Applications/Cities Skylines II.app ===
-    launcher: T/h133/Library/Application Support/1launcher/cities-skylines-2/launch-cs2-dxmt11.sh
+=== building T/h144/Applications/Cities Skylines II.app ===
+    launcher: T/h144/Library/Application Support/1launcher/cities-skylines-2/launch-cs2-dxmt11.sh
     icon:     skipped (generic icon) — game exe or python3 not found; the app still works
     progress: skipped (swiftc is missing: install the Xcode Command Line Tools) — notifications only
 === done ===
-Double-click: T/h133/Applications/Cities Skylines II.app
+Double-click: T/h144/Applications/Cities Skylines II.app
 Log:          ~/Library/Logs/cs2-launcher.log
 
-Building 14unch3r, the window that lists the games:
+14unch3r, the window that lists the games:
 
 === setup complete ===
 
@@ -5098,7 +5323,7 @@ The Wine wrappers' names:
   nothing to rename
 
 Applying binary patches (idempotent — safe to re-run after every game update):
-Target game dir: T/h133/Applications/wrapper-949230.app/Contents/SharedSupport/prefix/drive_c/Program Files (x86)/Steam/steamapps/common/Cities Skylines II
+Target game dir: T/h144/Applications/wrapper-949230.app/Contents/SharedSupport/prefix/drive_c/Program Files (x86)/Steam/steamapps/common/Cities Skylines II
 == Re-applying the Cities: Skylines II patches ==
   (the six errno-tolerance patches are off; CS2_ERRNO_PATCHES=1 applies them)
 10 of 10 patch scripts finished without error
@@ -5107,15 +5332,15 @@ JetBrains Toolbox stub: written
   every patch script finished without error.
 
 Building the double-clickable app:
-=== building T/h133/Applications/Cities Skylines II.app ===
-    launcher: T/h133/Library/Application Support/1launcher/cities-skylines-2/launch-cs2-dxmt11.sh
+=== building T/h144/Applications/Cities Skylines II.app ===
+    launcher: T/h144/Library/Application Support/1launcher/cities-skylines-2/launch-cs2-dxmt11.sh
     icon:     skipped (generic icon) — game exe or python3 not found; the app still works
     progress: skipped (swiftc is missing: install the Xcode Command Line Tools) — notifications only
 === done ===
-Double-click: T/h133/Applications/Cities Skylines II.app
+Double-click: T/h144/Applications/Cities Skylines II.app
 Log:          ~/Library/Logs/cs2-launcher.log
 
-Building 14unch3r, the window that lists the games:
+14unch3r, the window that lists the games:
 
 === setup complete ===
 
@@ -5234,7 +5459,7 @@ The Wine wrappers' names:
   nothing to rename
 
 Applying binary patches (idempotent — safe to re-run after every game update):
-Target game dir: T/h135/Applications/wrapper-949230.app/Contents/SharedSupport/prefix/drive_c/Program Files (x86)/Steam/steamapps/common/Cities Skylines II
+Target game dir: T/h146/Applications/wrapper-949230.app/Contents/SharedSupport/prefix/drive_c/Program Files (x86)/Steam/steamapps/common/Cities Skylines II
 == Re-applying the Cities: Skylines II patches ==
   (the six errno-tolerance patches are off; CS2_ERRNO_PATCHES=1 applies them)
 10 of 10 patch scripts finished without error
@@ -5243,15 +5468,15 @@ JetBrains Toolbox stub: written
   every patch script finished without error.
 
 Building the double-clickable app:
-=== building T/h135/Applications/Cities Skylines II.app ===
-    launcher: T/h135/Library/Application Support/1launcher/cities-skylines-2/launch-cs2-dxmt11.sh
+=== building T/h146/Applications/Cities Skylines II.app ===
+    launcher: T/h146/Library/Application Support/1launcher/cities-skylines-2/launch-cs2-dxmt11.sh
     icon:     skipped (generic icon) — game exe or python3 not found; the app still works
     progress: skipped (swiftc is missing: install the Xcode Command Line Tools) — notifications only
 === done ===
-Double-click: T/h135/Applications/Cities Skylines II.app
+Double-click: T/h146/Applications/Cities Skylines II.app
 Log:          ~/Library/Logs/cs2-launcher.log
 
-Building 14unch3r, the window that lists the games:
+14unch3r, the window that lists the games:
 
 === setup complete ===
 
@@ -5329,7 +5554,7 @@ The Wine wrappers' names:
   nothing to rename
 
 Applying binary patches (idempotent — safe to re-run after every game update):
-Target game dir: T/h135/Applications/wrapper-949230.app/Contents/SharedSupport/prefix/drive_c/Program Files (x86)/Steam/steamapps/common/Cities Skylines II
+Target game dir: T/h146/Applications/wrapper-949230.app/Contents/SharedSupport/prefix/drive_c/Program Files (x86)/Steam/steamapps/common/Cities Skylines II
 == Re-applying the Cities: Skylines II patches ==
   (the six errno-tolerance patches are off; CS2_ERRNO_PATCHES=1 applies them)
 10 of 10 patch scripts finished without error
@@ -5338,15 +5563,15 @@ JetBrains Toolbox stub: written
   every patch script finished without error.
 
 Building the double-clickable app:
-=== building T/h135/Applications/Cities Skylines II.app ===
-    launcher: T/h135/Library/Application Support/1launcher/cities-skylines-2/launch-cs2-dxmt11.sh
+=== building T/h146/Applications/Cities Skylines II.app ===
+    launcher: T/h146/Library/Application Support/1launcher/cities-skylines-2/launch-cs2-dxmt11.sh
     icon:     skipped (generic icon) — game exe or python3 not found; the app still works
     progress: skipped (swiftc is missing: install the Xcode Command Line Tools) — notifications only
 === done ===
-Double-click: T/h135/Applications/Cities Skylines II.app
+Double-click: T/h146/Applications/Cities Skylines II.app
 Log:          ~/Library/Logs/cs2-launcher.log
 
-Building 14unch3r, the window that lists the games:
+14unch3r, the window that lists the games:
 
 === setup complete ===
 
@@ -5503,7 +5728,7 @@ The Wine wrappers' names:
 Nothing was renamed.
 
 Applying binary patches (idempotent — safe to re-run after every game update):
-Target game dir: T/h130/Applications/CS2dxmt11.app/Contents/SharedSupport/prefix/drive_c/Program Files (x86)/Steam/steamapps/common/Cities Skylines II
+Target game dir: T/h141/Applications/CS2dxmt11.app/Contents/SharedSupport/prefix/drive_c/Program Files (x86)/Steam/steamapps/common/Cities Skylines II
 == Re-applying the Cities: Skylines II patches ==
   (the six errno-tolerance patches are off; CS2_ERRNO_PATCHES=1 applies them)
 10 of 10 patch scripts finished without error
@@ -5512,15 +5737,15 @@ JetBrains Toolbox stub: written
   every patch script finished without error.
 
 Building the double-clickable app:
-=== building T/h130/Applications/Cities Skylines II.app ===
-    launcher: T/h130/Library/Application Support/1launcher/cities-skylines-2/launch-cs2-dxmt11.sh
+=== building T/h141/Applications/Cities Skylines II.app ===
+    launcher: T/h141/Library/Application Support/1launcher/cities-skylines-2/launch-cs2-dxmt11.sh
     icon:     skipped (generic icon) — game exe or python3 not found; the app still works
     progress: skipped (swiftc is missing: install the Xcode Command Line Tools) — notifications only
 === done ===
-Double-click: T/h130/Applications/Cities Skylines II.app
+Double-click: T/h141/Applications/Cities Skylines II.app
 Log:          ~/Library/Logs/cs2-launcher.log
 
-Building 14unch3r, the window that lists the games:
+14unch3r, the window that lists the games:
 
 === setup complete ===
 

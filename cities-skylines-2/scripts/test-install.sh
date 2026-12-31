@@ -87,6 +87,14 @@
 # The wrapper closed to the Mac's other accounts (docs/plans/wrapper-modes.md, KB3; KT8); each must exit 1:
 #   91 the call removed                        92 the stop made a go-on
 #   93 the installer stops on any return but 0  94 --check closes it all the same
+# The signed 14unch3r opened at an end that worked (docs/plans/launcher-in-applications.md, 3.4; QT23), in the core;
+# each must exit 1:
+#   95 the open put before the lock's release      96 "it came with this run" dropped from the rule
+#   97 "an older copy is still there" dropped      98 any 14unch3r in the home's folder taken for an older copy
+#   99 the test of the exit code dropped          100 exit 5 counted without the game's words for it
+#  101 the --check test dropped                   102 the L1_UPDATE test dropped
+#  103, 104, 105 each of the three sentences dropped   106 the look at the start dropped
+#  107 exit 5 dropped from the rule
 # The transcript (docs/plans/shared-installer.md, ST1): every case's name, result and whole output, with the
 # scratch folder's name and process numbers replaced, is compared with test-install.golden, which holds what
 # the installer printed when it was last recorded on purpose: on the branch first-run-findings, after the
@@ -114,7 +122,9 @@ C="$R/common/install-core.sh"; cp "$REPO/common/install-core.sh" "$C"   # the sh
 : > "$R/cities-skylines-2/repatch.sh"; : > "$R/common/make-launcher-app.sh"
 cp "$REPO/common/paths.sh" "$R/common/paths.sh"; : > "$R/cities-skylines-2/scripts/move-install.sh"   # setup's own files (docs/plans/local-files-layout.md, 3.4); paths.sh is real: the core reads the record's folder from it (LFT13)
 cp "$REPO/common/wrappers.sh" "$R/common/wrappers.sh"; : > "$R/common/move-wrappers.sh"   # the resolver, real; the mover, setup's (docs/plans/wrapper-names.md)
-cp "$REPO/common/updates.sh" "$R/common/updates.sh"; : > "$R/common/games.tsv"; : > "$R/common/signed-app.sh"   # setup's record of versions (docs/plans/built-in-update.md, 3.3); updates.sh is real: the core reads the lock's rule from it (LFT13)
+cp "$REPO/common/updates.sh" "$R/common/updates.sh"; : > "$R/common/games.tsv"   # setup's record of versions (docs/plans/built-in-update.md, 3.3); updates.sh is real: the core reads the lock's rule from it (LFT13)
+# the signed 14unch3r (docs/plans/launcher-in-applications.md, 3.4; QT23): signed-app.sh with a made-up team, and signed-get.sh, real: the core reads them
+sed 's/^L1S_TEAM=.*/L1S_TEAM="ABCDE12345"/' "$REPO/common/signed-app.sh" > "$R/common/signed-app.sh"; cp "$REPO/common/signed-get.sh" "$R/common/"
 TL="$R/common/tools.sh"; cp "$REPO/common/tools.sh" "$TL"   # the ask and the wait for Apple's tools, real: the core reads it (LFT11)
 tmutate() {  # <sed expression> <grep that proves it applied>: a mutant of the tree's copy of common/tools.sh
   sed -i '' "$1" "$TL"; grep -q -- "$2" "$TL" || { echo "REFUSED: mutant did not apply"; exit 2; }
@@ -234,6 +244,28 @@ PY
   92) mutate 's#The installer stops here\."; exit 1; }$#The installer stops here."; }#' 'The installer stops here\."; }$' ;;
   93) mutate 's#^  \[ "\$_cl_rc" != 1 \] || { say#  [ "$_cl_rc" = 0 ] || { say#' '^  \[ "\$_cl_rc" = 0 \] || { say' ;;
   94) mutate 's#l1w_close_say "\$W" --check)#l1w_close_say "$W")#' '= 1 \]; then _cl="\$(l1w_close_say "\$W")"' ;;
+  95) python3 -I - "$C" << 'PY' || { echo "REFUSED: mutant did not apply"; exit 2; }
+import sys
+p = sys.argv[1]; s = open(p).read()
+a = '  open_signed "$rc"\n'; b = '  [ "${INSTALL_LOCK:-0}" = 1 ] && l1u_lock_release installing'
+assert s.count(a) == 1 and s.count(b) == 1
+s = s.replace(a, "").replace(b, a + b)
+open(p, "w").write(s)
+PY
+     ;;
+  96) mutate 's#^  if \[ -z "\${SIGNED_AT_START:-}" \]; then$#  if false; then   \# never "it came"#' '^  if false; then   # never "it came"$' ;;
+  97) mutate 's#^  elif l1s_compiled; then$#  elif false; then#' '^  elif false; then$' ;;
+  98) mutate 's#^  elif l1s_compiled; then$#  elif [ -d "$HOME/Applications/14unch3r.app" ]; then#' '^  elif \[ -d "\$HOME/Applications/14unch3r.app" \]; then$' ;;
+  99) sed -i '' '/^  { \[ "\$1" = 0 \] || { \[ "\$1" = 5 \] && \[ -n "\${WORDS_NOFIX:-}" \]; }; } || return 0$/d' "$C"
+      grep -q 'WORDS_NOFIX:-}" \]; }; } || return 0$' "$C" && { echo "REFUSED: mutant did not apply"; exit 2; } ;;
+  100) mutate 's#^  { \[ "\$1" = 0 \] || { \[ "\$1" = 5 \] \&\& \[ -n "\${WORDS_NOFIX:-}" \]; }; } || return 0$#  { [ "$1" = 0 ] || [ "$1" = 5 ]; } || return 0#' '^  { \[ "\$1" = 0 \] || \[ "\$1" = 5 \]; } || return 0$' ;;
+  101) sed -i '' '/^  \[ "\$CHECK" = 0 \] || return 0$/d' "$C"; grep -q '^  \[ "\$CHECK" = 0 \] || return 0$' "$C" && { echo "REFUSED: mutant did not apply"; exit 2; } ;;
+  102) sed -i '' '/^  \[ "\${L1_UPDATE:-}" != 1 \] || return 0$/d' "$C"; grep -q '^  \[ "\${L1_UPDATE:-}" != 1 \] || return 0$' "$C" && { echo "REFUSED: mutant did not apply"; exit 2; } ;;
+  103) mutate 's#^      echo "14unch3r is now at \$app, the Mac.s Applications folder, .*#      : no sentence for the Mac.s folder#' '^      : no sentence for the Mac.s folder$' ;;
+  104) mutate 's#^      echo "14unch3r is now at ~/Applications/14unch3r\.app, .*#      : no sentence for the home.s folder#' '^      : no sentence for the home.s folder$' ;;
+  105) mutate 's#^    echo "14unch3r opens now: it is the window that lists every game\."$#    : no line that it opens#' '^    : no line that it opens$' ;;
+  106) sed -i '' '/^  SIGNED_AT_START="\$(l1s_find)" || SIGNED_AT_START=""/d' "$C"; grep -q '^  SIGNED_AT_START="\$(l1s_find)"' "$C" && { echo "REFUSED: mutant did not apply"; exit 2; } ;;
+  107) mutate 's#^  { \[ "\$1" = 0 \] || { \[ "\$1" = 5 \] \&\& \[ -n "\${WORDS_NOFIX:-}" \]; }; } || return 0$#  [ "$1" = 0 ] || return 0#' '^  \[ "\$1" = 0 \] || return 0$' ;;
   79) tmutate 's#^  xcode-select --install > /dev/null 2>&1 || rc=\$?$#  xcode-select --install > /dev/null 2>\&1 || true#' '^  xcode-select --install > /dev/null 2>&1 || true$' ;;
 esac
 
@@ -272,6 +304,7 @@ case " $* " in *" --mac-only "*)
   if [ -n "${STUB_NO_ROSETTA:-}" ] && [ ! -f "$ST/rosetta" ]; then echo "  Rosetta 2   MISSING"; exit 1; fi
   exit 0 ;;
 esac
+[ -z "${STUB_SETUP_PLANT:-}" ] || { mkdir -p "$STUB_SETUP_PLANT" && cp -R "$PLANT_SRC" "$STUB_SETUP_PLANT/"; }   # as a setup whose builder fetched the signed copy
 exit "${STUB_SETUP_EXIT:-0}"
 X
 cat > "$R/common/make-wrapper.sh" << 'X'
@@ -427,6 +460,11 @@ X
 printf '#!/bin/bash\necho "PY" >> "$CALLS"\nif [ -n "${STUB_PY_FAILS:-}" ]; then n=$(( $(cat "$ST/pys" 2>/dev/null || echo 0) + 1 )); echo "$n" > "$ST/pys"; [ "$n" -le "$STUB_PY_FAILS" ] && exit 1; fi\nexit "${STUB_PY_EXIT:-0}"\n' > "$B/python3"
 printf '#!/bin/bash\necho "ROUTE $*" >> "$CALLS"; [ -n "${STUB_ROUTE_FAIL:-}" ] && exit 1\necho "   route to: default"; echo "  interface: ${STUB_IFACE:-en0}"\n' > "$B/route"
 printf '#!/bin/bash\necho "CAFF $*" >> "$CALLS"\n' > "$B/caffeinate"
+# the signed 14unch3r (QT23): codesign is a stand-in that says yes to a bundle with a signature folder; `open` is a
+# stand-in for the whole suite, which records what it was given and whether the install's lock was there at that moment
+printf '#!/bin/bash\nfor l; do :; done\n[ -d "$l/Contents/_CodeSignature" ]\n' > "$B/l1codesign"
+export L1_CODESIGN="$B/l1codesign" OPEN_PATHS="$REPO/common/paths.sh"
+printf '#!/bin/bash\nu="$(bash "$OPEN_PATHS" | sed -n "s/^L1_UPDATE_DIR=//p")"\necho "OPEN $* installing=$( { [ -e "$u/installing" ] || [ -L "$u/installing" ]; } && echo held || echo none)" >> "$CALLS"\n' > "$B/open"
 printf '#!/bin/bash\necho "KILL $*" >> "$CALLS"; rm -f "$ST/steam" "$ST/helper"\n' > "$B/killrec"
 printf '#!/bin/bash\nif [ "$1" = -u ] && [ -n "${STUB_ROOT:-}" ]; then echo 0; else exec /usr/bin/id "$@"; fi\n' > "$B/id"
 printf '#!/bin/bash\necho "Filesystem 1024-blocks Used Available Capacity Mounted"\necho "/dev/x 999999999 1 ${STUB_DF_KB:-999999999} 1%% /"\n' > "$B/df"
@@ -435,6 +473,7 @@ chmod +x "$B"/* "$T/fixbin"/* "$R/cities-skylines-2/scripts"/*.sh "$R/common"/*.
 { printf 'XX'; head -c 2100000 /dev/zero; printf 'Valve Corp.'; } > "$T/fixbin/SteamSetup.nomz"
 { printf 'MZ'; head -c 2100000 /dev/zero; } > "$T/fixbin/SteamSetup.novalve"
 { printf 'MZ'; head -c 1000 /dev/zero; printf 'Valve Corp.'; } > "$T/fixbin/SteamSetup.small"
+[ "$(PATH="$B:$PATH" command -v open)" = "$B/open" ] || { echo "REFUSED: this suite runs only with its stand-in for open first on PATH"; exit 2; }
 
 # --- scenarios
 n=0
@@ -838,6 +877,48 @@ check "LFT13 a record folder others can write: exit 1 with the chmod sentence, t
 check "LFT13 source gates: in install_lock the take of installing stands before the look at updating; the game's file is written beside its place and renamed, never in place" \
   "$(awk '/^install_lock\(\) \{/ { p = 1 } p && /l1u_lock_take installing/ && !t { t = NR } p && /if l1u_lock_live updating; then   #/ { l = NR } p && /^}/ { p = 0 } END { print (t > 0 && l > t) ? "take first" : t ":" l }' "$C"):$(grep -c '> "\$L1_UPDATE_DIR/installing-game"' "$C"):$(grep -c 'mv -f "\$L1_UPDATE_DIR/.installing-game.\$\$" "\$L1_UPDATE_DIR/installing-game"' "$C")" "take first:0:1"
 
+# --- QT23 (docs/plans/launcher-in-applications.md, 3.4): at an end that worked the core opens the signed 14unch3r once,
+#     when the run brought it or a copy built on this Mac is still in the home's Applications folder
+mksigned() {   # <folder>: a signed 14unch3r.app in it
+  local c="$1/14unch3r.app/Contents"
+  mkdir -p "$c/_CodeSignature" "$c/MacOS"
+  printf '%s\n' '<?xml version="1.0" encoding="UTF-8"?>' '<plist version="1.0"><dict><key>CFBundleIdentifier</key><string>local.1launcher.window</string><key>CFBundleShortVersionString</key><string>0.9.0</string><key>L1Commit</key><string>0123456789abcdef0123456789abcdef01234567</string></dict></plist>' > "$c/Info.plist"
+}
+export PLANT_SRC="$T/plant/14unch3r.app"; mksigned "$T/plant"
+qnew() { newh; done_all; QS="$H/sys"; QH="$H/Applications/14unch3r.app"; mkdir -p "$QS"; }   # no 14unch3r anywhere, and an install that will finish
+qcompiled() { mkdir -p "$QH/Contents/MacOS"; printf '%s\n' '<?xml version="1.0" encoding="UTF-8"?>' '<plist version="1.0"><dict><key>CFBundleIdentifier</key><string>local.1launcher.window</string></dict></plist>' > "$QH/Contents/Info.plist"; }
+qboth() { qnew; mksigned "$QS"; qcompiled; }   # the state of (2): a signed copy there before, and a compiled one
+opens() { grep '^OPEN ' "$CALLS" | tr '\n' '|'; }
+line() { grep -c -F -x -e "$1" "$H.out"; }
+Q_HOME="14unch3r is now at ~/Applications/14unch3r.app, the Applications folder in your home folder, because this account may not change the Mac's own, and opens now. In the Finder: Go, Home, Applications."
+Q_NOW="14unch3r opens now: it is the window that lists every game."
+qsys() { echo "14unch3r is now at $QS/14unch3r.app, the Mac's Applications folder, and opens now. If it asks about an older copy, that is the one in your home folder's Applications folder: Move to Trash leaves one 14unch3r."; }
+qsaid() { echo "$(line "$(qsys)")$(line "$Q_HOME")$(line "$Q_NOW")"; }   # how often each of the three sentences was said
+qnew; rc="$(L1_APPLICATIONS="$QS" STUB_SETUP_PLANT="$QS" run)"
+check "QT23 (1) the setup brought the signed copy: exit 0, it is opened once with the install's lock gone, after one sentence that says where it is" \
+  "$rc:$(opens):$(qsaid):$(tail -n 1 "$H.out")" "0:OPEN $QS/14unch3r.app installing=none|:100:$(qsys)"
+qnew; rc="$(L1_APPLICATIONS="$QS" STUB_SETUP_PLANT="$H/Applications" run)"
+check "QT23 (1) ...brought into the home's Applications folder: the sentence in that form, and that copy opened" \
+  "$rc:$(opens):$(qsaid)" "0:OPEN $QH installing=none|:010"
+qboth; rc="$(L1_APPLICATIONS="$QS" run)"
+check "QT23 (2) a signed copy there before and a copy built on this Mac beside it: opened once, lock gone, with the line that it opens now" \
+  "$rc:$(opens):$(qsaid)" "0:OPEN $QS/14unch3r.app installing=none|:001"
+qnew; mksigned "$QS"; rc="$(L1_APPLICATIONS="$QS" run)"
+check "QT23 (3) a signed copy there before and no other: nothing opened, nothing said" "$rc:$(opens):$(qsaid)" "0::000"
+qnew; mksigned "$H/Applications"; rc="$(L1_APPLICATIONS="$QS" run)"
+check "QT23 (4) the signed copy lies in the home's Applications folder and nothing else: nothing opened, nothing said" "$rc:$(opens):$(qsaid)" "0::000"
+qboth; rc="$(L1_APPLICATIONS="$QS" STUB_SETUP_EXIT=1 run)"
+check "QT23 (5) an install that failed, in the state of (2): nothing opened" "$rc:$(opens):$(qsaid)" "1::000"
+qboth; rc="$(L1_APPLICATIONS="$QS" run --check)"
+check "QT23 (6) --check, in the state of (2): nothing opened" "$rc:$(opens):$(qsaid)" "0::000"
+qboth; mkdir -p "$(ud)/installed"; ln -s "$LIVE" "$(ud)/updating"; rc="$(L1_APPLICATIONS="$QS" L1_UPDATE=1 run)"
+check "QT23 (7) under an update, in the state of (2): nothing opened, the update's driver does that" "$rc:$(opens):$(qsaid)" "0::000"
+qboth; rc="$(L1_APPLICATIONS="$QS" STUB_SETUP_EXIT=5 run)"
+check "QT23 (8) an install that ended with the game's exit 5, in the state of (2): opened once, lock gone, with the line that it opens now" \
+  "$rc:$(opens):$(qsaid)" "5:OPEN $QS/14unch3r.app installing=none|:001"
+qboth; rc="$(L1_APPLICATIONS="$QS" S="$S2" STUB_SETUP_EXIT=5 run)"
+check "QT23 (8) ...and for a game with no words for 5 the install stopped: nothing opened" "$rc:$(opens):$(qsaid)" "5::000"
+
 # --- step 6
 newh; bash "$MKW" "$WR" steam; dl - installed+game
 check "the game started during the wait: exit 3 at step 6, setup not run" "$(run):$(grep -c '^SETUP  via' "$CALLS")" "3:0"
@@ -849,7 +930,7 @@ newh; done_all; mv "$R/common/paths.sh" "$T/paths.away"
 check "common/paths.sh gone: exit 4, setup not run, and no Rosetta offer made of it" "$(run):$(grep -c '^SETUP  via' "$CALLS"):$(said 'softwareupdate --install-rosetta'):$(calls SOFTWAREUPDATE):$(said "The installer's own files are gone")" "4:0:0:0:1"
 mv "$T/paths.away" "$R/common/paths.sh"
 # UT5, also (docs/plans/built-in-update.md, 3.3): the files of setup's record of versions are the installer's own too
-for gone in updates.sh games.tsv signed-app.sh; do
+for gone in updates.sh games.tsv signed-app.sh signed-get.sh; do
   newh; done_all; mv "$R/common/$gone" "$T/$gone.away"
   check "common/$gone gone: exit 4 in the own-files words, setup not run" "$(run):$(grep -c '^SETUP  via' "$CALLS"):$(said "The installer's own files are gone")" "4:0:1"
   mv "$T/$gone.away" "$R/common/$gone"
@@ -905,7 +986,7 @@ cp -R "$REPO/cities-skylines-2/scripts" "$REPO/cities-skylines-2/launchers" "$RE
 for f in "$REPO"/cities-skylines-2/patches/patch_*.py; do : > "$G2/patches/$(basename "$f")"; done
 cp "$S" "$G2/scripts/install.sh"; cp "$C" "$R2/common/install-core.sh"   # the copies under test: a mutant of either applies here too
 cp "$REPO/common/paths.sh" "$REPO/common/wrappers.sh" "$REPO/common/move-wrappers.sh" "$R/common/make-wrapper.sh" "$R2/common/"
-cp "$REPO/common/updates.sh" "$REPO/common/games.tsv" "$REPO/common/signed-app.sh" "$R2/common/"   # the real setup keeps its record of versions (docs/plans/built-in-update.md, 3.3)
+cp "$REPO/common/updates.sh" "$REPO/common/games.tsv" "$REPO/common/signed-app.sh" "$REPO/common/signed-get.sh" "$R2/common/"   # the real setup keeps its record of versions (docs/plans/built-in-update.md, 3.3)
 cp "$TL" "$R2/common/tools.sh"   # the copy under test: a mutant of it applies here too
 printf '#!/bin/bash\nexit 0\n' > "$R2/common/make-launcher-app.sh"; printf '#!/bin/bash\nexit 1\n' > "$T/wt11bin/xcrun"
 printf '#!/bin/bash\n[ -n "${STUB_WHOLDERS:-}" ] && echo "$STUB_WHOLDERS"\nexit 0\n' > "$T/wt11bin/wprobe"

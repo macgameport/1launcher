@@ -7,11 +7,14 @@
 #   bash install.sh launcher [<ref>]        the way it is run; this script itself takes no argument
 #
 # In order: its refusals (root, its own files, this Mac, the record's folders), before anything is asked or
-# made; Apple's Command Line Tools, judged, and asked for when absent (common/tools.sh); the record's folders
+# made; from a release, the record's folders and then the fetch of the signed 14unch3r (the builder's --fetch:
+# docs/plans/launcher-in-applications.md, 3.4), which ends it when it worked, before Apple's tools are asked for;
+# Apple's Command Line Tools, judged, and asked for when absent (common/tools.sh); the record's folders
 # and the update tool (common/updates.sh, copied into the folder `bash common/paths.sh` prints as
-# L1_UPDATE_DIR); the wait for Apple's tools, only after an ask; the compiler check; the build
-# (common/make-launcher-app.sh); the launcher's stamp, only after a build that worked; the close, which opens
-# 14unch3r. It downloads nothing itself and does not keep the Mac awake. It holds the install's lock
+# L1_UPDATE_DIR), when they were not made before the fetch; the wait for Apple's tools, only after an ask; the
+# compiler check; the build (common/make-launcher-app.sh, which from a release tries the fetch once more and
+# compiles when that fails again); the launcher's stamp, only after a build that worked; the close, which opens
+# 14unch3r. It downloads nothing but through the builder, and does not keep the Mac awake. It holds the install's lock
 # (the link `installing` in the record's folder: common/updates.sh, 3.8 of the plan) from the moment the record's
 # folders are there until just before the window is opened, and lets it go at every other exit too; it writes
 # no file that names a game. Under an update, whose driver holds `updating`, it takes no lock.
@@ -47,13 +50,14 @@ trap 'on_signal 129' HUP
 
 # --- 1. refusals, before anything is asked or made
 [ "$(id -u)" = 0 ] && { echo "Do not run the installer as root (with sudo): it would leave files only root can change in your home folder."; exit 1; }
-for f in paths.sh updates.sh tools.sh make-launcher-app.sh launcher-window.swift games.tsv signed-app.sh; do
+for f in paths.sh updates.sh tools.sh make-launcher-app.sh launcher-window.swift games.tsv signed-app.sh signed-get.sh; do
   [ -f "$HERE/$f" ] || { echo "The installer's own files are gone (macOS clears old temporary files)."; exit 4; }
 done
 . "$HERE/paths.sh"     # L1_UPDATE_DIR, the record's folder
 . "$HERE/updates.sh"   # the l1u_* functions
 . "$HERE/tools.sh"     # tools_ask and tools_wait
 . "$HERE/signed-app.sh"   # l1s_find
+. "$HERE/signed-get.sh"   # l1s_from_release
 
 # this Mac (LFD12): only a macOS below 14 stops it, where no game of the project runs; each game's own check
 # decides for that game
@@ -110,6 +114,39 @@ use_signed() {   # <its path>
 }
 SIGNED="$(l1s_find)" && use_signed "$SIGNED"
 
+# The record's folders, made, the parent first; then the update tool, written beside its place and renamed.
+# All of it before the build, so that the first window already finds the tool (L1UpdateDir). Done once: from a
+# release before the fetch, else as step 3.
+RECORDED=0
+record() {
+  local d
+  [ "$RECORDED" = 0 ] || return 0
+  RECORDED=1
+  for d in "$(dirname "$L1_UPDATE_DIR")" "$L1_UPDATE_DIR" "$L1_UPDATE_DIR/installed"; do
+    [ -d "$d" ] || { mkdir -p "$d" && chmod go-w "$d"; } || { say "$d could not be made."; exit 1; }
+  done
+  # the install's lock, taken now that its folder is there: if it cannot be, or an update's lock is live by then,
+  # the sentence of the refusals above
+  if [ "$UNDER_UPDATE" = 0 ]; then
+    if ! l1u_lock_take installing; then busy; say "An install is running in another Terminal window. Wait for it to finish, then paste the line again."; exit 3; fi
+    HELD=1
+    if l1u_lock_live updating; then busy; fi
+  fi
+  TOOL="$L1_UPDATE_DIR/updates.sh"
+  if ! { cp "$HERE/updates.sh" "$TOOL.new.$$" && chmod 755 "$TOOL.new.$$" && mv -f "$TOOL.new.$$" "$TOOL"; }; then
+    rm -f "$TOOL.new.$$"; say "$TOOL could not be written."; exit 1
+  fi
+}
+
+# --- 1b. from a release (common/signed-get.sh: the one test of it): the signed 14unch3r is fetched before Apple's
+#     tools are looked at, under the install's lock. The builder's 4 means a signed copy is on this Mac now, and
+#     Apple's tools were never asked for; its 5 means none came, which it has said, and this goes on as before.
+if l1s_from_release "$HERE/.." > /dev/null; then
+  record
+  _rc=0; bash "$HERE/make-launcher-app.sh" --fetch || _rc=$?
+  [ "$_rc" = 4 ] && SIGNED="$(l1s_find)" && use_signed "$SIGNED"
+fi
+
 # --- 2. Apple's Command Line Tools: judged, and asked for when absent (LFD14). "Present" means "runs": the
 #     compiler is found, its SDK is a folder that exists, and it answers. A folder that is there with a swiftc
 #     that does not run (left stale by a macOS upgrade) stops here, and Apple is not asked: a request on a Mac
@@ -129,22 +166,8 @@ else
   tools_ask; ASKED=1
 fi
 
-# --- 3. the record's folders, made, the parent first; then the update tool, written beside its place and renamed.
-#     All of it before the build, so that the first window already finds the tool (L1UpdateDir).
-for d in "$(dirname "$L1_UPDATE_DIR")" "$L1_UPDATE_DIR" "$L1_UPDATE_DIR/installed"; do
-  [ -d "$d" ] || { mkdir -p "$d" && chmod go-w "$d"; } || { say "$d could not be made."; exit 1; }
-done
-# the install's lock, taken now that its folder is there: if it cannot be, or an update's lock is live by then,
-# the sentence of the refusals above
-if [ "$UNDER_UPDATE" = 0 ]; then
-  if ! l1u_lock_take installing; then busy; say "An install is running in another Terminal window. Wait for it to finish, then paste the line again."; exit 3; fi
-  HELD=1
-  if l1u_lock_live updating; then busy; fi
-fi
-TOOL="$L1_UPDATE_DIR/updates.sh"
-if ! { cp "$HERE/updates.sh" "$TOOL.new.$$" && chmod 755 "$TOOL.new.$$" && mv -f "$TOOL.new.$$" "$TOOL"; }; then
-  rm -f "$TOOL.new.$$"; say "$TOOL could not be written."; exit 1
-fi
+# --- 3. the record's folders, the lock and the update tool, when the fetch above did not make them already
+record
 
 # --- 4. the wait for Apple's tools, only after an ask
 if [ "$ASKED" = 1 ]; then

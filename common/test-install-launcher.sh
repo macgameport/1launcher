@@ -23,6 +23,10 @@
 #    17 the look for it after Apple's tools     18 the usual path opened instead of its own
 #    19 opened under an update too              20 the builder's exit 4 taken for a build that failed
 #    21 the look for it before the locks
+# The signed copy fetched from a release (docs/plans/launcher-in-applications.md, 3.4; QT11 to QT11d); each must exit 1:
+#    22 the --fetch call moved after Apple's tools    23 the lock taken after the fetch
+#    24 the builder's 5 made a failure                25 a test of "from a release" of its own, without the commit
+#    26 the fetch tried under a checkout too          (19 is QT11d's as well: opened under an update)
 set -u
 export L1_APPLICATIONS=/var/empty/Applications   # never this Mac's own signed 14unch3r (docs/plans/signed-app.md, 3.6; ST21)
 unset L1_UPDATE_DIR L1_UPDATE L1_UPDATE_NOW L1_FETCHED_REF L1_FETCHED_COMMIT L1_DATA_ROOT L1_WORK_ROOT   # the cases' own
@@ -40,7 +44,7 @@ check() {  # <name> <got> <want>
 # --- the scratch tree: the installer under test, the real files it reads, and a stand-in for the builder
 R="$T/repo"; mkdir -p "$R/common" "$T/bin"
 S="$R/common/install-launcher.sh"; cp "$REPO/common/install-launcher.sh" "$S"
-cp "$REPO/common/paths.sh" "$REPO/common/updates.sh" "$REPO/common/tools.sh" "$REPO/common/games.tsv" "$REPO/common/launcher-window.swift" "$R/common/"
+cp "$REPO/common/paths.sh" "$REPO/common/updates.sh" "$REPO/common/tools.sh" "$REPO/common/games.tsv" "$REPO/common/launcher-window.swift" "$REPO/common/signed-get.sh" "$R/common/"
 # a signed 14unch3r (docs/plans/signed-app.md, 3.6): the tree's signed-app.sh names a made-up team, and codesign is a stub
 # that says yes to a bundle with a signature folder. Whether a real signature is told from a false one is
 # common/test-signed-app.sh's
@@ -59,9 +63,17 @@ cat > "$R/common/make-launcher-app.sh" << 'STUB'
 tool=missing; [ -f "$UPD/updates.sh" ] && cmp -s "$UPD/updates.sh" "$(dirname "$0")/updates.sh" && tool=same
 stamp=none; [ -e "$UPD/launcher" ] && stamp="$(cut -f2 "$UPD/launcher")"
 tools=there; [ -n "${STUB_NO_TOOLS:-}" ] && [ ! -f "$ST/tools" ] && tools=absent
-echo "BUILDER args=$# tool=$tool stamp=$stamp tools=$tools" >> "$CALLS"
 # the install's lock at that moment: the installer is this stand-in's parent process
 held="$(readlink "$UPD/installing" 2>/dev/null)"; [ "$held" = "$PPID" ] && held=mine
+# --fetch (docs/plans/launcher-in-applications.md, 3.2): it never builds. It answers 5 with the real one's kind of
+# sentence unless STUB_FETCH_PLANT names the folder a signed copy is put into, as a fetch that worked does: then 4
+if [ "${1:-}" = --fetch ]; then
+  echo "FETCH args=$# tool=$tool tools=$tools lock=${held:-none} asked=$(grep -c '^XS --install' "$CALLS")" >> "$CALLS"
+  if [ -n "${STUB_FETCH_PLANT:-}" ]; then mkdir -p "$STUB_FETCH_PLANT" && cp -R "$PLANT_SRC" "$STUB_FETCH_PLANT/" && exit 4; fi
+  echo "14unch3r (signed): a stub's sentence for a fetch that brought nothing"
+  exit 5
+fi
+echo "BUILDER args=$# tool=$tool stamp=$stamp tools=$tools" >> "$CALLS"
 echo "LOCKATBUILD lock=${held:-none} game=$([ -e "$UPD/installing-game" ] && echo there || echo none)" >> "$CALLS"
 echo "stub: the window's builder"
 [ -n "${STUB_LATE_SIGNED:-}" ] && cp -R "$ST/late/14unch3r.app" "$STUB_LATE_SIGNED/" && exit 4
@@ -85,7 +97,17 @@ case "$M" in
   0) ;;
   1) move "# --- 7. the launcher's own stamp" "# --- 8. the close" "# --- 6. the build." ;;
   2) sed -i '' 's/^if \[ "\$_rc" != 0 \]; then$/if [ "$_rc" != 0 ]; then l1u_stamp_launcher "$HERE\/.."/' "$S" ;;
-  3) move 'TOOL="$L1_UPDATE_DIR/updates.sh"' "# --- 4. the wait for Apple's tools" "# --- 7. the launcher's own stamp" ;;
+  3) py "$S" << 'PY'
+import sys
+p = sys.argv[1]; s = open(p).read()
+i = s.index('  TOOL="$L1_UPDATE_DIR/updates.sh"\n'); j = s.index("\n}\n", i) + 1
+blk = s[i:j]; s = s[:i] + s[j:]
+a = "# --- 7. the launcher's own stamp"
+assert s.count(a) == 1 and blk.count("\n") == 4
+s = s.replace(a, blk + a)
+open(p, "w").write(s)
+PY
+     ;;
   4) sed -i '' 's|^  _tw=0; tools_wait swift_ok \|\| _tw=\$?$|  _tw=0|' "$S" ;;
   5) move "# --- 4. the wait for Apple's tools" "# --- 5. the compiler check" "# --- 7. the launcher's own stamp" ;;
   6) py "$S" << 'PY'
@@ -109,12 +131,25 @@ PY
   16) sed -i '' 's|^\[ "\${L1_UPDATE:-}" = 1 \] && l1u_lock_live updating && UNDER_UPDATE=1$|[ "${L1_UPDATE:-}" = 1 ] \&\& UNDER_UPDATE=1|' "$S" ;;
   17) move 'SIGNED="$(l1s_find)" && use_signed "$SIGNED"
 
-' "# --- 2. Apple's Command Line Tools" "# --- 5. the compiler check" ;;
+' "# The record's folders, made, the parent first" "# --- 5. the compiler check" ;;
   18) sed -i '' 's|You can close this window\."; open "\$1"; fi|You can close this window."; open "$HOME/Applications/14unch3r.app"; fi|' "$S" ;;
   19) sed -i '' 's|^  if \[ "\${L1_UPDATE:-}" = 1 \]; then say "Done\. The signed|  if false; then say "Done. The signed|' "$S" ;;
   20) sed -i '' '/^\[ "\$_rc" = 4 \] /d' "$S" ;;
   21) move '[ "$UNDER_UPDATE" = 1 ] || busy
 ' '# the signed 14unch3r is here' "# --- 2. Apple's Command Line Tools" ;;
+  22) move "# --- 1b. from a release" "# --- 2. Apple's Command Line Tools" "# --- 3. the record's folders" ;;
+  23) py "$S" << 'PY'
+import sys
+p = sys.argv[1]; s = open(p).read()
+a = '  record\n  _rc=0; bash "$HERE/make-launcher-app.sh" --fetch || _rc=$?\n'
+assert s.count(a) == 1
+s = s.replace(a, '  _rc=0; bash "$HERE/make-launcher-app.sh" --fetch || _rc=$?\n  record\n')
+open(p, "w").write(s)
+PY
+     ;;
+  24) sed -i '' 's|^  _rc=0; bash "\$HERE/make-launcher-app.sh" --fetch \|\| _rc=\$?$|  _rc=0; bash "$HERE/make-launcher-app.sh" --fetch \|\| _rc=$?; [ "$_rc" != 5 ] \|\| exit 1|' "$S" ;;
+  25) sed -i '' 's|^if l1s_from_release "\$HERE/\.\." > /dev/null; then$|if [ "${L1_FETCHED_REF:-}" = release ]; then|' "$S" ;;
+  26) sed -i '' 's|^if l1s_from_release "\$HERE/\.\." > /dev/null; then$|if true; then|' "$S" ;;
   *) echo "REFUSED: no mutant $M"; exit 2 ;;
 esac
 if [ "$M" != 0 ]; then
@@ -152,6 +187,7 @@ case "$*" in
      if [ -n "${STUB_SDK_GONE:-}" ]; then echo "$ST/no-such-sdk"; else mkdir -p "$ST/sdk"; echo "$ST/sdk"; fi ;;
   "swiftc --version") echo "${STUB_SWIFT_LINE-Apple Swift version 6.4 (swiftlang-6.4.0.34.1 clang-2100.0.1.2)}"; echo "Target: arm64-apple-macosx27.0" ;;
 esac'
+[ "$(PATH="$T/bin:$PATH" command -v open)" = "$T/bin/open" ] || { echo "REFUSED: this suite runs only with its stand-in for open first on PATH"; exit 2; }
 
 NOW=1800000000; VER=v0.4.2; HEX=0123456789abcdef0123456789abcdef01234567
 TAB="$(printf '\t')"
@@ -199,6 +235,8 @@ check "  ...the macOS test came before any call of xcode-select" "$([ "$(grep -n
 newh; rc="$(run L1_FETCHED_REF=release L1_FETCHED_COMMIT=$HEX)"
 check "with L1_FETCHED_REF=release and L1_FETCHED_COMMIT: the stamp holds that line and the commit, and the state is unknown" \
   "$rc:$(stampof):$(HOME="$H" bash "$UPD/updates.sh")" "0:release${TAB}$VER${TAB}$HEX${TAB}$NOW:unknown${TAB}$VER${TAB}-${TAB}-"
+check "  ...from a release the builder was first asked to fetch, and after its 5 to build: two calls, the build's with no option" \
+  "$(grep -c '^FETCH args=1 ' "$CALLS"):$(grep '^BUILDER' "$CALLS"):$([ "$(lineno '^FETCH')" -lt "$(lineno '^BUILDER')" ] && echo first)" "1:BUILDER args=0 tool=same stamp=none tools=there:first"
 newh; rc="$(run L1_UPDATE=1)"
 check "with L1_UPDATE=1: no open, the line that 14unch3r is rebuilt, no word about the Terminal window, the stamp written" \
   "$rc:$(calls '^OPEN'):$(tail -n 1 "$H.out"):$(said 'close this window'):$(stampof | cut -f2)" "0:0:Done. 14unch3r is rebuilt.:0:$VER"
@@ -375,6 +413,38 @@ kill "$LIVE" 2>/dev/null; wait "$LIVE" 2>/dev/null; LIVE=""
 newh; mkdir -p "$H/sys" "$ST/late"; mksigned "$ST/late" 0.5.0; rc="$(run L1_APPLICATIONS="$H/sys" STUB_LATE_SIGNED="$H/sys")"
 check "ST15 dragged in while the tools were fetched, so the builder answers 4: the same ending, no stamp, and the lock let go first" \
   "$rc:$(said "$(USED "$H/sys/14unch3r.app")"):$(grep '^OPEN' "$CALLS"):$(grep '^LOCKATOPEN' "$CALLS"):$(has "$UPD/launcher"):$(said 'could not be built')" "0:1:OPEN $H/sys/14unch3r.app:LOCKATOPEN lock=none:no:0"
+# --- QT11 to QT11d (docs/plans/launcher-in-applications.md, 3.4): from a release the signed copy is fetched before
+#     Apple's tools are asked for, under the install's lock. The stand-in builder answers --fetch with 5, or puts a
+#     signed copy where STUB_FETCH_PLANT says and answers 4.
+mksigned "$T/plant" 0.4.2; export PLANT_SRC="$T/plant/14unch3r.app"
+REL="L1_FETCHED_REF=release L1_FETCHED_COMMIT=$HEX"
+newh; mkdir -p "$H/sys"; rc="$(run $REL STUB_NO_TOOLS=1 L1_APPLICATIONS="$H/sys" STUB_FETCH_PLANT="$H/sys")"
+check "QT11 from a release, no Apple tools, the fetch brings the signed copy: exit 0, Apple's box never asked for, nothing waited, nothing built" \
+  "$rc:$(calls 'XS --install'):$(calls '^XCRUN'):$(calls '^SLEEP'):$(calls '^BUILDER'):$(tail -n 1 "$H.out" | grep -c "$(USED "$H/sys/14unch3r.app")")" "0:0:0:0:0:1"
+check "QT11 ...the fetch ran once, with --fetch alone, under the install's lock, the record's tool there by then" \
+  "$(grep '^FETCH' "$CALLS")" "FETCH args=1 tool=same tools=absent lock=mine asked=0"
+check "QT11 ...the signed copy was opened once, with the lock gone at that moment and afterwards, and no stamp of 14unch3r's is written" \
+  "$(grep '^OPEN' "$CALLS"):$(grep '^LOCKATOPEN' "$CALLS"):$(lock):$(has "$UPD/launcher")" "OPEN $H/sys/14unch3r.app:LOCKATOPEN lock=none:none:no"
+newh; rc="$(run $REL STUB_NO_TOOLS=1 STUB_ARRIVE_AFTER=2)"
+check "QT11b the fetch brings nothing (5): its sentence is printed, then the path as before: Apple asked once after it, the wait, the build, exit 0" \
+  "$rc:$(said '^14unch3r (signed): a stub.s sentence for a fetch that brought nothing$'):$(calls 'XS --install'):$(grep '^FETCH' "$CALLS"):$(grep '^BUILDER' "$CALLS"):$(tail -n 1 "$H.out" | grep -c "$DONE")" \
+  "0:1:1:FETCH args=1 tool=same tools=absent lock=mine asked=0:BUILDER args=0 tool=same stamp=none tools=there:1"
+check "QT11b ...the lock was taken once and held from the fetch to the build, gone at the open; the stamp is the release's" \
+  "$(grep '^LOCKATBUILD' "$CALLS"):$(grep '^LOCKATOPEN' "$CALLS"):$(lock):$(stampof | cut -f1,2,3)" "LOCKATBUILD lock=mine game=none:LOCKATOPEN lock=none:none:release${TAB}$VER${TAB}$HEX"
+newh; rc="$(run $REL STUB_NO_TOOLS=1 STUB_TOOLS_NEVER=1)"
+check "QT11b ...and when the tools then never come: exit 4 as before, the lock gone" "$rc:$(calls '^FETCH'):$(calls '^BUILDER'):$(lock)" "4:1:0:none"
+newh; rc="$(run $REL STUB_BUILD_RC=3)"
+check "QT11b ...and when the build then fails: exit 1 as before" "$rc:$(calls '^FETCH'):$(said "$NOBUILD")" "1:1:1"
+newh; rc="$(run L1_FETCHED_REF=release STUB_NO_TOOLS=1 STUB_ARRIVE_AFTER=2)"
+check "QT11c release with no commit, no tools: not from a release by the one test, so --fetch is not called and the tools are asked for before a folder is made" \
+  "$rc:$(calls '^FETCH'):$(grep 'XS --install' "$CALLS"):$(calls '^BUILDER')" "0:0:XS --install folders=none:1"
+newh; rc="$(run)"
+check "QT11c ...and from a checkout: --fetch is not called" "$rc:$(calls '^FETCH'):$(calls '^BUILDER')" "0:0:1"
+newh; mkdir -p "$H/sys" "$UPD/installed"; /bin/sleep 60 & LIVE=$!; ln -s "$LIVE" "$UPD/updating"; rc="$(run $REL L1_UPDATE=1 L1_APPLICATIONS="$H/sys" STUB_FETCH_PLANT="$H/sys")"
+check "QT11d under an update, the fetch brings the signed copy: said where it is, nothing opened, no lock of its own, exit 0" \
+  "$rc:$(said "^Done\. The signed 14unch3r is at $H/sys/14unch3r.app\.\$"):$(calls '^OPEN'):$(grep '^FETCH' "$CALLS" | cut -d' ' -f5):$(calls '^BUILDER'):$(readlink "$UPD/updating")" "0:1:0:lock=none:0:$LIVE"
+kill "$LIVE" 2>/dev/null; wait "$LIVE" 2>/dev/null; LIVE=""
+
 newh; rc="$(run)"
 check "ST15 with none: built and opened as ever" "$rc:$(calls '^BUILDER'):$(grep '^OPEN' "$CALLS")" "0:1:OPEN $H/Applications/14unch3r.app"
 

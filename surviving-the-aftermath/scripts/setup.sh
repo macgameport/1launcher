@@ -225,9 +225,12 @@ launcher_stays() {
 }
 # the signed 14unch3r is on this Mac (docs/plans/signed-app.md, 3.6): the builder built nothing, and no stamp is
 # written. One left by a copy built here is removed, or it would go on offering an update that nothing clears.
-signed_window() {   # <its path>
+# A copy that was not there before the builder ran came with this run, fetched from the release page
+# (docs/plans/launcher-in-applications.md, 3.3). Nothing is opened here: the installer or the update does that.
+signed_window() {   # <its path> <1 when it came with this run>
   local ready
-  say "14unch3r" "the signed copy at $(tilde "$1") is used"
+  if [ "$2" = 1 ]; then say "14unch3r" "installed at $(tilde "$1"), the signed copy from the release page"
+  else say "14unch3r" "the signed copy at $(tilde "$1") is used"; fi
   [ -z "${STA_APP:-}" ] || return 0
   ready="$(l1u_signed_ready)"
   [ "$ready" = ready ] || echo "  !! ${ready#*$'\t'}"
@@ -274,13 +277,19 @@ fi
 grep -v '^14unch3r: ' "$OUT" | sed "s#$HOME#~#g; s/^/  /"
 
 # --- 14unch3r, beside the game's app. Not building it is not a problem: the game's own app does not need it
+SIGNED_BEFORE="$( . "$REPO/common/signed-app.sh"; l1s_find )" || SIGNED_BEFORE=""   # looked for before the builder runs
 if [ -n "${STA_APP:-}" ]; then bash "$REPO/common/make-launcher-app.sh" --dest "$(dirname "$APP")" > "$OUT" 2>&1; rc=$?
 else bash "$REPO/common/make-launcher-app.sh" > "$OUT" 2>&1; rc=$?; fi
-SIGNED_APP=""
-if [ "$rc" = 4 ]; then SIGNED_APP="$( . "$REPO/common/signed-app.sh"; l1s_find )" || SIGNED_APP="$(dirname "$APP")/14unch3r.app"; fi
+SIGNED_APP=""; SIGNED_CAME=0
+if [ "$rc" = 4 ]; then
+  if SIGNED_APP="$( . "$REPO/common/signed-app.sh"; l1s_find )"; then [ -n "$SIGNED_BEFORE" ] || SIGNED_CAME=1
+  else SIGNED_APP="$(dirname "$APP")/14unch3r.app"; fi
+fi
+# what the builder said of the signed copy's fetch: also when the fetch failed and the build then worked
+case "$rc" in 0|4) grep '^14unch3r (signed): ' "$OUT" | sed "s#$HOME#~#g; s/^/  /" ;; esac
 case "$rc" in
   0) say "14unch3r" "built: one window that lists every game"; launcher_stamp ;;
-  4) signed_window "$SIGNED_APP" ;;
+  4) signed_window "$SIGNED_APP" "$SIGNED_CAME" ;;
   *) say "14unch3r" "not built (the game's own app does not need it):"; sed "s#$HOME#~#g; s/^/      /" "$OUT"; launcher_stays ;;
 esac
 rm -f "$OUT"

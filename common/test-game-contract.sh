@@ -10,6 +10,8 @@
 #     5 a terminal read with no -t 0 in reach      6 a fifth field in a row
 #     7 a `# Terminal questions:` line one too low
 #     8 the closing taken out of a setup            9 the close-wrapper block taken out of a launcher
+#    10 a setup's sentence for a signed 14unch3r that came with the run changed (QT22)
+#    11 ...its sentence for one that was there changed
 # What it holds, per row: four tab-separated fields (a Steam app ID of digits, a folder that is a plain name, a
 # title, a guide's address on github.com that names a file of the tree); the folder with scripts/install.sh and
 # scripts/setup.sh, which parse; the installer sets every setting of the core's list, GAME_APPID the row's ID and
@@ -17,7 +19,10 @@
 # and NEED_GB are one-line literals with no $ and no backtick; common/wrappers.sh knows the game (l1w_row game
 # <ID>, and the ID in l1w_games); its wrapper is closed to the Mac's other accounts (docs/plans/wrapper-modes.md,
 # KT11): the setup calls l1w_close_say for it twice, once with --check, and the folder holds one launcher, the one
-# script that is no test and has the find-wrapper block, which has the close-wrapper block too. And the reverse: every ID of l1w_games has a row. The questions: a terminal
+# script that is no test and has the find-wrapper block, which has the close-wrapper block too; and its setup says of
+# a signed 14unch3r what every game's setup says (docs/plans/launcher-in-applications.md, 3.3; QT22): its lines
+# that are no comment hold `installed at`, `the signed copy from the release page` and `is used`, each on one line
+# or more. And the reverse: every ID of l1w_games has a row. The questions: a terminal
 # read is a line on which read is a command, which holds no <, and which is not the test of a while; for each one
 # in the installer, the core and the setup, -t 0 stands on its own line or on one of the ten lines above it, and
 # the number of them in each file is the number in its header line `# Terminal questions: <n>`.
@@ -59,6 +64,8 @@ if [ "$M" != 0 ]; then   # a scratch copy of what is read, with one thing change
        sed -i '' "s/^# Terminal questions: $n\$/# Terminal questions: $((n - 1))/" "$f" ;;
     8) sed -i '' '/l1w_close_say "\$WRAPPER")/d' "$T/tree/$FIRST/scripts/setup.sh" ;;
     9) sed -i '' '/^# >>> close-wrapper (/,/^# <<< close-wrapper$/d' "$(launchers "$T/tree/$FIRST")" ;;
+    10) sed -i '' 's/the signed copy from the release page/the signed copy of the release/' "$T/tree/$FIRST/scripts/setup.sh" ;;
+    11) sed -i '' 's/14unch3r.app") is used"/14unch3r.app") is kept"/; s/\(tilde "\$[A-Z_1]*")\) is used"/\1 is kept"/' "$T/tree/$FIRST/scripts/setup.sh" ;;
     *) echo "REFUSED: no mutant $M"; exit 2 ;;
   esac
   [ "$(cd "$T/tree" && find . -type f -exec shasum {} + | LC_ALL=C sort | shasum)" != "$before" ] || { echo "REFUSED: mutant $M did not apply"; exit 2; }
@@ -116,6 +123,8 @@ EOF
     "$( ( . "$WRAPPERS"; l1w_row game "$id"; echo "$?:$(l1w_games | grep -cx "$id")" ) 2>/dev/null )" "0:1"
   check "$folder: its setup looks at its wrapper with --check and closes it, one call of l1w_close_say each" \
     "$(grep -v '^[[:space:]]*#' "$S" | grep -c 'l1w_close_say "\$WRAPPER" --check)'):$(grep -v '^[[:space:]]*#' "$S" | grep -c 'l1w_close_say "\$WRAPPER")')" "1:1"
+  check "$folder: its setup says of a signed 14unch3r that it was installed from the release page, or that it is used" \
+    "$(grep -v '^[[:space:]]*#' "$S" | grep -c -F 'installed at' | sed 's/^[1-9][0-9]*$/said/'):$(grep -v '^[[:space:]]*#' "$S" | grep -c -F 'the signed copy from the release page' | sed 's/^[1-9][0-9]*$/said/'):$(grep -v '^[[:space:]]*#' "$S" | grep -c -F 'is used' | sed 's/^[1-9][0-9]*$/said/')" "said:said:said"
   L="$(launchers "$TREE/$folder")"
   check "$folder: one script looks for the game's wrapper, its launcher, and it closes it (one close-wrapper block)" \
     "$(printf '%s\n' "$L" | grep -c .):$([ -f "$L" ] && grep -c '^# >>> close-wrapper (' "$L"):$([ -f "$L" ] && grep -c '^# <<< close-wrapper$' "$L")" "1:1:1"

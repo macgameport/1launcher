@@ -38,6 +38,10 @@
 # The wrapper closed to the Mac's other accounts (docs/plans/wrapper-modes.md, KB4; KT7):
 #    36 the closing removed                              37 its stop made a go-on
 #    38 --check dropped from the look (it closes under --check)
+# The signed copy a setup's builder fetched (docs/plans/launcher-in-applications.md, 3.3; QT10 and QT10b):
+#    39 the look for a signed copy before the builder runs dropped
+#    40 a copy that came with the run said as one that was there
+#    41 the builder's lines about the fetch not printed
 set -u
 umask 022
 export L1_APPLICATIONS=/var/empty/Applications   # never this Mac's own signed 14unch3r (docs/plans/signed-app.md, 3.6; ST21)
@@ -75,8 +79,16 @@ mksigned() {   # <folder> <version without v>: a signed 14unch3r.app in it
   printf '%s\n' '<?xml version="1.0" encoding="UTF-8"?>' "<plist version=\"1.0\"><dict><key>CFBundleIdentifier</key><string>local.1launcher.window</string><key>CFBundleShortVersionString</key><string>$2</string><key>L1Commit</key><string>0123456789abcdef0123456789abcdef01234567</string></dict></plist>" > "$c/Info.plist"
 }
 printf '%s\n' '# Changelog' '' '## Unreleased' '' '## v0.4.2 (2026-11-24)' '' 'Words.' '' '## v0.4.1 (2026-11-20)' > "$T/repo/CHANGELOG.md"
-# the stand-in for the 14unch3r builder also records whether the record's tool was deployed when it was called
-printf '#!/bin/bash\necho "make-launcher-app $*" >> "%s/calls"\n( . "$(dirname "$0")/paths.sh"; [ -f "$L1_UPDATE_DIR/updates.sh" ] && echo there || echo missing ) > "%s/calls.tool"\nexit "${WINDOW_RC:-0}"\n' "$T" "$T" > "$T/repo/common/make-launcher-app.sh"
+# the stand-in for the 14unch3r builder also records whether the record's tool was deployed when it was called; it
+# prints WINDOW_SAYS, and with WINDOW_PLANT it puts a signed 14unch3r into that folder, as a fetch does
+cat > "$T/repo/common/make-launcher-app.sh" << STUB
+#!/bin/bash
+echo "make-launcher-app \$*" >> "$T/calls"
+( . "\$(dirname "\$0")/paths.sh"; [ -f "\$L1_UPDATE_DIR/updates.sh" ] && echo there || echo missing ) > "$T/calls.tool"
+[ -z "\${WINDOW_SAYS:-}" ] || printf '%s\n' "\$WINDOW_SAYS"
+[ -z "\${WINDOW_PLANT:-}" ] || { mkdir -p "\$WINDOW_PLANT" && cp -R "$T/plant/14unch3r.app" "\$WINDOW_PLANT/"; }
+exit "\${WINDOW_RC:-0}"
+STUB
 S="$G/scripts/setup.sh"
 py() { python3 -I - "$@"; }
 case "$M" in
@@ -160,21 +172,24 @@ PY
      ;;
   30) sed -i '' 's|^  old="\$(l1u_stamp_of_launcher)" \|\| return 0$|  old="$(l1u_stamp_of_launcher)" \|\| old=v0.0.0|' "$S" ;;
   31) sed -i '' 's|^  \[ "\$old" != - \] \&\& l1u_newer "\$tree" "\$old" \|\| return 0$|  [ "$old" != - ] \|\| return 0|' "$S" ;;
-  32) sed -i '' 's|^  4) signed_window "\$SIGNED_APP" ;;$|  4) signed_window "$SIGNED_APP"; launcher_stamp ;;|' "$S" ;;
+  32) sed -i '' 's|^  4) signed_window "\$SIGNED_APP" "\$SIGNED_CAME" ;;$|  4) signed_window "$SIGNED_APP" "$SIGNED_CAME"; launcher_stamp ;;|' "$S" ;;
   33) sed -i '' '/^  4) signed_window /d' "$S" ;;
   34) sed -i '' 's|^  ready="\$(l1u_signed_ready)"$|  ready=ready|' "$S" ;;
   35) py "$S" << 'PY'
 import sys
 p = sys.argv[1]; s = open(p).read()
-a = ' is used"\n  [ -z "${SM_APP:-}" ] || return 0\n'
+a = ' is used"; fi\n  [ -z "${SM_APP:-}" ] || return 0\n'
 assert s.count(a) == 1
-s = s.replace(a, ' is used"\n')
+s = s.replace(a, ' is used"; fi\n')
 open(p, "w").write(s)
 PY
      ;;
   36) sed -i '' 's#^CL_RC=0; CL_OUT="\$(l1w_close_say "\$WRAPPER")" || CL_RC=\$?; closing_said$#: not closed#' "$S" ;;
   37) sed -i '' 's#^\(  \[ "\$CL_RC" != 1 \] || { .*copies anything\."\); exit 1; }$#\1; }#' "$S" ;;
   38) sed -i '' 's#^CL_OUT="\$(l1w_close_say "\$WRAPPER" --check)"#CL_OUT="$(l1w_close_say "$WRAPPER")"#' "$S" ;;
+  39) sed -i '' 's|^SIGNED_BEFORE="\$( \. .*|SIGNED_BEFORE=""|' "$S" ;;
+  40) sed -i '' 's/^  if SIGNED_APP=\(.*\); then \[ -n "\$SIGNED_BEFORE" \] || SIGNED_CAME=1$/  if SIGNED_APP=\1; then :/' "$S" ;;
+  41) sed -i '' "/^case \"\$rc\" in 0|4) grep '^14unch3r (signed): ' /d" "$S" ;;
   *) echo "REFUSED: no mutant $M"; exit 2 ;;
 esac
 if [ "$M" != 0 ]; then
@@ -195,6 +210,7 @@ stub pgrep 'case "$*" in "-f Mars\\.exe") [ "${STUB_GAME:-0}" = 1 ] && { echo 42
 stub ps 'case "$*" in *4242*) echo "${STUB_GAME_CMD:-}"; exit 0 ;; esac; exec /bin/ps "$@"'
 stub xcrun 'exit 1'
 stub osascript 'exit 0'
+stub open "echo \"\$*\" >> \"$T/open.calls\""; : > "$T/open.calls"   # a setup opens nothing (QT10)
 
 H="$T/home"; STATE="$T/state"; APP="$T/apps/Surviving Mars Relaunched.app"
 W="$H/Applications/SurvivingMars.app"; PFX="$W/Contents/SharedSupport/prefix"
@@ -516,6 +532,24 @@ check "ST13 ...nothing is said of a window not built or of one that stays, and s
 mk3 s2; mkdir -p "$H/sys"; mksigned "$H/sys" 0.5.0; older v0.0.9; old="$(lsum)"
 check "ST13 with SM_APP set: the same line, and 14unch3r's old stamp is not touched" \
   "$(WINDOW_RC=4 L1_APPLICATIONS="$H/sys" run):$(o '14unch3r  *the signed copy at ~/sys/14unch3r.app is used$'):$([ "$(lsum)" = "$old" ] && echo same)" "0:1:same"
+
+# --- QT10 and QT10b (docs/plans/launcher-in-applications.md, 3.3): the builder fetched the signed copy in this run, or
+# tried to. The stand-in builder puts a signed 14unch3r where a fetch would, and says what the real one says.
+mksigned "$T/plant" 0.5.0
+FETCHED='14unch3r (signed): fetching the copy of v0.4.2 from the release page'
+mk3 q1; mkdir -p "$H/sys"; older v0.0.9
+check "QT10 the builder exits 4 and a signed copy is there that was not before: said as installed from the release page, with the builder's line about the fetch" \
+  "$(L1_FETCHED_REF=release L1_UPDATE_NOW=$NOW WINDOW_RC=4 WINDOW_SAYS="$FETCHED" WINDOW_PLANT="$H/sys" L1_APPLICATIONS="$H/sys" runh):$(o '14unch3r  *installed at ~/sys/14unch3r.app, the signed copy from the release page$'):$(o 'is used$'):$(o "^  $FETCHED\$")" "0:1:0:1"
+check "QT10 ...no stamp of 14unch3r's is left, the game's own is written, setup completes, and nothing was opened" \
+  "$(has "$UPD/launcher"):$(stampof | cut -f1,2,4):$(o '^=== setup complete ===$'):$(wc -l < "$T/open.calls" | tr -d ' ')" "no:release${TAB}$VER${TAB}$NOW:1:0"
+mk3 q2; mkdir -p "$H/sys"; mksigned "$H/sys" 0.5.0; older v0.0.9
+check "QT10 ...and one that was there before is said as used: no stamp left, exit 0, nothing opened" \
+  "$(L1_FETCHED_REF=release L1_UPDATE_NOW=$NOW WINDOW_RC=4 L1_APPLICATIONS="$H/sys" runh):$(o 'installed at'):$(o '14unch3r  *the signed copy at ~/sys/14unch3r.app is used$'):$(has "$UPD/launcher"):$(wc -l < "$T/open.calls" | tr -d ' ')" "0:0:1:no:0"
+mk3 q3; older v0.0.9
+check "QT10b the builder exits 0 after a fetch that failed: its lines about the fetch are printed and no other of its lines, the window is built, its stamp written" \
+  "$(L1_FETCHED_REF=release L1_UPDATE_NOW=$NOW WINDOW_SAYS="$FETCHED
+14unch3r (signed): The release v0.4.2 has no 14unch3r.dmg (GitHub answered 404).
+=== building it ===" runh):$(o '^  14unch3r (signed): '):$(o 'has no 14unch3r\.dmg (GitHub answered 404)\.$'):$(o '=== building'):$(o '14unch3r  *built: one window'):$(lstampof | cut -f1,2)" "0:2:1:0:1:release${TAB}$VER"
 
 # --- KT7 (docs/plans/wrapper-modes.md, KB4): the wrapper closed to the Mac's other accounts
 S1='^  Closed to the other accounts of this Mac: ~/Applications/'

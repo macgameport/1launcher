@@ -437,12 +437,15 @@ launcher_stays() {
   return 0
 }
 
-SIGNED_APP=""
+SIGNED_APP=""; SIGNED_BEFORE=""
 # the signed 14unch3r is on this Mac (docs/plans/signed-app.md, 3.6): the builder built nothing, and no stamp is
 # written. One left by a copy built here is removed, or it would go on offering an update that nothing clears.
+# A copy that was not there before the builder ran came with this run, fetched from the release page
+# (docs/plans/launcher-in-applications.md, 3.3). Nothing is opened here: the installer or the update does that.
 signed_window() {
   local ready
-  echo "  14unch3r: the signed copy at $(tilde "$SIGNED_APP") is used"
+  if [ -z "$SIGNED_BEFORE" ]; then echo "  14unch3r: installed at $(tilde "$SIGNED_APP"), the signed copy from the release page"
+  else echo "  14unch3r: the signed copy at $(tilde "$SIGNED_APP") is used"; fi
   [ "$RECORD" = 1 ] || return 0
   ready="$(l1u_signed_ready)"
   [ "$ready" = ready ] || echo "  !! ${ready#*$'\t'}"
@@ -583,12 +586,14 @@ else
   # 14unch3r (docs/plans/launcher-window.md, 2.3). Only after the game's app was built, and never counted as a
   # problem: the game's own app does not need it. Its builder exits 3 when it skipped the build and says why.
   echo
-  echo "Building 14unch3r, the window that lists the games:"
+  echo "14unch3r, the window that lists the games:"
   WINDOW_BUILDER="$REPO/../common/make-launcher-app.sh"
   if [ ! -f "$WINDOW_BUILDER" ]; then
     echo "  window: not built (common/make-launcher-app.sh is not in this checkout)"
     launcher_stays
   else
+    # looked for before the builder runs: a signed copy that is there after it and was not before came with this run
+    [ ! -f "$REPO/../common/signed-app.sh" ] || SIGNED_BEFORE="$( . "$REPO/../common/signed-app.sh"; l1s_find )" || SIGNED_BEFORE=""
     _rc=0; bash "$WINDOW_BUILDER" || _rc=$?
     if [ "$_rc" = 0 ]; then
       WINDOW_BUILT=1

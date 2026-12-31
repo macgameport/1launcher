@@ -82,6 +82,9 @@
 #   MUTANT=68 ...  it is taken for a window that was not built; must exit 1
 #   MUTANT=69 ...  an old stamp of 14unch3r's left beside it; must exit 1
 #   MUTANT=70 ...  --desktop points at the usual place; must exit 1
+# (76, 77: the signed copy a setup's builder fetched, docs/plans/launcher-in-applications.md, 3.3; QT10.)
+#   MUTANT=76 ...  the look for a signed copy before the builder runs dropped; must exit 1
+#   MUTANT=77 ...  the heading says a build, where the builder may fetch; must exit 1
 # (71 to 75: the wrappers closed to the Mac's other accounts, docs/plans/wrapper-modes.md, KB4; KT7.)
 #   MUTANT=71 ...  the closing removed; must exit 1
 #   MUTANT=72 ...  its stop made a go-on; must exit 1
@@ -194,6 +197,8 @@ open(p, "w").write(s.replace(a, "").replace(b, a + b))
 PY
       ;;
   75) mutate 's#^if CL_STEAM="\$(l1w_find steam 2>/dev/null)"; then .*#if false; then#' '^if false; then$' ;;
+  76) mutate 's#^    \[ ! -f "\$REPO/\.\./common/signed-app\.sh" \] || SIGNED_BEFORE=.*#    : no look#' '^    : no look$' ;;
+  77) mutate 's#^  echo "14unch3r, the window that lists the games:"$#  echo "Building 14unch3r, the window that lists the games:"#' '^  echo "Building 14unch3r, the window' ;;
   43) perl -0pi -e 's/\nclose_modes\(\) \{[^\n]*\n/\nclose_modes() { chmod go-w "\$DATA" 2>\/dev\/null; [ -d "\$DATA\/patches" ] \&\& chmod go-w "\$DATA\/patches"; return 0; }\n/' "$R/scripts/move-install.sh"
       grep -q '^close_modes() { chmod go-w "\$DATA" 2' "$R/scripts/move-install.sh" || { echo "REFUSED: mutant did not apply"; exit 2; } ;;
 esac
@@ -253,8 +258,11 @@ printf 'ALIAS %s\n' "$*" >> "$ALIAS_CALLS"
 echo "${STUB_ALIAS:-none}"
 PROG
 chmod +x "$HOME/Applications/14unch3r.app/Contents/MacOS/launcher-window"
+# with STUB_WINDOW_PLANT it puts a signed 14unch3r into that folder, as a fetch does
+[ -z "${STUB_WINDOW_PLANT:-}" ] || { mkdir -p "$STUB_WINDOW_PLANT" && cp -R "$WINDOW_PLANT_SRC" "$STUB_WINDOW_PLANT/"; }
 exit "${STUB_WINDOW_RC:-0}"
 STUB
+printf '#!/bin/bash\necho "$*" >> "%s/open.calls"\n' "$T" > "$T/bin/open"; chmod +x "$T/bin/open"; : > "$T/open.calls"   # a setup opens nothing (QT10)
 export ALIAS_CALLS="$T/alias.calls"; : > "$ALIAS_CALLS"
 cp -R "$R" "$T/repo2"; printf '#!/bin/bash\necho "stub: no app"; exit 1\n' > "$T/repo2/scripts/make-shortcut.sh"
 # the folders, relative to a home, as common/paths.sh gives them for a home with no install
@@ -886,6 +894,18 @@ check "ST13 ...--desktop asks the signed copy's own program, for a shortcut to i
 H="$T/s2"; home "$H"; mkdir -p "$H/sys"; mksigned "$H/sys" 0.5.0; older "$H" v0.0.9; old="$(lsum "$H")"
 check "ST13 with --dest, a trial: the same line, and the record is not touched" \
   "$(RUN_ENV="STUB_WINDOW_RC=4 L1_APPLICATIONS=$H/sys" run "$H" --dest "$H/other"):$(said "$H" '^  14unch3r: the signed copy at ~/sys/14unch3r.app is used$'):$([ "$(lsum "$H")" = "$old" ] && echo same)" "0:1:same"
+
+# --- QT10 (docs/plans/launcher-in-applications.md, 3.3): the builder fetched the signed copy in this run. The stand-in
+# builder puts a signed 14unch3r where a fetch would. Its own lines pass through, since this setup does not hold them back.
+mksigned "$T/plant" 0.5.0; export WINDOW_PLANT_SRC="$T/plant/14unch3r.app"
+H="$T/q1"; home "$H"; mkdir -p "$H/sys"; older "$H" v0.0.9
+check "QT10 the builder exits 4 and a signed copy is there that was not before: said as installed from the release page, under a heading that names no build" \
+  "$(L1_FETCHED_REF=release RUN_ENV="L1_UPDATE_NOW=$NOW STUB_WINDOW_RC=4 STUB_WINDOW_PLANT=$H/sys L1_APPLICATIONS=$H/sys" run "$H"):$(said "$H" '^  14unch3r: installed at ~/sys/14unch3r.app, the signed copy from the release page$'):$(said "$H" 'is used$'):$(said "$H" '^14unch3r, the window that lists the games:$'):$(said "$H" 'Building 14unch3r')" "0:1:0:1:0"
+check "QT10 ...no stamp of 14unch3r's is left, the game's own is written, setup completes, and nothing was opened" \
+  "$(has "$H/$LSTAMP"):$(stampof "$H" | cut -f1,2,4):$(said "$H" '^=== setup complete ===$'):$(lines "$T/open.calls")" "no:release${TAB}$VER${TAB}$NOW:1:0"
+H="$T/q2"; home "$H"; mkdir -p "$H/sys"; mksigned "$H/sys" 0.5.0; older "$H" v0.0.9
+check "QT10 ...and one that was there before is said as used: no stamp left, exit 0, nothing opened" \
+  "$(L1_FETCHED_REF=release RUN_ENV="L1_UPDATE_NOW=$NOW STUB_WINDOW_RC=4 L1_APPLICATIONS=$H/sys" run "$H"):$(said "$H" 'installed at'):$(said "$H" '^  14unch3r: the signed copy at ~/sys/14unch3r.app is used$'):$(has "$H/$LSTAMP"):$(lines "$T/open.calls")" "0:0:1:no:0"
 
 # --- KT7 (docs/plans/wrapper-modes.md, KB4): the wrappers closed to the Mac's other accounts
 S1='^  Closed to the other accounts of this Mac: ~/Applications/'

@@ -1478,8 +1478,8 @@ enum Look {
     static let copyDamagedFoot = "This copy of 14unch3r is damaged. Download it again."
     static let copyNotReady = "14unch3r cannot install a game right now."
     // An older copy built on this Mac (docs/plans/signed-app.md, 3.6)
-    static let oldCopyAsk = "An older 14unch3r, built on this Mac, is in your Applications folder. Move it to the Trash?"
-    static let oldCopyText = "This copy is the one to use from now on. If the 14unch3r shortcut on your Desktop opens the older one, it is made to open this one, and macOS may ask first whether 14unch3r may use your Desktop folder. If you keep it, you are asked again after this copy's next update."
+    static let oldCopyAsk = "An older 14unch3r, built on this Mac, is in the Applications folder of your home folder. Move it to the Trash?"
+    static let oldCopyText = "This copy is the one to use from now on. If the 14unch3r shortcut on your Desktop opens the older one, it is made to open this one, and macOS may ask first whether 14unch3r may use your Desktop folder. If you keep the older one, it stays at its version and no longer updates, and you are asked again after this copy's next update."
     static let keepIt = "Keep It", moveToTrash = "Move to Trash"
     static let oldCopyNotMoved = "The older 14unch3r was not moved to the Trash."
     static func oldCopyNotMovedText(_ why: String) -> String { "\(why) Nothing was changed." }

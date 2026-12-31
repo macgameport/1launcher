@@ -551,7 +551,7 @@ text, `l1s_keys <team>` the two texts of 3.1 made from it (`and notarized` added
 **The question about a compiled copy.** An installed signed copy that finds `~/Applications/14unch3r.app` as a real
 folder with the identifier, no `SharedSupport`, and not passing `L1Requirement`, asks: "An older 14unch3r, built on this
 Mac, is in your Applications folder. Move it to the Trash?" Only the button that says so moves it; the other button and
-Escape do not. The test is run again at the yes, before anything moves. A no is remembered for this version in the window's preferences file. On a yes, in this order:
+Escape do not. (Since 2026-12-31, on `main` and in no release yet, the question reads "… is in the Applications folder of your home folder. Move it to the Trash?", and its text says that a kept older copy stays at its version and no longer updates: `docs/plans/launcher-in-applications.md`, QD9, QB5.) The test is run again at the yes, before anything moves. A no is remembered for this version in the window's preferences file. On a yes, in this order:
 
 1. Only now is the Desktop looked at, so that macOS's question about it, if it comes, follows the player's own click.
    The alias counts as the project's only when it **resolves to that compiled copy** (`aliasState`'s `have`).

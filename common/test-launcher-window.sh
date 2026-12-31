@@ -167,6 +167,9 @@
 #   MUTANT=138 ...  every copy's tiles told so; must exit 1
 #   MUTANT=139 ...  dark plates under the names in the disk image's window; must exit 1
 #   MUTANT=140 ...  that picture at one size only; must exit 1
+# The signed copy's question about an older copy (docs/plans/launcher-in-applications.md, 3.6, QD9; QT28):
+#   MUTANT=141 ...  the question left as it was (it names "your Applications folder", where there are two); must exit 1
+#   MUTANT=142 ...  its text left as it was (it does not say what keeping the older copy means); must exit 1
 set -u
 export L1_APPLICATIONS=/var/empty/Applications   # never this Mac's own signed 14unch3r (docs/plans/signed-app.md, 3.6; ST21)
 HERE="$(cd "$(dirname "$0")" && pwd)"
@@ -349,6 +352,8 @@ case "${MUTANT:-0}" in
   138) swap 'held: notice != nil)' 'tiles = (apps + offers).enumerated().map { TileView($1, frame: l.frames[$0], cell: l.cells[$0], tool: installs, held: true) }' ;;
   139) swap 'static let plate = NSColor(srgbRed: 0.84, green: 0.86, blue: 0.90, alpha: 1)' 'static let plate = NSColor(srgbRed: 0.30, green: 0.30, blue: 0.30, alpha: 1)' ;;
   140) swap 'for scale in [1, 2] {' 'for scale in [1] {' ;;
+  141) swap 'static let oldCopyAsk = ' 'static let oldCopyAsk = "An older 14unch3r, built on this Mac, is in your Applications folder. Move it to the Trash?"' ;;
+  142) swap 'static let oldCopyText = ' 'static let oldCopyText = "This copy is the one to use from now on. If the 14unch3r shortcut on your Desktop opens the older one, it is made to open this one, and macOS may ask first whether 14unch3r may use your Desktop folder. If you keep it, you are asked again after this copy'\''s next update."' ;;
   *) echo "REFUSED: no mutant ${MUTANT}"; exit 2 ;;
 esac
 P="$T/launcher-window"
@@ -1469,6 +1474,16 @@ check "ST6 every question goes through ask(), which holds it back until the reco
 check "ST6 the tool is counted as answered in take() alone, and the record as ready only after askReady" \
   "$(below | code | grep -c 'answered = true'):$(below | code | awk '/^    func take\(/ { p = 1 } p && /answered = true/ { print "take"; exit } p && /^    }/ { exit }'):$(below | code | awk '/^    func makeReady\(/ { p = 1 } p && /askReady\(/ { a = NR } p && /recordReady = true/ { print (a && a < NR) ? "after" : "before"; exit }')" "1:take:after"
 check "ST6 the two refreshes are a signed copy's too" "$(code < "$WS" | grep -c '\["--refresh"\] + signed')" 2
+
+# QT28 (docs/plans/launcher-in-applications.md, 3.6, QD9): the signed copy's question about an older copy, both
+# strings whole, as the sheet's text mode prints them. They name the home's Applications folder, since the Mac
+# now has 14unch3r in two, and say what keeping the older copy means.
+check "QT28 the question names the Applications folder of the home folder" "$("$P" --old-copy-sheet | awk -F'\t' '$1 == "message" { print $2 }')" \
+  "An older 14unch3r, built on this Mac, is in the Applications folder of your home folder. Move it to the Trash?"
+check "QT28 its text says that a kept older copy stays at its version and no longer updates" "$("$P" --old-copy-sheet | awk -F'\t' '$1 == "text" { print $2 }')" \
+  "This copy is the one to use from now on. If the 14unch3r shortcut on your Desktop opens the older one, it is made to open this one, and macOS may ask first whether 14unch3r may use your Desktop folder. If you keep the older one, it stays at its version and no longer updates, and you are asked again after this copy's next update."
+check "QT28 the sheet is those two lines and its two buttons, the one that keeps the copy first" "$("$P" --old-copy-sheet | cut -f1 | tr '\n' ' '):$("$P" --old-copy-sheet | awk -F'\t' '$1 == "button" { printf "[%s]", $2 }')" \
+  "message text button button :[Keep It][Move to Trash]"
 
 echo "$fails failure(s)"
 [ "$fails" = 0 ]

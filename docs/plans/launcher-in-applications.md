@@ -10,15 +10,19 @@ the lines"): the placing in `/Applications` worked and macOS asked nothing; its 
 them in"; sections 3.5, 5 and 10), and of its three open readings one is answered and
 two ride QL1 (section 6). **Pass 3 (James, 2026-12-30: "Check it now") read both folds and built the sweep of 3.1's
 step 3 in a scratch folder: as worded it tore down a run that was still going, so a run now marks its two folders
-with its process number and the sweep leaves a marked folder alone (3.1, QT16, QT16b, QT19c). A re-read of that fold the same day found that the mark, taken the natural way, names a process that has ended; 3.1's step 4 now gives the one form that works, and QT19c holds it. That second fold was re-read too (the Review log).** **The build started on 2026-12-30 on James's word (asked "Start building it now, beginning with the new fetch file and its tests?": "Start now"), with QB1, on `main`.** **QB2 to QB4, the one unit, were built on 2026-12-30 and 31 (asked "Go on with the next build unit, QB2 to QB4, now?": "Go on with QB2"); QB5 and QB6 are not built, and nothing is released (the as-built header below).** Its release follows Surviving the Aftermath's (QD7), which is out since 2026-12-30 (`v0.6.0`), and the
+with its process number and the sweep leaves a marked folder alone (3.1, QT16, QT16b, QT19c). A re-read of that fold the same day found that the mark, taken the natural way, names a process that has ended; 3.1's step 4 now gives the one form that works, and QT19c holds it. That second fold was re-read too (the Review log).** **The build started on 2026-12-30 on James's word (asked "Start building it now, beginning with the new fetch file and its tests?": "Start now"), with QB1, on `main`.** **QB2 to QB4, the one unit, were built on 2026-12-30 and 31 (asked "Go on with the next build unit, QB2 to QB4, now?": "Go on with QB2"), and QB5 on 2026-12-31 (asked "Go on with QB5, the new words of the window's question about an older copy?": "Go on with QB5"); QB6 is not built, and nothing is released (the as-built header below).** Its release follows Surviving the Aftermath's (QD7), which is out since 2026-12-30 (`v0.6.0`), and the
 plan is checked again before the build if `main` moved under it.** James asked for it on 2026-12-29, after the MacBook showed a dead Desktop shortcut and no
 14unch3r in the Applications folder Finder's sidebar opens ("we have to relocate the main app rther than leave it in
 the user apps folder"; then, to the three choices recorded in `signed-app.md`, 3.6: "Write that plan", which is
 choice 1 there; then "Check it now"). Tracking issue: none yet; one is opened on his word.
 
-> **🔧 As-built (2026-12-31): partial, on `main`, not released; no tracking issue.** QB1 to QB4 are built; QB5 (the
-> question's words in the window) and QB6 (the guides and the changelog, in the release's commit) are not, and no
-> live step has run. **QB1 is built (`44f72a3`, 2026-12-30):**
+> **🔧 As-built (2026-12-31): partial, on `main`, not released; no tracking issue.** QB1 to QB5 are built; QB6 (the guides and the changelog, in the release's commit) is not, and no
+> live step has run. **QB5 is built (James, 2026-12-31: "Go on with QB5"; the commit named in the plans table of
+> root `CLAUDE.md`):** the two strings of the signed copy's question in `common/launcher-window.swift`, word for
+> word as 3.6 gives them; QT28 in `common/test-launcher-window.sh` (three checks, mutants 141 and 142, each
+> applied and seen to fail it); and the one check of `common/test-launcher-replace.sh` (ST19) that held the old
+> question now holds the new one. `docs/plans/signed-app.md`, 3.6, has its dated line already, so QB6 need not
+> add it. All 59 test files passed on that tree, one at a time. **QB1 is built (`44f72a3`, 2026-12-30):**
 > `common/signed-get.sh` (`l1s_from_release`, `l1s_compiled`, `l1s_get`) and `common/test-signed-get.sh` (224 checks
 > against real disk images and a server on 127.0.0.1; each of its 48 mutants was applied to the final code and seen
 > to fail it; QT19, two runs at once, was run 40 times apart and passed 40), the check in `common/test-paths.sh`
@@ -53,7 +57,7 @@ choice 1 there; then "Check it now"). Tracking issue: none yet; one is opened on
 > Cities: Skylines II's recorded transcript (`scripts/test-install.golden`) was recorded again: 234 cases, the
 > old ones changed only by the window's new heading. Every one of the repository's 59 test files was run on the
 > tree of QB4's commit, one at a time, and passed (59 of 59, exit code 0 each; among them the builder's suite with 126 checks, the launcher's installer's with 93, the update's driver's with 130, and the three games' installer suites with 207, 116 and 80).
-> **Verify against:** `common/signed-get.sh`, `common/make-launcher-app.sh`, `common/install-core.sh`
+> **Verify against:** `common/signed-get.sh`, `common/make-launcher-app.sh`, `common/launcher-window.swift` (`oldCopyAsk`, `oldCopyText`), `common/install-core.sh`
 > (`open_signed`), `common/install-launcher.sh` (step 1b), `common/update-games.sh` (step 7), the three
 > `scripts/setup.sh` (`signed_window`), and the suites of section 9.
 
@@ -664,7 +668,7 @@ builder's header says so. `common/signed-get.sh` is read only from the tree it l
   with their code; the one line each in `launcher-first-install.md`, `launcher-all-accounts.md` (1.1) and
   `signed-app.md` (3.6) that this plan makes untrue.
 
-**Built: QB1 on 2026-12-30, QB2 to QB4 on 2026-12-30 and 31 (the header names the commits). Not built: QB5, QB6.**
+**Built: QB1 on 2026-12-30, QB2 to QB4 on 2026-12-30 and 31, QB5 on 2026-12-31 (the header names the commits). Not built: QB6, which waits for the release's commit.**
 **Left for QB6, read at QB4:** `common/mac-inventory.sh:137` reports `14unch3r.app` only for the home's
 Applications folder, so on a Mac whose one copy is the signed one in `/Applications` its line says absent
 (section 14's "read at the build" list); `common/make-installer-app.sh:13` names the home's copy only as the

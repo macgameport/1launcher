@@ -411,7 +411,7 @@ compiled "$OLDC"; plutil -replace CFBundleIdentifier -string local.another "$OLD
 rm -rf "$OLDC"; compiled "$T/elsewhere/14unch3r.app"; ln -s "$T/elsewhere/14unch3r.app" "$OLDC"; notfound="$notfound$(o --old-copy) "
 check "ST19 not found: none there, a second signed copy, a wrapper's SharedSupport, another identifier, a link" "$notfound" "none none none none none "
 check "ST19 the question, and its two buttons, the one that keeps it first" \
-  "$(o --old-copy-sheet | grep -c '^message.An older 14unch3r, built on this Mac, is in your Applications folder. Move it to the Trash?$'):$(o --old-copy-sheet | awk -F'\t' '$1 == "button" { printf "[%s]", $2 }')" "1:[Keep It][Move to Trash]"
+  "$(o --old-copy-sheet | grep -c '^message.An older 14unch3r, built on this Mac, is in the Applications folder of your home folder. Move it to the Trash?$'):$(o --old-copy-sheet | awk -F'\t' '$1 == "button" { printf "[%s]", $2 }')" "1:[Keep It][Move to Trash]"
 check "ST19 only the button that says so moves it: not the first, not Escape" "$(for b in first second escape; do printf '%s ' "$(o --old-copy-answer "$b")"; done)" "keep move keep "
 
 again; got="$(o --old-copy-move "$BIN" "$OLDC")"

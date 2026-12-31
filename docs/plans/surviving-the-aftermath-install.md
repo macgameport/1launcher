@@ -66,6 +66,17 @@ probes passed on Wine 11 with DXMT on 2026-12-22 (its section 4d). Tracking issu
 > `common/test-game-contract.sh` holds the game unchanged. The guide's "what works" is what the probes
 > measured on 2026-12-22, said as such; it gives no line to paste. **Not done by HB7, as 3.7 says:** the root
 > README's tables of games, which wait for the release.
+> **2026-12-31, the Studio, after the release: the first download through this game's "Update first".** James added
+> the game's DLC to his account ("i added the dlc for sta") and started the game from its app. Steam's record for
+> the game showed the same build number as installed and as target (20299819) with about 360 MB to download
+> (`StateFlags` 1044), so the launcher asked, in the words "Steam has a game update waiting (installed build
+> 20299819)"; he chose Update first. The log: "Updating the game through Steam (installed build 20299819)…",
+> "Game updated to build 20299819.", "[5/5] Starting Surviving the Aftermath…". Afterwards the record read
+> `StateFlags` 4 with nothing to download, five more depots installed (1766280, 1803780, 1803781, 1803782,
+> 2146190) and five more folders in the game's `DLC` folder. So the update block that was taken from Surviving
+> Mars and "not measured on this game" has now run once here, for added DLC, where the build number does not
+> change and the launcher's words call it a game update. What the game shows of the DLC is not read yet: the
+> guide's line that the five DLC "have not been tried" stays until James says what he saw.
 > **Verify against:** `surviving-the-aftermath/launch-aftermath.sh`, `surviving-the-aftermath/make-app.sh`, `surviving-the-aftermath/scripts/setup.sh`, `surviving-the-aftermath/scripts/install.sh`, `surviving-the-aftermath/README.md`, `common/check-release-move.sh` (`guides`), `common/games.tsv`, `surviving-the-aftermath/tools/fit-wrapper.sh`, `tools/mfreadwrite-shared.patch`,
 > `tools/test-fit-wrapper.sh`, `common/paths.sh`, `common/wrappers.sh` (`l1w_row`).
 

@@ -668,10 +668,10 @@ builder's header says so. `common/signed-get.sh` is read only from the tree it l
   `signed-app.md` (3.6) that this plan makes untrue.
 
 **Built: QB1 on 2026-12-30, QB2 to QB4 on 2026-12-30 and 31, QB5 on 2026-12-31 (the header names the commits). Not built: QB6, which waits for the release's commit.**
-**Left for QB6, read at QB4:** `common/mac-inventory.sh:137` reports `14unch3r.app` only for the home's
-Applications folder, so on a Mac whose one copy is the signed one in `/Applications` its line says absent
-(section 14's "read at the build" list); `common/make-installer-app.sh:13` names the home's copy only as the
-place its icon may be taken from, which stays true where a compiled copy is.
+**Read at QB4, and read again on 2026-12-31 before QB6: neither file needs a change.** `common/mac-inventory.sh`
+reports 14unch3r in both places already (`:137` for the home's folder and `:138` for the Mac's own, since the
+signed app); the first reading here saw only the first of the two lines. `common/make-installer-app.sh:13` names
+the home's copy only as the place its icon may be taken from, which stays true where a compiled copy is.
 
 QB2 to QB4 are one unit: no commit between them is released. `common/check-release-move.sh` and its suite are
 not touched, and the build ends with `git diff` showing so.

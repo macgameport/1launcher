@@ -32,14 +32,13 @@ choice 1 there; then "Check it now"). Tracking issue: none yet; one is opened on
 > check's; the suite has a row of its own for `l1s_from_release` (QT7a) and three mutants the table did not list
 > (step 11's detach dropped, the download folder not marked, the folder's full path not tested).
 > Every one of the repository's 59 test files was run on that commit's tree, one at a time, and passed.
-> **QB2 to QB4, the one unit, are built (James, 2026-12-30: "Go on with QB2"; `d92a46a`, `6e62876`, and the commit
-> that carries this header's date).** From it a setup, the launcher's installer and an update that run from a
+> **QB2 to QB4, the one unit, are built (James, 2026-12-30: "Go on with QB2"; `d92a46a`, `6e62876`, `748180f`).** From it a setup, the launcher's installer and an update that run from a
 > release fetch the signed 14unch3r and open it by 3.4's rule; nothing of it reaches a player before a release.
 > **QB2 (`d92a46a`):** `common/make-launcher-app.sh` tries the fetch (3.2) and takes `--fetch`;
 > `common/test-make-launcher-app.sh` has a fetch part of 39 checks against a real image and a server on 127.0.0.1
 > (`PART=fetch` runs it alone), mutants 29 to 46, and its mutants 25 to 28 aimed again. **QB3 (`6e62876`):** the
 > three setups say whether the signed copy came with this run or was there (3.3), the contract holds their three
-> strings (its mutants 10 and 11), and the three `scripts/test-setup.sh` hold QT10 and QT10b. **QB4:**
+> strings (its mutants 10 and 11), and the three `scripts/test-setup.sh` hold QT10 and QT10b. **QB4 (`748180f`):**
 > `common/install-core.sh` (`open_signed`, called from `on_exit`), `common/install-launcher.sh` (its old step 3
 > is the function `record`, run before the fetch from a release), `common/update-games.sh` (its step 7), and
 > `signed-get.sh` in every list of own files; `open` is a stand-in for the whole of each of the five suites, and

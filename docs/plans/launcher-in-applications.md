@@ -17,8 +17,7 @@ the user apps folder"; then, to the three choices recorded in `signed-app.md`, 3
 choice 1 there; then "Check it now"). Tracking issue: none yet; one is opened on his word.
 
 > **🔧 As-built (2026-12-31): partial, on `main`, not released; no tracking issue.** QB1 to QB5 are built; QB6 (the guides and the changelog, in the release's commit) is not, and no
-> live step has run. **QB5 is built (James, 2026-12-31: "Go on with QB5"; the commit named in the plans table of
-> root `CLAUDE.md`):** the two strings of the signed copy's question in `common/launcher-window.swift`, word for
+> live step has run. **QB5 is built (James, 2026-12-31: "Go on with QB5"; `c4cca5b`):** the two strings of the signed copy's question in `common/launcher-window.swift`, word for
 > word as 3.6 gives them; QT28 in `common/test-launcher-window.sh` (three checks, mutants 141 and 142, each
 > applied and seen to fail it); and the one check of `common/test-launcher-replace.sh` (ST19) that held the old
 > question now holds the new one. `docs/plans/signed-app.md`, 3.6, has its dated line already, so QB6 need not

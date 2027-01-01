@@ -3,8 +3,29 @@
 **Status: check-it'd 2027-01-01 — build-ready-with-fixes (pass 2, a fitted re-check of pass 1's fold), the fixes
 of both folded the same day (the section "Review corrections" at the foot). Drafted 2027-01-01 on James's word ("Yes, plan it"); ED1 to ED4 decided as
 recommended the same day ("Take all four"). The check put three more decisions, ED5 to ED7, decided as
-recommended the same day ("Take all three"): sections 3 and 7 are written to them. No code.** It is a fix for the
-release after `v0.7.0`; no tracking issue yet.
+recommended the same day ("Take all three"): sections 3 and 7 are written to them. Built 2027-01-01 on `main`
+("Start the build"; `266341f`), not released.** It is a fix for the release after `v0.7.0`; no tracking issue yet.
+
+> **🔧 As-built (2027-01-01): built, on `main`, not released; no tracking issue.** EB1 to EB5 in one commit
+> (`266341f`; this header in the commit after it). All 59 test files passed on that tree, one at a time. Every
+> mutant of section 7 was applied to a copy of the real source and seen to fail its suite (exit 1, none refused):
+> the driver's 1 to 61, Surviving Mars's 51 to 65, Surviving the Aftermath's 16 to 30, Cities: Skylines II's 95
+> to 110 and 58 (the installer's suite) and 59 and 78 to 80 (the setup's), and ET24's three by hand. The recorded
+> transcript (`test-install.golden`) was recorded again and its diff read: 244 cases where 234 were (ET8, three of
+> ET15, ET25, two of ET20i, ET9, and two headings of the real setup inside ET9's run), six more lines "14unch3r
+> opens now" (ET6, ET6b, ET8, both of ET20i, and the driver's in ET9), the install's file's three closing lines in
+> ED3's words, and the later cases' scratch homes renumbered. **Not as planned:** (1) the numbers 57, 22 and 101
+> are not retired: each is now "the test of the quiet end dropped", red on QT23 (6) and on ET25. (2) ET9's
+> fixture is a copy built on the Mac and no signed one: the mutant shows as a second `open` all the same, and
+> UT7b's scratch home needs no second Applications folder. Surviving Mars's and Cities: Skylines II's suites
+> hold it. (3) ET1's mutant "the sentence printed before the closing block" is "an empty line put after the
+> sentence", which the row's last three lines catch; the other would have needed the block moved. (4) ET24: all
+> ten suites went on the list of those excused, each with its reason; none can run the driver or an installer to
+> a good end. A second check beside it fails on an excuse that is stale (the file gone, or holding the line).
+> (5) ET20i has a second row in Cities: Skylines II's suite, at the game's exit 5. **Live steps:** none run yet.
+> **Verify against:** `common/update-games.sh` (step 7), `common/install-core.sh` (`open_window`),
+> `common/updates.sh` (the install's file), `cities-skylines-2/scripts/setup.sh` (`desktop_step`, the arm
+> `unlooked`), `common/test-paths.sh` (ET24), and the suites of section 7.
 
 ## 1. What was seen
 

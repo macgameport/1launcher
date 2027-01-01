@@ -960,7 +960,8 @@ row: it needs a forced detach that fails, which no suite can make.
       real install has (a tag's line at an older version), and the game was a stand-in, so step 7 built the
       game's app with a generic icon and nothing of Wine was asked to run.
     - **Afterwards** the four scratch apps were unregistered and both homes went to the Trash; the scripts and
-      outputs are in `<workspace>/release-v070/ql2/`, until the release is recorded.
+      outputs were in `<workspace>/release-v070/ql2/` until the release was recorded: that folder and the
+      trial image `v0.0.13` went to the Trash on 2027-01-01 on James's word ("Trash them").
 - **QL2b. The MacBook, after `release` moved:** Update is clicked in the older, compiled window, which step 2
   kept. Pass: the driver runs from the new release, nothing is fetched (the signed copy is there), the update
   ends by opening the signed copy, and the state is `current`. (The older window offers the update only after its

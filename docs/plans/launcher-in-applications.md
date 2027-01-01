@@ -33,8 +33,10 @@ choice 1 there; then "Check it now"). Tracking issue: none yet; one is opened on
 > its published address, it equals the signed file byte for byte. **QL2 passed the same night** ("Yes, run
 > QL2"; section 10 has the three runs). **QL1 ran on the MacBook on 2027-01-01** (section 10: passed in
 > everything read; the fetch line of its first step was not read; macOS asked nothing; the installer's `open`
-> starts the signed copy beside an older window). Left, each on his word: the move of `release` and
-> the mark of latest. **QB6 as written (2026-12-31):** `CHANGELOG.md`'s section `v0.7.0`, which opens with 3.6's sentence word
+> starts the signed copy beside an older window). **The release check answered ok to all seven questions on
+> `225688c` the same day** (James: "Run the check"; 13:37, exit 0; the sixth fetched the image from its page and
+> found it signed and notarized for the team, `v0.7.0` built from `225688c`). Left, each on his word: the move
+> of `release` and the mark of latest. **QB6 as written (2026-12-31):** `CHANGELOG.md`'s section `v0.7.0`, which opens with 3.6's sentence word
 > for word; in Surviving Mars's and Cities: Skylines II's guides a point of its own for a 14unch3r that was built
 > on the Mac, one clause in "More than one account" (the drag into the home's folder comes before the first
 > install), and Surviving Mars's table row; in all three guides the uninstall section, which now moves 14unch3r

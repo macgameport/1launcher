@@ -2,8 +2,8 @@
 
 **Status: check-it'd 2027-01-01 — build-ready-with-fixes (pass 2, a fitted re-check of pass 1's fold), the fixes
 of both folded the same day (the section "Review corrections" at the foot). Drafted 2027-01-01 on James's word ("Yes, plan it"); ED1 to ED4 decided as
-recommended the same day ("Take all four"). The check put three more decisions, ED5 to ED7, which are open:
-sections 3 and 7 are written as recommended and change if he decides otherwise. No code.** It is a fix for the
+recommended the same day ("Take all four"). The check put three more decisions, ED5 to ED7, decided as
+recommended the same day ("Take all three"): sections 3 and 7 are written to them. No code.** It is a fix for the
 release after `v0.7.0`; no tracking issue yet.
 
 ## 1. What was seen
@@ -133,7 +133,8 @@ the player to open 14unch3r there; the update's file does not.
 ## 4. Decisions, each James's
 
 **ED1 to ED4 decided as recommended on 2027-01-01** (James: "Take all four"): ED1 (b), ED2 the built copy, ED3
-(a), ED4 (a). **ED5 to ED7 came from the check of the same day and are open.**
+(a), ED4 (a). **ED5 to ED7 came from the check of the same day and were decided as recommended then** (James,
+to the three put to him: "Take all three"): ED5 (b), ED6 (a), ED7 (a).
 
 | | Question | Recommended |
 |---|---|---|
@@ -141,9 +142,9 @@ the player to open 14unch3r there; the update's file does not.
 | ED2 | Which copy, when no signed one is there: the copy built on this Mac, or nothing | **The built copy. Decided.** By `l1s_compiled`: a Mac set up from a checkout, or one whose fetch failed, has only that one |
 | ED3 | The install's file, after an end that worked: (a) "Installed. You can close this window."; (b) keep "Installed. Open 14unch3r to play."; (c) new words that say 14unch3r is open | **(a). Decided.** It stays true whichever version's installer ran and whether or not the `open` worked |
 | ED4 | Cities: Skylines II's Desktop line under an update: (a) no Desktop line at all; (b) a line that says the Desktop was not looked at; (c) leave it | **(a). Decided.** Built as 3.3 says: no line when the update's run did not look |
-| ED5 | An update that ends "Not everything was updated" after at least one installer ran (exit 3): (a) the window opens as after a full update; (b) today's rule stays there, so it opens only when the signed copy came with this run or an older built copy is still there | **(b). Open.** Terminal's lines ask something of the player at that end; a window in front covers them and may offer the same update again |
-| ED6 | A game's installer that ends 0 without its closing line (`--no-setup`; a wrapper that is a test): (a) nothing opened; (b) opened like any exit 0 | **(a). Open.** Nothing was installed for a player; these are a developer's and a probe's runs |
-| ED7 | What test the built copy passes before a script opens it: (a) `l1s_compiled` as it is, and the plan says plainly that no signature is tested; (b) a second, stricter test for opening: the bundle, its `Contents` and `Contents/MacOS` real folders of this user's that group and others cannot write (the rule of `own_folder`, `common/install-launcher.sh:80-85`) | **(a). Open.** The path is the one a click opens; (b) adds a function and its rows for no boundary that is not there already. The security lens of the check leaned to (b) |
+| ED5 | An update that ends "Not everything was updated" after at least one installer ran (exit 3): (a) the window opens as after a full update; (b) today's rule stays there, so it opens only when the signed copy came with this run or an older built copy is still there | **(b). Decided.** Terminal's lines ask something of the player at that end; a window in front covers them and may offer the same update again |
+| ED6 | A game's installer that ends 0 without its closing line (`--no-setup`; a wrapper that is a test): (a) nothing opened; (b) opened like any exit 0 | **(a). Decided.** Nothing was installed for a player; these are a developer's and a probe's runs |
+| ED7 | What test the built copy passes before a script opens it: (a) `l1s_compiled` as it is, and the plan says plainly that no signature is tested; (b) a second, stricter test for opening: the bundle, its `Contents` and `Contents/MacOS` real folders of this user's that group and others cannot write (the rule of `own_folder`, `common/install-launcher.sh:80-85`) | **(a). Decided.** The path is the one a click opens; (b) adds a function and its rows for no boundary that is not there already. The security lens of the check leaned to (b) |
 
 ## 5. Not known
 
@@ -310,7 +311,7 @@ already and the steps prove nothing), the three stamps say `release`, and the st
 
 ## 9. Exit criteria
 
-1. ED1 to ED7 are decided, in James's words, in this file. ED1 to ED4: **met 2027-01-01**. ED5 to ED7: open.
+1. ED1 to ED7 are decided, in James's words, in this file. **Met 2027-01-01** (section 4).
 2. The plan carries a dated verdict of `check it` that says build-ready, and its fixes are folded. **Met
    2027-01-01** (the Review log).
 3. Section 5's first question is answered in this file (**met**, by reading; EL1 looks). Its second and third
@@ -381,8 +382,7 @@ blockers were checked against the code before they were folded.
 missing line; "the five lines of a run that looked"; section 5's first question answered from the code, and a
 third added (the draft's claim about closing Terminal's window was not measured).
 
-**Not taken:** a second, stricter test for opening the built copy is put to James as ED7 (b) and not built in
-on the plan's own word. Sending `open`'s output away, so that a failure could not show a path under the home, is
+**Not taken:** a second, stricter test for opening the built copy was put to James as ED7 (b), and he took (a). Sending `open`'s output away, so that a failure could not show a path under the home, is
 not taken: it is the player's own Terminal, today's four calls show it too, and a line of our own in its place
 would be new words.
 

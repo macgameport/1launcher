@@ -75,8 +75,10 @@ probes passed on Wine 11 with DXMT on 2026-12-22 (its section 4d). Tracking issu
 > `StateFlags` 4 with nothing to download, five more depots installed (1766280, 1803780, 1803781, 1803782,
 > 2146190) and five more folders in the game's `DLC` folder. So the update block that was taken from Surviving
 > Mars and "not measured on this game" has now run once here, for added DLC, where the build number does not
-> change and the launcher's words call it a game update. What the game shows of the DLC is not read yet: the
-> guide's line that the five DLC "have not been tried" stays until James says what he saw.
+> change and the launcher's words call it a game update. **James, the same night: "played several turms,sta rums
+> well".** The guide says so since then: a line under "What has been seen to work", a line under "The start" for
+> the question a player sees after buying DLC, and the "Not tried" line now says one Mac, and that what each
+> DLC adds was not checked one by one.
 > **Verify against:** `surviving-the-aftermath/launch-aftermath.sh`, `surviving-the-aftermath/make-app.sh`, `surviving-the-aftermath/scripts/setup.sh`, `surviving-the-aftermath/scripts/install.sh`, `surviving-the-aftermath/README.md`, `common/check-release-move.sh` (`guides`), `common/games.tsv`, `surviving-the-aftermath/tools/fit-wrapper.sh`, `tools/mfreadwrite-shared.patch`,
 > `tools/test-fit-wrapper.sh`, `common/paths.sh`, `common/wrappers.sh` (`l1w_row`).
 

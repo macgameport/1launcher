@@ -24,6 +24,9 @@ DXMT v0.80.
 - Steam Cloud uploaded the saves within 12 seconds of the game's end, and the save made on the first Mac
   loaded on the second.
 - The game did not ask for a Paradox account.
+- The five DLC on sale, on the first Mac, on 31 December 2026: after they were bought, the game's app said at
+  its next start that a game update was waiting. Update first had Steam download them (about 360 MB), and the
+  game was then played for several turns and ran well.
 
 ## What you need
 
@@ -110,6 +113,8 @@ happen.
   upload the saves. Quit Steam in any other wrapper before you start the game.
 - **When Steam cannot sign in by itself,** it opens its own sign-in window while the app waits: sign in there,
   with "Remember me" ticked.
+- **After you buy DLC,** the app says at the next start that Steam has a game update waiting, and names the
+  build that is installed: that is the DLC's download. Choose Update first.
 - The game's own launcher (the Paradox launcher) is not used. Its Play button also starts the game.
 
 ## Where the saves are
@@ -186,7 +191,7 @@ what another account put there may need an administrator.
 
 - **The frame rate** has not been measured, in a new colony or a grown one.
 - **Mods** have not been tried.
-- **The five DLC on sale** have not been tried: the account these tests ran on owns none of them.
+- **The five DLC on sale** were tried on one Mac only, and what each of them adds was not checked one by one.
 - **Steam's own Play button** has not been tried. The game is started by its app.
 - **On the second Mac** the intro was not watched for, and no save was made there and uploaded.
 

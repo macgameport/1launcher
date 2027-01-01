@@ -30,8 +30,9 @@ choice 1 there; then "Check it now"). Tracking issue: none yet; one is opened on
 > page had no image yet, and `release` had not moved. James: "Yes, sign and upload": the image was signed from
 > the tag and accepted by Apple at 22:26 (`14unch3r.dmg`, 1,508,764 bytes, sha256
 > `1ef9dd36f58a0ff772331c963a599ef904d022d9a2a6bccc939eaea84074d028`) and uploaded to the page; fetched back from
-> its published address, it equals the signed file byte for byte. Left, each on his word: QL1 on the MacBook and
-> QL2 in a scratch home on the Studio, the move of `release`, and the mark of latest. **QB6 as written (2026-12-31):** `CHANGELOG.md`'s section `v0.7.0`, which opens with 3.6's sentence word
+> its published address, it equals the signed file byte for byte. **QL2 passed the same night** ("Yes, run
+> QL2"; section 10 has the three runs). Left, each on his word: QL1 on the MacBook, the move of `release`, and
+> the mark of latest. **QB6 as written (2026-12-31):** `CHANGELOG.md`'s section `v0.7.0`, which opens with 3.6's sentence word
 > for word; in Surviving Mars's and Cities: Skylines II's guides a point of its own for a 14unch3r that was built
 > on the Mac, one clause in "More than one account" (the drag into the home's folder comes before the first
 > install), and Surviving Mars's table row; in all three guides the uninstall section, which now moves 14unch3r
@@ -880,6 +881,43 @@ row: it needs a forced detach that fails, which no suite can make.
   produces; the record says so. Run twice: with a game's stamp, and with the launcher's alone. **Not seen there,
   and said in the record:** the old compiled window's own hand-over to the new driver; a real write to
   `/Applications`; the `open` and the signed copy's question after an update; the shortcut.
+  - **Result (2026-12-31, the Studio, James: "Yes, run QL2"): passed, three runs, each exit 0.** Each scratch
+    home was a new folder under `/tmp` given as `HOME`, with a `TMPDIR` of its own, `L1_APPLICATIONS` naming a
+    folder inside it, and a stand-in `open` first on `PATH` that writes down what it is asked for. Each held a
+    14unch3r compiled by `v0.6.0`'s own builder (the tag's tree, unpacked) and 14unch3r's stamp, written by hand
+    on the line `v0.7.0` at the version `v0.6.0`. The line run was the published one: the `install.sh` of the
+    branch `release` (`v0.6.0`'s), fetched with `curl` and given `update v0.7.0`, with no terminal.
+    - **With a game's stamp.** The home also held Surviving Mars's stamp in the same form and a stand-in
+      wrapper for it: its marker, the files the installer's steps look for (an empty `steam.exe`, an empty
+      `Mars.exe`, a manifest at `StateFlags` 4, a D3DMetal plist that says 3.0) and a `wine64` and `wineserver`
+      that only write down that they were called; no Wine, no Steam and no game. The old `install.sh` fetched
+      the tag's tree ("1launcher at commit `225688c`"), the new driver ran the game's installer, all seven
+      steps said OK, and step 7 printed "14unch3r (signed): fetching the copy of v0.7.0 from the release page",
+      "the copy of v0.7.0 is at … ; nothing was built" and "14unch3r installed at … , the signed copy from the
+      release page". The driver closed with "Surviving Mars: Relaunched: updated.", "Everything is up to date:
+      1launcher v0.7.0." and 3.6's sentence in its form for the Mac's Applications folder, and asked `open` for
+      the placed copy, once. Afterwards: the placed copy passes the strict check for the project's team and is
+      notarized, reads `v0.7.0` and `225688c`, is `drwxr-xr-x` and the running account's, and carries no
+      quarantine; the compiled copy is still in the home's folder beside it; the game's stamp reads `v0.7.0`
+      twice; 14unch3r's own stamp is gone, as for any signed copy; the state is `manual` (a tag's line); the
+      deployed tool equals the tag's; the temporary folder is empty; neither `wine64` nor `wineserver` was
+      called.
+    - **The same home again, at once.** Nothing was fetched: the setup said "the signed copy at … is used", and
+      the driver closed with "14unch3r opens now: it is the window that lists every game." and asked `open` a
+      second time, since the compiled copy still lay in the home's folder (3.4).
+    - **With the launcher's stamp alone.** "=== 14unch3r ===", the two fetch lines, "Done. The signed 14unch3r
+      is at …", then "14unch3r: installed at … , the signed copy.", "Everything is up to date: 1launcher
+      v0.7.0.", the same sentence, and one `open`. The stamp is gone and the state is `none`: a signed copy
+      with no game keeps no record and updates itself.
+    - **The real account** was read before and after each run (the names, sizes and times in its record, the
+      signed copy in `/Applications`, its preferences file, the Desktop shortcut): unchanged.
+    - **Not seen, as the step says:** a real write to `/Applications`; the window the `open` starts and its
+      question about the older copy; the older window's own hand-over; the shortcut; a terminal (the runs had
+      none, so no question could have been answered). And two things of the method: the stamps are a form no
+      real install has (a tag's line at an older version), and the game was a stand-in, so step 7 built the
+      game's app with a generic icon and nothing of Wine was asked to run.
+    - **Afterwards** the four scratch apps were unregistered and both homes went to the Trash; the scripts and
+      outputs are in `<workspace>/release-v070/ql2/`, until the release is recorded.
 - **QL2b. The MacBook, after `release` moved:** Update is clicked in the older, compiled window, which step 2
   kept. Pass: the driver runs from the new release, nothing is fetched (the signed copy is there), the update
   ends by opening the signed copy, and the state is `current`. (The older window offers the update only after its

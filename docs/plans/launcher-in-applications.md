@@ -38,8 +38,10 @@ choice 1 there; then "Check it now"). Tracking issue: none yet; one is opened on
 > found it signed and notarized for the team, `v0.7.0` built from `225688c`). **`release` moved to `225688c` at
 > 13:40 the same day (James: "Yes, move release"), one push, a fast-forward from `40389e9`, and the page was
 > marked latest after it;** the guides' link (`releases/latest/download/14unch3r.dmg`) then served the image,
-> equal to the signed file byte for byte, and `release`'s `CHANGELOG.md` opens with `v0.7.0`. Left, each on his
-> word: QL2b on the MacBook and QL3 on the Studio and the family iMac (section 10). **QB6 as written (2026-12-31):** `CHANGELOG.md`'s section `v0.7.0`, which opens with 3.6's sentence word
+> equal to the signed file byte for byte, and `release`'s `CHANGELOG.md` opens with `v0.7.0`. **QL3 ran on the family iMac and on
+> the Studio the same day** (section 10: the iMac's copy replaced by hand from an account that does not own it;
+> the Studio passed, its copy and its three games at `v0.7.0`, with two things seen for James to decide). Left,
+> each on his word: QL2b on the MacBook, and QL3's way back. **QB6 as written (2026-12-31):** `CHANGELOG.md`'s section `v0.7.0`, which opens with 3.6's sentence word
 > for word; in Surviving Mars's and Cities: Skylines II's guides a point of its own for a 14unch3r that was built
 > on the Mac, one clause in "More than one account" (the drag into the home's folder comes before the first
 > install), and Surviving Mars's table row; in all three guides the uninstall section, which now moves 14unch3r
@@ -984,6 +986,34 @@ row: it needs a forced detach that fails, which no suite can make.
     asked macOS's question for a downloaded app, which said that Apple checked it and found no malicious
     software. Afterwards the copy reads `0.7.0`. **Not read:** the owning account's one-click update on that
     Mac, and whether the copy's owner changed with the drag.
+  - **The Studio (2027-01-01, James at it): passed.** It held the signed copy and the three games at `v0.6.0`,
+    and no copy in the home's folder. *The window's own half:* at its open, once its daily check was due, the
+    copy offered `v0.7.0` with the notes ("Update downloads it from GitHub, checks that it is signed as this
+    one is, puts it in this one's place and opens it. It then offers the update of your games."); Update
+    replaced it and it opened again. Read from the session afterwards: `0.7.0`, `L1Commit` `225688c`, the
+    strict signature check passes, macOS's assessment says "Notarized Developer ID", and it asked nothing.
+    *The games' half:* the line at the window's foot, its sheet, Update; Terminal ran the driver from
+    `release` ("1launcher at commit `225688c`") and the installer of each of the three games. **Each setup
+    said "the signed copy at /Applications/14unch3r.app is used"** (Cities: Skylines II's also "The signed
+    14unch3r is at /Applications/14unch3r.app; nothing was built"), **no line of a fetch was printed, and
+    nothing was opened:** the run closed with the three "updated." lines, "Everything is up to date: 1launcher
+    v0.7.0." and "Updated. You can close this window.", and no 14unch3r ran afterwards. Cities: Skylines II's
+    10 patch scripts finished without error, each already in place. Afterwards: three stamps on `release` at
+    `v0.7.0` and `225688c`, the state `current`, the deployed tool equal to the tag's, the four wrappers
+    still closed (`drwx------`), no Steam and no Wine running. Nothing asked a question (James: "Terminal is
+    done, nothing asked").
+  - **Seen there, and not changed; for James to decide:**
+    - After the games' update no 14unch3r is open: the window quits when it hands over to Terminal (section
+      2), and on a Mac that holds only the signed copy nothing opens it again (3.4). The player is left with
+      Terminal's finished window, which macOS does not close ("[Process completed]"; James: "nothing prompts
+      to clse the terminal window"). The run's last line says the window can be closed; nothing says how to
+      get back to the games.
+    - Cities: Skylines II's setup said "Desktop: no shortcut made. To add one, open the installer again and
+      answer y." on a Mac whose Desktop has the shortcut. An update does not look at the Desktop
+      (`cities-skylines-2/scripts/setup.sh`, `desktop_step`: nobody is watching for macOS's question), and
+      the line for "not looked" is the line for "none". It is older than this plan (`built-in-update.md`).
+  - **Not done:** the way back (`v0.5.0`'s setup on a Mac that holds a copy a script placed). The MacBook is
+    the only such Mac, and it is wanted for QL2b first.
 
 No Mac below macOS 26 runs any of this; the record says so.
 

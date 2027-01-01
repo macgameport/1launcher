@@ -583,10 +583,10 @@ S="$(cat "$F" 2>/dev/null)"; rm -f "$F"
 if [ "$rc" = 0 ] && [ "$code" = 200 ]; then
   /bin/bash -c "$S" 1launcher-install "$ID"; rc=$?
   echo
-  if [ "$rc" = 0 ]; then echo "Installed. Open 14unch3r to play. You can close this window."
+  if [ "$rc" = 0 ]; then echo "Installed. You can close this window."
   elif [ "$rc" = 5 ]; then
     echo "A Mac fix is not out yet for this build of the game: the lines above say more."
-    echo "Installed. Open 14unch3r to play. You can close this window."
+    echo "Installed. You can close this window."
   elif [ "$rc" = 3 ] || [ "$rc" = 4 ] || [ "$rc" -gt 128 ]; then
     echo "Not finished. To carry on, open 14unch3r and click the game again. You can close this window."
   else echo "The install did not finish: the lines above say why. To try again, open 14unch3r and click the game."; fi

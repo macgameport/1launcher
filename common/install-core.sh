@@ -3,8 +3,8 @@
 # stages a game calls in order (core_begin, core_mac, core_tools, core_space, core_wine, core_lock,
 # core_steam, core_game, and core_after_setup on the line after the game's setup), and holds the copies of the
 # launcher's lock and Steam helpers. It reads common/wrappers.sh, the rule for finding a wrapper. At an end that
-# worked it opens the signed 14unch3r, when the run brought it or an older copy built on this Mac is still there
-# (docs/plans/launcher-in-applications.md, 3.4). A game puts its own
+# worked it opens 14unch3r, the signed copy or else the one built on this Mac
+# (docs/plans/update-ends-in-window.md, 3.1). A game puts its own
 # stages between these and after them, and gives every stage its number. No line here names a game, a size
 # or a step: each comes from a setting.
 # Settings the game sets first: GAME_TITLE GAME_APPID GAME_DIR GAME_EXE WRAPPER_VAR STEPS NEED_GB
@@ -18,7 +18,8 @@
 #   words_play     <the step after the game's>: what to do at Steam's green Play button
 # And, if the game has temporary files of its own, game_cleanup: called last at every exit, after the lock
 # is released and the closing line printed. It prints nothing, never calls exit, sets neither rc nor END,
-# and is safe when its stage never ran.
+# and is safe when its stage never ran. It touches only this run's own temporary files: 14unch3r's window may
+# be open by then.
 # Terminal questions: 1
 # (What this file itself asks the player, each only at a terminal and each answered by --yes: the contract a
 # game meets, docs/plans/launcher-first-install.md, 3.6, row 7. common/test-game-contract.sh counts them.)
@@ -40,9 +41,9 @@ MAKE_WRAPPER="$CORE_DIR/make-wrapper.sh"
 # the install's lock (docs/plans/launcher-first-install.md, 3.8): its rule is common/updates.sh's, and the record's
 # folder, where the lock lies, is the one folder common/paths.sh names. Only that folder is taken from paths.sh,
 # and it is not exported: each setup this runs reads paths.sh for itself.
-# The signed 14unch3r (docs/plans/launcher-in-applications.md, 3.4): signed-app.sh finds one, and signed-get.sh
-# tells a copy built on this Mac; both are read for on_exit's rule, and nothing is fetched here (the setup's
-# builder does that).
+# 14unch3r (docs/plans/launcher-in-applications.md, 3.4; docs/plans/update-ends-in-window.md, 3.1): signed-app.sh
+# finds the signed copy, and signed-get.sh tells a copy built on this Mac; both are read for on_exit's rule, and
+# nothing is fetched here (the setup's builder does that).
 for _f in paths.sh updates.sh signed-app.sh signed-get.sh; do
   [ -f "$CORE_DIR/$_f" ] || { echo "The installer's own files are gone (macOS clears old temporary files)."; exit 4; }
 done
@@ -106,29 +107,34 @@ on_exit() {
          *) echo "The install stopped. The lines above say why. Open the installer again to carry on from that step." ;;
        esac ;;
   esac
-  open_signed "$rc"
+  open_window "$rc"
   declare -F game_cleanup > /dev/null && game_cleanup
 }
-# The signed 14unch3r is opened once at an end that worked (exit 0, or 5 where the game has its words for it), when
-# it is on the Mac and either was not there when the install began (SIGNED_AT_START, noted by install_lock and
-# unset under --check) or a copy built on this Mac still lies in the home's Applications folder: a player who
-# kept that one would go on opening a window that no setup rebuilds. Never under --check, and never under an
+# 14unch3r is opened once at an end that worked, so that an install ends in the window that lists the games
+# (docs/plans/update-ends-in-window.md, 3.1): exit 0 with the closing line, or 5 where the game has its words
+# for it. The signed copy where one is found, else the copy built on this Mac, else nothing. When the signed copy
+# was not there when the install began (SIGNED_AT_START, noted by install_lock), the sentence says where it is.
+# Never at a quiet end, which says no closing line: --check, --no-setup, a wrapper that is a test. Never under an
 # update, whose driver opens it. It is called after the install's lock is let go: a window that opened under a
 # live lock would answer every click on a game with "An install is running".
-open_signed() {   # <the exit code>
+open_window() {   # <the exit code>
   local app
-  [ "$CHECK" = 0 ] || return 0
+  [ "$END" != quiet ] || return 0
   [ "${L1_UPDATE:-}" != 1 ] || return 0
   { [ "$1" = 0 ] || { [ "$1" = 5 ] && [ -n "${WORDS_NOFIX:-}" ]; }; } || return 0
-  app="$(l1s_find)" || return 0
-  if [ -z "${SIGNED_AT_START:-}" ]; then
+  if app="$(l1s_find)"; then
     echo
-    if [ "$app" = "$HOME/Applications/14unch3r.app" ]; then
-      echo "14unch3r is now at ~/Applications/14unch3r.app, the Applications folder in your home folder, because this account may not change the Mac's own, and opens now. In the Finder: Go, Home, Applications."
+    if [ -z "${SIGNED_AT_START:-}" ]; then
+      if [ "$app" = "$HOME/Applications/14unch3r.app" ]; then
+        echo "14unch3r is now at ~/Applications/14unch3r.app, the Applications folder in your home folder, because this account may not change the Mac's own, and opens now. In the Finder: Go, Home, Applications."
+      else
+        echo "14unch3r is now at $app, the Mac's Applications folder, and opens now. If it asks about an older copy, that is the one in your home folder's Applications folder: Move to Trash leaves one 14unch3r."
+      fi
     else
-      echo "14unch3r is now at $app, the Mac's Applications folder, and opens now. If it asks about an older copy, that is the one in your home folder's Applications folder: Move to Trash leaves one 14unch3r."
+      echo "14unch3r opens now: it is the window that lists every game."
     fi
   elif l1s_compiled; then
+    app="$HOME/Applications/14unch3r.app"   # the path l1s_compiled tests: it prints none
     echo
     echo "14unch3r opens now: it is the window that lists every game."
   else
@@ -331,7 +337,7 @@ other_steam() {   # a Steam for Windows that is not this prefix's: its wrapper's
 # the install here, before anything is downloaded.
 install_lock() {
   local d who=""
-  SIGNED_AT_START="$(l1s_find)" || SIGNED_AT_START=""   # for open_signed: before anything of this run could bring one
+  SIGNED_AT_START="$(l1s_find)" || SIGNED_AT_START=""   # for open_window: before anything of this run could bring one
   if [ "${L1_UPDATE:-}" = 1 ] && l1u_lock_live updating; then return 0; fi
   for d in "$(dirname "$L1_UPDATE_DIR")" "$L1_UPDATE_DIR" "$L1_UPDATE_DIR/installed"; do
     if [ -e "$d" ] || [ -L "$d" ]; then

@@ -87,14 +87,16 @@
 # The wrapper closed to the Mac's other accounts (docs/plans/wrapper-modes.md, KB3; KT8); each must exit 1:
 #   91 the call removed                        92 the stop made a go-on
 #   93 the installer stops on any return but 0  94 --check closes it all the same
-# The signed 14unch3r opened at an end that worked (docs/plans/launcher-in-applications.md, 3.4; QT23), in the core;
-# each must exit 1:
+# 14unch3r opened at an end that worked (docs/plans/launcher-in-applications.md, 3.4, QT23;
+# docs/plans/update-ends-in-window.md, 3.1, ET6 to ET25), in the core; each must exit 1:
 #   95 the open put before the lock's release      96 "it came with this run" dropped from the rule
-#   97 "an older copy is still there" dropped      98 any 14unch3r in the home's folder taken for an older copy
+#   97 the built copy never opened                 98 anything at the built copy's path opened
 #   99 the test of the exit code dropped          100 exit 5 counted without the game's words for it
-#  101 the --check test dropped                   102 the L1_UPDATE test dropped
+#  101 the test of the quiet end dropped          102 the L1_UPDATE test dropped
 #  103, 104, 105 each of the three sentences dropped   106 the look at the start dropped
 #  107 exit 5 dropped from the rule
+#  108 a signed copy that was there opened only beside a built one (the rule before)
+#  109 the built copy tried before the signed one  110 a failing open made the install fail
 # The transcript (docs/plans/shared-installer.md, ST1): every case's name, result and whole output, with the
 # scratch folder's name and process numbers replaced, is compared with test-install.golden, which holds what
 # the installer printed when it was last recorded on purpose: on the branch first-run-findings, after the
@@ -247,25 +249,37 @@ PY
   95) python3 -I - "$C" << 'PY' || { echo "REFUSED: mutant did not apply"; exit 2; }
 import sys
 p = sys.argv[1]; s = open(p).read()
-a = '  open_signed "$rc"\n'; b = '  [ "${INSTALL_LOCK:-0}" = 1 ] && l1u_lock_release installing'
+a = '  open_window "$rc"\n'; b = '  [ "${INSTALL_LOCK:-0}" = 1 ] && l1u_lock_release installing'
 assert s.count(a) == 1 and s.count(b) == 1
 s = s.replace(a, "").replace(b, a + b)
 open(p, "w").write(s)
 PY
      ;;
-  96) mutate 's#^  if \[ -z "\${SIGNED_AT_START:-}" \]; then$#  if false; then   \# never "it came"#' '^  if false; then   # never "it came"$' ;;
+  96) mutate 's#^    if \[ -z "\${SIGNED_AT_START:-}" \]; then$#    if false; then   \# never "it came"#' '^    if false; then   # never "it came"$' ;;
   97) mutate 's#^  elif l1s_compiled; then$#  elif false; then#' '^  elif false; then$' ;;
   98) mutate 's#^  elif l1s_compiled; then$#  elif [ -d "$HOME/Applications/14unch3r.app" ]; then#' '^  elif \[ -d "\$HOME/Applications/14unch3r.app" \]; then$' ;;
   99) sed -i '' '/^  { \[ "\$1" = 0 \] || { \[ "\$1" = 5 \] && \[ -n "\${WORDS_NOFIX:-}" \]; }; } || return 0$/d' "$C"
       grep -q 'WORDS_NOFIX:-}" \]; }; } || return 0$' "$C" && { echo "REFUSED: mutant did not apply"; exit 2; } ;;
   100) mutate 's#^  { \[ "\$1" = 0 \] || { \[ "\$1" = 5 \] \&\& \[ -n "\${WORDS_NOFIX:-}" \]; }; } || return 0$#  { [ "$1" = 0 ] || [ "$1" = 5 ]; } || return 0#' '^  { \[ "\$1" = 0 \] || \[ "\$1" = 5 \]; } || return 0$' ;;
-  101) sed -i '' '/^  \[ "\$CHECK" = 0 \] || return 0$/d' "$C"; grep -q '^  \[ "\$CHECK" = 0 \] || return 0$' "$C" && { echo "REFUSED: mutant did not apply"; exit 2; } ;;
+  101) grep -q '^  \[ "\$END" != quiet \] || return 0$' "$C" || { echo "REFUSED: mutant did not apply"; exit 2; }
+       sed -i '' '/^  \[ "\$END" != quiet \] || return 0$/d' "$C" ;;
   102) sed -i '' '/^  \[ "\${L1_UPDATE:-}" != 1 \] || return 0$/d' "$C"; grep -q '^  \[ "\${L1_UPDATE:-}" != 1 \] || return 0$' "$C" && { echo "REFUSED: mutant did not apply"; exit 2; } ;;
-  103) mutate 's#^      echo "14unch3r is now at \$app, the Mac.s Applications folder, .*#      : no sentence for the Mac.s folder#' '^      : no sentence for the Mac.s folder$' ;;
-  104) mutate 's#^      echo "14unch3r is now at ~/Applications/14unch3r\.app, .*#      : no sentence for the home.s folder#' '^      : no sentence for the home.s folder$' ;;
-  105) mutate 's#^    echo "14unch3r opens now: it is the window that lists every game\."$#    : no line that it opens#' '^    : no line that it opens$' ;;
+  103) mutate 's#^        echo "14unch3r is now at \$app, the Mac.s Applications folder, .*#        : no sentence for the Mac.s folder#' '^        : no sentence for the Mac.s folder$' ;;
+  104) mutate 's#^        echo "14unch3r is now at ~/Applications/14unch3r\.app, .*#        : no sentence for the home.s folder#' '^        : no sentence for the home.s folder$' ;;
+  105) mutate 's#^ *echo "14unch3r opens now: it is the window that lists every game\."$#    : no line that it opens#' '^    : no line that it opens$' ;;
   106) sed -i '' '/^  SIGNED_AT_START="\$(l1s_find)" || SIGNED_AT_START=""/d' "$C"; grep -q '^  SIGNED_AT_START="\$(l1s_find)"' "$C" && { echo "REFUSED: mutant did not apply"; exit 2; } ;;
   107) mutate 's#^  { \[ "\$1" = 0 \] || { \[ "\$1" = 5 \] \&\& \[ -n "\${WORDS_NOFIX:-}" \]; }; } || return 0$#  [ "$1" = 0 ] || return 0#' '^  \[ "\$1" = 0 \] || return 0$' ;;
+  108|109) K=$((MUTANT - 108)) python3 -I - "$C" << 'PY' || { echo "REFUSED: mutant did not apply"; exit 2; }
+import os, sys
+p = sys.argv[1]; s = open(p).read()
+a = '  if app="$(l1s_find)"; then\n'
+assert s.count(a) == 1
+if os.environ["K"] == "0": b = a + '    [ -z "${SIGNED_AT_START:-}" ] || l1s_compiled || return 0\n'
+else: b = '  if l1s_compiled; then echo; echo "14unch3r opens now: it is the window that lists every game."; open "$HOME/Applications/14unch3r.app"; return 0; fi\n' + a
+open(p, "w").write(s.replace(a, b))
+PY
+     ;;
+  110) mutate 's#^  open "\$app"$#  open "$app" || exit 1#' '^  open "\$app" || exit 1$' ;;
   79) tmutate 's#^  xcode-select --install > /dev/null 2>&1 || rc=\$?$#  xcode-select --install > /dev/null 2>\&1 || true#' '^  xcode-select --install > /dev/null 2>&1 || true$' ;;
 esac
 
@@ -464,7 +478,7 @@ printf '#!/bin/bash\necho "CAFF $*" >> "$CALLS"\n' > "$B/caffeinate"
 # stand-in for the whole suite, which records what it was given and whether the install's lock was there at that moment
 printf '#!/bin/bash\nfor l; do :; done\n[ -d "$l/Contents/_CodeSignature" ]\n' > "$B/l1codesign"
 export L1_CODESIGN="$B/l1codesign" OPEN_PATHS="$REPO/common/paths.sh"
-printf '#!/bin/bash\nu="$(bash "$OPEN_PATHS" | sed -n "s/^L1_UPDATE_DIR=//p")"\necho "OPEN $* installing=$( { [ -e "$u/installing" ] || [ -L "$u/installing" ]; } && echo held || echo none)" >> "$CALLS"\n' > "$B/open"
+printf '#!/bin/bash\nu="$(bash "$OPEN_PATHS" | sed -n "s/^L1_UPDATE_DIR=//p")"\necho "OPEN $* installing=$( { [ -e "$u/installing" ] || [ -L "$u/installing" ]; } && echo held || echo none)" >> "$CALLS"\nexit "${STUB_OPEN_RC:-0}"\n' > "$B/open"
 printf '#!/bin/bash\necho "KILL $*" >> "$CALLS"; rm -f "$ST/steam" "$ST/helper"\n' > "$B/killrec"
 printf '#!/bin/bash\nif [ "$1" = -u ] && [ -n "${STUB_ROOT:-}" ]; then echo 0; else exec /usr/bin/id "$@"; fi\n' > "$B/id"
 printf '#!/bin/bash\necho "Filesystem 1024-blocks Used Available Capacity Mounted"\necho "/dev/x 999999999 1 ${STUB_DF_KB:-999999999} 1%% /"\n' > "$B/df"
@@ -901,12 +915,14 @@ qnew; rc="$(L1_APPLICATIONS="$QS" STUB_SETUP_PLANT="$H/Applications" run)"
 check "QT23 (1) ...brought into the home's Applications folder: the sentence in that form, and that copy opened" \
   "$rc:$(opens):$(qsaid)" "0:OPEN $QH installing=none|:010"
 qboth; rc="$(L1_APPLICATIONS="$QS" run)"
-check "QT23 (2) a signed copy there before and a copy built on this Mac beside it: opened once, lock gone, with the line that it opens now" \
+check "QT23 (2) (ET13i) a signed copy there before and a copy built on this Mac beside it: the signed one opened once, lock gone, with the line that it opens now" \
   "$rc:$(opens):$(qsaid)" "0:OPEN $QS/14unch3r.app installing=none|:001"
 qnew; mksigned "$QS"; rc="$(L1_APPLICATIONS="$QS" run)"
-check "QT23 (3) a signed copy there before and no other: nothing opened, nothing said" "$rc:$(opens):$(qsaid)" "0::000"
+check "ET6 (was QT23 (3)) a signed copy there before and no other: exit 0, and after the closing line and an empty one the line that it opens now; one open, the install's lock gone" \
+  "$rc:$(opens):$(qsaid):$(tail -n 3 "$H.out" | sed '1s/^Done\. Start the game from Applications: .*\.$/DONE/' | tr '\n' '|')" "0:OPEN $QS/14unch3r.app installing=none|:001:DONE||$Q_NOW|"
 qnew; mksigned "$H/Applications"; rc="$(L1_APPLICATIONS="$QS" run)"
-check "QT23 (4) the signed copy lies in the home's Applications folder and nothing else: nothing opened, nothing said" "$rc:$(opens):$(qsaid)" "0::000"
+check "ET6b (was QT23 (4)) the signed copy lies in the home's Applications folder, there before, and nothing else: the line that it opens now, and that copy opened" \
+  "$rc:$(opens):$(qsaid)" "0:OPEN $QH installing=none|:001"
 qboth; rc="$(L1_APPLICATIONS="$QS" STUB_SETUP_EXIT=1 run)"
 check "QT23 (5) an install that failed, in the state of (2): nothing opened" "$rc:$(opens):$(qsaid)" "1::000"
 qboth; rc="$(L1_APPLICATIONS="$QS" run --check)"
@@ -918,6 +934,30 @@ check "QT23 (8) an install that ended with the game's exit 5, in the state of (2
   "$rc:$(opens):$(qsaid)" "5:OPEN $QS/14unch3r.app installing=none|:001"
 qboth; rc="$(L1_APPLICATIONS="$QS" S="$S2" STUB_SETUP_EXIT=5 run)"
 check "QT23 (8) ...and for a game with no words for 5 the install stopped: nothing opened" "$rc:$(opens):$(qsaid)" "5::000"
+# ET8 to ET25 (docs/plans/update-ends-in-window.md, 3.1 and 7.2): the copy built on this Mac when no signed one is
+# there, nothing for something else at its path, nothing at a quiet end, and a failing open changes nothing
+qother() {   # <foreign|link|wrapper>: at the built copy's path, something that is not one
+  case "$1" in
+    foreign) qcompiled; sed -i '' 's/local\.1launcher\.window/com.example.other/' "$QH/Contents/Info.plist" ;;
+    wrapper) qcompiled; mkdir -p "$QH/Contents/SharedSupport" ;;
+    link) mkdir -p "$H/qelse.app/Contents/MacOS" "$H/Applications"
+          printf '%s\n' '<?xml version="1.0" encoding="UTF-8"?>' '<plist version="1.0"><dict><key>CFBundleIdentifier</key><string>local.1launcher.window</string></dict></plist>' > "$H/qelse.app/Contents/Info.plist"
+          ln -s "$H/qelse.app" "$QH" ;;
+  esac
+}
+qnew; qcompiled; rc="$(L1_APPLICATIONS="$QS" run)"
+check "ET8 no signed copy and a copy built on this Mac: exit 0, the line that it opens now, and that copy opened with the install's lock gone" \
+  "$rc:$(opens):$(qsaid)" "0:OPEN $QH installing=none|:001"
+for kind in foreign link wrapper; do
+  qnew; qother "$kind"; rc="$(L1_APPLICATIONS="$QS" run)"
+  check "ET15 no signed copy, and at the built copy's path a $kind: exit 0, nothing said, nothing opened" "$rc:$(opens):$(qsaid)" "0::000"
+done
+qnew; mksigned "$QS"; rc="$(L1_APPLICATIONS="$QS" run --no-setup)"
+check "ET25 --no-setup, a signed copy there before: exit 0 with no closing line, so nothing said and nothing opened" "$rc:$(opens):$(qsaid):$(said '^Done')" "0::000:0"
+qnew; mksigned "$QS"; rc="$(L1_APPLICATIONS="$QS" STUB_OPEN_RC=1 run)"
+check "ET20i the open fails: the install's exit code is 0 all the same, and the closing line as ever" "$rc:$(opens):$(qsaid):$(said '^Done\. Start the game')" "0:OPEN $QS/14unch3r.app installing=none|:001:1"
+qnew; mksigned "$QS"; rc="$(L1_APPLICATIONS="$QS" STUB_OPEN_RC=1 STUB_SETUP_EXIT=5 run)"
+check "ET20i ...and at the game's exit 5 it is 5 all the same" "$rc:$(opens):$(qsaid)" "5:OPEN $QS/14unch3r.app installing=none|:001"
 
 # --- step 6
 newh; bash "$MKW" "$WR" steam; dl - installed+game
@@ -1070,6 +1110,9 @@ rc="$(upd)"
 check "UT7b install.sh update through the real driver, installer and setup: exit 0, the stamp holds the tree's version, and the deployed tool says current" \
   "$rc:$(calls '^ARCHIVE .*/archive/refs/heads/release\.tar\.gz$'):$(cat "$UD/installed/949230" 2>/dev/null):$(env HOME="$H" bash "$UD/updates.sh" 2>/dev/null | cut -f1-3):$(ls -A "$T/ut7btmp" | wc -l | tr -d ' ')" \
   "0:1:release${TAB}v0.1.0${TAB}-${TAB}1800000000:current${TAB}v0.1.0${TAB}v0.1.0:0"
+recorded; QH="$H/Applications/14unch3r.app"; qcompiled; rc="$(upd)"
+check "ET9 (docs/plans/update-ends-in-window.md) the same update with a copy built on this Mac there: exit 0, and it is opened once in the whole run, by the driver and not by the installer" \
+  "$rc:$(grep '^OPEN ' "$CALLS" | tr '\n' '|')" "0:OPEN $QH installing=none|"
 recorded; W2="$H/Applications/$(bash "$REPO/common/wrappers.sh" name game 3215050)"; bash "$MKW" "$W2"
 plutil -replace L1Role -string game-wrapper "$W2/Contents/Info.plist"; plutil -replace L1SteamAppID -integer 3215050 "$W2/Contents/Info.plist"
 mkdir -p "$W2/Contents/SharedSupport/prefix/drive_c/Program Files (x86)/Steam/steamapps/common/Project Spark"; : > "$W2/Contents/SharedSupport/prefix/drive_c/Program Files (x86)/Steam/steamapps/common/Project Spark/Mars.exe"
@@ -1119,7 +1162,7 @@ env -u CS2_WRAPPER -u L1_TRACE -u CS2_VIA_INSTALLER -u L1_WRAPPER_GIVEN HOME="$H
 # (TERM is given, so that the file's clear prints the same whatever terminal runs this test; its codes are taken out below)
 sed -e 's#1launcher-fetch\.[A-Za-z0-9]*#1launcher-fetch.X#g' -e 's#1launcher-install\.[A-Za-z0-9]*#1launcher-install.X#g' -e $'s/\033\\[[0-9;]*[A-Za-z]//g' "$H.raw" > "$H.out"
 check "LFT8 the written file, run: the root install.sh is fetched, then the archive of release, and the game's line runs this installer and the real setup; exit 0, its closing line last" \
-  "$rc:$(calls '^ROOTSCRIPT .*/refs/heads/release/install\.sh$'):$(calls '^ARCHIVE .*/archive/refs/heads/release\.tar\.gz$'):$(tail -n 1 "$H.out")" "0:1:1:Installed. Open 14unch3r to play. You can close this window."
+  "$rc:$(calls '^ROOTSCRIPT .*/refs/heads/release/install\.sh$'):$(calls '^ARCHIVE .*/archive/refs/heads/release\.tar\.gz$'):$(tail -n 1 "$H.out")" "0:1:1:Installed. You can close this window."
 check "LFT8 ...the game's stamp and the launcher's stamp both hold release and the tree's version, and the state is current (with the launcher's stamp left at v0.0.9 it would be ready)" \
   "$(cut -f1,2 "$UD/installed/949230" 2>/dev/null):$(cut -f1,2 "$UD/launcher" 2>/dev/null):$(state)" "release${TAB}v0.1.0:release${TAB}v0.1.0:current${TAB}v0.1.0${TAB}v0.1.0"
 check "LFT8 ...no lock is left, no file names a game, the game's app is there, and the temporary folders are empty" \

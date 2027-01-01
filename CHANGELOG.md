@@ -7,6 +7,14 @@ the pasted line installs it.
 
 ## Unreleased
 
+**After an update or an install that worked, 14unch3r opens again by itself.** Until now nothing opened at the
+end, unless that run had just brought the signed 14unch3r: Terminal's finished window stood in front, and you
+had to find 14unch3r again. Terminal's window can be closed or left where it is, behind 14unch3r. An update
+that left a game as it was, or that did not finish, opens nothing, as before: its lines in Terminal ask
+something of you. After an install from 14unch3r, Terminal's last line is now "Installed. You can close this
+window." And an update of Cities: Skylines II no longer prints "Desktop: no shortcut made" on a Mac whose
+Desktop it did not look at (docs/plans/update-ends-in-window.md).
+
 ## v0.7.0 (2026-12-31)
 
 **14unch3r is now installed in the Mac's Applications folder, as the copy Apple checked. After this update it

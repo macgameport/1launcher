@@ -76,7 +76,7 @@ choice 1 there; then "Check it now"). Tracking issue: none yet; one is opened on
 > (`PART=fetch` runs it alone), mutants 29 to 46, and its mutants 25 to 28 aimed again. **QB3 (`6e62876`):** the
 > three setups say whether the signed copy came with this run or was there (3.3), the contract holds their three
 > strings (its mutants 10 and 11), and the three `scripts/test-setup.sh` hold QT10 and QT10b. **QB4 (`748180f`):**
-> `common/install-core.sh` (`open_signed`, called from `on_exit`), `common/install-launcher.sh` (its old step 3
+> `common/install-core.sh` (`open_signed`, called from `on_exit`; named `open_window` since 2027-01-01), `common/install-launcher.sh` (its old step 3
 > is the function `record`, run before the fetch from a release), `common/update-games.sh` (its step 7), and
 > `signed-get.sh` in every list of own files; `open` is a stand-in for the whole of each of the five suites, and
 > each refuses to run without it. **Every mutant section 9 lists for QT1b to QT23 was applied and seen to fail
@@ -91,7 +91,7 @@ choice 1 there; then "Check it now"). Tracking issue: none yet; one is opened on
 > old ones changed only by the window's new heading. Every one of the repository's 59 test files was run on the
 > tree of QB4's commit, one at a time, and passed (59 of 59, exit code 0 each; among them the builder's suite with 126 checks, the launcher's installer's with 93, the update's driver's with 130, and the three games' installer suites with 207, 116 and 80).
 > **Verify against:** `common/signed-get.sh`, `common/make-launcher-app.sh`, `common/launcher-window.swift` (`oldCopyAsk`, `oldCopyText`), `common/install-core.sh`
-> (`open_signed`), `common/install-launcher.sh` (step 1b), `common/update-games.sh` (step 7), the three
+> (`open_window`, which was `open_signed` until 2027-01-01), `common/install-launcher.sh` (step 1b), `common/update-games.sh` (step 7), the three
 > `scripts/setup.sh` (`signed_window`), and the suites of section 9.
 
 Facts are marked **[record]** (a file of this repository, read on 2026-12-29 at `dcc4da5`), **[measured]** (a run,
@@ -343,6 +343,13 @@ after the setup and was run again finds the copy "already there", and a player w
 otherwise go on opening a window that no setup rebuilds any more. The rule holds whatever tree the script came
 from, a checkout too: it only ever opens a signed copy that is there.
 
+**Widened 2027-01-01** (`docs/plans/update-ends-in-window.md`, 3.1, built the same day) for a game's installer and the update's driver; the
+launcher's installer is as written here. At an end that worked with its closing line, a signed copy that was
+there before is opened too, with no built copy beside it; and where no signed copy is on the Mac, the copy built
+on it is opened, with no test of a signature, so the last sentence above no longer holds for those two scripts.
+At the driver's exit 3 after an installer ran the rule is still the one written here. A game's installer opens
+nothing at an end with no closing line (`--check`, `--no-setup`, a wrapper that is a test).
+
 - **An end that worked** is: for the launcher's installer, its exit 0; for a game's installer, exit 0, or 5 where
   the game has its "no fix yet" words (the install finished; the driver counts it so, `update-games.sh:143`); for
   the driver, exit 0, or exit 3 when at least one installer ran. Never after the driver's exit 1.
@@ -383,7 +390,7 @@ from, a checkout too: it only ever opens a signed copy that is there.
 the lock and the copy of the update tool), run once: before the fetch from a release, else where step 3 was. In
 `install-core.sh` the rule is the function `open_signed`, which `on_exit` calls with the exit code; "exit 0"
 is taken as written, so a run with `--no-setup` that ends 0 opens the copy too when the rule's other half
-holds. In `update-games.sh` the exit code is worked out first (as before, into one variable) and the rule is
+holds. (Since 2027-01-01 the function is `open_window` and a run with `--no-setup` opens nothing: `docs/plans/update-ends-in-window.md`, 3.1.) In `update-games.sh` the exit code is worked out first (as before, into one variable) and the rule is
 the step after it. In all three a blank line stands before the rule's line.
 
 ### 3.5 Compiled copies that exist
@@ -823,6 +830,10 @@ download folder gone, `l1s_get` returns 1 with its sentence, and the server saw 
 | QT12b | A compiled copy with an older stamp and no game; the launcher's installer brings the signed copy and returns 0 | the stamp gone, "14unch3r: installed at …", one `open`, exit 0 | the `l1u_signed_ready` after the installer dropped |
 | QT12c | A signed copy there before and no compiled one; a signed copy alone in `~/Applications`; a signed copy there before and a compiled one; the first game's installer runs, a second game is "left as it is" (exit 3) and the copy came with the run; an installer failed (exit 1) | no line and no `open`; none; "14unch3r opens now" and one `open`; 3.6's sentence and one `open`; none | the look before the games dropped; the "compiled copy still there" half dropped; the exit 3 half dropped; the exit 1 test dropped |
 | QT12d | The fetch failed everywhere: the installer compiled and returned 0 | "14unch3r: updated.", the stamp at the new version, exit 0, nothing opened | (none new: it holds that QD2 (b) leaves no dead end) |
+
+**Since 2027-01-01** (`docs/plans/update-ends-in-window.md`, section 7) three of these rows expect the `open` they held off: QT23 (3) and (4)
+are its ET6 and ET6b, the first two cases of QT12c its ET1 and ET1b, and QT12d its ET18 (the built copy is
+opened). The suites carry both names.
 
 **As built (QB2 to QB4, 2026-12-31).** Every row from QT1b to QT23 has its cases, and each mutant was applied to
 the code as committed and seen to fail its suite. What the suites hold beyond the rows, or differently:

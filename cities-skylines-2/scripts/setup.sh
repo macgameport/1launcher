@@ -647,7 +647,9 @@ desktop_step() {
     made)          DESKTOP_LINE="Desktop:   14unch3r shortcut added" ;;
     have)          DESKTOP_LINE="Desktop:   the 14unch3r shortcut is already there" ;;
     other)         DESKTOP_LINE="Desktop:   something else named 14unch3r is there; it was left as it is" ;;
-    none|unlooked) DESKTOP_LINE="Desktop:   no shortcut made. $ADD_ONE" ;;
+    none)          DESKTOP_LINE="Desktop:   no shortcut made. $ADD_ONE" ;;
+    unlooked)      # an update that did not look has nothing to say about the Desktop (docs/plans/update-ends-in-window.md, 3.3)
+                   [ "${L1_UPDATE:-}" = 1 ] || DESKTOP_LINE="Desktop:   no shortcut made. $ADD_ONE" ;;
     failed*)       DESKTOP_LINE="Desktop:   the shortcut could not be made: $(printf '%s' "$_state" | cut -s -f2)" ;;
   esac
   return 0

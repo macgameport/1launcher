@@ -7,6 +7,9 @@
 #   MUTANT=2 ...  any set root counts as set, its own default too; must exit 1
 #   MUTANT=3 ...  the folder's name changed in the .command wrapper; must exit 1
 #   MUTANT=4 ...  L1_ROOTS_SET is among the printed lines; must exit 1
+# ET24's three changes (docs/plans/update-ends-in-window.md, 7.4) are applied by hand too, each to a tracked file:
+# the refusal line taken out of one suite that holds it; a suite taken off the list of those excused; a file that
+# is not there put on that list.
 # LT14's two mutants and LT15's change a tracked file (one inline spelling; a root spelled in one more script;
 # one script's evidence folder joined to $CS2_DATA), so they are applied by hand and not here.
 set -u
@@ -150,6 +153,36 @@ LIST
       grep -qE '^export ([^#]*[[:space:]])?TMPDIR=' "$REPO/$f" || echo "$f"
     done)"
   check "every suite that can reach the fetch of the signed 14unch3r has a temporary folder of its own" "$loose" ""
+
+  # --- ET24 (docs/plans/update-ends-in-window.md, 7.4): the update's driver and a game's installer open 14unch3r at
+  # every end that worked, so a suite that ran one of them without a stand-in for `open` would open the real app.
+  # Every suite that names one of them outside a comment holds the line that refuses to run without its stand-in
+  # first on PATH, or is named here with the reason it cannot reach such an end. A new suite that names one fails
+  # here until it gets the stand-in or a line in this list. This file names the three only here, and leaves itself
+  # out by name.
+  cat > "$T/noopen" <<LIST
+cities-skylines-2/scripts/test-setup.sh	runs setup.sh, which opens nothing; it names the installer in a message
+common/test-bootstrap.sh	the root install.sh with recorders in place of both
+common/test-game-contract.sh	reads the files; runs none
+common/test-launch-lock.sh	reads the core's copy of the lock code
+common/test-launcher-window.sh	names the installer in a message
+common/test-make-installer-app.sh	reads the files; runs none
+common/test-make-wrapper.sh	reads one line of the installer
+common/test-start-steam.sh	one function cut from the core
+common/test-updates.sh	names the installer in a message
+surviving-mars-relaunched/tools/test-mod-notes.sh	reads the files; runs none
+LIST
+  bareopen="$(git -C "$REPO" ls-files -co --exclude-standard | grep -E '(^|/)test-[^/]*\.sh$' | while IFS= read -r f; do
+      [ "$f" = common/test-paths.sh ] && continue
+      grep -Ev '^[[:space:]]*#' "$REPO/$f" | grep -qE 'update-games\.sh|install-core\.sh|scripts/install\.sh' || continue
+      cut -f1 "$T/noopen" | grep -qxF "$f" && continue
+      grep -q 'REFUSED: this suite runs only with its stand-in for open first on PATH' "$REPO/$f" || echo "$f"
+    done)"
+  check "every suite that can run the update's driver or a game's installer refuses to run without its stand-in for open" "$bareopen" ""
+  stale="$(cut -f1 "$T/noopen" | while IFS= read -r f; do
+      [ -f "$REPO/$f" ] && ! grep -q 'stand-in for open first on PATH' "$REPO/$f" || echo "$f"
+    done)"
+  check "...and every suite excused from it is there and has no such line (a stale excuse)" "$stale" ""
 
   # --- LT15: the two folders are not swapped. In tracked shell and Python files, a name joined to $CS2_DATA is
   # a runtime name (the plan's section 2), and a name joined to $CS2_WORK is not. Shell spellings only.

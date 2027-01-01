@@ -19,12 +19,15 @@
 #    11 the lock taken after step 4              12 the stop before step 7 for a wrapper given removed
 #    13 fit's 2 made a go-on                     14 fit-wrapper.sh dropped from the own-files list of step 7
 #    15 step 4's own test of fit-wrapper.sh dropped
-#    The signed 14unch3r opened at an end that worked (docs/plans/launcher-in-applications.md, 3.4; QT23), in the core:
+#    14unch3r opened at an end that worked (docs/plans/launcher-in-applications.md, 3.4, QT23;
+#    docs/plans/update-ends-in-window.md, 3.1, ET6 to ET25), in the core:
 #    16 the open put before the lock's release      17 "it came with this run" dropped from the rule
-#    18 "an older copy is still there" dropped      19 any 14unch3r in the home's folder taken for an older copy
+#    18 the built copy never opened                 19 anything at the built copy's path opened
 #    20 the test of the exit code dropped           21 exit 5 counted without the game's words for it
-#    22 the --check test dropped                    23 the L1_UPDATE test dropped
+#    22 the test of the quiet end dropped           23 the L1_UPDATE test dropped
 #    24, 25, 26 each of the three sentences dropped   27 the look at the start dropped
+#    28 a signed copy that was there opened only beside a built one (the rule before)
+#    29 the built copy tried before the signed one  30 a failing open made the install fail
 set -u
 umask 022
 export L1_APPLICATIONS=/var/empty/Applications   # never this Mac's own signed 14unch3r (docs/plans/signed-app.md, 3.6; ST21)
@@ -87,23 +90,34 @@ PY
   16) py "$CORE" << 'PY'
 import sys
 p = sys.argv[1]; s = open(p).read()
-a = '  open_signed "$rc"\n'; b = '  [ "${INSTALL_LOCK:-0}" = 1 ] && l1u_lock_release installing'
+a = '  open_window "$rc"\n'; b = '  [ "${INSTALL_LOCK:-0}" = 1 ] && l1u_lock_release installing'
 assert s.count(a) == 1 and s.count(b) == 1
 s = s.replace(a, "").replace(b, a + b)
 open(p, "w").write(s)
 PY
      ;;
-  17) sed -i '' 's/^  if \[ -z "\${SIGNED_AT_START:-}" \]; then$/  if false; then/' "$CORE" ;;
+  17) sed -i '' 's/^    if \[ -z "\${SIGNED_AT_START:-}" \]; then$/    if false; then/' "$CORE" ;;
   18) sed -i '' 's/^  elif l1s_compiled; then$/  elif false; then/' "$CORE" ;;
   19) sed -i '' 's|^  elif l1s_compiled; then$|  elif [ -d "$HOME/Applications/14unch3r.app" ]; then|' "$CORE" ;;
   20) sed -i '' '/^  { \[ "\$1" = 0 \] || { \[ "\$1" = 5 \] && \[ -n "\${WORDS_NOFIX:-}" \]; }; } || return 0$/d' "$CORE" ;;
   21) sed -i '' 's/^  { \[ "\$1" = 0 \] || { \[ "\$1" = 5 \] && \[ -n "\${WORDS_NOFIX:-}" \]; }; } || return 0$/  { [ "$1" = 0 ] || [ "$1" = 5 ]; } || return 0/' "$CORE" ;;
-  22) sed -i '' '/^  \[ "\$CHECK" = 0 \] || return 0$/d' "$CORE" ;;
+  22) sed -i '' '/^  \[ "\$END" != quiet \] || return 0$/d' "$CORE" ;;
   23) sed -i '' '/^  \[ "\${L1_UPDATE:-}" != 1 \] || return 0$/d' "$CORE" ;;
-  24) sed -i '' 's/^      echo "14unch3r is now at \$app, the Mac.s Applications folder, .*/      :/' "$CORE" ;;
-  25) sed -i '' 's/^      echo "14unch3r is now at ~\/Applications\/14unch3r\.app, .*/      :/' "$CORE" ;;
-  26) sed -i '' 's/^    echo "14unch3r opens now: it is the window that lists every game\."$/    :/' "$CORE" ;;
+  24) sed -i '' 's/^        echo "14unch3r is now at \$app, the Mac.s Applications folder, .*/        :/' "$CORE" ;;
+  25) sed -i '' 's/^        echo "14unch3r is now at ~\/Applications\/14unch3r\.app, .*/        :/' "$CORE" ;;
+  26) sed -i '' 's/^ *echo "14unch3r opens now: it is the window that lists every game\."$/    :/' "$CORE" ;;
   27) sed -i '' '/^  SIGNED_AT_START="\$(l1s_find)" || SIGNED_AT_START=""/d' "$CORE" ;;
+  28|29) K=$((M - 28)) py "$CORE" << 'PY'
+import os, sys
+p = sys.argv[1]; s = open(p).read()
+a = '  if app="$(l1s_find)"; then\n'
+assert s.count(a) == 1
+if os.environ["K"] == "0": b = a + '    [ -z "${SIGNED_AT_START:-}" ] || l1s_compiled || return 0\n'
+else: b = '  if l1s_compiled; then echo; echo "14unch3r opens now: it is the window that lists every game."; open "$HOME/Applications/14unch3r.app"; return 0; fi\n' + a
+open(p, "w").write(s.replace(a, b))
+PY
+     ;;
+  30) sed -i '' 's/^  open "\$app"$/  open "$app" || exit 1/' "$CORE" ;;
   *) echo "REFUSED: no mutant $M"; exit 2 ;;
 esac
 if [ "$M" != 0 ]; then
@@ -189,7 +203,7 @@ stub arch 'exit 0'
 printf '#!/bin/bash\nfor l; do :; done\n[ -d "$l/Contents/_CodeSignature" ]\n' > "$T/bin/l1codesign"; chmod +x "$T/bin/l1codesign"
 export L1_CODESIGN="$T/bin/l1codesign"
 export OPEN_UD="$(bash "$REPO/common/paths.sh" | sed -n 's/^L1_UPDATE_DIR=//p')"   # asked of common/paths.sh, never spelled here
-stub open 'echo "OPEN $* installing=$( { [ -e "$OPEN_UD/installing" ] || [ -L "$OPEN_UD/installing" ]; } && echo held || echo none)" >> "$CALLS"'
+stub open 'echo "OPEN $* installing=$( { [ -e "$OPEN_UD/installing" ] || [ -L "$OPEN_UD/installing" ]; } && echo held || echo none)" >> "$CALLS"; exit "${STUB_OPEN_RC:-0}"'
 export PATH="$T/bin:$PATH"
 [ "$(command -v open)" = "$T/bin/open" ] || { echo "REFUSED: this suite runs only with its stand-in for open first on PATH"; exit 2; }
 
@@ -316,12 +330,14 @@ check "QT23 (1) ...brought into the home's Applications folder: the sentence in 
   "$rc:$(opens):$(qsaid)" "0:OPEN $QH installing=none|:010"
 rm -rf "$QH"
 qboth; rc=$(run L1_APPLICATIONS="$QS" --)
-check "QT23 (2) a signed copy there before and a copy built on this Mac beside it: opened once, lock gone, with the line that it opens now" \
+check "QT23 (2) (ET13i) a signed copy there before and a copy built on this Mac beside it: the signed one opened once, lock gone, with the line that it opens now" \
   "$rc:$(opens):$(qsaid)" "0:OPEN $QS/14unch3r.app installing=none|:001"
 qnew; mksigned "$QS"; rc=$(run L1_APPLICATIONS="$QS" --)
-check "QT23 (3) a signed copy there before and no other: nothing opened, nothing said" "$rc:$(opens):$(qsaid)" "0::000"
+check "ET6 (was QT23 (3)) a signed copy there before and no other: exit 0, and after the closing line and an empty one the line that it opens now; one open, the install's lock gone" \
+  "$rc:$(opens):$(qsaid):$(tail -n 3 "$T/out" | sed '1s/^Done\. Start the game from Applications: .*\.$/DONE/' | tr '\n' '|')" "0:OPEN $QS/14unch3r.app installing=none|:001:DONE||$Q_NOW|"
 qnew; mksigned "$HOME/Applications"; rc=$(run L1_APPLICATIONS="$QS" --)
-check "QT23 (4) the signed copy lies in the home's Applications folder and nothing else: nothing opened, nothing said" "$rc:$(opens):$(qsaid)" "0::000"
+check "ET6b (was QT23 (4)) the signed copy lies in the home's Applications folder, there before, and nothing else: the line that it opens now, and that copy opened" \
+  "$rc:$(opens):$(qsaid)" "0:OPEN $QH installing=none|:001"
 rm -rf "$QH"
 qboth; rc=$(run L1_APPLICATIONS="$QS" STUB_SETUP_RC=1 --)
 check "QT23 (5) an install that failed, in the state of (2): nothing opened" "$([ "$rc" != 0 ] && echo stopped):$(opens):$(qsaid)" "stopped::000"
@@ -332,6 +348,32 @@ check "QT23 (7) under an update, in the state of (2): nothing opened, the update
 rm -f "$OPEN_UD/updating"
 qboth; rc=$(run L1_APPLICATIONS="$QS" STUB_SETUP_RC=5 --)
 check "QT23 (8) a setup that exits 5, for a game with no words for it: the install stopped, nothing opened" "$rc:$(opens):$(qsaid)" "5::000"
+# ET8 to ET25 (docs/plans/update-ends-in-window.md, 3.1 and 7.2): the copy built on this Mac when no signed one is
+# there, nothing for something else at its path, nothing at a quiet end, and a failing open changes nothing
+qother() {   # <foreign|link|wrapper>: at the built copy's path, something that is not one
+  case "$1" in
+    foreign) qcompiled; sed -i '' 's/local\.1launcher\.window/com.example.other/' "$QH/Contents/Info.plist" ;;
+    wrapper) qcompiled; mkdir -p "$QH/Contents/SharedSupport" ;;
+    link) rm -rf "$T/qelse.app"; mkdir -p "$T/qelse.app/Contents/MacOS" "$HOME/Applications"
+          printf '%s\n' '<?xml version="1.0" encoding="UTF-8"?>' '<plist version="1.0"><dict><key>CFBundleIdentifier</key><string>local.1launcher.window</string></dict></plist>' > "$T/qelse.app/Contents/Info.plist"
+          ln -s "$T/qelse.app" "$QH" ;;
+  esac
+}
+qnew; qcompiled; rc=$(run L1_APPLICATIONS="$QS" --)
+check "ET8 no signed copy and a copy built on this Mac: exit 0, the line that it opens now, and that copy opened with the install's lock gone" \
+  "$rc:$(opens):$(qsaid)" "0:OPEN $QH installing=none|:001"
+for kind in foreign link wrapper; do
+  qnew; qother "$kind"; rc=$(run L1_APPLICATIONS="$QS" --)
+  check "ET15 no signed copy, and at the built copy's path a $kind: exit 0, nothing said, nothing opened" "$rc:$(opens):$(qsaid)" "0::000"
+done
+qnew; mksigned "$QS"; rc=$(run L1_APPLICATIONS="$QS" -- --no-setup)
+check "ET25 --no-setup, a signed copy there before: exit 0 with no closing line, so nothing said and nothing opened" "$rc:$(opens):$(qsaid):$(o '^Done')" "0::000:0"
+qnew; mksigned "$QS"; rm -rf "$D"; world; rc=$(run L1_APPLICATIONS="$QS" STA_WRAPPER="$T/qtest.app" --)
+check "ET25 ...a wrapper given that the game's app does not start, a signed copy there before: exit 0, nothing said, nothing opened" \
+  "$rc:$(o 'Stopped before step 7: STA_WRAPPER names another wrapper'):$(opens):$(qsaid)" "0:1::000"
+rm -rf "$T/qtest.app" "$D"; world
+qnew; mksigned "$QS"; rc=$(run L1_APPLICATIONS="$QS" STUB_OPEN_RC=1 --)
+check "ET20i the open fails: the install's exit code is 0 all the same, and the closing line as ever" "$rc:$(opens):$(qsaid):$(o '^Done\. Start the game')" "0:OPEN $QS/14unch3r.app installing=none|:001:1"
 rm -rf "$QS" "$QH"
 
 # --- the game running: its program's name among the processes whose open files are in this wrapper's prefix

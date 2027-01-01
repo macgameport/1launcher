@@ -18,10 +18,11 @@
 # A signed 14unch3r (common/signed-app.sh) is never built here and has no stamp: it updates itself. Its version is read
 # from its bundle, an old stamp is removed, and the closing lines say where it stands (docs/plans/signed-app.md, 3.5).
 # A setup or the launcher's installer may bring the signed copy in this run, fetched from the release page
-# (docs/plans/launcher-in-applications.md, 3.4). After the closing lines, at an end that worked (exit 0, or 3 when
-# at least one installer ran), the signed copy is opened once when it is on the Mac and either was not there when
-# this began or a copy built on this Mac still lies in the home's Applications folder; the update's lock is let go
-# first. No installer opens it: under L1_UPDATE=1 each leaves that to this script.
+# (docs/plans/launcher-in-applications.md, 3.4). After the closing lines 14unch3r is opened once, the update's lock
+# let go first (docs/plans/update-ends-in-window.md, 3.1). At exit 0: the signed copy where one is found, else the
+# copy built on this Mac, else nothing. At exit 3 after at least one installer ran, only as before that plan: the
+# signed copy, when it was not there when this began or a copy built on this Mac still lies in the home's
+# Applications folder. No installer opens it: under L1_UPDATE=1 each leaves that to this script.
 #   exit 0 = every game set up here was updated
 #        1 = something failed: an installer (any exit but 0, 3 and 5; the launcher's: any but 0 and 3), a game
 #            with two wrappers marked alike, or a game this version has no installer for
@@ -242,19 +243,27 @@ elif [ "$LEFT$SETUP$BEHIND" = 001 ]; then RC=0   # the signed 14unch3r alone, wh
 elif [ "$LEFT" -gt 0 ] || [ "$SETUP" = 0 ]; then RC=3
 else RC=0; fi
 
-# 7. the signed 14unch3r, opened once at an end that worked (docs/plans/launcher-in-applications.md, 3.4): when it
-# came with this run, or when a copy built on this Mac is still there, whose player would otherwise go on opening
-# a window that no setup rebuilds. The lock is let go first: a window that opened under a live lock would answer
-# every click with "An update is running".
-if { [ "$RC" = 0 ] || { [ "$RC" = 3 ] && [ "$RAN" -gt 0 ]; }; } && SIGNED_NOW="$(l1s_find)"; then
+# 7. 14unch3r, opened once at an end that worked (docs/plans/update-ends-in-window.md, 3.1), so that an update ends
+# in the window that lists the games and not in Terminal. At exit 0: the signed copy where one is found, else the
+# copy built on this Mac. At exit 3 after an installer ran, the lines above ask something of the player, and the
+# window is put in front of them only as before that plan: when the signed copy came with this run, or a copy built
+# on this Mac still lies beside it, whose player would otherwise go on opening a window that no setup rebuilds.
+# SIGNED_NOW is the copy that is opened, the built one too. The lock is let go first: a window that opened under a
+# live lock would answer every click with "An update is running".
+if [ "$RC" = 0 ] || { [ "$RC" = 3 ] && [ "$RAN" -gt 0 ]; }; then
   WORDS=""
-  if [ -z "$SIGNED_BEFORE" ]; then
-    if [ "$SIGNED_NOW" = "$HOME/Applications/14unch3r.app" ]; then
-      WORDS="14unch3r is now at ~/Applications/14unch3r.app, the Applications folder in your home folder, because this account may not change the Mac's own, and opens now. In the Finder: Go, Home, Applications."
-    else
-      WORDS="14unch3r is now at $SIGNED_NOW, the Mac's Applications folder, and opens now. If it asks about an older copy, that is the one in your home folder's Applications folder: Move to Trash leaves one 14unch3r."
+  if SIGNED_NOW="$(l1s_find)"; then
+    if [ -z "$SIGNED_BEFORE" ]; then
+      if [ "$SIGNED_NOW" = "$HOME/Applications/14unch3r.app" ]; then
+        WORDS="14unch3r is now at ~/Applications/14unch3r.app, the Applications folder in your home folder, because this account may not change the Mac's own, and opens now. In the Finder: Go, Home, Applications."
+      else
+        WORDS="14unch3r is now at $SIGNED_NOW, the Mac's Applications folder, and opens now. If it asks about an older copy, that is the one in your home folder's Applications folder: Move to Trash leaves one 14unch3r."
+      fi
+    elif [ "$RC" = 0 ] || l1s_compiled; then
+      WORDS="14unch3r opens now: it is the window that lists every game."
     fi
-  elif l1s_compiled; then
+  elif [ "$RC" = 0 ] && l1s_compiled; then
+    SIGNED_NOW="$HOME/Applications/14unch3r.app"   # the path l1s_compiled tests: it prints none
     WORDS="14unch3r opens now: it is the window that lists every game."
   fi
   if [ -n "$WORDS" ]; then

@@ -409,6 +409,9 @@ The file:
    else: "The update did not finish: see the lines above. You can close this window."), and exits with that
    code.
 
+   **Since 2027-01-01** (`docs/plans/update-ends-in-window.md`, built the same day) the driver opens 14unch3r again at its exit 0, so the
+   window is in front of Terminal's when this line is printed. The file's words are unchanged.
+
 **The root `install.sh`** takes `update` as its first word: `install.sh update [<ref>]`.
 
 - It is the one first word that is not a number, and it names no game. Every other such word still gets

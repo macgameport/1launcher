@@ -91,6 +91,10 @@
 #   MUTANT=73 ...  --check dropped from the look (it closes under --check); must exit 1
 #   MUTANT=74 ...  the look moved below the report's Wine line; must exit 1
 #   MUTANT=75 ...  the Windows Steam's wrapper not closed; must exit 1
+# (78 to 80: no Desktop line when an update's run did not look, docs/plans/update-ends-in-window.md, 3.3; ET23a to ET23c.)
+#   MUTANT=78 ...  the no-shortcut line said by an update's run that did not look; must exit 1
+#   MUTANT=79 ...  no Desktop line from any run that did not look; must exit 1
+#   MUTANT=80 ...  no Desktop line from any run under an update; must exit 1
 # The window builder is a recording stub beside the scratch repo, at $T/common, where setup.sh looks for it.
 set -u
 umask 022
@@ -199,6 +203,9 @@ PY
   75) mutate 's#^if CL_STEAM="\$(l1w_find steam 2>/dev/null)"; then .*#if false; then#' '^if false; then$' ;;
   76) mutate 's#^    \[ ! -f "\$REPO/\.\./common/signed-app\.sh" \] || SIGNED_BEFORE=.*#    : no look#' '^    : no look$' ;;
   77) mutate 's#^  echo "14unch3r, the window that lists the games:"$#  echo "Building 14unch3r, the window that lists the games:"#' '^  echo "Building 14unch3r, the window' ;;
+  78) mutate 's#^                   \[ "\${L1_UPDATE:-}" = 1 \] || DESKTOP_LINE=#                   DESKTOP_LINE=#' '^                   DESKTOP_LINE="Desktop:   no shortcut made\. \$ADD_ONE" ;;$' ;;
+  79) mutate 's#^                   \[ "\${L1_UPDATE:-}" = 1 \] || DESKTOP_LINE=.*#                   : ;;   \# never for a run that did not look#' '^                   : ;;   # never for a run that did not look$' ;;
+  80) mutate 's#^    made)          DESKTOP_LINE="Desktop:   14unch3r shortcut added" ;;$#    made)          [ "${L1_UPDATE:-}" = 1 ] || DESKTOP_LINE="Desktop:   14unch3r shortcut added" ;;#' '^    made)          \[ "\${L1_UPDATE:-}" = 1 \] || DESKTOP_LINE=' ;;
   43) perl -0pi -e 's/\nclose_modes\(\) \{[^\n]*\n/\nclose_modes() { chmod go-w "\$DATA" 2>\/dev\/null; [ -d "\$DATA\/patches" ] \&\& chmod go-w "\$DATA\/patches"; return 0; }\n/' "$R/scripts/move-install.sh"
       grep -q '^close_modes() { chmod go-w "\$DATA" 2' "$R/scripts/move-install.sh" || { echo "REFUSED: mutant did not apply"; exit 2; } ;;
 esac
@@ -825,7 +832,10 @@ H="$T/u11"; home "$H"; other "$H" noprogram
 check "UT5 ...a wrapper without the game's program is not a game set up: not named" "$(run "$H"):$(said "$H" "$OLDER")" "0:0"
 # under an update nobody is watching for the Desktop question: it is neither looked at nor asked
 H="$T/u12"; home "$H"; mkdir -p "$H/Desktop"
-: > "$ALIAS_CALLS"; check "UT5 L1_UPDATE=1 at a terminal: the Desktop question is not asked, no call at all, the no-shortcut line" "$(L1_UPDATE=1 ptya y "$H"):$(desk "$H")" "0:0:0:0:no shortcut ma:1"
+: > "$ALIAS_CALLS"; check "UT5 (ET23a) L1_UPDATE=1 at a terminal: the Desktop question is not asked, no call at all, and no Desktop line (it did not look)" "$(L1_UPDATE=1 ptya y "$H"):$(desk "$H"):$(said "$H" '^Desktop:')" "0:0:0:0::1:0"
+: > "$ALIAS_CALLS"; check "ET23a ...L1_UPDATE=1 with no terminal: no call at all, and no Desktop line" "$(RUN_ENV=L1_UPDATE=1 run "$H"):$(desk "$H"):$(said "$H" '^Desktop:')" "0:0:0:0::1:0"
+: > "$ALIAS_CALLS"; check "ET23b ...not under an update, on the same home with no terminal: the no-shortcut line as ever" "$(run "$H"):$(desk "$H")" "0:0:0:0:no shortcut ma:1"
+: > "$ALIAS_CALLS"; check "ET23c L1_UPDATE=1 with --desktop: it looks, makes the shortcut once, and says so" "$(RUN_ENV=L1_UPDATE=1 run "$H" --desktop):$(desk "$H")" "0:0:2:1:14unch3r short:1"
 : > "$ALIAS_CALLS"; check "UT5 ...without it, on the same home: asked" "$(ptya n "$H"):$(desk "$H")" "0:1:1:0:no shortcut ma:1"
 # check-deploy.sh counts the record's tool and update-dir (the copy laid out as in the repo, above)
 H="$T/u13"; home "$H"

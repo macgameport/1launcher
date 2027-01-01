@@ -239,6 +239,8 @@
 >     could not be written. Restart the Mac, then click the game again." and "Terminal could not be opened for
 >     the install.", the last three after `--open`'s own. (2) For the installer's exit 5 the file says two
 >     lines, the one about the Mac fix and then "Installed. Open 14unch3r to play. You can close this window."
+>     (Since 2027-01-01 that line is "Installed. You can close this window." at exit 0 and at 5: the installer
+>     has opened 14unch3r by then; `docs/plans/update-ends-in-window.md`, ED3.)
 >     (3) "A signal" is read as any exit code above 128. (4) The record's place is compared as two resolved
 >     paths, so a home reached through a link still counts as the default place. (5) The file traps HUP, INT
 >     and TERM, so that its way out, which removes it and its folder, also runs when the Terminal window is
@@ -1375,7 +1377,9 @@ switches off the daily check, and an update or an install the player clicks stil
   window."; 5, the same with "A Mac fix is not out yet for this build of the game: the lines above say more.";
   3 or 4, or a signal, "Not finished. To carry on, open 14unch3r and click the game again. You can close this
   window."; else "The install did not finish: the lines above say why. To try again, open 14unch3r and click
-  the game." It removes itself and its folder at every exit.
+  the game." It removes itself and its folder at every exit. **Since 2027-01-01** the line at 0 and at 5 is
+  "Installed. You can close this window.": the installer opens 14unch3r at those ends (`docs/plans/update-ends-in-window.md`,
+  3.2, ED3).
 - It hands the file to Terminal with `open -a Terminal` and prints `opened`, or `failed` and one sentence.
 
 **An older tool.** A window built by this version, beside an `updates.sh` put back by a setup from an older

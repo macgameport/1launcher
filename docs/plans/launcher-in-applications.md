@@ -31,7 +31,9 @@ choice 1 there; then "Check it now"). Tracking issue: none yet; one is opened on
 > the tag and accepted by Apple at 22:26 (`14unch3r.dmg`, 1,508,764 bytes, sha256
 > `1ef9dd36f58a0ff772331c963a599ef904d022d9a2a6bccc939eaea84074d028`) and uploaded to the page; fetched back from
 > its published address, it equals the signed file byte for byte. **QL2 passed the same night** ("Yes, run
-> QL2"; section 10 has the three runs). Left, each on his word: QL1 on the MacBook, the move of `release`, and
+> QL2"; section 10 has the three runs). **QL1 ran on the MacBook on 2027-01-01** (section 10: passed in
+> everything read; the fetch line of its first step was not read; macOS asked nothing; the installer's `open`
+> starts the signed copy beside an older window). Left, each on his word: the move of `release` and
 > the mark of latest. **QB6 as written (2026-12-31):** `CHANGELOG.md`'s section `v0.7.0`, which opens with 3.6's sentence word
 > for word; in Surviving Mars's and Cities: Skylines II's guides a point of its own for a 14unch3r that was built
 > on the Mac, one clause in "More than one account" (the drag into the home's folder comes before the first
@@ -875,6 +877,42 @@ row: it needs a forced detach that fails, which no suite can make.
      ask again.
   3. The plain line of each game is pasted, so that the stamps are on `release` again and the state is not
      `manual` (a tag's line leaves it so).
+  - **Result (2027-01-01, the MacBook, James at it: "i am on the macbook now"): passed in everything that was
+    read; one printed line of step 1 was not read.** macOS 27.3.1 (27.2.1 at QP1b), the administrator's
+    account, the three games installed. The lines were asked for in Terminal; which program ran them was not
+    read from the captures, and Terminal's Full Disk Access was not read again (on, QP1b). What is known comes
+    from seven captures of the screen and James's words.
+    - **Step 1** (Surviving Mars's published line with `v0.7.0` named). The run's own lines were not sent, so
+      **the `14unch3r (signed): ` fetch line was not read.** Its effect was: the first capture is the signed
+      copy's question about the older copy, in QB5's words ("An older 14unch3r, built on this Mac, is in the
+      Applications folder of your home folder. Move it to the Trash?", Keep It and Move to Trash), which only a
+      signed copy of `v0.7.0` asks; afterwards `/Applications/14unch3r.app` is there, reads `0.7.0`, and a
+      process runs from it. No signed copy was there before (QP1b's own went to the Trash), and the tag's image
+      is on no page marked latest, so the run placed it. **The reading:** macOS asked nothing while the copy
+      was placed or when it opened (James: "no").
+    - **Step 2.** Keep It was asked for; both copies are there afterwards. The line was then run twice more.
+      *The first of the two* (7 s) printed no fetch line, "14unch3r … the signed copy at
+      /Applications/14unch3r.app is used" and "14unch3r opens now: it is the window that lists every game.";
+      whether the older window was open before it is not known, and only the signed copy ran after it. Between
+      the runs James opened the older copy from the home's folder while the signed one ran: both ran, side by
+      side. *The second* was one typed line that opened the older copy, listed the running copies, ran the
+      installer and listed them again (13 s): before the installer only the older copy ran; the old
+      `install.sh` fetched the tag ("1launcher at commit `225688c`"); the same three lines were printed and no
+      fetch line; afterwards both copies ran. **The reading: that `open` starts the signed copy beside the
+      older window.** So 3.4's rule holds for a line pasted by hand, and the limit the step allowed for was not
+      met. **Does not ask again:** the captures after both runs show 14unch3r's window with no question over
+      it, and James's "no" was read back to him as covering this too and was not corrected; he did not say it
+      in words of its own.
+    - **Step 3.** The plain line of each game, each run by `v0.6.0`'s installer (what `release` holds): Cities:
+      Skylines II ("The signed 14unch3r is at /Applications/14unch3r.app; nothing was built", "the 14unch3r
+      shortcut is already there"), Surviving Mars (seven steps OK) and Surviving the Aftermath (seven steps;
+      its step 6 said "Steam has a game update waiting", which is the five DLC that Mac has not downloaded).
+      Each said the signed copy is used, and none printed the line that 14unch3r opens, which is new in
+      `v0.7.0`. Afterwards the state is `current`, `v0.6.0` installed and `v0.6.0` on offer.
+    - **Not seen:** the fetch line of step 1; the Desktop shortcut, which was not touched; what was done
+      between the two lists that show the signed copy under two process numbers. **Left on that Mac as the
+      step means it to be:** both copies and the kept answer, for QL2b; a signed copy of `v0.7.0` with games
+      on `v0.6.0`, until `release` moves.
 - **QL2. The update's path, before `release` moves,** in a scratch home on the Studio with `L1_APPLICATIONS` set,
   typed by the session as `launcher-first-install.md`'s LFL steps were (LFD15): `install.sh update <tag>` by its
   pasted form, over stamps written by hand on the tag's line at an older version, which no real install

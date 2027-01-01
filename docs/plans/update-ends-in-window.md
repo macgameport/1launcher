@@ -1,7 +1,8 @@
 # An update and an install end in 14unch3r's window
 
 **Status: drafted 2027-01-01 on James's word ("Yes, plan it"). Not yet checked: run `check it` before any build.
-No code. Its decisions ED1 to ED4 are open.** It is a fix for the release after `v0.7.0`; no tracking issue yet.
+No code. Its decisions ED1 to ED4 are all decided as recommended (James, 2027-01-01, to the four put to him:
+"Take all four").** It is a fix for the release after `v0.7.0`; no tracking issue yet.
 
 ## 1. What was seen
 
@@ -56,13 +57,15 @@ contract between versions (`launcher-first-install.md`, section 9).
 
 ### 3.2 The two files the deployed tool writes
 
-The install's file says "Open 14unch3r to play." after the installer has opened it (ED3). The update's file
+The install's file says "Open 14unch3r to play." after the installer has opened it; its closing line for an end
+that worked becomes "Installed. You can close this window." (ED3). The update's file
 keeps its words. Both are written by the tool of the version the Mac had before, so on the update that brings
 this change the old words are printed once more, after the window has opened.
 
 ### 3.3 The Desktop line under an update
 
-Cities: Skylines II's setup says what is true when it did not look (ED4).
+Under an update Cities: Skylines II's setup prints no Desktop line (ED4): it did not look, and an update has
+nothing to say about the Desktop.
 
 ### 3.4 What this does not change
 
@@ -71,6 +74,9 @@ can close it only by asking macOS for permission to control Terminal, which puts
 every player. With 14unch3r opened in front, the finished window is behind it.
 
 ## 4. Decisions, each James's
+
+**All four decided as recommended on 2027-01-01** (James: "Take all four"): ED1 (b), ED2 the built copy, ED3 (a),
+ED4 (a). The third column is what is built.
 
 | | Question | Recommended |
 |---|---|---|
@@ -137,7 +143,7 @@ names each.
 
 ## 9. Exit criteria
 
-1. ED1 to ED4 are decided, in James's words, in this file.
+1. ED1 to ED4 are decided, in James's words, in this file. **Met 2027-01-01** (section 4).
 2. The plan carries a dated verdict of `check it` that says build-ready, and its fixes are folded.
 3. Section 5's two questions are answered in this file.
 4. Every row of section 7 passes and every mutant in it was seen red.

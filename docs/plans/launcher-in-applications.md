@@ -35,8 +35,11 @@ choice 1 there; then "Check it now"). Tracking issue: none yet; one is opened on
 > everything read; the fetch line of its first step was not read; macOS asked nothing; the installer's `open`
 > starts the signed copy beside an older window). **The release check answered ok to all seven questions on
 > `225688c` the same day** (James: "Run the check"; 13:37, exit 0; the sixth fetched the image from its page and
-> found it signed and notarized for the team, `v0.7.0` built from `225688c`). Left, each on his word: the move
-> of `release` and the mark of latest. **QB6 as written (2026-12-31):** `CHANGELOG.md`'s section `v0.7.0`, which opens with 3.6's sentence word
+> found it signed and notarized for the team, `v0.7.0` built from `225688c`). **`release` moved to `225688c` at
+> 13:40 the same day (James: "Yes, move release"), one push, a fast-forward from `40389e9`, and the page was
+> marked latest after it;** the guides' link (`releases/latest/download/14unch3r.dmg`) then served the image,
+> equal to the signed file byte for byte, and `release`'s `CHANGELOG.md` opens with `v0.7.0`. Left, each on his
+> word: QL2b on the MacBook and QL3 on the Studio and the family iMac (section 10). **QB6 as written (2026-12-31):** `CHANGELOG.md`'s section `v0.7.0`, which opens with 3.6's sentence word
 > for word; in Surviving Mars's and Cities: Skylines II's guides a point of its own for a 14unch3r that was built
 > on the Mac, one clause in "More than one account" (the drag into the home's folder comes before the first
 > install), and Surviving Mars's table row; in all three guides the uninstall section, which now moves 14unch3r
@@ -982,7 +985,8 @@ No Mac below macOS 26 runs any of this; the record says so.
    `test-*.sh` that `git ls-files` lists was run on the commit, one at a time, each exit code read (the
    repository has no runner).
 5. QL1 and QL2 passed, with QL1's readings recorded, before `release` moved; QL2b and QL3 are recorded after it, and QL2's record names what
-   it did not see.
+   it did not see. **QL2 passed 2026-12-31; QL1 ran 2027-01-01, passed in everything read, with the fetch line of its
+   first step not read; `release` moved after both, on 2027-01-01. QL2b and QL3 are still to come.**
 6. The three guides, `cities-skylines-2/CLAUDE.md`, root `CLAUDE.md` and `CHANGELOG.md` say what is true of the
    release, and no header of 3.6 says what the code no longer does.
 7. This file has its as-built header.

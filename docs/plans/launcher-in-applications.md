@@ -18,7 +18,17 @@ choice 1 there; then "Check it now"). Tracking issue: none yet; one is opened on
 
 > **🔧 As-built (2026-12-31): partial, on `main`, not released; no tracking issue.** QB1 to QB5 are built and on `main`; QB6 (the guides and the changelog) was written on the branch
 > `prep-v0.7.0`, in a worktree of its own, and joined `main` on 2026-12-31 (`a3bc491`, James: "Yes, join it"),
-> which began the release's sitting; the branch and its worktree are deleted; no live step has run. **QB6 as written (2026-12-31):** `CHANGELOG.md`'s section `v0.7.0`, which opens with 3.6's sentence word
+> which began the release's sitting; the branch and its worktree are deleted; no live step has run.
+> **The sitting, 2026-12-31:** every one of the 59 test files ended 0 on `225688c`, the commit that records the
+> join (15:11 to 15:48); James: "Yes, run the trial signing". The first run stopped at "the app was not signed":
+> macOS's question about the key stood unanswered at the Studio from 15:48 to 22:18, and `codesign` then refused
+> on its timestamps; nothing had reached Apple. The second run, on the same commit, passed at 22:22: Apple
+> accepted the trial image `v0.0.13` (1,516,264 bytes, sha256
+> `90f1345a90be42142391560e20b5fdb1e5026bad6d63d8c3fe49723d626fa0fe`; never uploaded; the next trial number is
+> `v0.0.14`). James: "Yes, tag it": the tag `v0.7.0` names `225688c` and was pushed at 22:24, and its page was
+> created with `--latest=false`, its text equal to the changelog's section; `v0.6.0` is still the latest, the
+> page has no image yet, and `release` has not moved. Left, each on his word: the signing and the upload, QL1 on
+> the MacBook and QL2 in a scratch home on the Studio, the move of `release`, and the mark of latest. **QB6 as written (2026-12-31):** `CHANGELOG.md`'s section `v0.7.0`, which opens with 3.6's sentence word
 > for word; in Surviving Mars's and Cities: Skylines II's guides a point of its own for a 14unch3r that was built
 > on the Mac, one clause in "More than one account" (the drag into the home's folder comes before the first
 > install), and Surviving Mars's table row; in all three guides the uninstall section, which now moves 14unch3r

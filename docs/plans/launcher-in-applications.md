@@ -973,6 +973,17 @@ row: it needs a forced detach that fails, which no suite can make.
 - **QL3. The Studio and the family iMac,** which hold the signed copy: a setup says "the signed copy … is used",
   as today, nothing is fetched and nothing is opened. And the way back, once: `v0.5.0`'s setup on a Mac that
   holds a copy a script placed says the signed copy is used, and that copy later updates itself.
+  - **The family iMac (2027-01-01, James at it, in his own account there, which is not the one that put the
+    copy in Applications): the copy is at `v0.7.0`, replaced by hand.** No game is installed there, so no setup
+    ran and the step's sentence about a setup has no subject on that Mac. The copy was at `v0.6.0`. "Check for
+    Updates…" offered `v0.7.0` with its notes and said "It cannot replace itself here. On the release page,
+    download 14unch3r.dmg, quit 14unch3r, and drag the new one over the old one in Applications.", which is
+    `signed-app.md`'s answer for an account that may not write to the copy (`launcher-all-accounts.md`, AP1).
+    James took that way: the image came from the release page with a browser, the drag asked "Replace", and
+    the Finder asked for an administrator's password ("Finder wants to copy “14unch3r”"). The first open
+    asked macOS's question for a downloaded app, which said that Apple checked it and found no malicious
+    software. Afterwards the copy reads `0.7.0`. **Not read:** the owning account's one-click update on that
+    Mac, and whether the copy's owner changed with the drag.
 
 No Mac below macOS 26 runs any of this; the record says so.
 

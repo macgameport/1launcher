@@ -1002,7 +1002,8 @@ row: it needs a forced detach that fails, which no suite can make.
     `v0.7.0` and `225688c`, the state `current`, the deployed tool equal to the tag's, the four wrappers
     still closed (`drwx------`), no Steam and no Wine running. Nothing asked a question (James: "Terminal is
     done, nothing asked").
-  - **Seen there, and not changed; for James to decide:**
+  - **Seen there, and not changed; for James to decide** (James the same day, to the first: "Yes, plan it";
+    both are now `update-ends-in-window.md`, drafted, no code):
     - After the games' update no 14unch3r is open: the window quits when it hands over to Terminal (section
       2), and on a Mac that holds only the signed copy nothing opens it again (3.4). The player is left with
       Terminal's finished window, which macOS does not close ("[Process completed]"; James: "nothing prompts

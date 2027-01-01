@@ -1,7 +1,6 @@
 import enum
 import struct
-import datetime
-from typing import Any, Dict, List, Tuple, Union, Optional
+from typing import Any, Dict, List, Tuple, Optional
 
 from . import base, utils, errors, mdtable
 

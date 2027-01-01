@@ -11,7 +11,7 @@ import logging
 import datetime
 import functools as _functools
 import itertools as _itertools
-from typing import TYPE_CHECKING, Any, Dict, List, Type, Tuple, Union, Generic, TypeVar, Optional, Sequence
+from typing import TYPE_CHECKING, Any, Dict, List, Type, Tuple, Generic, TypeVar, Optional, Sequence
 
 from pefile import Structure
 

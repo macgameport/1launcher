@@ -27,8 +27,11 @@ choice 1 there; then "Check it now"). Tracking issue: none yet; one is opened on
 > `90f1345a90be42142391560e20b5fdb1e5026bad6d63d8c3fe49723d626fa0fe`; never uploaded; the next trial number is
 > `v0.0.14`). James: "Yes, tag it": the tag `v0.7.0` names `225688c` and was pushed at 22:24, and its page was
 > created with `--latest=false`, its text equal to the changelog's section; `v0.6.0` is still the latest, the
-> page has no image yet, and `release` has not moved. Left, each on his word: the signing and the upload, QL1 on
-> the MacBook and QL2 in a scratch home on the Studio, the move of `release`, and the mark of latest. **QB6 as written (2026-12-31):** `CHANGELOG.md`'s section `v0.7.0`, which opens with 3.6's sentence word
+> page had no image yet, and `release` had not moved. James: "Yes, sign and upload": the image was signed from
+> the tag and accepted by Apple at 22:26 (`14unch3r.dmg`, 1,508,764 bytes, sha256
+> `1ef9dd36f58a0ff772331c963a599ef904d022d9a2a6bccc939eaea84074d028`) and uploaded to the page; fetched back from
+> its published address, it equals the signed file byte for byte. Left, each on his word: QL1 on the MacBook and
+> QL2 in a scratch home on the Studio, the move of `release`, and the mark of latest. **QB6 as written (2026-12-31):** `CHANGELOG.md`'s section `v0.7.0`, which opens with 3.6's sentence word
 > for word; in Surviving Mars's and Cities: Skylines II's guides a point of its own for a 14unch3r that was built
 > on the Mac, one clause in "More than one account" (the drag into the home's folder comes before the first
 > install), and Surviving Mars's table row; in all three guides the uninstall section, which now moves 14unch3r

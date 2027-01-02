@@ -4,7 +4,7 @@
 of both folded the same day (the section "Review corrections" at the foot). Drafted 2027-01-01 on James's word ("Yes, plan it"); ED1 to ED4 decided as
 recommended the same day ("Take all four"). The check put three more decisions, ED5 to ED7, decided as
 recommended the same day ("Take all three"): sections 3 and 7 are written to them. Built 2027-01-01 on `main`
-("Start the build"; `266341f`), not released. EL1 passed on the Studio the same day ("Run EL1 now").** It is a fix for the release after `v0.7.0`; no tracking issue yet.
+("Start the build"; `266341f`), not released. EL1 and EL2 passed on the Studio the same day ("Run EL1 now", "Run EL2").** It is a fix for the release after `v0.7.0`; no tracking issue yet.
 
 > **🔧 As-built (2027-01-01): built, on `main`, not released; no tracking issue.** EB1 to EB5 in one commit
 > (`266341f`; this header in the commit after it). All 59 test files passed on that tree, one at a time. Every
@@ -22,7 +22,7 @@ recommended the same day ("Take all three"): sections 3 and 7 are written to the
 > sentence", which the row's last three lines catch; the other would have needed the block moved. (4) ET24: all
 > ten suites went on the list of those excused, each with its reason; none can run the driver or an installer to
 > a good end. A second check beside it fails on an excuse that is stale (the file gone, or holding the line).
-> (5) ET20i has a second row in Cities: Skylines II's suite, at the game's exit 5. **Live steps:** EL1 passed 2027-01-01 (section 8); EL2 and EL3 not run.
+> (5) ET20i has a second row in Cities: Skylines II's suite, at the game's exit 5. **Live steps:** EL1 and EL2 passed 2027-01-01 (section 8); EL3 not run.
 > **Verify against:** `common/update-games.sh` (step 7), `common/install-core.sh` (`open_window`),
 > `common/updates.sh` (the install's file), `cities-skylines-2/scripts/setup.sh` (`desktop_step`, the arm
 > `unlooked`), `common/test-paths.sh` (ET24), and the suites of section 7.
@@ -339,6 +339,19 @@ already and the steps prove nothing), the three stamps say `release`, and the st
   (`common/update-games.sh:135-137`), and with no installer run it ends 3 and opens nothing. Pass: three
   installers run; exit 0; the window comes forward once, at the very end and not after each game, which no suite
   can read; "opens now" is the last line; Cities: Skylines II's lines hold no Desktop line.
+
+  **EL2 passed, 2027-01-01, 21:03, on the Studio** (James: "Run EL2"; `main` at `9a46fef`). 14unch3r was quit
+  first; the line ran in a Terminal window of its own, and a second loop wrote down once a second which app was
+  in front and whether 14unch3r ran. The three installers ran, in the order Surviving the Aftermath, Cities:
+  Skylines II, Surviving Mars; the closing block says "updated." for each and "Everything is up to date:
+  1launcher v0.7.0."; the last line is "14unch3r opens now: it is the window that lists every game."; the exit
+  code is 0. No 14unch3r ran from the start (21:03:17) until 21:03:39, when one was started and was in front,
+  and it was still the one in front four seconds after the end: the window came once, at the very end, and not
+  after a game. Cities: Skylines II's closing lines go from "Play:" to "Log:" with no Desktop line between, and
+  no game's own lines hold "opens now". Nothing was asked; no Steam, wineserver or game was left running; the
+  three stamps stay on the line `main` and the state `manual`. **Seen and not explained:** from 21:03:34 to
+  21:03:38, during the last installer, the app in front was the one this session runs in and not Terminal; what
+  brought it there was not read, and the window came in front of it all the same.
 - **EL3. The Studio, after EL2: the plain line of each game**, which puts the deployed files and the stamps back
   on `release`. These run `v0.7.0`'s installer, so nothing opens; that is expected. Read back: three stamps
   `release`, the state `current`. The steps make no file to clear; no Steam, wineserver or game is left running

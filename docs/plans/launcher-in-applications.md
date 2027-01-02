@@ -582,7 +582,9 @@ question at its own start, however it was opened, so nothing in 3.4 changes.
   - **Not read by QP1a:** anything in the real `/Applications`, the window, `open`, Spotlight, a second
     administrator, the notarization test without the network, a Mac that never saw the app, macOS below 27. Those
     are QP1b's and the live steps'.
-  - **Kept,** in the workspace, `launcher-in-applications-qp1a/` (40 KB, no account's name in it): the script,
+  - **Kept until 2027-01-01,** when it and QP1b's folder `launcher-in-applications-qp1b/` went to the Trash on
+    James's word ("Trash them"), the build they waited for being released: in the workspace,
+    `launcher-in-applications-qp1a/` (40 KB, no account's name in it): the script,
     the three case scripts and their four outputs; QB1 starts from the script, which holds the hidden folders' half of step 3 only (`qp1a-get.sh:51-54`): the download folders' half, the mark and the test of `mnt` are written from 3.1's words, and so is step 11's emptying: the script removes the app only before its `rmdir` (`qp1a-get.sh:31`), which with a `pid` in the folder would leave the hidden folder behind after every run [pass 3 and its re-read, measured]. They stay until the build. The
     scratch folder (36 MB, with the cached image and every case's copy) went to the Trash; nothing was left
     attached.

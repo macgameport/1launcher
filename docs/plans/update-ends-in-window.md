@@ -4,7 +4,7 @@
 of both folded the same day (the section "Review corrections" at the foot). Drafted 2027-01-01 on James's word ("Yes, plan it"); ED1 to ED4 decided as
 recommended the same day ("Take all four"). The check put three more decisions, ED5 to ED7, decided as
 recommended the same day ("Take all three"): sections 3 and 7 are written to them. Built 2027-01-01 on `main`
-("Start the build"; `266341f`), not released.** It is a fix for the release after `v0.7.0`; no tracking issue yet.
+("Start the build"; `266341f`), not released. EL1 passed on the Studio the same day ("Run EL1 now").** It is a fix for the release after `v0.7.0`; no tracking issue yet.
 
 > **🔧 As-built (2027-01-01): built, on `main`, not released; no tracking issue.** EB1 to EB5 in one commit
 > (`266341f`; this header in the commit after it). All 59 test files passed on that tree, one at a time. Every
@@ -22,7 +22,7 @@ recommended the same day ("Take all three"): sections 3 and 7 are written to the
 > sentence", which the row's last three lines catch; the other would have needed the block moved. (4) ET24: all
 > ten suites went on the list of those excused, each with its reason; none can run the driver or an installer to
 > a good end. A second check beside it fails on an excuse that is stale (the file gone, or holding the line).
-> (5) ET20i has a second row in Cities: Skylines II's suite, at the game's exit 5. **Live steps:** none run yet.
+> (5) ET20i has a second row in Cities: Skylines II's suite, at the game's exit 5. **Live steps:** EL1 passed 2027-01-01 (section 8); EL2 and EL3 not run.
 > **Verify against:** `common/update-games.sh` (step 7), `common/install-core.sh` (`open_window`),
 > `common/updates.sh` (the install's file), `cities-skylines-2/scripts/setup.sh` (`desktop_step`, the arm
 > `unlooked`), `common/test-paths.sh` (ET24), and the suites of section 7.
@@ -313,6 +313,27 @@ already and the steps prove nothing), the three stamps say `release`, and the st
   prints 0; 14unch3r is in front of Terminal. Read at the first: what the window's foot showed before and after
   (section 5, first question); not a pass condition. Each leaves that game's stamp on the line `main` and the
   state `manual`.
+
+  **EL1 passed, 2027-01-01, 20:56 to 20:57, on the Studio** (James: "Run EL1 now"; `main` at `835e301`). Each
+  line ran in a Terminal window of its own, as the launcher's own install runs one (a `.command` file opened
+  with `open`), with the signed 14unch3r `0.7.0` open. For each of the three, in the order Surviving Mars,
+  Surviving the Aftermath, Cities: Skylines II: the last line of the run is "14unch3r opens now: it is the window
+  that lists every game."; the exit code is 0; and four seconds after the end 14unch3r is the app in front, the
+  same window and the same process as before and no second copy. At the first, 14unch3r was open behind another
+  app. The window's foot showed no line before and none after, so it shows nothing of whether the window read
+  again; section 5's first question stays answered by reading. After the three: three stamps on the line
+  `main`, the state `manual`, no `14unch3r.app` in the home's Applications folder. Each run ended within 20 seconds of
+  its start, asked nothing, and left no Steam, wineserver or game running. Cities: Skylines II's lines hold
+  "Desktop:   the 14unch3r shortcut is already there": a run in a Terminal looks at the Desktop, as before.
+
+  **Seen at a first try, two minutes earlier, and not a fault of the step:** Surviving Mars's line ended 0 and
+  14unch3r was in front, and within a second Surviving the Aftermath was started from the window and Terminal
+  and 14unch3r were closed, before Terminal's lines were read (James, who was at the Studio: "sorry, i might
+  have interrupted that"). He quit the game and the three lines were run again; the record above is that run.
+  **For James to see:** the window now comes forward by itself at the end of a run in Terminal, with the game
+  last started selected, and Return, Enter or Space starts the selected game (`common/launcher-window.swift`,
+  the key table of its plan's 2.7). A key meant for Terminal that lands a moment late starts a game. Whether
+  that is what happened here is not known. Nothing is changed for it.
 - **EL2. The Studio, after EL1: the published update line with `main` named**, 14unch3r quit. It must come
   after EL1: an update with `main` named leaves every game whose stamp is on another line
   (`common/update-games.sh:135-137`), and with no installer run it ends 3 and opens nothing. Pass: three

@@ -4,7 +4,7 @@
 of both folded the same day (the section "Review corrections" at the foot). Drafted 2027-01-01 on James's word ("Yes, plan it"); ED1 to ED4 decided as
 recommended the same day ("Take all four"). The check put three more decisions, ED5 to ED7, decided as
 recommended the same day ("Take all three"): sections 3 and 7 are written to them. Built 2027-01-01 on `main`
-("Start the build"; `266341f`), not released. EL1 and EL2 passed on the Studio the same day ("Run EL1 now", "Run EL2").** It is a fix for the release after `v0.7.0`; no tracking issue yet.
+("Start the build"; `266341f`), not released. EL1 to EL3 passed on the Studio the same day ("Run EL1 now", "Run EL2", and "Yes" to EL3).** It is a fix for the release after `v0.7.0`; no tracking issue yet.
 
 > **🔧 As-built (2027-01-01): built, on `main`, not released; no tracking issue.** EB1 to EB5 in one commit
 > (`266341f`; this header in the commit after it). All 59 test files passed on that tree, one at a time. Every
@@ -22,7 +22,7 @@ recommended the same day ("Take all three"): sections 3 and 7 are written to the
 > sentence", which the row's last three lines catch; the other would have needed the block moved. (4) ET24: all
 > ten suites went on the list of those excused, each with its reason; none can run the driver or an installer to
 > a good end. A second check beside it fails on an excuse that is stale (the file gone, or holding the line).
-> (5) ET20i has a second row in Cities: Skylines II's suite, at the game's exit 5. **Live steps:** EL1 and EL2 passed 2027-01-01 (section 8); EL3 not run.
+> (5) ET20i has a second row in Cities: Skylines II's suite, at the game's exit 5. **Live steps:** EL1 to EL3 passed 2027-01-01 (section 8); EL4 and EL5 come after the release.
 > **Verify against:** `common/update-games.sh` (step 7), `common/install-core.sh` (`open_window`),
 > `common/updates.sh` (the install's file), `cities-skylines-2/scripts/setup.sh` (`desktop_step`, the arm
 > `unlooked`), `common/test-paths.sh` (ET24), and the suites of section 7.
@@ -356,6 +356,15 @@ already and the steps prove nothing), the three stamps say `release`, and the st
   on `release`. These run `v0.7.0`'s installer, so nothing opens; that is expected. Read back: three stamps
   `release`, the state `current`. The steps make no file to clear; no Steam, wineserver or game is left running
   by them.
+
+  **EL3 passed, 2027-01-01, 21:44 to 21:45, on the Studio** (James: "Yes" to "Run EL3 on the Studio now?").
+  14unch3r was quit first, and each plain line ran in a Terminal window of its own. Each ended with exit code
+  0, within 20 seconds. Read back: three stamps on the line `release`, `v0.7.0`, at the commit `release` names
+  (`225688c`); the state `current`; no `14unch3r.app` in the home's Applications folder. No 14unch3r ran at any
+  moment of the three runs or after them (read once a second): nothing opened, as expected of `v0.7.0`'s
+  installer. No Steam, wineserver or game was left running. **Not read:** Terminal's lines, since the Studio's
+  screen had locked before the runs and a locked screen gives no picture of a window; they are no pass
+  condition of this step. The run files of EL1 to EL3 went to the Trash.
 - **EL4. After the release, the first update from the window on any Mac:** it ends in the window, under
   "Updated. You can close this window.", and James says whether the finished Terminal window behind it still
   bothers.
@@ -372,7 +381,7 @@ already and the steps prove nothing), the three stamps say `release`, and the st
 3. Section 5's first question is answered in this file (**met**, by reading; EL1 looks). Its second and third
    are recorded as read or as not read.
 4. Every row of section 7 passes and every mutant in it was seen red, the aimed-again ones included.
-5. EL1 to EL3 passed before `release` moved. EL4 is recorded after it; EL5 is recorded as made or as not made.
+5. EL1 to EL3 passed before `release` moved (**EL1 to EL3 passed 2027-01-01**). EL4 is recorded after it; EL5 is recorded as made or as not made.
 6. `CHANGELOG.md` and the three older plans say what the release does.
 7. This file has its as-built header.
 

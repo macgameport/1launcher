@@ -288,6 +288,12 @@ from IDXGIResource::GetSharedHandle." about 30 times a second.
   the log holds no such line. The original is beside it as `mfreadwrite.dll.stock-sta` (sha256 `7a12ec06…54f20e4`).
 - *Not known:* whether Windows copies there at all, and so what the right fix in Wine is; whether the change harms
   another game's videos (it is only in the probe wrapper).
+- *Read 2027-01-01, for the report to Wine (the install plan's HD8):* Wine's tracker has the fault as bug 59432
+  (a Unity game on macOS with DXMT, opened 2026-02-20). A commit in Valve's Wine tree, `164af86dd770` of
+  2024-03-04 ("mfreadwrite/reader: Rely on the video processor sample allocator"), removes the reader's own
+  allocator and the copy; Wine's `master` of 2027-01-01 (`4b6832c74120`) still has both. So one answer to "what
+  is the right fix" exists outside Wine, written by a CodeWeavers developer. What Windows does is still not
+  known. The draft: `surviving-the-aftermath/docs/wine-bug-59432-comment.md`.
 
 **For the plan:** the engine is DXMT. The game needs no change to its own files so far, and one change to a file of
 Wine in its wrapper. How an installer carries that is a decision for the plan; issue #30's `ntdll.dll` change is the

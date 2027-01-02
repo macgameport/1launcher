@@ -1137,6 +1137,11 @@ decision as it was put to him.
   identity, so it is drafted for you first, says that the research was AI-assisted, offers the finding and not a
   patch unless Wine's rules for contributions allow one, and is no part of this build. **Recommended:** after
   HL1, when the fix has been seen on a second wrapper.
+  **Drafted 2027-01-01 on James's word ("Draft HD8"), not posted:**
+  `surviving-the-aftermath/docs/wine-bug-59432-comment.md`. It is a comment and not a new report: Wine's
+  tracker already holds the fault as bug 59432 (opened 2026-02-20, unconfirmed), where the maintainer's
+  question of which flags are not set, and when, stands unanswered, and our trace answers it. It offers no
+  code: Wine's Developer FAQ refuses code made by a language model. Posting it is on his word.
 - **HD9. A tracking issue** for this build, as #29 and #35 were for theirs. It is public the moment it is filed.
   **Recommended: yes,** opened when the build starts, its text shown to you first.
 - **HD10. The probes HP1 and HP2,** each on your word (HP4 is done: "Run HP4", 2026-12-22). Both need the

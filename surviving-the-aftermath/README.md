@@ -139,11 +139,13 @@ One byte, in one file of the wrapper's own copy of Wine:
 `Contents/SharedSupport/wine/lib/wine/x86_64-windows/mfreadwrite.dll`.
 
 Wine's video reader copies each frame of a video into textures it makes itself. In Wine 11.0 those textures are
-not made as shared ones unless the program asks, this game does not ask, and DXMT then cannot hand the frames to
+made as shared ones only when the program asks the reader itself for that. This game asks one step earlier, where
+each frame is converted, so the reader's own textures are not shared, and DXMT then cannot hand the frames to
 the game: the intro and the menu's background stay black. The changed byte makes "shared, without a mutex" the
-starting value, so a program that says nothing gets such textures, and a program that sets that value itself, on
-or off, gets what it set. As a change to Wine's source it is one line, in
-[`tools/mfreadwrite-shared.patch`](tools/mfreadwrite-shared.patch).
+reader's starting value, so a program that says nothing to the reader gets such textures, and a program that sets
+that value there itself, on or off, gets what it set. As a change to Wine's source it is one line, in
+[`tools/mfreadwrite-shared.patch`](tools/mfreadwrite-shared.patch). Wine's tracker has the fault as
+[bug 59432](https://bugs.winehq.org/show_bug.cgi?id=59432).
 
 The installer changes the file only when it is exactly the one its Wine download holds, and says so when it is
 not; the game then plays with black videos. To put Wine's own byte back, and to apply the change again, with

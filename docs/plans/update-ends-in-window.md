@@ -6,7 +6,10 @@ recommended the same day ("Take all four"). The check put three more decisions, 
 recommended the same day ("Take all three"): sections 3 and 7 are written to them. Built 2027-01-01 on `main`
 ("Start the build"; `266341f`), not released. EL1 to EL3 passed on the Studio the same day ("Run EL1 now", "Run EL2", and "Yes" to EL3). The release's
 sitting began the same day ("Yes" to "Prepare the v0.7.1 release now?"): `CHANGELOG.md` has its section
-`v0.7.1` and the guides say what it does; nothing is tagged.** It is the fix `v0.7.1` carries; no tracking issue yet.
+`v0.7.1` and the guides say what it does (`0a5d3ae`). All 59 test files passed on that commit (21:54 to 22:25),
+Apple accepted a trial image of it (`v0.0.14`, 23:10; "Run the trial"), and the tag `v0.7.1` names it since
+2027-01-01 23:11 ("Yes, tag it"), its page not marked latest and without an image; `release` has not moved.**
+It is the fix `v0.7.1` carries; no tracking issue yet.
 
 > **🔧 As-built (2027-01-01): built, on `main`, not released; no tracking issue.** EB1 to EB5 in one commit
 > (`266341f`; this header in the commit after it). All 59 test files passed on that tree, one at a time. Every
@@ -24,7 +27,10 @@ sitting began the same day ("Yes" to "Prepare the v0.7.1 release now?"): `CHANGE
 > sentence", which the row's last three lines catch; the other would have needed the block moved. (4) ET24: all
 > ten suites went on the list of those excused, each with its reason; none can run the driver or an installer to
 > a good end. A second check beside it fails on an excuse that is stale (the file gone, or holding the line).
-> (5) ET20i has a second row in Cities: Skylines II's suite, at the game's exit 5. **Live steps:** EL1 to EL3 passed 2027-01-01 (section 8); EL4 and EL5 come after the release.
+> (5) ET20i has a second row in Cities: Skylines II's suite, at the game's exit 5. **Live steps:** EL1 to EL3 passed 2027-01-01 (section 8); EL4 and EL5 come after the release. **Tagged `v0.7.1` at `0a5d3ae`
+> 2027-01-01** (the changelog's section and the guides' lines; 59 test files ended 0 on it; trial image `v0.0.14`
+> accepted by Apple: 1,516,262 bytes, never uploaded); the image, the release check and the move of `release`
+> are still to come.
 > **Verify against:** `common/update-games.sh` (step 7), `common/install-core.sh` (`open_window`),
 > `common/updates.sh` (the install's file), `cities-skylines-2/scripts/setup.sh` (`desktop_step`, the arm
 > `unlooked`), `common/test-paths.sh` (ET24), and the suites of section 7.

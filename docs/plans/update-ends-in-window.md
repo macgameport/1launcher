@@ -4,15 +4,16 @@
 of both folded the same day (the section "Review corrections" at the foot). Drafted 2027-01-01 on James's word ("Yes, plan it"); ED1 to ED4 decided as
 recommended the same day ("Take all four"). The check put three more decisions, ED5 to ED7, decided as
 recommended the same day ("Take all three"): sections 3 and 7 are written to them. Built 2027-01-01 on `main`
-("Start the build"; `266341f`), not released. EL1 to EL3 passed on the Studio the same day ("Run EL1 now", "Run EL2", and "Yes" to EL3). The release's
+("Start the build"; `266341f`). EL1 to EL3 passed on the Studio the same day ("Run EL1 now", "Run EL2", and "Yes" to EL3). The release's
 sitting began the same day ("Yes" to "Prepare the v0.7.1 release now?"): `CHANGELOG.md` has its section
 `v0.7.1` and the guides say what it does (`0a5d3ae`). All 59 test files passed on that commit (21:54 to 22:25),
 Apple accepted a trial image of it (`v0.0.14`, 23:10; "Run the trial"), and the tag `v0.7.1` names it since
 2027-01-01 23:11 ("Yes, tag it"), its page not marked latest. Its image is uploaded since 23:15 ("Yes, sign and
-upload"): `14unch3r.dmg`, 1,508,791 bytes, sha256 `0df5e7074d412be0fbb1fe4201e5f86379e44ed00a3adc1ede74d01fd525f2a4`; `release` has not moved.**
-It is the fix `v0.7.1` carries; no tracking issue yet.
+upload"): `14unch3r.dmg`, 1,508,791 bytes, sha256 `0df5e7074d412be0fbb1fe4201e5f86379e44ed00a3adc1ede74d01fd525f2a4`; `common/check-release-move.sh` answered ok to all seven questions on that commit (23:16), **`release` moved to it
+at 23:19 ("Yes, move release"), and the page was marked latest after it: released in `v0.7.1`.** EL4 and EL5
+are left. No tracking issue.
 
-> **🔧 As-built (2027-01-01): built, on `main`, not released; no tracking issue.** EB1 to EB5 in one commit
+> **🔧 As-built (2027-01-01): built, and released in `v0.7.1` the same day; no tracking issue.** EB1 to EB5 in one commit
 > (`266341f`; this header in the commit after it). All 59 test files passed on that tree, one at a time. Every
 > mutant of section 7 was applied to a copy of the real source and seen to fail its suite (exit 1, none refused):
 > the driver's 1 to 61, Surviving Mars's 51 to 65, Surviving the Aftermath's 16 to 30, Cities: Skylines II's 95
@@ -32,8 +33,9 @@ It is the fix `v0.7.1` carries; no tracking issue yet.
 > 2027-01-01** (the changelog's section and the guides' lines; 59 test files ended 0 on it; trial image `v0.0.14`
 > accepted by Apple: 1,516,262 bytes, never uploaded). **Its image is on its page since 2027-01-01 23:15**
 > (`14unch3r.dmg`, 1,508,791 bytes, sha256 `0df5e7074d412be0fbb1fe4201e5f86379e44ed00a3adc1ede74d01fd525f2a4`, signed and
-> notarized from the tag, fetched back from the page and equal byte for byte); the release check and the move
-> of `release` are still to come.
+> notarized from the tag, fetched back from the page and equal byte for byte). **Released 2027-01-01 23:19:** the release check
+> answered ok to all seven questions, one push moved `release` to `0a5d3ae`, the page was marked latest, and the
+> guides' link then served that image, byte for byte.
 > **Verify against:** `common/update-games.sh` (step 7), `common/install-core.sh` (`open_window`),
 > `common/updates.sh` (the install's file), `cities-skylines-2/scripts/setup.sh` (`desktop_step`, the arm
 > `unlooked`), `common/test-paths.sh` (ET24), and the suites of section 7.

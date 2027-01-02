@@ -35,7 +35,8 @@ are left. No tracking issue.
 > (`14unch3r.dmg`, 1,508,791 bytes, sha256 `0df5e7074d412be0fbb1fe4201e5f86379e44ed00a3adc1ede74d01fd525f2a4`, signed and
 > notarized from the tag, fetched back from the page and equal byte for byte). **Released 2027-01-01 23:19:** the release check
 > answered ok to all seven questions, one push moved `release` to `0a5d3ae`, the page was marked latest, and the
-> guides' link then served that image, byte for byte.
+> guides' link then served that image, byte for byte. The test run's files and the trial image went to the Trash
+> the same night on James's word ("Trash them"); the released image stays in the workspace's `signed/v0.7.1/`.
 > **Verify against:** `common/update-games.sh` (step 7), `common/install-core.sh` (`open_window`),
 > `common/updates.sh` (the install's file), `cities-skylines-2/scripts/setup.sh` (`desktop_step`, the arm
 > `unlooked`), `common/test-paths.sh` (ET24), and the suites of section 7.

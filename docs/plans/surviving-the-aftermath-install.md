@@ -1142,6 +1142,9 @@ decision as it was put to him.
   tracker already holds the fault as bug 59432 (opened 2026-02-20, unconfirmed), where the maintainer's
   question of which flags are not set, and when, stands unanswered, and our trace answers it. It offers no
   code: Wine's Developer FAQ refuses code made by a language model. Posting it is on his word.
+  **Posted 2027-01-01 on his word ("Post it"):** comment 8 of bug 59432 (https://bugs.winehq.org/show_bug.cgi?id=59432#c8),
+  by the account that filed bug 60262; read back, it equals the draft. A reply there is read when James says
+  one has come.
 - **HD9. A tracking issue** for this build, as #29 and #35 were for theirs. It is public the moment it is filed.
   **Recommended: yes,** opened when the build starts, its text shown to you first.
 - **HD10. The probes HP1 and HP2,** each on your word (HP4 is done: "Run HP4", 2026-12-22). Both need the

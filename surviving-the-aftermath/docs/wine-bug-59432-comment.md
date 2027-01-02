@@ -1,4 +1,10 @@
-# Draft for Wine: a comment on bug 59432 (the video fault behind the one changed byte)
+# For Wine: a comment on bug 59432 (the video fault behind the one changed byte)
+
+> **Posted 2027-01-01** (2027-01-02 04:45 UTC) on James's word ("Post it"), as
+> [comment 8 of bug 59432](https://bugs.winehq.org/show_bug.cgi?id=59432#c8), by the account that filed bug 60262, through Bugzilla's REST
+> interface. Read back after posting: the text on the bug equals the text between the two lines below, character
+> for character, and it is there once. Nothing was attached and no field of the bug was changed. The note
+> below is the draft's, kept as it was written before the post.
 
 **For James, not part of what is pasted.** This is the report HD8 asks for
 (`../../docs/plans/surviving-the-aftermath-install.md`, section 6). Drafted 2027-01-01; nothing of it has been

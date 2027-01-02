@@ -293,7 +293,7 @@ from IDXGIResource::GetSharedHandle." about 30 times a second.
   2024-03-04 ("mfreadwrite/reader: Rely on the video processor sample allocator"), removes the reader's own
   allocator and the copy; Wine's `master` of 2027-01-01 (`4b6832c74120`) still has both. So one answer to "what
   is the right fix" exists outside Wine, written by a CodeWeavers developer. What Windows does is still not
-  known. The draft: `surviving-the-aftermath/docs/wine-bug-59432-comment.md`.
+  known. The comment, posted on bug 59432 the same day: `surviving-the-aftermath/docs/wine-bug-59432-comment.md`.
 
 **For the plan:** the engine is DXMT. The game needs no change to its own files so far, and one change to a file of
 Wine in its wrapper. How an installer carries that is a decision for the plan; issue #30's `ntdll.dll` change is the

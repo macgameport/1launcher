@@ -77,7 +77,8 @@ Two ways in, and both run the same installer. The game is offered from v0.6.0 of
 4. In Steam, click **Library**, then **Surviving the Aftermath**, then **Install**. The download is about
    2 GB. When it finishes Steam shows a green Play button: do not press it. The installer's window sees the
    download finish and goes on by itself.
-5. The installer closes Steam and builds the app. It ends with `Done.`
+5. The installer closes Steam and builds the app. It ends with `Done.`, and from v0.7.1 it then opens
+   14unch3r: Terminal's window can be closed.
 6. Play: **Surviving the Aftermath** in Applications, or **14unch3r**, the window that lists every game set up
    on this Mac.
 

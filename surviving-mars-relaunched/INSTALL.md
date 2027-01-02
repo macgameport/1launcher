@@ -69,7 +69,8 @@ account that owns Surviving Mars: Relaunched, and about 20 GB of free disk space
    ![Steam's Install button](../cities-skylines-2/docs/images/steam-install-button.png)
 
    (The pictures are from the Cities: Skylines II install; the windows are the same.)
-5. The installer closes Steam and builds the app. It ends with `Done.`
+5. The installer closes Steam and builds the app. It ends with `Done.`, and from v0.7.1 it then opens
+   14unch3r: Terminal's window can be closed.
 6. Play: **Surviving Mars Relaunched** in Applications, or **14unch3r**, the window that lists every game
    set up on this Mac.
 
@@ -91,7 +92,8 @@ Good to know:
   finished install is also how to update.
 - **Updates (from v0.3.1).** When a new version of 1launcher is out, 14unch3r says so at the foot of its
   window, and the game's app says so in a notification. Click the line, read what changed, and click Update:
-  Terminal opens and runs the installer again for every game set up on this Mac. Nothing is installed until
+  Terminal opens and runs the installer again for every game set up on this Mac. From v0.7.1, 14unch3r opens
+  again by itself when the update has worked, and Terminal's window can be closed. Nothing is installed until
   you click Update. Pasting the installer line again does the same. On a Mac with no 14unch3r, paste the line
   with the word `update` where the game's ID stands. A 14unch3r downloaded from the release page updates itself
   the same way, in the account that put it in Applications: Update fetches the new 14unch3r from this project's

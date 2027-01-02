@@ -36,7 +36,8 @@ On an Apple Silicon Mac, with your own copy of a game on Steam:
    **Open**.
 4. Click the game you want. 14unch3r asks first, then opens Terminal, which installs the game: it waits while
    you sign in to Steam and the game downloads, and asks for anything it needs on the way (Rosetta 2, and
-   Apple's Command Line Tools in a box from Apple). When it is done, the game's tile starts the game.
+   Apple's Command Line Tools in a box from Apple). When it is done, 14unch3r opens again by itself (from
+   v0.7.1), and the game's tile starts the game.
 
 14unch3r is signed by this project and checked by Apple. The game installers it runs are fetched from this
 repository, as with the pasted line below, and are not.
